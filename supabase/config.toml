@@ -26,3 +26,6 @@ verify_jwt = true
 
 [functions.billing-portal]
 verify_jwt = true
+
+[functions.import-prospects]
+verify_jwt = true

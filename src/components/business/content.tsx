@@ -7,13 +7,14 @@ import type { OrgContext } from "@/components/business/dashboard";
 import { BUSINESS_IMAGES_BUCKET, businessImageUrl } from "@/components/business/shared";
 import { fieldLabel, formatDay } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
+import { layoutConfig, asLayout, type PageItem } from "@/lib/business/layouts";
 import { has, UNLIMITED, type Feature } from "@/lib/business/model";
 import { format } from "@/lib/i18n";
 import { imageExtension, imageProblem } from "@/lib/marketplace/model";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Rows {
-  services: { id: string; name: string; description: string | null; price_text: string | null }[];
+  services: PageItem[];
   offers: { id: string; title: string; details: string | null; valid_from: string | null; valid_until: string | null }[];
   images: { id: string; storage_path: string; alt_text: string | null; position: number }[];
 }
@@ -25,10 +26,12 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
   const [error, setError] = useState<string | null>(null);
   const c = ctx.t.business.content;
   const orgId = ctx.org.id;
+  const layout = asLayout(ctx.org.category?.page_layout);
+  const labels = ctx.t.business.layouts[layout];
 
   const load = useCallback(async () => {
     const [services, offers, images] = await Promise.all([
-      supabase.from("business_services").select("id, name, description, price_text").eq("organisation_id", orgId).order("position").order("created_at"),
+      supabase.from("business_services").select("id, name, description, price_text, section, image_path").eq("organisation_id", orgId).order("position").order("created_at"),
       supabase.from("business_offers").select("id, title, details, valid_from, valid_until").eq("organisation_id", orgId).order("created_at"),
       supabase.from("business_images").select("id, storage_path, alt_text, position").eq("organisation_id", orgId).order("position"),
     ]);
@@ -57,21 +60,31 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
     <div className="space-y-6">
       {error && <p role="alert" className="rounded-md bg-alert-100 p-3 text-sm text-alert-700">{error}</p>}
 
-      <Section ctx={ctx} feature="services" title={c.services} used={rows.services.length}>
+      <Section ctx={ctx} feature="services" title={labels.items} used={rows.services.length}>
+        {"note" in labels && <p className="text-sm text-slate-600">{labels.note}</p>}
         <ul className="divide-y divide-slate-100">
           {rows.services.map((s) => (
             <li key={s.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
-              <div>
+              {s.image_path && (
+                // eslint-disable-next-line @next/next/no-img-element -- business photo from storage
+                <img src={businessImageUrl(supabase, s.image_path)} alt="" className="h-16 w-16 rounded object-cover" />
+              )}
+              <div className="min-w-0 flex-1">
+                {s.section && <p className="text-xs font-semibold uppercase text-slate-500">{s.section}</p>}
                 <p className="font-semibold">{s.name}</p>
                 {s.description && <p className="text-sm text-slate-600">{s.description}</p>}
                 {s.price_text && <p className="text-sm font-semibold text-teal-700">{s.price_text}</p>}
               </div>
               <button type="button" className={buttonSecondary}
-                onClick={() => void run(supabase.from("business_services").delete().eq("id", s.id))}>{c.delete}</button>
+                onClick={async () => {
+                  if (await run(supabase.from("business_services").delete().eq("id", s.id)) && s.image_path) {
+                    await supabase.storage.from(BUSINESS_IMAGES_BUCKET).remove([s.image_path]);
+                  }
+                }}>{c.delete}</button>
             </li>
           ))}
         </ul>
-        <ServiceForm ctx={ctx} onAdd={(row) => run(supabase.from("business_services").insert({ ...row, organisation_id: orgId, position: rows.services.length }))} />
+        <ServiceForm ctx={ctx} onError={setError} onAdd={(row) => run(supabase.from("business_services").insert({ ...row, organisation_id: orgId, position: rows.services.length }))} />
       </Section>
 
       <Section ctx={ctx} feature="offers" title={c.offers} used={rows.offers.length}>
@@ -137,35 +150,79 @@ function Section({ ctx, feature, title, used, children }: {
   );
 }
 
-function ServiceForm({ ctx, onAdd }: { ctx: OrgContext; onAdd: (row: Record<string, string | null>) => Promise<boolean> }) {
+function ServiceForm({ ctx, onAdd, onError }: {
+  ctx: OrgContext; onAdd: (row: Record<string, string | null>) => Promise<boolean>; onError: (m: string | null) => void;
+}) {
+  const supabase = getSupabase()!;
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [section, setSection] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const c = ctx.t.business.content;
+  const e = ctx.t.business.editor.errors;
+  const layout = asLayout(ctx.org.category?.page_layout);
+  const config = layoutConfig(layout);
+  const labels = ctx.t.business.layouts[layout];
   const prices = has(ctx.ent, "prices");
+  // Item photos use the gallery allowance, like the gallery itself.
+  const photos = config.cards && has(ctx.ent, "gallery");
   return (
     <form
       className="grid gap-2 border-t border-slate-200 pt-3 sm:grid-cols-3"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const ok = await onAdd({ name: name.trim(), description: description.trim() || null, price_text: prices ? price.trim() || null : null });
+      onSubmit={async (ev) => {
+        ev.preventDefault();
+        onError(null);
+        let imagePath: string | null = null;
+        if (photos && file) {
+          const problem = imageProblem(file);
+          if (problem) return onError(problem === "type" ? e.uploadType : e.uploadSize);
+          setBusy(true);
+          imagePath = `${ctx.org.id}/item-${crypto.randomUUID()}.${imageExtension(file.type)}`;
+          const stored = await supabase.storage.from(BUSINESS_IMAGES_BUCKET).upload(imagePath, file, { contentType: file.type, upsert: false });
+          if (stored.error) {
+            setBusy(false);
+            return onError(e.uploadFailed);
+          }
+        }
+        const ok = await onAdd({
+          name: name.trim(), description: description.trim() || null, price_text: prices ? price.trim() || null : null,
+          section: config.grouped ? section.trim() || null : null, image_path: imagePath,
+        });
+        setBusy(false);
+        if (!ok && imagePath) await supabase.storage.from(BUSINESS_IMAGES_BUCKET).remove([imagePath]);
         if (ok) {
           setName("");
           setDescription("");
           setPrice("");
+          setFile(null);
         }
       }}
     >
-      <label className={fieldLabel}>{c.serviceName}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className={inputClass} /></label>
-      <label className={fieldLabel}>{c.serviceDescription}<input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} className={inputClass} /></label>
+      {config.grouped && (
+        <label className={fieldLabel}>
+          {c.section}
+          <input value={section} onChange={(ev) => setSection(ev.target.value)} maxLength={60} className={inputClass} aria-describedby="section-hint" />
+          <span id="section-hint" className="mt-0.5 block text-xs font-normal text-slate-500">{c.sectionHint}</span>
+        </label>
+      )}
+      <label className={fieldLabel}>{labels.item}<input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={120} className={inputClass} /></label>
+      <label className={fieldLabel}>{c.serviceDescription}<input value={description} onChange={(ev) => setDescription(ev.target.value)} maxLength={500} className={inputClass} /></label>
       {prices && (
         <label className={fieldLabel}>
           {c.servicePrice}
-          <input value={price} onChange={(e) => setPrice(e.target.value)} maxLength={60} className={inputClass} aria-describedby="price-hint" />
+          <input value={price} onChange={(ev) => setPrice(ev.target.value)} maxLength={60} className={inputClass} aria-describedby="price-hint" />
           <span id="price-hint" className="mt-0.5 block text-xs font-normal text-slate-500">{c.servicePriceHint}</span>
         </label>
       )}
-      <div className="sm:col-span-3"><button type="submit" className={buttonPrimary} disabled={name.trim().length < 2}>{c.addService}</button></div>
+      {photos && (
+        <label className={fieldLabel}>
+          {c.itemPhoto}
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(ev) => setFile(ev.target.files?.[0] ?? null)} className="mt-1 block text-sm" />
+        </label>
+      )}
+      <div className="sm:col-span-3"><button type="submit" className={buttonPrimary} disabled={name.trim().length < 2 || busy}>{labels.add}</button></div>
     </form>
   );
 }

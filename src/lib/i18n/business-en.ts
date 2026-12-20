@@ -162,6 +162,9 @@ export const businessEn = {
     add: "Add",
     delete: "Delete",
     empty: "Nothing added yet.",
+    section: "Section (optional)",
+    sectionHint: "For example “Starters”, “Mains” or “Drinks”. Items with the same section are grouped.",
+    itemPhoto: "Photo (optional)",
   },
   plan: {
     current: "Your plan",
@@ -332,5 +335,80 @@ export const businessEn = {
     calculated: "Calculated {time}",
     unavailable: "Transparency figures aren't available in this environment yet.",
     advertiseNote: "{percent}% of what you pay goes to the year's chosen charity.",
+  },
+  layouts: {
+    exampleBadge: "Example",
+    general: {
+      items: "Services", item: "Service", add: "Add a service", cta: "Send an enquiry",
+      samples: [
+        { name: "Example service", description: "A short description of what you offer." },
+        { name: "Another example service", description: "Add as many as your plan allows." },
+      ],
+    },
+    trades: {
+      items: "Services", item: "Service", add: "Add a service", cta: "Ask for a quote",
+      samples: [
+        { name: "Example: repairs and call-outs", description: "What you fix, and how quickly you can usually come out." },
+        { name: "Example: installations", description: "New fittings, with the areas of the island you cover." },
+        { name: "Example: free quotes", description: "How customers can get a quote from you." },
+      ],
+    },
+    food: {
+      items: "Menu", item: "Dish or drink", add: "Add to the menu", cta: "Call to order",
+      samples: [
+        { section: "Example: Mains", name: "Example dish", description: "A short description, with allergens or dietary notes.", price: "£…" },
+        { section: "Example: Mains", name: "Another example dish", description: "Your prices, kept up to date by you.", price: "£…" },
+        { section: "Example: Drinks", name: "Example drink", price: "£…" },
+      ],
+    },
+    accommodation: {
+      items: "Rooms and stays", item: "Room or stay", add: "Add a room or stay", cta: "Ask about availability",
+      samples: [
+        { name: "Example: double room", description: "Sleeps 2, with breakfast. Add a photo of the room.", price: "From £…" },
+        { name: "Example: family room", description: "Sleeps 4. Say what's included.", price: "From £…" },
+      ],
+    },
+    retail: {
+      items: "Products", item: "Product", add: "Add a product", cta: "Ask about a product",
+      note: "Products are shown for browsing. Customers contact the shop or visit to buy.",
+      samples: [
+        { name: "Example product", description: "Add a photo, a short description and a price.", price: "£…" },
+        { name: "Another example product", description: "Showcase as many as your plan allows, at no extra cost.", price: "£…" },
+        { name: "Example: seasonal range", description: "Show what's new in the shop." },
+      ],
+    },
+    wellbeing: {
+      items: "Treatments", item: "Treatment", add: "Add a treatment", cta: "Ask to book",
+      samples: [
+        { section: "Example: Hair", name: "Example treatment", description: "How long it takes and what's included.", price: "From £…" },
+        { section: "Example: Beauty", name: "Another example treatment", price: "From £…" },
+      ],
+    },
+    attraction: {
+      items: "Activities and tickets", item: "Activity or ticket", add: "Add an activity", cta: "Ask a question",
+      samples: [
+        { name: "Example: entry ticket", description: "Who it's for and what's included. Add a photo.", price: "£…" },
+        { name: "Example: guided tour", description: "How long it lasts and when it runs.", price: "£…" },
+      ],
+    },
+    services: {
+      items: "Services", item: "Service", add: "Add a service", cta: "Get in touch",
+      samples: [
+        { name: "Example service", description: "What you offer and who it's for." },
+        { name: "Another example service", description: "How customers can book or get in touch." },
+      ],
+    },
+  },
+  preview: {
+    banner: "Sample page prepared for {name}. Only people with this link can see it: it isn't listed on Môn Connect.",
+    sampleNote: "Sections marked Example show what this page could include. The business adds its own content.",
+    bannerSample: "Your own banner photo goes here, with your logo beside your name.",
+    aboutSample: "Example: a few lines about the business, its history and what makes it special.",
+    photosSample: "Example: photos of the business, its work or its products.",
+    claimTitle: "Is this your business? Claim this page",
+    claimIntro: "Sign in or create a free account, then tell us how you're connected to the business. Once an administrator confirms it's yours, you can edit the page, choose a plan and publish it.",
+    claimSent: "Thanks. We'll check your claim and let you know. You can then edit the page and choose a plan.",
+    signIn: "Sign in to claim this page",
+    source: "Basic details came from {source}. Tell us if anything is wrong.",
   },
 };
