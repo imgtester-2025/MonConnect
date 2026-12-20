@@ -6,5 +6,14 @@ export default async function RegisterInterestPage({ params }: { params: Promise
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  return <ComingSoon t={t} title={t.home.registerInterestTitle} body={t.home.registerInterestBody} phase={3} />;
+  return (
+    <ComingSoon
+      t={t}
+      locale={locale}
+      title={t.home.registerInterestTitle}
+      body={t.home.registerInterestBody}
+      phase={3}
+      photo="benllech"
+    />
+  );
 }

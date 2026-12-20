@@ -69,6 +69,14 @@ so it can never be mistaken for, or mixed with, the live service.
 
 ## Data licences
 
+- **Photographs** (`public/images/places/`) are from Wikimedia Commons under Creative
+  Commons BY or BY-SA licences. Each page shows the photographer, licence and a link to
+  the source; the full list is in `src/lib/photos.ts`. Replace them with your own
+  photography at any time by swapping the files and updating that list.
+- **Logo outline** is simplified from the ONS local authority boundary for the Isle of
+  Anglesey (W06000001): contains OS data © Crown copyright and database right, Open
+  Government Licence v3.0.
+
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented
 with licence and attribution as their adapters are added.

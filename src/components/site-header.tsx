@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { AccountLink } from "@/components/account-link";
+import { LogoMark } from "@/components/logo";
 import { switchLocalePath, type Dictionary, type Locale } from "@/lib/i18n";
 import { href, primaryNav } from "@/lib/routes";
 
@@ -21,10 +22,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
     <header className="bg-sea-900 text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
         <Link href={href(locale)} className="mr-auto flex items-center gap-2 text-xl font-bold tracking-tight">
-          <svg aria-hidden="true" viewBox="0 0 32 32" className="h-8 w-8">
-            <circle cx="16" cy="16" r="16" fill="#0f8486" />
-            <path d="M4 19c4-3 8 3 12 0s8 3 12 0v6H4z" fill="#e3eef6" />
-          </svg>
+          <LogoMark className="h-10 w-10" />
           {t.meta.siteName}
         </Link>
 

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { AccountOverview } from "@/components/auth/account-overview";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
@@ -7,9 +8,8 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   return (
-    <section className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-sea-900">{t.account.title}</h1>
+    <PhotoPanelPage photo="beaumaris-beach" locale={locale} title={t.account.title} width="max-w-2xl">
       <AccountOverview locale={locale} t={t} />
-    </section>
+    </PhotoPanelPage>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComingSoon } from "@/components/coming-soon";
-import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { getDictionary, isLocale, locales, type Locale } from "@/lib/i18n";
 import { moduleRoutes } from "@/lib/routes";
 
 export const dynamicParams = false;
@@ -32,5 +32,14 @@ export default async function ModulePage({ params }: { params: Promise<{ locale:
   const found = resolve(locale, module);
   if (!found) notFound();
   const { t, route } = found;
-  return <ComingSoon t={t} title={t.modules[route.key].title} body={t.modules[route.key].body} phase={route.phase} />;
+  return (
+    <ComingSoon
+      t={t}
+      locale={locale as Locale}
+      title={t.modules[route.key].title}
+      body={t.modules[route.key].body}
+      phase={route.phase}
+      photo={route.photo}
+    />
+  );
 }

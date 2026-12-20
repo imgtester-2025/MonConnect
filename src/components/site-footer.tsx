@@ -4,7 +4,7 @@ import { href, moduleRoutes } from "@/lib/routes";
 
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
-    <footer className="mt-12 bg-sea-950 text-sea-100">
+    <footer className="bg-sea-950 text-sea-100">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <p className="text-lg font-bold text-white">{t.meta.siteName}</p>

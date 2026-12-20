@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
@@ -7,9 +8,8 @@ export default async function SignUpPage({ params }: { params: Promise<{ locale:
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   return (
-    <section className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-3xl font-bold text-sea-900">{t.auth.signUpTitle}</h1>
+    <PhotoPanelPage photo="south-stack-thrift" locale={locale} title={t.auth.signUpTitle}>
       <SignUpForm locale={locale} t={t} />
-    </section>
+    </PhotoPanelPage>
   );
 }

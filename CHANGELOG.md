@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-20 — Photography and logo
+
+### Added
+- Logo in the shape of Anglesey and Holy Island (from the official ONS boundary), used in the header, favicon and app icon.
+- Full-width photographs of Anglesey places as page backgrounds: South Stack, Beaumaris, the Menai Suspension Bridge, Cemaes, Rhosneigr, Holyhead Breakwater, Benllech and the coast path near Aberffraw.
+- Photo tiles for each section on the homepage.
+- Photographer, licence and source credit on every photo, in English and Welsh.
+
 ## 0.1.0 — 2026-12-20 — Phases 0 and 1
 
 ### Added
