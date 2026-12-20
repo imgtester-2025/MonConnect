@@ -165,6 +165,14 @@ under pg_cron; visibility already honours `expires_at` without it.
 by the Stripe webhook function; `payments`; `promo_codes`; `placements`,
 `advertising_campaigns`, `advertisements`, `ad_events` (impression/click with dedupe hash
 and bot flag). No commercial table is referenced by review or moderation logic.
+`organisations` gained directory fields (slug, category, area served, mainland flag,
+paid fields, `directory_status`); `business_images`, `business_services`,
+`business_offers`, `business_enquiries`, `business_claims`; `billing_customers` and
+`billing_events` (one row per Stripe event). `promo_codes` carries the discount
+(percent, plan type, duration, limit, expiry, optional business) and Stripe's coupon and
+promotion-code ids. Transparency: `charity_years` (one charity per year, public),
+`charity_donations` and `offline_revenue` (administrators only); `charity_tally()`
+reports them, plus paid invoices in a live database, when `charity.tally_public` is on.
 
 ### Travel (Phase 7)
 

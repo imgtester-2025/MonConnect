@@ -366,7 +366,7 @@ function Photos({ listingId, uid, t }: { listingId: string; uid: string; t: Dict
             <img src={imageUrl(supabase, p.storage_path)} alt={p.alt_text ?? ""} className="aspect-square w-full rounded object-cover" />
             <input defaultValue={p.alt_text ?? ""} maxLength={200} aria-label={e.altText} placeholder={e.altText}
               className="block w-full rounded border border-slate-300 px-2 py-1 text-xs"
-              onBlur={(ev) => void supabase.from("listing_images").update({ alt_text: ev.target.value.trim() || null }).eq("id", p.id)} />
+              onBlur={(ev) => void supabase.from("listing_images").update({ alt_text: ev.target.value.trim() || null }).eq("id", p.id).then(() => undefined)} />
             <button type="button" className="text-sm text-alert-700 underline" disabled={busy} onClick={() => void remove(p)}>{e.removePhoto}</button>
           </li>
         ))}

@@ -1,3 +1,4 @@
+import { AdSlot } from "@/components/business/ad-slot";
 import { LatestListings } from "@/components/marketplace/latest-listings";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,6 +42,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className="mt-1 text-sm font-semibold uppercase tracking-wide text-slate-500">{t.status.notConnected}</p>
           <p className="mt-2 text-slate-700">{t.home.alertsEmpty}</p>
         </section>
+
+        <AdSlot placement="homepage" t={t} />
 
         <section aria-labelledby="explore-heading">
           <h2 id="explore-heading" className="text-2xl font-bold text-sea-900">{t.home.quickAccess}</h2>

@@ -25,8 +25,8 @@ launch need explicit approval from the project owner.
 | Guests cannot publish or message | `permissions.test.ts`; DB: guests can't create organisations, listings or messages | Done for current modules |
 | Restricted accounts enter approval; suspended can't post; moderation audited | `publication-policy.test.ts`; DB tests for listing queueing, trusted-member flags, suspended posting, re-approval after edits and audited decisions | Done for accounts and listings; events, businesses, ads, reviews in their phases |
 | Freebay free; no double claim; one review per party | DB: Freebay price check, one live exchange per listing, dispute and cancel rules; `marketplace.test.ts` | Done for Phase 4; one review per party in Phase 8 |
-| Claims can't be spoofed; webhooks update entitlements idempotently | — | Phase 5 |
-| Ads schedule, pause, labelled sponsored; no effect on rankings | — | Phase 5, 8 |
+| Claims can't be spoofed; webhooks update entitlements idempotently | DB: admin-only claim decisions, `billing_record_event` idempotency and stale-event checks; `billing.test.ts` | Done for Phase 5 (Stripe test mode) |
+| Ads schedule, pause, labelled sponsored; no effect on rankings | DB: campaign review, capacity and serving rules; directory sorted by name; `business.test.ts` | Done for Phase 5; reviews in Phase 8 |
 | Imports deduplicate; missing feeds show unavailable; stale transport not shown as live | Homepage unavailable states | Phase 6, 7 |
 | Demo records can't enter live; genuine registrations intact | DB: live rejects demo rows; demo stage locked; seed/reset refuse live; reset keeps sign-ups and staff | Done for current data; live migration in Phase 10 |
 | Mobile/desktop, keyboard, Welsh/English, search, empty/error states | i18n tests; manual checks | Ongoing; Playwright from Phase 3 |

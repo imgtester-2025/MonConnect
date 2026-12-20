@@ -1,0 +1,28 @@
+# Supabase configuration for the GitHub integration and the CLI.
+# Merging to main applies new migrations and deploys the Edge Functions below to the
+# linked project. API, Auth and seed settings are not pushed to production by the
+# integration; set those in the Supabase dashboard (see README "Supabase setup").
+project_id = "iwbeckdusfrqiovrnimg"
+
+[db]
+# Match the linked project's Postgres version (Project Settings → Infrastructure).
+major_version = 17
+
+[db.seed]
+# Preview branches only: fictional demo content, refused by a live database.
+enabled = true
+sql_paths = ["./seed/demo.sql"]
+
+# Edge Functions. Functions that check a signature or token themselves skip the
+# gateway's JWT check; the billing functions require a signed-in member.
+[functions.interest]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.billing-checkout]
+verify_jwt = true
+
+[functions.billing-portal]
+verify_jwt = true
