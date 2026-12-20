@@ -8,8 +8,8 @@ launch need explicit approval from the project owner.
 | --- | --- | --- |
 | 0 | Requirements, feasibility, architecture, ERD, route map, test strategy | **Done** (ARCHITECTURE.md, DATABASE.md, SECURITY.md) |
 | 1 | Repository, schema/migrations, auth and permissions, bilingual framework, responsive shell, environment separation | **Done** |
-| 2 | Admin centre, roles/categories/settings, moderation queue, audit views, launch-state controls, admin MFA | Next |
-| 3 | Demo environment, labelled sample data, genuine interest registry with email verification, invitations, reset/isolation tests | |
+| 2 | Admin centre, roles/categories/settings, moderation queue, audit views, launch-state controls, admin MFA | **Done** (needs a Supabase project to try end to end) |
+| 3 | Demo environment, labelled sample data, genuine interest registry with email verification, invitations, reset/isolation tests | Next |
 | 4 | Freebay, For Sale, messaging, reporting, exchange confirmation, member dashboard | |
 | 5 | Business registration and claims, directory, plans, Stripe in test mode, ad inventory and campaigns | |
 | 6 | Eat & Drink, Places, What's On, Island Updates, maps, data import staging | |
@@ -23,7 +23,7 @@ launch need explicit approval from the project owner.
 | Requirement | Covered by | Status |
 | --- | --- | --- |
 | Guests cannot publish or message | `permissions.test.ts`; DB: guests can't create organisations | Partial (listings/messages in Phase 4) |
-| Restricted accounts enter approval; suspended can't post; moderation audited | `publication-policy.test.ts`; DB moderation tests | Partial (queue in Phase 2) |
+| Restricted accounts enter approval; suspended can't post; moderation audited | `publication-policy.test.ts`; DB moderation, queue and audit tests | Done for accounts; content queueing wired per module (Phase 4+) |
 | Freebay free; no double claim; one review per party | Schema designed (DATABASE.md) | Phase 4, 8 |
 | Claims can't be spoofed; webhooks update entitlements idempotently | — | Phase 5 |
 | Ads schedule, pause, labelled sponsored; no effect on rankings | — | Phase 5, 8 |

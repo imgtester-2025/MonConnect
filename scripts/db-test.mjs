@@ -18,10 +18,12 @@ const testUrl = new URL(adminUrl);
 testUrl.pathname = `/${dbName}`;
 const db = new pg.Client({ connectionString: testUrl.toString() });
 await db.connect();
+await db.query("set statement_timeout = 10000");
 
 let failures = 0;
 const results = [];
 async function test(name, fn) {
+  if (process.env.DEBUG_TESTS) console.error("» " + name);
   await db.query("begin");
   try {
     await fn();
@@ -44,14 +46,22 @@ async function expectError(sql, params, pattern) {
   }
   throw new Error(`Expected an error from: ${sql}`);
 }
-async function as(role, uid) {
+async function as(role, uid, aal = "aal1") {
   await db.query("reset role");
   await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid ?? ""]);
+  await db.query(`select set_config('request.jwt.claims', $1, true)`, [uid ? JSON.stringify({ sub: uid, aal }) : ""]);
   await db.query(`set local role ${role}`);
 }
 async function asOwner() {
   await db.query("reset role");
   await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
+  await db.query(`select set_config('request.jwt.claims', '', true)`);
+}
+async function makeStaff(role) {
+  const uid = await createUser();
+  await asOwner();
+  await db.query("insert into user_roles (user_id, role) values ($1, $2)", [uid, role]);
+  return uid;
 }
 async function createUser(meta = {}) {
   await asOwner();
@@ -105,7 +115,7 @@ try {
     const member = await createUser();
     await asOwner();
     await db.query("insert into user_roles (user_id, role) values ($1, 'moderator')", [mod]);
-    await as("authenticated", mod);
+    await as("authenticated", mod, "aal2");
     const res = await db.query(
       "update user_moderation_settings set status = 'approval_required', reason = 'repeated spam', set_by = $1 where user_id = $2",
       [mod, member]);
@@ -204,6 +214,182 @@ try {
     const fuzzy = await db.query("select slug from search_locations('Porthaethwy')");
     if (fuzzy.rows[0]?.slug !== "menai-bridge") throw new Error(JSON.stringify(fuzzy.rows));
   });
+  // ---------------------------------------------------------------- Phase 2
+  await test("staff privileges need two-factor sign-in", async () => {
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    await as("authenticated", mod, "aal1");
+    await expectError("select moderation_set_member_status($1, 'approval_required', 'spam links')", [member], /two-factor/);
+    const res = await db.query("update user_moderation_settings set status = 'suspended', reason = 'x' where user_id = $1", [member]);
+    if (res.rowCount !== 0) throw new Error("moderator without MFA changed a status");
+    await expectError("select admin_dashboard()", [], /two-factor/);
+  });
+
+  await test("moderators restrict members with a reason, recorded as a moderation action", async () => {
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    await as("authenticated", mod, "aal2");
+    await expectError("select moderation_set_member_status($1, 'approval_required', '')", [member], /reason is required/);
+    await db.query("select moderation_set_member_status($1, 'approval_required', 'Repeated spam listings', now() + interval '7 days')", [member]);
+    const { rows } = await db.query("select actor_id, action, reason, detail->>'to' as to from moderation_actions where target_user_id = $1", [member]);
+    if (rows.length !== 1 || rows[0].actor_id !== mod || rows[0].to !== "approval_required") throw new Error(JSON.stringify(rows));
+    await asOwner();
+    const s = await db.query("select app.member_status($1) s", [member]);
+    if (s.rows[0].s !== "approval_required") throw new Error(s.rows[0].s);
+  });
+
+  await test("moderators cannot ban, trust, restrict staff or themselves", async () => {
+    const mod = await makeStaff("moderator");
+    const otherMod = await makeStaff("moderator");
+    const member = await createUser();
+    await as("authenticated", mod, "aal2");
+    await expectError("select moderation_set_member_status($1, 'banned', 'abuse')", [member], /Only administrators/);
+    await expectError("select moderation_set_member_status($1, 'trusted', 'helpful')", [member], /Only administrators/);
+    await expectError("select moderation_set_member_status($1, 'suspended', 'disagree')", [otherMod], /restrict staff/);
+    await expectError("select moderation_set_member_status($1, 'active', 'self')", [mod], /your own status/);
+  });
+
+  await test("administrators can ban members and restrict moderators", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    await as("authenticated", admin, "aal2");
+    await db.query("select moderation_set_member_status($1, 'banned', 'Fraudulent listings confirmed')", [member]);
+    await db.query("select moderation_set_member_status($1, 'suspended', 'Under investigation', now() + interval '1 day')", [mod]);
+  });
+
+  await test("only administrators manage roles, and cannot remove their own admin role", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_set_role($1, 'moderator', true, 'helper')", [member], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_set_role($1, 'moderator', true, 'New volunteer moderator')", [member]);
+    await expectError("select admin_set_role($1, 'admin', false, 'oops')", [admin], /your own administrator role/);
+    await expectError("select admin_set_role($1, 'member', false, 'remove')", [member], /member role cannot be removed/);
+    await asOwner();
+    const { rows } = await db.query("select role from user_roles where user_id = $1 order by role", [member]);
+    if (rows.map((r) => r.role).join() !== "member,moderator") throw new Error(JSON.stringify(rows));
+  });
+
+  await test("launch-stage changes need typed confirmation, a reason and are audited", async () => {
+    const admin = await makeStaff("admin");
+    await asOwner();
+    await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_set_launch_stage('soft_launch', 'soft', 'ready')", [], /Type the stage name/);
+    await expectError("select admin_set_launch_stage('soft_launch', 'soft_launch', '')", [], /reason is required/);
+    await db.query("select admin_set_launch_stage('soft_launch', 'soft_launch', 'Readiness checklist complete')");
+    await asOwner();
+    const { rows } = await db.query("select actor_id, reason from audit_logs where action = 'launch_stage_change'");
+    if (rows.length !== 1 || rows[0].actor_id !== admin) throw new Error(JSON.stringify(rows));
+    const st = await db.query("select stage from launch_state");
+    if (st.rows[0].stage !== "soft_launch") throw new Error(st.rows[0].stage);
+  });
+
+  await test("members can report other members once, but not themselves", async () => {
+    const reporter = await createUser();
+    const target = await createUser();
+    await as("authenticated", reporter);
+    await db.query("insert into reports (target_profile_id, reason, details) values ($1, 'scam', 'Asked for bank details')", [target]);
+    await expectError("insert into reports (target_profile_id, reason) values ($1, 'scam')", [target], /reports_one_open_per_profile/);
+    await expectError("insert into reports (target_profile_id, reason) values ($1, 'spam')", [reporter], /report_not_self/);
+    const other = await createUser();
+    await as("authenticated", other);
+    const { rowCount } = await db.query("select * from reports");
+    if (rowCount !== 0) throw new Error("member read someone else's report");
+  });
+
+  await test("guests cannot report", async () => {
+    const target = await createUser();
+    await as("anon");
+    await expectError("insert into reports (target_profile_id, reason) values ($1, 'spam')", [target], /permission denied|row-level security/);
+  });
+
+  await test("staff resolve reports with a note; resolved reports cannot be reopened", async () => {
+    const reporter = await createUser();
+    const target = await createUser();
+    const mod = await makeStaff("moderator");
+    await as("authenticated", reporter);
+    const { rows } = await db.query("insert into reports (target_profile_id, reason) values ($1, 'spam') returning id", [target]);
+    await as("authenticated", reporter);
+    await expectError("update reports set status = 'dismissed' where id = $1", [rows[0].id], /permission denied/);
+    await as("authenticated", mod, "aal2");
+    await db.query("select moderation_claim_report($1)", [rows[0].id]);
+    await expectError("select moderation_resolve_report($1, 'dismissed', '')", [rows[0].id], /reason is required/);
+    await db.query("select moderation_resolve_report($1, 'actioned', 'Member set to approval required')", [rows[0].id]);
+    await expectError("select moderation_resolve_report($1, 'dismissed', 'second go')", [rows[0].id], /already resolved/);
+  });
+
+  await test("queue decisions are staff-only and rejections need a reason", async () => {
+    const owner = await createUser();
+    const mod = await makeStaff("moderator");
+    await asOwner();
+    const org = await db.query("insert into organisations (name, created_by) values ('Sample Garage', $1) returning id", [owner]);
+    const item = await db.query("insert into moderation_queue (content_kind, organisation_id, submitted_by, reasons) values ('business', $1, $2, '{global_approval}') returning id", [org.rows[0].id, owner]);
+    const id = item.rows[0].id;
+    await as("authenticated", owner);
+    await expectError("select moderation_decide($1, 'approved')", [id], /two-factor/);
+    const mine = await db.query("select status from moderation_queue where id = $1", [id]);
+    if (mine.rowCount !== 1) throw new Error("submitter cannot see their own queue item");
+    await as("authenticated", mod, "aal2");
+    await expectError("select moderation_decide($1, 'rejected', '')", [id], /reason is required/);
+    await db.query("select moderation_decide($1, 'approved')", [id]);
+    await expectError("select moderation_decide($1, 'rejected', 'changed mind')", [id], /already been decided/);
+  });
+
+  await test("moderation actions and audit logs are append-only", async () => {
+    await asOwner();
+    await db.query("insert into moderation_actions (actor_id, action, reason) values (gen_random_uuid(), 'claim_report', 'test')");
+    await expectError("update moderation_actions set reason = 'edited'", [], /append-only/);
+    await expectError("delete from moderation_actions", [], /append-only/);
+  });
+
+  await test("dashboard shows real counts; interest numbers only to admins", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    await asOwner();
+    await db.query("insert into interest_registrations (email, interest_type, consent_text_version) values ('x@example.test', 'resident', 'v1')");
+    const truth = await db.query("select count(*)::int n from profiles where deleted_at is null");
+    await as("authenticated", mod, "aal2");
+    const m = (await db.query("select admin_dashboard() d")).rows[0].d;
+    if (m.interest_total !== null) throw new Error("moderator saw interest registry count");
+    if (Number(m.members_total) !== truth.rows[0].n) throw new Error(`members ${m.members_total} vs ${truth.rows[0].n}`);
+    await as("authenticated", admin, "aal2");
+    const a = (await db.query("select admin_dashboard() d")).rows[0].d;
+    if (Number(a.interest_total) !== 1) throw new Error(JSON.stringify(a));
+  });
+
+  await test("member search hides email addresses from moderators", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    await createUser({ display_name: "Searchable Person" });
+    await as("authenticated", mod, "aal2");
+    const m = await db.query("select display_name, email from admin_search_members('searchable')");
+    if (m.rowCount !== 1 || m.rows[0].email !== null) throw new Error(JSON.stringify(m.rows));
+    const byEmail = await db.query("select * from admin_search_members('example.test')");
+    if (byEmail.rowCount !== 0) throw new Error("moderator could search by email");
+    await as("authenticated", admin, "aal2");
+    const a = await db.query("select email from admin_search_members('searchable')");
+    if (!a.rows[0].email) throw new Error("admin cannot see email");
+    await as("anon");
+    await expectError("select * from admin_search_members('')", [], /permission denied/);
+  });
+
+  await test("settings changes need an administrator with two-factor sign-in", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal1");
+    const r1 = await db.query("update feature_flags set enabled = true where key = 'module.travel'");
+    if (r1.rowCount !== 0) throw new Error("admin without MFA changed a flag");
+    await as("authenticated", admin, "aal2");
+    const r2 = await db.query("update feature_flags set enabled = false where key = 'module.travel'");
+    if (r2.rowCount !== 1) throw new Error("admin with MFA could not change a flag");
+    await asOwner();
+    const { rows } = await db.query("select actor_id from audit_logs where entity_type = 'feature_flags' and entity_id = 'module.travel' order by id");
+    if (rows.at(-1)?.actor_id !== admin) throw new Error(JSON.stringify(rows));
+  });
+
 } catch (err) {
   failures += 1;
   results.push(`  ✗ setup failed: ${err.message}`);
