@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 — 2026-12-20 — Phase 4: Freebay and For Sale
+
+### Added
+- Freebay and For Sale pages (English and Welsh) with search, category, area, condition and price filters that stay in the address so searches can be shared or saved.
+- Listing pages with photos, seller facts (member since, hand-overs both members confirmed, live listings), safety advice and a clear note that Môn Connect takes no payments.
+- Post and edit listings with up to five photos (configurable), drafts, publishing through the moderation policy, renewal, reserve, withdraw and expiry.
+- Private messages tied to a listing, with blocking, reporting, unread counts and rate limits against spam and mass messaging.
+- Hand-overs: the seller names who received the item; the receiver confirms or disputes. An item can't be claimed twice.
+- Member dashboard: My listings, Messages and Saved (saved listings and searches).
+- Moderation centre shows queued listings and reported listings and messages, and can remove a listing with a reason; dashboard counts live and pending listings and confirmed hand-overs.
+- Homepage shows the newest real listings.
+- Safe exchange and scam advice page.
+- Demo seed adds fictional, Demo-labelled listings, conversations, hand-overs and a listing report.
+- 18 database tests and 13 unit tests.
+
+### Changed
+- "Post a listing" in the header opens the listing form.
+- Test auth shim reads the user from the JWT claims JSON as Supabase does.
+
 ## 0.4.0 — 2026-12-20 — Phase 3: demo environment and interest registry
 
 ### Added

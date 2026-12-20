@@ -133,16 +133,30 @@ weekday/season with `verified` flag (open-now shown only when verified). `busine
 with evidence, status and reviewer. `events` with recurrence rule, status
 (scheduled/cancelled/postponed), moderation state.
 
-### Classifieds (Phase 4)
+### Classifieds (Phase 4, built)
 
-`marketplace_listings` with `kind` (`freebay` | `for_sale`), `status` enum (draft,
-awaiting_approval, published, reserved, collected, sold, withdrawn, expired, rejected,
-removed) and a check that Freebay rows have no price; price in pence for For Sale;
-collection locality (never a home address); expiry. `marketplace_exchanges` has a unique
-`listing_id` (an item can't be claimed twice), seller and receiver confirmations, and a
-`disputed` state. `conversations` unique per (`listing_id`, `buyer_id`); `messages` with
-rate limiting by trigger. `favourites`, `saved_searches`, `listing_images` (max from
-settings).
+| Table | Key / uniqueness | Notes | Access |
+| --- | --- | --- | --- |
+| `marketplace_listings` | PK `id`; idx (kind, status, published_at), seller, category, locality, price, GIN full-text | `kind` freebay/for_sale; `status` draft → awaiting_approval → published ⇄ reserved → collected/sold, or withdrawn, expired, rejected, removed; Freebay has no price (check); For Sale price in pence with fixed/offers; collection locality only; `expires_at`; `moderation_reasons`, `moderation_note`; origin | Public read when live and unexpired; sellers read and edit their own within guarded transitions; buyers keep sight of listings they discussed; staff read all |
+| `listing_images` | PK `id`; unique `storage_path`; unique (listing, position) | Path must be in the owner's storage folder; max from `marketplace.max_images` | Read follows the listing; owner writes |
+| `favourites` | PK (user, listing) | | Own only |
+| `saved_searches` | PK `id` | Filters as JSON; max from settings; alerts off until notifications are approved | Own only |
+| `user_blocks` | PK (blocker, blocked) | Stops messages both ways | Own only |
+| `conversations` | unique (listing, buyer) | One thread per buyer per listing | The two members; created only by `marketplace_contact_seller` |
+| `messages` | PK `id`; idx (conversation, created_at) | 1–2,000 characters; `read_at` | The two members; staff only for reported messages; written only by functions |
+| `marketplace_exchanges` | partial unique (listing) where not cancelled | Seller names the receiver; receiver confirms or disputes (with a note); seller can cancel only while unanswered | The two members and staff; written only by functions |
+
+`reports` gained `target_listing_id` and `target_message_id`; `moderation_queue` gained
+`listing_id` (one pending item per listing). Member references point at `profiles`, so a
+deleted account leaves a "former member" placeholder in the other member's inbox.
+
+Operations: `marketplace_submit_listing`, `marketplace_renew_listing`,
+`marketplace_contact_seller`, `marketplace_send_message`, `marketplace_mark_read`,
+`marketplace_record_exchange`, `marketplace_respond_exchange`, `marketplace_cancel_exchange`,
+`marketplace_set_block`, `marketplace_member_profile` (public seller facts: member since,
+confirmed hand-overs, live listings), `moderation_remove_listing`. Limits come from
+`site_settings` (`marketplace.*`, `moderation.policy`). `app.expire_listings()` runs hourly
+under pg_cron; visibility already honours `expires_at` without it.
 
 ### Commercial (Phase 5)
 

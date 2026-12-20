@@ -41,7 +41,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             {t.nav.advertise}
           </Link>
           <Link
-            href={href(locale, "freebay")}
+            href={href(locale, "account/listings/edit")}
             className="hidden rounded bg-teal-600 px-3 py-1.5 font-semibold hover:bg-teal-700 sm:inline-block"
           >
             {t.nav.postListing}

@@ -112,9 +112,10 @@ tests/unit/            Vitest unit tests
 | `/{locale}/about-demo/` | 1 | Demonstration explanation (spec §11.1) |
 | `/{locale}/register-interest/` | 3 | Interest registry with email verification |
 | `/{locale}/account/sign-in/`, `sign-up/`, `account/` | 1 | Supabase Auth; sign-up disabled in demo |
-| `/{locale}/account/listings/`, `messages/`, `favourites/`, `settings/` | 4 | Member dashboard |
-| `/{locale}/freebay/`, `/{locale}/freebay/item/?id=` | 4 | Freebay list/detail |
-| `/{locale}/for-sale/`, `/{locale}/for-sale/item/?id=` | 4 | For Sale list/detail |
+| `/{locale}/account/listings/`, `listings/edit/?id=`, `messages/?c=`, `saved/` | 4 | Member dashboard: my listings and hand-overs, post/edit with photos, inbox, saved listings and searches |
+| `/{locale}/freebay/`, `/{locale}/for-sale/` | 4 | Browse with search, category, area, condition and (For Sale) price filters, kept in the URL |
+| `/{locale}/listing/?id=` | 4 | Listing detail for both marketplaces |
+| `/{locale}/marketplace-safety/` | 4 | Safe exchange and scam advice |
 | `/{locale}/businesses/`, `/{locale}/businesses/view/?slug=` | 5 | Directory, claims |
 | `/{locale}/business/` | 5 | Business dashboard |
 | `/{locale}/advertise/` | 5 | Plans, campaign management |

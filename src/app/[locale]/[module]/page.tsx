@@ -6,13 +6,17 @@ import { moduleRoutes } from "@/lib/routes";
 
 export const dynamicParams = false;
 
+// Sections with their own pages are excluded here.
+const builtSections = new Set<string>(["freebay", "for-sale"]);
+const comingSoonRoutes = moduleRoutes.filter((m) => !builtSections.has(m.slug));
+
 export function generateStaticParams() {
-  return locales.flatMap((locale) => moduleRoutes.map((m) => ({ locale, module: m.slug })));
+  return locales.flatMap((locale) => comingSoonRoutes.map((m) => ({ locale, module: m.slug })));
 }
 
 function resolve(locale: string, slug: string) {
   if (!isLocale(locale)) return null;
-  const route = moduleRoutes.find((m) => m.slug === slug);
+  const route = comingSoonRoutes.find((m) => m.slug === slug);
   return route ? { t: getDictionary(locale), route } : null;
 }
 

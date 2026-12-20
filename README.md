@@ -41,6 +41,9 @@ Without Supabase settings the site runs and shows honest "not connected" states.
 5. Auth settings: enable email confirmations, set Site URL to your domain, add
    `https://<domain>/en/account/` and `/cy/account/` as redirect URLs, configure SMTP
    (e.g. Resend), and enable CAPTCHA before opening sign-ups.
+   The marketplace migration creates the public `listing-images` storage bucket (JPEG,
+   PNG, WebP up to 5 MB) and its upload policies. Enable `pg_cron` for hourly listing
+   expiry and the nightly demo reset.
 6. Make yourself an admin after signing up:
    `insert into user_roles (user_id, role) values ('<your auth user id>', 'admin');`
 
@@ -61,9 +64,20 @@ supabase secrets set SITE_URL=https://demo.example.co.uk \
 ## Demonstration data (demo project only)
 
 Run `supabase/seed/demo.sql` in the **demo** project to load fictional, Demo-labelled
-members, businesses, reports and a queue item. It refuses to run in a live database.
+members, businesses, Freebay and For Sale listings, conversations, hand-overs, reports
+and queue items. It refuses to run in a live database.
 Admins can reset it from Admin → Launch; with `pg_cron` enabled (Database → Extensions),
 it also resets nightly at 03:00. Genuine interest sign-ups and staff accounts are kept.
+
+## Marketplace settings
+
+Limits live in `site_settings` and can be changed in Admin → Settings without a deploy:
+`marketplace.max_images`, `marketplace.default_expiry_days`, `marketplace.max_active_listings`,
+`marketplace.max_new_listings_per_day`, `marketplace.max_saved_searches`,
+`marketplace.max_messages_per_hour`, `marketplace.max_new_conversations_per_day`,
+`marketplace.max_identical_messages`, `marketplace.flagged_terms` (words that send a listing
+to a moderator) and `moderation.policy` (approval for everything, or per content kind).
+Categories can be made to need approval or be prohibited in Admin → Settings.
 
 ## Deploy to IONOS
 

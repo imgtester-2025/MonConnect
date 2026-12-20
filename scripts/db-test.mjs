@@ -511,6 +511,347 @@ try {
     await expectError("select admin_reset_demo_data('reset demo', 'trying')", [], /Administrator access/);
     await expectError("select admin_interest_summary()", [], /Administrator access/);
   });
+
+  // ---------------------------------------------------------------------------
+  // Phase 4: marketplace
+  // ---------------------------------------------------------------------------
+  async function category(module, slug = "furniture") {
+    await asOwner();
+    const { rows } = await db.query("select id from categories where module = $1 and slug = $2", [module, slug]);
+    return rows[0].id;
+  }
+  async function locality(slug = "llangefni") {
+    await asOwner();
+    return (await db.query("select id from locations where slug = $1", [slug])).rows[0].id;
+  }
+  async function draft(uid, opts = {}) {
+    const kind = opts.kind ?? "freebay";
+    const cat = await category(kind, opts.category ?? "furniture");
+    const loc = await locality();
+    await as("authenticated", uid);
+    const { rows } = await db.query(
+      `insert into marketplace_listings (kind, category_id, title, description, condition, price_pence, price_type, locality_id)
+       values ($1, $2, $3, $4, 'good', $5, $6, $7) returning id`,
+      [kind, cat, opts.title ?? `Item ${Math.random().toString(36).slice(2, 8)}`,
+       opts.description ?? "A perfectly ordinary item in good order.",
+       kind === "for_sale" ? (opts.price ?? 1500) : null, kind === "for_sale" ? "fixed" : null, loc]);
+    return rows[0].id;
+  }
+  async function published(uid, opts = {}) {
+    const id = await draft(uid, opts);
+    await as("authenticated", uid);
+    const { rows } = await db.query("select marketplace_submit_listing($1) s", [id]);
+    if (rows[0].s !== "published") throw new Error(`expected published, got ${rows[0].s}`);
+    return id;
+  }
+  async function setPolicy(policy) {
+    await asOwner();
+    await db.query("update site_settings set value = $1 where key = 'moderation.policy'", [policy]);
+  }
+
+  await test("guests cannot create listings or message sellers", async () => {
+    const seller = await createUser();
+    const listing = await published(seller);
+    const cat = await category("freebay");
+    const loc = await locality();
+    await as("anon");
+    await expectError(
+      "insert into marketplace_listings (kind, category_id, title, description, condition, locality_id) values ('freebay', $1, 'Free chair', 'A chair that is free.', 'good', $2)",
+      [cat, loc], /permission denied|row-level security/);
+    await expectError("select marketplace_contact_seller($1, 'hello')", [listing], /permission denied/);
+    const visible = await db.query("select 1 from marketplace_listings where id = $1", [listing]);
+    if (visible.rowCount !== 1) throw new Error("guests should see published listings");
+  });
+
+  await test("Freebay stays free and For Sale needs a price in its own categories", async () => {
+    const uid = await createUser();
+    const freebayCat = await category("freebay");
+    const saleCat = await category("for_sale");
+    const loc = await locality();
+    await as("authenticated", uid);
+    const insert = "insert into marketplace_listings (kind, category_id, title, description, condition, price_pence, price_type, locality_id) values ($1, $2, 'Garden bench', 'Wooden bench, sturdy.', 'good', $3, $4, $5)";
+    await expectError(insert, ["freebay", freebayCat, 500, "fixed", loc], /freebay_is_free/);
+    await expectError(insert, ["for_sale", saleCat, null, null, loc], /for_sale_has_price/);
+    await expectError(insert, ["for_sale", freebayCat, 500, "fixed", loc], /category from this marketplace/);
+    await db.query(insert, ["for_sale", saleCat, 500, "fixed", loc]);
+  });
+
+  await test("drafts are private and members cannot publish by editing the status", async () => {
+    const seller = await createUser();
+    const other = await createUser();
+    const id = await draft(seller);
+    await as("anon");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [id])).rowCount) throw new Error("draft visible to guests");
+    await as("authenticated", other);
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [id])).rowCount) throw new Error("draft visible to others");
+    await as("authenticated", seller);
+    await expectError("update marketplace_listings set status = 'published' where id = $1", [id], /listing actions/);
+    await expectError("update marketplace_listings set expires_at = now() + interval '1 year' where id = $1", [id], /cannot be changed/);
+    await expectError("insert into marketplace_listings (kind, category_id, title, description, condition, locality_id, status) select kind, category_id, title, description, condition, locality_id, 'published' from marketplace_listings where id = $1", [id], /start as drafts/);
+  });
+
+  await test("restricted members' listings go to the queue and a moderator decision is audited", async () => {
+    const seller = await createUser();
+    const mod = await makeStaff("moderator");
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'approval_required', reason = 'spam' where user_id = $1", [seller]);
+    const id = await draft(seller);
+    await as("authenticated", seller);
+    const r = await db.query("select marketplace_submit_listing($1) s", [id]);
+    if (r.rows[0].s !== "awaiting_approval") throw new Error(r.rows[0].s);
+    await as("anon");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [id])).rowCount) throw new Error("pending listing is public");
+    await as("authenticated", mod, "aal2");
+    const q = await db.query("select id, reasons from moderation_queue where listing_id = $1 and status = 'pending'", [id]);
+    if (!q.rows[0]?.reasons.includes("member_approval_required")) throw new Error(JSON.stringify(q.rows));
+    await db.query("select moderation_decide($1, 'approved')", [q.rows[0].id]);
+    await asOwner();
+    const after = await db.query("select status, expires_at > now() live from marketplace_listings where id = $1", [id]);
+    if (after.rows[0].status !== "published" || !after.rows[0].live) throw new Error(JSON.stringify(after.rows));
+    const act = await db.query("select actor_id from moderation_actions where listing_id = $1", [id]);
+    if (act.rows[0]?.actor_id !== mod) throw new Error("decision not recorded");
+    const note = await db.query("select 1 from notifications where user_id = $1 and kind = 'listing_decision'", [seller]);
+    if (note.rowCount !== 1) throw new Error("seller not told the outcome");
+  });
+
+  await test("suspended members cannot create or submit listings", async () => {
+    const seller = await createUser();
+    const id = await draft(seller);
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'suspended', reason = 'abuse' where user_id = $1", [seller]);
+    await as("authenticated", seller);
+    await expectError("select marketplace_submit_listing($1)", [id], /cannot do this/);
+    await expectError("insert into marketplace_listings (kind, category_id, title, description, condition, locality_id) select kind, category_id, 'Another', description, condition, locality_id from marketplace_listings where id = $1", [id], /cannot create listings/);
+  });
+
+  await test("trusted members skip routine approval but not automated flags", async () => {
+    const seller = await createUser();
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'trusted', reason = 'long-standing member' where user_id = $1", [seller]);
+    await setPolicy({ global_approval: true, module_approval: { listing: true } });
+    await published(seller);
+    const linky = await draft(seller, { description: "Details at https://example.com/item please" });
+    await as("authenticated", seller);
+    const r = await db.query("select marketplace_submit_listing($1) s", [linky]);
+    if (r.rows[0].s !== "awaiting_approval") throw new Error(r.rows[0].s);
+    await asOwner();
+    const q = await db.query("select reasons from moderation_queue where listing_id = $1", [linky]);
+    if (q.rows[0].reasons.join() !== "flag:link") throw new Error(q.rows[0].reasons.join());
+  });
+
+  await test("rewording a live listing returns it to approval when the policy requires it", async () => {
+    const seller = await createUser();
+    const id = await published(seller);
+    await setPolicy({ global_approval: true });
+    await as("authenticated", seller);
+    await db.query("update marketplace_listings set price_pence = null, condition = 'fair' where id = $1", [id]);
+    let s = (await db.query("select status from marketplace_listings where id = $1", [id])).rows[0].status;
+    if (s !== "published") throw new Error(`minor edit changed status to ${s}`);
+    await db.query("update marketplace_listings set title = 'Completely different item' where id = $1", [id]);
+    s = (await db.query("select status from marketplace_listings where id = $1", [id])).rows[0].status;
+    if (s !== "awaiting_approval") throw new Error(s);
+    await asOwner();
+    const q = await db.query("select reasons from moderation_queue where listing_id = $1 and status = 'pending'", [id]);
+    if (!q.rows[0]?.reasons.includes("edited_after_publication")) throw new Error(JSON.stringify(q.rows));
+  });
+
+  await test("messages are private to the two members; staff see one only when it is reported", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const stranger = await createUser();
+    const mod = await makeStaff("moderator");
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    const conv = (await db.query("select marketplace_contact_seller($1, 'Is this still available?') c", [listing])).rows[0].c;
+    await as("authenticated", seller);
+    await db.query("select marketplace_send_message($1, 'Yes, come by on Saturday.')", [conv]);
+    const msgs = await db.query("select id, sender_id from messages where conversation_id = $1 order by created_at", [conv]);
+    if (msgs.rowCount !== 2) throw new Error(`seller sees ${msgs.rowCount}`);
+    await as("authenticated", stranger);
+    if ((await db.query("select 1 from messages where conversation_id = $1", [conv])).rowCount) throw new Error("stranger read messages");
+    await expectError("select marketplace_send_message($1, 'hi')", [conv], /Conversation not found/);
+    await expectError("insert into messages (conversation_id, body) values ($1, 'sneaky')", [conv], /permission denied/);
+    await as("authenticated", mod, "aal2");
+    if ((await db.query("select 1 from messages where conversation_id = $1", [conv])).rowCount) throw new Error("staff read unreported messages");
+    const sellerMsg = msgs.rows.find((m) => m.sender_id === seller).id;
+    await as("authenticated", stranger);
+    await expectError("insert into reports (reporter_id, target_message_id, reason) values ($1, $2, 'scam')", [stranger, sellerMsg], /row-level security/);
+    await as("authenticated", buyer);
+    await db.query("insert into reports (reporter_id, target_message_id, reason) values ($1, $2, 'scam')", [buyer, sellerMsg]);
+    await as("authenticated", mod, "aal2");
+    const seen = await db.query("select id from messages where conversation_id = $1", [conv]);
+    if (seen.rowCount !== 1 || seen.rows[0].id !== sellerMsg) throw new Error(`staff see ${seen.rowCount} messages`);
+    await as("authenticated", buyer);
+    const read = await db.query("select marketplace_mark_read($1) n", [conv]);
+    if (read.rows[0].n !== 1) throw new Error(`marked ${read.rows[0].n}`);
+  });
+
+  await test("blocking stops messages in both directions", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    const conv = (await db.query("select marketplace_contact_seller($1, 'Hello there') c", [listing])).rows[0].c;
+    await as("authenticated", seller);
+    await db.query("select marketplace_set_block($1, true)", [buyer]);
+    await expectError("select marketplace_send_message($1, 'reply')", [conv], /can't message/);
+    await as("authenticated", buyer);
+    await expectError("select marketplace_send_message($1, 'are you there?')", [conv], /can't message/);
+    await expectError("select marketplace_contact_seller($1, 'again')", [listing], /can't message/);
+  });
+
+  await test("the same message sent to many sellers is stopped as mass messaging", async () => {
+    const buyer = await createUser();
+    for (let i = 0; i < 3; i++) {
+      const seller = await createUser();
+      const listing = await published(seller);
+      await as("authenticated", buyer);
+      await db.query("select marketplace_contact_seller($1, 'Cheap watches at my site')", [listing]);
+    }
+    const seller = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    await expectError("select marketplace_contact_seller($1, 'Cheap watches at my site')", [listing], /same message sent to many/);
+  });
+
+  await test("an item can be handed over once; the receiver confirms or disputes", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const other = await createUser();
+    const stranger = await createUser();
+    const listing = await published(seller, { kind: "for_sale" });
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'I''ll take it')", [listing]);
+    await as("authenticated", other);
+    await db.query("select marketplace_contact_seller($1, 'Me too please')", [listing]);
+    await as("authenticated", seller);
+    await expectError("select marketplace_record_exchange($1, $2)", [listing, stranger], /messaged you/);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    const st = (await db.query("select status from marketplace_listings where id = $1", [listing])).rows[0].status;
+    if (st !== "sold") throw new Error(st);
+    await expectError("select marketplace_record_exchange($1, $2)", [listing, other], /already been handed over/);
+    await asOwner();
+    await expectError("insert into marketplace_exchanges (listing_id, seller_id, receiver_id) values ($1, $2, $3)", [listing, seller, other], /exchanges_one_per_listing/);
+    await as("authenticated", other);
+    await expectError("select marketplace_respond_exchange($1, true)", [ex], /not found/);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_respond_exchange($1, true)", [ex]);
+    await as("authenticated", seller);
+    await expectError("select marketplace_cancel_exchange($1, 'changed my mind')", [ex], /unanswered/);
+    await as("authenticated", stranger);
+    const profile = (await db.query("select confirmed_exchanges from marketplace_member_profile($1)", [seller])).rows[0];
+    if (profile.confirmed_exchanges !== 1) throw new Error(JSON.stringify(profile));
+  });
+
+  await test("a disputed hand-over needs a note and is not counted as confirmed", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Can I collect?')", [listing]);
+    await as("authenticated", seller);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    if ((await db.query("select status from marketplace_listings where id = $1", [listing])).rows[0].status !== "collected") throw new Error("Freebay item should be collected");
+    await as("authenticated", buyer);
+    await expectError("select marketplace_respond_exchange($1, false, '')", [ex], /reason is required/);
+    await db.query("select marketplace_respond_exchange($1, false, 'I never received it')", [ex]);
+    const n = (await db.query("select confirmed_exchanges n from marketplace_member_profile($1)", [seller])).rows[0].n;
+    if (n !== 0) throw new Error(`counted ${n}`);
+  });
+
+  await test("a cancelled hand-over puts the item back on the market", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Can I collect?')", [listing]);
+    await as("authenticated", seller);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    await db.query("select marketplace_cancel_exchange($1, 'They did not turn up')", [ex]);
+    if ((await db.query("select status from marketplace_listings where id = $1", [listing])).rows[0].status !== "published") throw new Error("not republished");
+    await db.query("select marketplace_record_exchange($1, $2)", [listing, buyer]);
+  });
+
+  await test("expired listings disappear from public view until renewed", async () => {
+    const seller = await createUser();
+    const listing = await published(seller);
+    await asOwner();
+    await db.query("update marketplace_listings set expires_at = now() - interval '1 minute' where id = $1", [listing]);
+    await as("anon");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [listing])).rowCount) throw new Error("expired listing public");
+    await asOwner();
+    const n = (await db.query("select app.expire_listings() n")).rows[0].n;
+    if (n < 1) throw new Error("expiry job did nothing");
+    await as("authenticated", seller);
+    const r = (await db.query("select marketplace_renew_listing($1) s", [listing])).rows[0].s;
+    if (r !== "published") throw new Error(r);
+    await as("anon");
+    if (!(await db.query("select 1 from marketplace_listings where id = $1", [listing])).rowCount) throw new Error("renewed listing hidden");
+  });
+
+  await test("a moderator can remove a listing, with a reason, and the seller cannot restore it", async () => {
+    const seller = await createUser();
+    const mod = await makeStaff("moderator");
+    const listing = await published(seller);
+    await as("authenticated", mod, "aal1");
+    await expectError("select moderation_remove_listing($1, 'prohibited item')", [listing], /two-factor/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select moderation_remove_listing($1, '')", [listing], /reason is required/);
+    await db.query("select moderation_remove_listing($1, 'Prohibited item')", [listing]);
+    await as("authenticated", seller);
+    await expectError("update marketplace_listings set status = 'withdrawn' where id = $1", [listing], /no longer be changed/);
+    await expectError("select marketplace_renew_listing($1)", [listing], /Only live or expired/);
+  });
+
+  await test("photos must live in the seller's folder, within the configured limit", async () => {
+    const seller = await createUser();
+    const other = await createUser();
+    const listing = await draft(seller);
+    await as("authenticated", other);
+    await expectError("insert into listing_images (listing_id, storage_path) values ($1, $2)", [listing, `${other}/a.jpg`], /row-level security|seller's folder/);
+    await as("authenticated", seller);
+    await expectError("insert into listing_images (listing_id, storage_path) values ($1, $2)", [listing, `${other}/a.jpg`], /seller's folder/);
+    for (let i = 0; i < 5; i++) {
+      await db.query("insert into listing_images (listing_id, storage_path, position) values ($1, $2, $3)", [listing, `${seller}/p${i}.jpg`, i]);
+    }
+    await expectError("insert into listing_images (listing_id, storage_path, position) values ($1, $2, 5)", [listing, `${seller}/p5.jpg`], /maximum number of photos/);
+  });
+
+  await test("favourites and saved searches belong to their member", async () => {
+    const seller = await createUser();
+    const a = await createUser();
+    const b = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", a);
+    await db.query("insert into favourites (listing_id) values ($1)", [listing]);
+    await db.query("insert into saved_searches (kind, name, query) values ('freebay', 'Chairs', '{\"q\": \"chair\"}')");
+    await expectError("insert into favourites (user_id, listing_id) values ($1, $2)", [b, listing], /row-level security/);
+    await as("authenticated", b);
+    const seen = await db.query("select (select count(*) from favourites)::int f, (select count(*) from saved_searches)::int s");
+    if (seen.rows[0].f || seen.rows[0].s) throw new Error(JSON.stringify(seen.rows[0]));
+  });
+
+  await test("demo listings are refused by a live database and removed by the demo reset", async () => {
+    const seller = await createUser();
+    await asOwner();
+    await db.query("select app.seed_demo_data()");
+    const seeded = await db.query("select title, origin from marketplace_listings where origin = 'demo'");
+    if (seeded.rowCount < 5 || seeded.rows.some((r) => !r.title.startsWith("Demo:"))) throw new Error(JSON.stringify(seeded.rows));
+    const visitor = await published(seller);
+    await asOwner();
+    await db.query("select app.reset_demo_data()");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [visitor])).rowCount) throw new Error("visitor demo listing survived reset");
+    const again = await db.query("select count(*)::int n from marketplace_listings where origin = 'demo'");
+    if (again.rows[0].n !== seeded.rowCount) throw new Error(`reseeded ${again.rows[0].n}`);
+    await db.query("delete from marketplace_listings");
+    await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
+    const cat = await category("freebay");
+    const loc = await locality();
+    await asOwner();
+    await expectError(
+      "insert into marketplace_listings (seller_id, kind, category_id, title, description, condition, locality_id, origin) values ($1, 'freebay', $2, 'Demo: chair', 'Fictional chair listing.', 'good', $3, 'demo')",
+      [seller, cat, loc], /cannot be stored in the live environment/);
+  });
 } catch (err) {
   failures += 1;
   results.push(`  ✗ setup failed: ${err.message}`);

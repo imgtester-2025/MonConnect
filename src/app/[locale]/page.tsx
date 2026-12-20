@@ -1,3 +1,4 @@
+import { LatestListings } from "@/components/marketplace/latest-listings";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PhotoBackground } from "@/components/photo-background";
@@ -73,7 +74,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="grid gap-6 lg:grid-cols-2">
           <section aria-labelledby="listings-heading" className="rounded-xl bg-white p-6 shadow-sm">
             <h2 id="listings-heading" className="text-xl font-bold text-sea-900">{t.home.latestListings}</h2>
-            <p className="mt-2 text-slate-700">{t.home.latestListingsEmpty}</p>
+            <LatestListings locale={locale} t={t} />
           </section>
           <section aria-labelledby="events-heading" className="rounded-xl bg-white p-6 shadow-sm">
             <h2 id="events-heading" className="text-xl font-bold text-sea-900">{t.home.featuredEvents}</h2>
