@@ -120,9 +120,28 @@ so it can never be mistaken for, or mixed with, the live service.
   Anglesey (W06000001): contains OS data © Crown copyright and database right, Open
   Government Licence v3.0.
 
+- **Business prospects** (admin only) come from OpenStreetMap (© OpenStreetMap
+  contributors, ODbL) and the Food Standards Agency ratings API (Open Government
+  Licence). Each row keeps its source and licence.
+
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented
 with licence and attribution as their adapters are added.
+
+## Business prospects and sample pages
+
+Admin → Business prospects lists Anglesey businesses for outreach. **Import from open data**
+calls the `import-prospects` Edge Function, which runs with the administrator's own token
+(the database re-checks administrator access with two-factor sign-in). It needs no
+secrets beyond `ALLOWED_ORIGINS`. Re-running it updates details and never overwrites
+status or notes.
+
+The **Sample page** toggle makes a private draft page in the business's niche layout and
+shows a preview link once (only its hash is stored; it expires after
+`prospects.preview_days`, default 60). The business signs in from that link and claims the
+page; an administrator approves it as with any claim. Before contacting a business,
+check the Telephone Preference Service for sole traders and partnerships, and mark
+anyone who declines as **Do not contact**, which blocks sample pages for them.
 
 ## Business plans and Stripe (test mode only)
 

@@ -1234,6 +1234,118 @@ try {
     if (!audit.rowCount) throw new Error("donation not audited");
   });
 
+  await test("only administrators see and import prospects; imports keep outreach notes", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    const rows = JSON.stringify([
+      { source: "openstreetmap", source_ref: "node/1", name: "Siop Prawf", category: "retail", lat: 53.2557, lon: -4.3105, telephone: "01248 000000" },
+      { source: "fsa", source_ref: "999", name: "Tecawê Prawf", category: "takeaways", postcode: "ll77 7aa" },
+      { source: "openstreetmap", source_ref: "", name: "No ref" },
+      { source: "made-up", source_ref: "x", name: "Bad source" },
+    ]);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_import_prospects($1::jsonb)", [rows], /Administrator/);
+    await as("authenticated", member);
+    if ((await db.query("select 1 from business_prospects")).rowCount) throw new Error("member saw prospects");
+    await expectError("insert into business_prospects (name, source, source_ref) values ('X Ltd', 'manual', 'x')", [], /permission denied/);
+    await as("authenticated", admin, "aal2");
+    let r = (await db.query("select admin_import_prospects($1::jsonb) r", [rows])).rows[0].r;
+    if (r.added !== 2 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    const shop = (await db.query("select p.id, l.slug, p.postcode from business_prospects p left join locations l on l.id = p.locality_id where source_ref = 'node/1'")).rows[0];
+    if (shop.slug !== "llangefni") throw new Error(`nearest locality ${shop.slug}`);
+    const fsa = (await db.query("select postcode, source_licence from business_prospects where source = 'fsa'")).rows[0];
+    if (fsa.postcode !== "LL77 7AA" || !/Open Government/.test(fsa.source_licence)) throw new Error(JSON.stringify(fsa));
+    await db.query("select admin_update_prospect($1, 'contacted', 'Spoke to the owner, call back in spring')", [shop.id]);
+    r = (await db.query("select admin_import_prospects($1::jsonb) r", [JSON.stringify([{ source: "openstreetmap", source_ref: "node/1", name: "Siop Prawf Newydd" }])])).rows[0].r;
+    if (r.updated !== 1) throw new Error(JSON.stringify(r));
+    const after = (await db.query("select name, status, contact_notes, telephone from business_prospects where id = $1", [shop.id])).rows[0];
+    if (after.name !== "Siop Prawf Newydd" || after.status !== "contacted" || !after.contact_notes || !after.telephone) throw new Error(JSON.stringify(after));
+    await expectError("select admin_update_prospect($1, 'claimed')", [shop.id], /automatically/);
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where action = 'prospects_import'")).rowCount) throw new Error("import not audited");
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'business_prospects' and entity_id = $1 and action = 'update'", [shop.id])).rowCount) throw new Error("outreach not audited");
+  });
+
+  await test("a sample page is private, opens only with its link, and is claimed through admin approval", async () => {
+    const admin = await makeStaff("admin");
+    const owner = await createUser();
+    const stranger = await createUser();
+    await as("authenticated", admin, "aal2");
+    const cat = (await db.query("select id from categories where module = 'businesses' and slug = 'takeaways'")).rows[0].id;
+    const loc = (await db.query("select id from locations where slug = 'llangefni'")).rows[0].id;
+    const pid = (await db.query("select admin_add_prospect('Bwyd Prawf Take-away', $1, $2, '01248 111111') id", [cat, loc])).rows[0].id;
+    const made = (await db.query("select admin_create_prospect_page($1) r", [pid])).rows[0].r;
+    if (!/^bwyd-prawf-take-away/.test(made.slug) || made.token.length !== 36) throw new Error(JSON.stringify(made));
+    await asOwner();
+    const stored = (await db.query("select directory_status, origin, preview_token_hash from organisations where id = $1", [made.organisation_id])).rows[0];
+    if (stored.directory_status !== "draft" || stored.origin !== "genuine" || stored.preview_token_hash === made.token) throw new Error(JSON.stringify(stored));
+    await as("anon", null);
+    if ((await db.query("select 1 from organisations where id = $1", [made.organisation_id])).rowCount) throw new Error("sample page listed publicly");
+    if ((await db.query("select business_page($1) p", [made.slug])).rows[0].p) throw new Error("page shown without link");
+    if ((await db.query("select business_page($1, $2) p", [made.slug, "0".repeat(36)])).rows[0].p) throw new Error("wrong token accepted");
+    const page = (await db.query("select business_page($1, $2) p", [made.slug, made.token])).rows[0].p;
+    if (!page.preview || !page.sample || page.category.layout !== "food" || page.claimed) throw new Error(JSON.stringify(page));
+    // Renewing the link invalidates the old one and keeps the same page.
+    await as("authenticated", admin, "aal2");
+    const renewed = (await db.query("select admin_create_prospect_page($1) r", [pid])).rows[0].r;
+    if (renewed.organisation_id !== made.organisation_id) throw new Error("renew made a second page");
+    await as("authenticated", owner);
+    await expectError("select business_claim_preview($1, $2, 'I am the owner of this take-away.')", [made.slug, made.token], /expired/);
+    await expectError("select business_claim($1, 'I am the owner of this take-away.')", [made.organisation_id], /not found/);
+    const claim = (await db.query("select business_claim_preview($1, $2, 'I am the owner of this take-away.', '01248 111111') id", [renewed.slug, renewed.token])).rows[0].id;
+    await as("authenticated", stranger);
+    await expectError("select admin_decide_claim($1, true, 'Looks right')", [claim], /Administrator/);
+    await asOwner();
+    await db.query("update organisations set preview_expires_at = now() - interval '1 minute' where id = $1", [made.organisation_id]);
+    await as("anon", null);
+    if ((await db.query("select business_page($1, $2) p", [made.slug, renewed.token])).rows[0].p) throw new Error("expired link worked");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_decide_claim($1, true, 'Checked by phone')", [claim]);
+    const p = (await db.query("select status from business_prospects where id = $1", [pid])).rows[0];
+    if (p.status !== "claimed") throw new Error(p.status);
+    await expectError("select admin_remove_prospect_page($1)", [pid], /claimed/);
+    await asOwner();
+    const org = (await db.query("select preview_token_hash, directory_status from organisations where id = $1", [made.organisation_id])).rows[0];
+    if (org.preview_token_hash || org.directory_status !== "draft") throw new Error(JSON.stringify(org));
+    await as("authenticated", owner);
+    if (!(await db.query("select 1 from organisations where id = $1", [made.organisation_id])).rowCount) throw new Error("new owner can't see their page");
+  });
+
+  await test("do-not-contact blocks sample pages, and an unclaimed page can be switched off", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const cat = (await db.query("select id from categories where module = 'businesses' and slug = 'plumbers'")).rows[0].id;
+    const a = (await db.query("select admin_add_prospect('Plymwr Prawf', $1, null) id", [cat])).rows[0].id;
+    const b = (await db.query("select admin_add_prospect('No Category Ltd', null, null) id")).rows[0].id;
+    await expectError("select admin_create_prospect_page($1)", [b], /category/);
+    const made = (await db.query("select admin_create_prospect_page($1) r", [a])).rows[0].r;
+    await db.query("select admin_remove_prospect_page($1)", [a]);
+    if ((await db.query("select 1 from organisations where id = $1", [made.organisation_id])).rowCount) throw new Error("page not removed");
+    const s = (await db.query("select status, organisation_id from business_prospects where id = $1", [a])).rows[0];
+    if (s.status !== "new" || s.organisation_id) throw new Error(JSON.stringify(s));
+    await db.query("select admin_update_prospect($1, 'do_not_contact', 'Asked not to be contacted')", [a]);
+    await expectError("select admin_create_prospect_page($1)", [a], /not to be contacted/);
+    const layouts = (await db.query("select slug, page_layout from categories where module = 'businesses' and slug in ('takeaways', 'plumbers', 'retail', 'accommodation', 'hair-beauty')")).rows;
+    const want = { takeaways: "food", plumbers: "trades", retail: "retail", accommodation: "accommodation", "hair-beauty": "wellbeing" };
+    for (const row of layouts) if (want[row.slug] !== row.page_layout) throw new Error(`${row.slug}: ${row.page_layout}`);
+    if (layouts.length !== 5) throw new Error("missing categories");
+  });
+
+  await test("menu sections and product photos follow the plan's entitlements", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "premium");
+    await as("authenticated", owner);
+    await db.query("insert into business_services (organisation_id, name, section, price_text) values ($1, 'Fish and chips', 'Mains', '£9.50')", [org]);
+    await db.query("insert into business_services (organisation_id, name, image_path) values ($1, 'Handmade mug', $2)", [org, `${org}/mug.jpg`]);
+    await expectError("insert into business_services (organisation_id, name, image_path) values ($1, 'Stolen', 'someone-else/x.jpg')", [org], /service_image_in_folder/);
+    const basic = await publishedBusiness(owner);
+    await grantPlan(basic, "basic");
+    await as("authenticated", owner);
+    await expectError("insert into business_services (organisation_id, name, section) values ($1, 'Chips', 'Sides')", [basic], /Premium/);
+  });
+
   await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
     await asOwner();
     await db.query("select app.seed_demo_data()");

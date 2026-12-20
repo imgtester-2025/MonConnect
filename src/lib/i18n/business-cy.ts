@@ -166,6 +166,9 @@ export const businessCy: Widen<typeof businessEn> = {
     add: "Ychwanegu",
     delete: "Dileu",
     empty: "Dim byd wedi'i ychwanegu eto.",
+    section: "Adran (dewisol)",
+    sectionHint: "Er enghraifft “Cychwynwyr”, “Prif gyrsiau” neu “Diodydd”. Mae eitemau â'r un adran yn cael eu grwpio.",
+    itemPhoto: "Llun (dewisol)",
   },
   plan: {
     current: "Eich cynllun",
@@ -336,5 +339,79 @@ export const businessCy: Widen<typeof businessEn> = {
     calculated: "Cyfrifwyd {time}",
     unavailable: "Dydy ffigurau tryloywder ddim ar gael yn yr amgylchedd hwn eto.",
     advertiseNote: "Mae {percent}% o'r hyn rydych chi'n ei dalu'n mynd i elusen ddewisol y flwyddyn.",
+  },
+  layouts: {
+    exampleBadge: "Enghraifft",
+    general: {
+      items: "Gwasanaethau", item: "Gwasanaeth", add: "Ychwanegu gwasanaeth", cta: "Anfon ymholiad",
+      samples: [
+        { name: "Gwasanaeth enghreifftiol", description: "Disgrifiad byr o'r hyn rydych chi'n ei gynnig." },
+        { name: "Gwasanaeth enghreifftiol arall", description: "Ychwanegwch gymaint ag y mae eich cynllun yn ei ganiatáu." },
+      ],
+    },
+    trades: {
+      items: "Gwasanaethau", item: "Gwasanaeth", add: "Ychwanegu gwasanaeth", cta: "Gofyn am bris",
+      samples: [
+        { name: "Enghraifft: atgyweirio a galwadau brys", description: "Beth rydych chi'n ei drwsio, a pha mor gyflym y gallwch chi ddod allan fel arfer." },
+        { name: "Enghraifft: gosod", description: "Gosodiadau newydd, a'r rhannau o'r ynys rydych chi'n eu gwasanaethu." },
+        { name: "Enghraifft: prisiau am ddim", description: "Sut gall cwsmeriaid gael pris gennych chi." },
+      ],
+    },
+    food: {
+      items: "Bwydlen", item: "Pryd neu ddiod", add: "Ychwanegu at y fwydlen", cta: "Ffonio i archebu",
+      samples: [
+        { section: "Enghraifft: Prif gyrsiau", name: "Pryd enghreifftiol", description: "Disgrifiad byr, gyda nodiadau am alergenau neu ddeiet.", price: "£…" },
+        { section: "Enghraifft: Prif gyrsiau", name: "Pryd enghreifftiol arall", description: "Eich prisiau chi, wedi'u diweddaru gennych chi.", price: "£…" },
+        { section: "Enghraifft: Diodydd", name: "Diod enghreifftiol", price: "£…" },
+      ],
+    },
+    accommodation: {
+      items: "Ystafelloedd ac arosiadau", item: "Ystafell neu arhosiad", add: "Ychwanegu ystafell neu arhosiad", cta: "Holi am le",
+      samples: [
+        { name: "Enghraifft: ystafell ddwbl", description: "I 2, gyda brecwast. Ychwanegwch lun o'r ystafell.", price: "O £…" },
+        { name: "Enghraifft: ystafell deulu", description: "I 4. Dywedwch beth sydd wedi'i gynnwys.", price: "O £…" },
+      ],
+    },
+    retail: {
+      items: "Cynhyrchion", item: "Cynnyrch", add: "Ychwanegu cynnyrch", cta: "Holi am gynnyrch",
+      note: "Mae cynhyrchion yn cael eu dangos i bori. Mae cwsmeriaid yn cysylltu â'r siop neu'n ymweld i brynu.",
+      samples: [
+        { name: "Cynnyrch enghreifftiol", description: "Ychwanegwch lun, disgrifiad byr a phris.", price: "£…" },
+        { name: "Cynnyrch enghreifftiol arall", description: "Dangoswch gymaint ag y mae eich cynllun yn ei ganiatáu, heb gost ychwanegol.", price: "£…" },
+        { name: "Enghraifft: casgliad tymhorol", description: "Dangoswch beth sy'n newydd yn y siop." },
+      ],
+    },
+    wellbeing: {
+      items: "Triniaethau", item: "Triniaeth", add: "Ychwanegu triniaeth", cta: "Holi i archebu",
+      samples: [
+        { section: "Enghraifft: Gwallt", name: "Triniaeth enghreifftiol", description: "Faint o amser mae'n ei gymryd a beth sydd wedi'i gynnwys.", price: "O £…" },
+        { section: "Enghraifft: Harddwch", name: "Triniaeth enghreifftiol arall", price: "O £…" },
+      ],
+    },
+    attraction: {
+      items: "Gweithgareddau a thocynnau", item: "Gweithgaredd neu docyn", add: "Ychwanegu gweithgaredd", cta: "Gofyn cwestiwn",
+      samples: [
+        { name: "Enghraifft: tocyn mynediad", description: "I bwy mae e a beth sydd wedi'i gynnwys. Ychwanegwch lun.", price: "£…" },
+        { name: "Enghraifft: taith dywys", description: "Pa mor hir mae'n para a phryd mae'n digwydd.", price: "£…" },
+      ],
+    },
+    services: {
+      items: "Gwasanaethau", item: "Gwasanaeth", add: "Ychwanegu gwasanaeth", cta: "Cysylltu",
+      samples: [
+        { name: "Gwasanaeth enghreifftiol", description: "Beth rydych chi'n ei gynnig ac i bwy." },
+        { name: "Gwasanaeth enghreifftiol arall", description: "Sut gall cwsmeriaid archebu neu gysylltu." },
+      ],
+    },
+  },
+  preview: {
+    banner: "Tudalen sampl wedi'i pharatoi ar gyfer {name}. Dim ond pobl sydd â'r ddolen hon sy'n gallu ei gweld: dydy hi ddim wedi'i rhestru ar Môn Connect.",
+    sampleNote: "Mae'r adrannau sydd wedi'u marcio'n Enghraifft yn dangos beth allai'r dudalen ei gynnwys. Mae'r busnes yn ychwanegu ei gynnwys ei hun.",
+    aboutSample: "Enghraifft: ychydig linellau am y busnes, ei hanes a beth sy'n ei wneud yn arbennig.",
+    photosSample: "Enghraifft: lluniau o'r busnes, ei waith neu ei gynhyrchion.",
+    claimTitle: "Ai eich busnes chi yw hwn? Hawliwch y dudalen hon",
+    claimIntro: "Mewngofnodwch neu crëwch gyfrif am ddim, yna dywedwch wrthym sut rydych chi'n gysylltiedig â'r busnes. Ar ôl i weinyddwr gadarnhau mai chi biau, gallwch olygu'r dudalen, dewis cynllun a'i chyhoeddi.",
+    claimSent: "Diolch. Byddwn yn gwirio eich cais ac yn rhoi gwybod i chi. Yna gallwch olygu'r dudalen a dewis cynllun.",
+    signIn: "Mewngofnodwch i hawlio'r dudalen hon",
+    source: "Daeth y manylion sylfaenol o {source}. Rhowch wybod i ni os oes rhywbeth o'i le.",
   },
 };

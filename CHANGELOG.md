@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.1 — 2026-12-20 — Business prospects and niche page layouts
+
+### Added
+- Admin "Business prospects" list of Anglesey businesses from open data (OpenStreetMap, ODbL; Food Standards Agency, OGL), with filters, contact status, notes and do-not-contact. Businesses can also be added by hand.
+- `import-prospects` Edge Function (administrators only) that fetches both sources, maps them to categories, removes duplicates and files each business under its nearest town or village. Re-importing keeps outreach notes and status.
+- "Sample page" toggle: creates a private draft page in the business's niche layout and a preview link (shown once, stored hashed, expires after `prospects.preview_days`). Switching the toggle off removes an unclaimed page. Do-not-contact businesses can't get one.
+- Businesses claim their sample page from the preview link; an administrator still approves, then the business edits, chooses a plan and publishes.
+- Page layouts per niche, set on each category: menus grouped by section for food (call to order), services for trades (ask for a quote), product showcase cards for shops (browsing only, no online sales), rooms for accommodation, treatments for wellbeing, activities for attractions. Sample pages show clearly marked Example sections with no made-up prices.
+- Categories: Take-aways, Cafés and restaurants, Pubs and bars, Hair and beauty, Attractions and activities, Food and drink producers.
+- Page items gain an optional menu section and an optional photo (photos use the gallery allowance).
+
+
 ## 0.6.0 — 2026-12-20 — Phase 5: businesses, plans, adverts and transparency
 
 ### Added

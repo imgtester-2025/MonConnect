@@ -173,6 +173,13 @@ paid fields, `directory_status`); `business_images`, `business_services`,
 promotion-code ids. Transparency: `charity_years` (one charity per year, public),
 `charity_donations` and `offline_revenue` (administrators only); `charity_tally()`
 reports them, plus paid invoices in a live database, when `charity.tally_public` is on.
+Outreach: `business_prospects` (administrators only, always genuine records; unique per
+source and source id; status `new → contacted → page_created → claimed`, or
+`not_interested` / `do_not_contact`). `categories.page_layout` picks each niche's page
+layout. `organisations.preview_token_hash` / `preview_expires_at` hold a sample page's
+private link; `business_page(slug, preview)` shows a draft page to holders of a valid
+link, and approving a claim marks the prospect claimed and ends the link.
+`business_services` gained `section` (menu headings) and `image_path` (product photos).
 
 ### Travel (Phase 7)
 
