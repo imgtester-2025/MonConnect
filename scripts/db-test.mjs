@@ -1687,6 +1687,22 @@ try {
     await expectError("select admin_travel_summary()", [], /permission denied/);
   });
 
+  await test("live buses: the public reads the age limits, map settings and operator codes; only admins change them", async () => {
+    await as("anon", null);
+    const { rows } = await db.query("select key, value from site_settings where key in ('travel.bus_live_seconds', 'travel.bus_max_age_seconds', 'map.tile_url', 'map.attribution') order by key");
+    if (rows.length !== 4 || Number(rows[3].value) !== 300) throw new Error(JSON.stringify(rows));
+    const op = (await db.query("select name from transport_operators where noc = 'ACYM'")).rows[0];
+    if (op?.name !== "Arriva Buses Wales") throw new Error("operator code missing");
+    const member = await createUser();
+    await as("authenticated", member);
+    if ((await db.query("update site_settings set value = '99999' where key = 'travel.bus_max_age_seconds'")).rowCount) throw new Error("member changed the bus age limit");
+    if ((await db.query("update transport_operators set noc = 'XXXX' where noc = 'ACYM'").catch(() => ({ rowCount: 0 }))).rowCount) throw new Error("member changed an operator code");
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await expectError("update transport_operators set noc = 'bad code' where noc = 'ACYM'", [], /check/);
+    if ((await db.query("update site_settings set value = '240' where key = 'travel.bus_max_age_seconds'")).rowCount !== 1) throw new Error("admin could not change the limit");
+  });
+
   await test("reviews: verified members only, no self-review, criteria checked, one per target, summaries never zero stars", async () => {
     const admin = await makeStaff("admin");
     await as("authenticated", admin, "aal2");

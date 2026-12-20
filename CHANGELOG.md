@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0 — 2026-12-20 — Live bus map
+
+### Added
+- Travel → Live bus map shows buses on and around the island from the Bus Open Data Service (SIRI-VM), on a Leaflet map and in a list.
+  - The `bus-positions` Edge Function reads the feed with the `BODS_API_KEY` secret, caches it for 20 seconds and stores nothing.
+  - Every bus shows the time it reported its position. Reports within `travel.bus_live_seconds` (120) are marked Live; older ones say "Last seen"; past `travel.bus_max_age_seconds` (300) they are dropped. Positions are never estimated or moved.
+  - Without a key, or when the service is down, the map says live positions are unavailable and links to Traveline Cymru.
+- `transport_operators.noc` links a bus to its operator page (Arriva Buses Wales is ACYM).
+- Map tiles and their credit come from `map.tile_url` and `map.attribution`.
+
 ## 0.11.0 — 2026-12-20 — Ratings, reviews and reputation
 
 ### Added
