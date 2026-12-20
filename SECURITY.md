@@ -26,11 +26,14 @@
 | HTTPS, HSTS, CSP, frame denial, nosniff | `public/.htaccess` |
 | Service worker never caches account pages or API responses | `public/sw.js` |
 | Demo site `noindex` | `robots.ts`, layout metadata |
+| Staff privileges require two-factor sign-in (AAL2) for both moderators and admins | `app.is_staff()`, `app.is_admin()`, DB tests |
+| Moderators cannot ban, trust, restrict staff or change their own status | `moderation_set_member_status`, policy, DB tests |
+| Role, launch-stage and maintenance changes need a reason; stage changes need typed confirmation | `admin_*` functions, DB tests |
+| Moderation decisions logged append-only with reasons | `moderation_actions`, DB tests |
+| Member emails visible to administrators only | `admin_search_members`, DB test |
 
 ## Required before public launch (tracked in ROADMAP.md)
 
-- Admin MFA enforced (Supabase MFA, checked with `auth.jwt() ->> 'aal' = 'aal2'` in admin policies) — Phase 2.
-- Moderators cannot restrict administrators or other moderators — Phase 2.
 - Rate limiting and bot protection on sign-up, messaging and posting (Supabase Auth
   CAPTCHA + per-user triggers) — Phases 3–4.
 - Image upload validation, re-encoding and private buckets with signed URLs — Phase 4.

@@ -1,0 +1,227 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useAdmin } from "@/components/admin/admin-shell";
+import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
+import { inputClass } from "@/components/auth/field";
+import { futureIsoOrNull, isValidReason, settableStatuses } from "@/lib/admin/access";
+import { roles as allRoles, type MemberStatus, type Role } from "@/lib/auth/permissions";
+import { format } from "@/lib/i18n";
+
+interface MemberRow {
+  id: string;
+  display_name: string;
+  email: string | null;
+  locality: string | null;
+  roles: Role[];
+  status: MemberStatus;
+  status_reason: string | null;
+  status_expires_at: string | null;
+  created_at: string;
+  total_count: number;
+}
+
+const PAGE = 25;
+
+export function AdminMembers() {
+  const { supabase, t, locale, roles, userId, isAdmin } = useAdmin();
+  const m = t.admin.members;
+  const [query, setQuery] = useState("");
+  const [submitted, setSubmitted] = useState("");
+  const [page, setPage] = useState(0);
+  const [rows, setRows] = useState<MemberRow[] | null>(null);
+  const [selected, setSelected] = useState<MemberRow | null>(null);
+  const feedback = useFeedback(t);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.rpc("admin_search_members", { p_query: submitted, p_limit: PAGE, p_offset: page * PAGE });
+    if (error) return feedback.fail(error);
+    setRows(data as MemberRow[]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, submitted, page]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const total = rows?.[0]?.total_count ?? 0;
+  const pages = Math.max(1, Math.ceil(total / PAGE));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div>
+        <form
+          role="search"
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setPage(0);
+            setSubmitted(query);
+          }}
+        >
+          <label htmlFor="member-search" className="sr-only">{t.admin.common.search}</label>
+          <input id="member-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={m.searchPlaceholder} className={inputClass + " mt-0"} />
+          <button type="submit" className={buttonPrimary}>{t.admin.common.search}</button>
+        </form>
+        {feedback.node}
+        <div className="mt-4 overflow-x-auto rounded-xl bg-white shadow-sm">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-slate-50 text-slate-600">
+              <tr>
+                <th scope="col" className="px-3 py-2">{m.name}</th>
+                {isAdmin && <th scope="col" className="px-3 py-2">{m.email}</th>}
+                <th scope="col" className="px-3 py-2">{m.locality}</th>
+                <th scope="col" className="px-3 py-2">{m.roles}</th>
+                <th scope="col" className="px-3 py-2">{m.status}</th>
+                <th scope="col" className="px-3 py-2">{m.joined}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows?.map((r) => (
+                <tr key={r.id} className={selected?.id === r.id ? "bg-teal-100/50" : undefined}>
+                  <td className="px-3 py-2">
+                    <button type="button" className="font-medium text-teal-700 underline" onClick={() => setSelected(r)}>
+                      {r.display_name}
+                    </button>
+                  </td>
+                  {isAdmin && <td className="px-3 py-2">{r.email}</td>}
+                  <td className="px-3 py-2">{r.locality}</td>
+                  <td className="px-3 py-2">{r.roles.map((role) => m.roleNames[role]).join(", ")}</td>
+                  <td className="px-3 py-2">{m.statuses[r.status]}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{formatDate(r.created_at, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {rows && rows.length === 0 && <p className="p-4 text-slate-600">{m.noResults}</p>}
+          {!rows && <p className="p-4 text-slate-600">{t.admin.common.loading}</p>}
+        </div>
+        <div className="mt-3 flex items-center gap-3 text-sm">
+          <button type="button" className={buttonSecondary} disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t.admin.common.previous}</button>
+          <span>{format(t.admin.common.pageOf, { page: page + 1, pages })}</span>
+          <button type="button" className={buttonSecondary} disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}>{t.admin.common.next}</button>
+        </div>
+      </div>
+
+      {selected && (
+        <MemberPanel
+          key={selected.id}
+          member={selected}
+          canSetStatuses={settableStatuses(roles)}
+          isSelf={selected.id === userId}
+          onChanged={() => {
+            setSelected(null);
+            void load();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function MemberPanel({
+  member,
+  canSetStatuses,
+  isSelf,
+  onChanged,
+}: {
+  member: MemberRow;
+  canSetStatuses: MemberStatus[];
+  isSelf: boolean;
+  onChanged: () => void;
+}) {
+  const { supabase, t, isAdmin, locale } = useAdmin();
+  const m = t.admin.members;
+  const [status, setStatus] = useState<MemberStatus>(member.status);
+  const [reason, setReason] = useState("");
+  const [expires, setExpires] = useState("");
+  const [roleReason, setRoleReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const feedback = useFeedback(t);
+
+  async function saveStatus(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.rpc("moderation_set_member_status", {
+      p_user: member.id,
+      p_status: status,
+      p_reason: reason,
+      p_expires_at: futureIsoOrNull(expires),
+    });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    feedback.ok(m.statusUpdated);
+    onChanged();
+  }
+
+  async function changeRole(role: Role, grant: boolean) {
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_role", { p_user: member.id, p_role: role, p_grant: grant, p_reason: roleReason });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    feedback.ok(m.roleUpdated);
+    onChanged();
+  }
+
+  return (
+    <aside className={card + " h-fit space-y-5"} aria-label={member.display_name}>
+      <div>
+        <h2 className="text-lg font-bold text-sea-900">{member.display_name}</h2>
+        <p className="text-sm text-slate-600">{m.statuses[member.status]}{member.status_reason ? ` · ${member.status_reason}` : ""}</p>
+        {member.status_expires_at && (
+          <p className="text-sm text-slate-600">{t.admin.common.expires}: {formatDate(member.status_expires_at, locale)}</p>
+        )}
+      </div>
+
+      {!isSelf && (
+        <form onSubmit={saveStatus} className="space-y-3">
+          <h3 className="font-semibold">{m.changeStatus}</h3>
+          <label className="block">
+            <span className="text-sm font-medium">{m.newStatus}</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value as MemberStatus)} className={inputClass}>
+              {canSetStatuses.map((s) => <option key={s} value={s}>{m.statuses[s]}</option>)}
+            </select>
+          </label>
+          {(status === "approval_required" || status === "suspended") && (
+            <label className="block">
+              <span className="text-sm font-medium">{t.admin.common.expires}</span>
+              <input type="datetime-local" value={expires} onChange={(e) => setExpires(e.target.value)} className={inputClass} />
+            </label>
+          )}
+          <ReasonField t={t} id="status-reason" value={reason} onChange={setReason} />
+          <button type="submit" className={buttonPrimary} disabled={busy || !isValidReason(reason) || status === member.status}>
+            {t.admin.common.save}
+          </button>
+        </form>
+      )}
+
+      {isAdmin && (
+        <div className="space-y-3">
+          <h3 className="font-semibold">{m.manageRoles}</h3>
+          <ReasonField t={t} id="role-reason" value={roleReason} onChange={setRoleReason} />
+          <ul className="space-y-2">
+            {allRoles
+              .filter((r) => r !== "member")
+              .map((role) => {
+                const has = member.roles.includes(role);
+                return (
+                  <li key={role} className="flex items-center justify-between gap-2">
+                    <span>{m.roleNames[role]}</span>
+                    <button
+                      type="button"
+                      className={has ? buttonSecondary : buttonPrimary}
+                      disabled={busy || !isValidReason(roleReason) || (isSelf && role === "admin" && has)}
+                      onClick={() => changeRole(role, !has)}
+                    >
+                      {has ? m.revoke : m.grant}
+                    </button>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      )}
+      {feedback.node}
+    </aside>
+  );
+}

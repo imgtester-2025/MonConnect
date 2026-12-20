@@ -1,0 +1,208 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useAdmin } from "@/components/admin/admin-shell";
+import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
+import { isValidReason } from "@/lib/admin/access";
+
+type ReportReason = "spam" | "scam" | "offensive" | "prohibited_item" | "misleading" | "safety" | "other";
+type ReportStatus = "open" | "in_review" | "actioned" | "dismissed";
+
+interface ReportRow {
+  id: string;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  assigned_to: string | null;
+  resolution_note: string | null;
+  created_at: string;
+  target_profile: { display_name: string } | null;
+  target_org: { name: string } | null;
+}
+
+interface QueueRow {
+  id: string;
+  content_kind: string;
+  reasons: string[];
+  created_at: string;
+  organisation: { name: string } | null;
+}
+
+export function AdminModeration() {
+  return (
+    <div className="grid gap-8 xl:grid-cols-2">
+      <Reports />
+      <Queue />
+    </div>
+  );
+}
+
+function Reports() {
+  const { supabase, t, locale } = useAdmin();
+  const mo = t.admin.moderation;
+  const [showResolved, setShowResolved] = useState(false);
+  const [rows, setRows] = useState<ReportRow[] | null>(null);
+  const feedback = useFeedback(t);
+
+  const load = useCallback(async () => {
+    let q = supabase
+      .from("reports")
+      .select(
+        "id, reason, details, status, assigned_to, resolution_note, created_at, target_profile:profiles!reports_target_profile_id_fkey(display_name), target_org:organisations!reports_target_organisation_id_fkey(name)",
+      )
+      .order("created_at", { ascending: true })
+      .limit(100);
+    q = showResolved ? q.in("status", ["actioned", "dismissed"]) : q.in("status", ["open", "in_review"]);
+    const { data, error } = await q;
+    if (error) return feedback.fail(error);
+    setRows(data as unknown as ReportRow[]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, showResolved]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <section aria-labelledby="reports-heading">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="reports-heading" className="text-xl font-bold text-sea-900">{mo.reportsTitle}</h2>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />
+          {mo.showResolved}
+        </label>
+      </div>
+      {feedback.node}
+      {rows && rows.length === 0 && <p className="mt-3 text-slate-600">{mo.noReports}</p>}
+      <ul className="mt-3 space-y-3">
+        {rows?.map((r) => (
+          <ReportCard key={r.id} report={r} locale={locale} onChanged={load} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: string; onChanged: () => void }) {
+  const { supabase, t } = useAdmin();
+  const mo = t.admin.moderation;
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const feedback = useFeedback(t);
+  const target = report.target_profile?.display_name ?? report.target_org?.name ?? "—";
+  const open = report.status === "open" || report.status === "in_review";
+
+  async function run(fn: string, args: Record<string, unknown>) {
+    setBusy(true);
+    const { error } = await supabase.rpc(fn, args);
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    onChanged();
+  }
+
+  return (
+    <li className={card}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-semibold">{target}</p>
+        <p className="text-xs text-slate-500">{mo.reported} {formatDate(report.created_at, locale)}</p>
+      </div>
+      <p className="mt-1 text-sm">
+        <span className="font-medium">{mo.reason}:</span> {mo.reasons[report.reason]} ·{" "}
+        <span className="font-medium">{mo.statusLabel}:</span> {mo.reportStatuses[report.status]}
+      </p>
+      {report.details && <p className="mt-2 whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{report.details}</p>}
+      {report.resolution_note && <p className="mt-2 text-sm text-slate-600">{report.resolution_note}</p>}
+      {open && (
+        <div className="mt-3 space-y-2">
+          {report.status === "open" && (
+            <button type="button" className={buttonSecondary} disabled={busy} onClick={() => run("moderation_claim_report", { p_report: report.id })}>
+              {mo.claim}
+            </button>
+          )}
+          <ReasonField t={t} id={`note-${report.id}`} value={note} onChange={setNote} />
+          <div className="flex gap-2">
+            <button type="button" className={buttonPrimary} disabled={busy || !isValidReason(note)}
+              onClick={() => run("moderation_resolve_report", { p_report: report.id, p_outcome: "actioned", p_note: note })}>
+              {mo.action}
+            </button>
+            <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)}
+              onClick={() => run("moderation_resolve_report", { p_report: report.id, p_outcome: "dismissed", p_note: note })}>
+              {mo.dismiss}
+            </button>
+          </div>
+        </div>
+      )}
+      {feedback.node}
+    </li>
+  );
+}
+
+function Queue() {
+  const { supabase, t, locale } = useAdmin();
+  const mo = t.admin.moderation;
+  const [rows, setRows] = useState<QueueRow[] | null>(null);
+  const feedback = useFeedback(t);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("moderation_queue")
+      .select("id, content_kind, reasons, created_at, organisation:organisations(name)")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true })
+      .limit(100);
+    if (error) return feedback.fail(error);
+    setRows(data as unknown as QueueRow[]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <section aria-labelledby="queue-heading">
+      <h2 id="queue-heading" className="text-xl font-bold text-sea-900">{mo.queueTitle}</h2>
+      <p className="mt-1 text-sm text-slate-600">{mo.flagNotice}</p>
+      {feedback.node}
+      {rows && rows.length === 0 && <p className="mt-3 text-slate-600">{mo.noQueue}</p>}
+      <ul className="mt-3 space-y-3">
+        {rows?.map((item) => <QueueCard key={item.id} item={item} locale={locale} onChanged={load} />)}
+      </ul>
+    </section>
+  );
+}
+
+function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string; onChanged: () => void }) {
+  const { supabase, t } = useAdmin();
+  const mo = t.admin.moderation;
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const feedback = useFeedback(t);
+
+  async function decide(decision: "approved" | "rejected" | "changes_requested") {
+    setBusy(true);
+    const { error } = await supabase.rpc("moderation_decide", { p_item: item.id, p_decision: decision, p_note: note || null });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    onChanged();
+  }
+
+  return (
+    <li className={card}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-semibold">{item.organisation?.name ?? item.content_kind}</p>
+        <p className="text-xs text-slate-500">{mo.submitted} {formatDate(item.created_at, locale)}</p>
+      </div>
+      <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.join(", ") || "—"}</p>
+      <div className="mt-3 space-y-2">
+        <ReasonField t={t} id={`q-${item.id}`} value={note} onChange={setNote} />
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={buttonPrimary} disabled={busy} onClick={() => decide("approved")}>{mo.approve}</button>
+          <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)} onClick={() => decide("changes_requested")}>{mo.requestChanges}</button>
+          <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)} onClick={() => decide("rejected")}>{mo.reject}</button>
+        </div>
+      </div>
+      {feedback.node}
+    </li>
+  );
+}

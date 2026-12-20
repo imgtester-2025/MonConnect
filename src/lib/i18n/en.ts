@@ -1,3 +1,5 @@
+import { adminEn } from "./admin-en";
+
 // English interface wording. Welsh lives in cy.ts and must define every key here
 // (enforced by the type below and by the i18n test). Admin-edited overrides from the
 // translations table take precedence at runtime once the admin centre ships.
@@ -134,6 +136,7 @@ export const en = {
     point4: "Nothing you try in the demonstration is carried into the live service, except a genuine interest registration you choose to make.",
     cta: "Register your interest",
   },
+  admin: adminEn,
   offline: {
     title: "You're offline",
     body: "This page isn't available without a connection. Anything shown from earlier is not current: travel times and alerts in particular may have changed.",

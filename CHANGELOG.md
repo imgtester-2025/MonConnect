@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-20 — Phase 2: admin and moderation centre
+
+### Added
+- Admin centre at `/{locale}/admin/` (English and Welsh): dashboard, members, moderation, settings, launch and audit log.
+- Two-factor sign-in (authenticator app) required for all staff; enrolment and verification built in.
+- Dashboard of real database counts; interest-registry numbers shown to administrators only.
+- Member search, posting-status changes with reason and optional expiry, and role management (administrators).
+- Reports (members can report members and organisations) and an approval queue with approve, reject and request-changes decisions.
+- Feature switches, category controls (active, needs approval, prohibited), site settings and wording overrides with a fluent-speaker review flag.
+- Launch controls: stage change with typed confirmation and reason, maintenance mode, readiness checklist from the spec.
+- Audit log viewer showing who changed what, when and why.
+- 16 database security tests and 6 unit tests.
+
 ## 0.2.0 — 2026-12-20 — Photography and logo
 
 ### Added

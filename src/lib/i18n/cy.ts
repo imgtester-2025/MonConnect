@@ -1,3 +1,4 @@
+import { adminCy } from "./admin-cy";
 import type { Dictionary } from "./en";
 
 // Welsh interface wording. Draft translations: every string must be reviewed by a
@@ -135,6 +136,7 @@ export const cy: Dictionary = {
     point4: "Nid oes dim a roddwch gynnig arno yn yr arddangosiad yn cael ei gario i'r gwasanaeth byw, ac eithrio cofrestriad diddordeb go iawn y byddwch yn dewis ei wneud.",
     cta: "Cofrestrwch eich diddordeb",
   },
+  admin: adminCy,
   offline: {
     title: "Rydych all-lein",
     body: "Nid yw'r dudalen hon ar gael heb gysylltiad. Nid yw unrhyw beth a ddangosir o'r blaen yn gyfredol: gall amseroedd teithio a rhybuddion yn enwedig fod wedi newid.",

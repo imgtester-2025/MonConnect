@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.includes("/account/")) return;
+  if (url.pathname.includes("/account/") || url.pathname.includes("/admin/")) return;
 
   if (request.mode === "navigate") {
     const locale = url.pathname.startsWith("/cy") ? "cy" : "en";

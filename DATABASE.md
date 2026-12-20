@@ -113,7 +113,9 @@ moderation row and consent records. Roles are never read from sign-up metadata.
 - `interest_registrations`: unique email (citext), verification token hash, locality,
   topics, interest type, locale, consent version, unsubscribe. Server-written; admin read.
 - `beta_invitations`, `demo_data_registry`, `migration_runs`.
-- Phase 2 adds `reports`, `moderation_queue`, `moderation_actions` (FK per target type).
+- `reports`, `moderation_queue`, `moderation_actions` (Phase 2, built): one FK per target type with a
+  `num_nonnulls(...) = 1` check, one open report per reporter and target, append-only actions.
+  Staff operations go through audited functions (`moderation_*`, `admin_*`).
 - Phase 6 adds `data_sources`, `data_import_logs`, `source_records` (provider, provider
   record ID, licence, fetched_at, payload, match status, field overrides).
 
