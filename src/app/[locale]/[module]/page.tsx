@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ComingSoon } from "@/components/coming-soon";
+import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { moduleRoutes } from "@/lib/routes";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return locales.flatMap((locale) => moduleRoutes.map((m) => ({ locale, module: m.slug })));
+}
+
+function resolve(locale: string, slug: string) {
+  if (!isLocale(locale)) return null;
+  const route = moduleRoutes.find((m) => m.slug === slug);
+  return route ? { t: getDictionary(locale), route } : null;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; module: string }> }): Promise<Metadata> {
+  const { locale, module } = await params;
+  const found = resolve(locale, module);
+  if (!found) return {};
+  return {
+    title: found.t.modules[found.route.key].title,
+    description: found.t.modules[found.route.key].body,
+    alternates: { languages: { en: `/en/${module}/`, cy: `/cy/${module}/` } },
+  };
+}
+
+export default async function ModulePage({ params }: { params: Promise<{ locale: string; module: string }> }) {
+  const { locale, module } = await params;
+  const found = resolve(locale, module);
+  if (!found) notFound();
+  const { t, route } = found;
+  return <ComingSoon t={t} title={t.modules[route.key].title} body={t.modules[route.key].body} phase={route.phase} />;
+}

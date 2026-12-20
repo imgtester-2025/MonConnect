@@ -1,0 +1,66 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import "../globals.css";
+import { DemoBanner } from "@/components/demo-banner";
+import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { isDemoEnvironment, publicEnv } from "@/lib/env";
+import { getDictionary, isLocale, locales } from "@/lib/i18n";
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = getDictionary(locale);
+  return {
+    metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
+    title: { default: `${t.meta.siteName} | ${t.meta.tagline}`, template: `%s | ${t.meta.siteName}` },
+    description: t.meta.description,
+    applicationName: t.meta.siteName,
+    manifest: "/manifest.webmanifest",
+    // The demonstration site must not be indexed as if it were the live service.
+    robots: isDemoEnvironment ? { index: false, follow: false } : undefined,
+    alternates: { languages: { en: "/en/", cy: "/cy/", "x-default": "/en/" } },
+    openGraph: { siteName: t.meta.siteName, locale: locale === "cy" ? "cy_GB" : "en_GB", type: "website" },
+  };
+}
+
+export const viewport: Viewport = { themeColor: "#0a2e4a", width: "device-width", initialScale: 1 };
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = getDictionary(locale);
+
+  return (
+    <html lang={locale === "cy" ? "cy" : "en-GB"}>
+      <body className="flex min-h-screen flex-col">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-sea-900"
+        >
+          {t.nav.skipToContent}
+        </a>
+        {isDemoEnvironment && <DemoBanner locale={locale} t={t} />}
+        <SiteHeader locale={locale} t={t} />
+        <main id="main" className="flex-1">
+          {children}
+        </main>
+        <SiteFooter locale={locale} t={t} />
+        <ServiceWorkerRegistration />
+      </body>
+    </html>
+  );
+}

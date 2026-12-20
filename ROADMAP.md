@@ -1,0 +1,39 @@
+# Roadmap
+
+Phases follow spec §13. Each phase ends with tests passing and a report of changes,
+results, open dependencies and next steps. Production billing, real notifications and
+launch need explicit approval from the project owner.
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 0 | Requirements, feasibility, architecture, ERD, route map, test strategy | **Done** (ARCHITECTURE.md, DATABASE.md, SECURITY.md) |
+| 1 | Repository, schema/migrations, auth and permissions, bilingual framework, responsive shell, environment separation | **Done** |
+| 2 | Admin centre, roles/categories/settings, moderation queue, audit views, launch-state controls, admin MFA | Next |
+| 3 | Demo environment, labelled sample data, genuine interest registry with email verification, invitations, reset/isolation tests | |
+| 4 | Freebay, For Sale, messaging, reporting, exchange confirmation, member dashboard | |
+| 5 | Business registration and claims, directory, plans, Stripe in test mode, ad inventory and campaigns | |
+| 6 | Eat & Drink, Places, What's On, Island Updates, maps, data import staging | |
+| 7 | Travel: timetables, station boards, feed adapters, live data where licensed, stale/fallback tests | |
+| 8 | Ratings and review eligibility, moderation, summaries, confidence-aware ranking | |
+| 9 | Private beta, Welsh review, accessibility, SEO, PWA, performance and security review | |
+| 10 | Soft launch, consented migration, rollback verification, production release | |
+
+## Acceptance tests (spec §13.1) — coverage
+
+| Requirement | Covered by | Status |
+| --- | --- | --- |
+| Guests cannot publish or message | `permissions.test.ts`; DB: guests can't create organisations | Partial (listings/messages in Phase 4) |
+| Restricted accounts enter approval; suspended can't post; moderation audited | `publication-policy.test.ts`; DB moderation tests | Partial (queue in Phase 2) |
+| Freebay free; no double claim; one review per party | Schema designed (DATABASE.md) | Phase 4, 8 |
+| Claims can't be spoofed; webhooks update entitlements idempotently | — | Phase 5 |
+| Ads schedule, pause, labelled sponsored; no effect on rankings | — | Phase 5, 8 |
+| Imports deduplicate; missing feeds show unavailable; stale transport not shown as live | Homepage unavailable states | Phase 6, 7 |
+| Demo records can't enter live; genuine registrations intact | DB: live rejects demo rows; demo stage locked | Partial (migration in Phase 3/10) |
+| Mobile/desktop, keyboard, Welsh/English, search, empty/error states | i18n tests; manual checks | Ongoing; Playwright from Phase 3 |
+
+## Known follow-ups
+
+- Welsh wording needs review by a fluent speaker.
+- Locality coordinates are approximate; verify against OS/NaPTAN.
+- Licensed photography of Anglesey needs supplying for the homepage and modules.
+- Supabase projects (demo, live) and the IONOS hosting package need creating by the owner.

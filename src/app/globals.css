@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Coastal palette: deep sea blue, slate and teal, with AA-contrast text pairs. */
+@theme {
+  --color-sea-950: #061f33;
+  --color-sea-900: #0a2e4a;
+  --color-sea-800: #0d3d61;
+  --color-sea-700: #12507d;
+  --color-sea-100: #e3eef6;
+  --color-sea-50: #f2f7fb;
+  --color-teal-700: #0b6e70;
+  --color-teal-600: #0f8486;
+  --color-teal-100: #d7f0ef;
+  --color-sand-100: #f6f1e7;
+  --color-alert-700: #9a3412;
+  --color-alert-100: #ffedd5;
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  scroll-behavior: smooth;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-sea-50 text-slate-900 antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-teal-600);
+  outline-offset: 2px;
 }

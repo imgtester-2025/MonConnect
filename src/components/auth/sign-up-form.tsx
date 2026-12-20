@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { inputClass, Notice } from "@/components/auth/field";
+import { signUpSchema } from "@/lib/auth/validation";
+import { isDemoEnvironment, publicEnv } from "@/lib/env";
+import type { Dictionary, Locale } from "@/lib/i18n";
+import { href } from "@/lib/routes";
+import { getSupabase } from "@/lib/supabase/client";
+
+interface Locality {
+  slug: string;
+  name_en: string;
+  name_cy: string;
+}
+
+export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const supabase = getSupabase();
+  const [localities, setLocalities] = useState<Locality[]>([]);
+  const [termsVersion, setTermsVersion] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!supabase || isDemoEnvironment) return;
+    supabase
+      .from("locations")
+      .select("slug,name_en,name_cy")
+      .neq("kind", "island")
+      .order("name_en")
+      .then(({ data }) => setLocalities(data ?? []));
+    supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "legal.terms_version")
+      .maybeSingle()
+      .then(({ data }) => setTermsVersion(typeof data?.value === "string" ? data.value : null));
+  }, [supabase]);
+
+  // Demo databases hold fictional data only; genuine people register interest instead (spec §11.2).
+  if (isDemoEnvironment) {
+    return (
+      <Notice tone="info">
+        {t.auth.signupsClosedDemo}{" "}
+        <Link className="underline" href={href(locale, "register-interest")}>
+          {t.home.registerInterestCta}
+        </Link>
+      </Notice>
+    );
+  }
+  if (!supabase) return <Notice tone="info">{t.auth.notConfigured}</Notice>;
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const parsed = signUpSchema.safeParse({
+      email: form.get("email"),
+      password: form.get("password"),
+      displayName: form.get("displayName"),
+      locality: form.get("locality"),
+      acceptTerms: form.get("acceptTerms") === "on",
+    });
+    if (!parsed.success || !termsVersion) {
+      setMessage({ tone: "error", text: t.auth.genericError });
+      return;
+    }
+    setPending(true);
+    const { error } = await supabase!.auth.signUp({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      options: {
+        emailRedirectTo: `${publicEnv.NEXT_PUBLIC_SITE_URL}${href(locale, "account")}`,
+        // Read by the database's new-user trigger. Roles are never taken from here.
+        data: {
+          display_name: parsed.data.displayName,
+          locality: parsed.data.locality,
+          locale,
+          terms_version: termsVersion,
+        },
+      },
+    });
+    setPending(false);
+    setMessage(error ? { tone: "error", text: t.auth.genericError } : { tone: "info", text: t.auth.checkEmail });
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <label className="block">
+        <span className="font-medium">{t.auth.displayName}</span>
+        <input name="displayName" required minLength={2} maxLength={60} className={inputClass} aria-describedby="dn-hint" />
+        <span id="dn-hint" className="mt-1 block text-sm text-slate-600">{t.auth.displayNameHint}</span>
+      </label>
+      <label className="block">
+        <span className="font-medium">{t.auth.email}</span>
+        <input name="email" type="email" autoComplete="email" required className={inputClass} />
+      </label>
+      <label className="block">
+        <span className="font-medium">{t.auth.password}</span>
+        <input name="password" type="password" autoComplete="new-password" required minLength={10} className={inputClass} aria-describedby="pw-hint" />
+        <span id="pw-hint" className="mt-1 block text-sm text-slate-600">{t.auth.passwordHint}</span>
+      </label>
+      <label className="block">
+        <span className="font-medium">{t.auth.locality}</span>
+        <select name="locality" required defaultValue="" className={inputClass}>
+          <option value="" disabled>{t.auth.chooseLocality}</option>
+          {localities.map((l) => (
+            <option key={l.slug} value={l.slug}>
+              {locale === "cy" ? l.name_cy : l.name_en}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex items-start gap-2">
+        <input name="acceptTerms" type="checkbox" required className="mt-1 h-4 w-4" />
+        <span>{t.auth.acceptTerms}</span>
+      </label>
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-md bg-teal-600 px-4 py-2.5 font-semibold text-white hover:bg-teal-700 disabled:opacity-60"
+      >
+        {t.auth.signUpSubmit}
+      </button>
+      {message && <Notice tone={message.tone}>{message.text}</Notice>}
+      <p className="text-sm">
+        <Link className="text-teal-700 underline" href={href(locale, "account/sign-in")}>{t.auth.haveAccount}</Link>
+      </p>
+    </form>
+  );
+}

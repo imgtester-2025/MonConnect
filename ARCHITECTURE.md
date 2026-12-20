@@ -1,0 +1,163 @@
+# Architecture
+
+Phase 0 deliverable. Covers hosting, system shape, environments, routes, integrations
+and the test strategy. The database design is in [DATABASE.md](DATABASE.md) and the
+security model in [SECURITY.md](SECURITY.md).
+
+## 1. Hosting decision
+
+The site is hosted on **IONOS** without a VPS. IONOS web hosting (and IONOS Deploy Now)
+serves static files and PHP only, so the app is split in two:
+
+| Layer | Runs on | Responsibilities |
+| --- | --- | --- |
+| Website | IONOS web hosting (Apache) | Next.js **static export** (`out/`): HTML, JS, CSS, PWA files, `.htaccess` security headers |
+| Backend | Supabase (managed, London region `eu-west-2`) | PostgreSQL + PostGIS, Auth, Storage, row-level security, Edge Functions, scheduled jobs (`pg_cron`) |
+| Payments | Stripe (hosted Checkout and Customer Portal) | Subscriptions; webhooks go to a Supabase Edge Function |
+| Email | Resend (or equivalent) via Supabase Auth SMTP and Edge Functions | Verification, sign-in links, notifications |
+
+Why this shape:
+
+- No server to patch or keep running; IONOS only serves files.
+- Every read and write from the browser goes through Supabase with the visitor's own
+  token, so **row-level security is the enforcement point**. The browser is never trusted.
+- Work that needs secrets or must not be done by the browser (Stripe webhooks, feed
+  ingestion, moderation automation, demo resets, emails) runs in Supabase Edge
+  Functions with secrets held in Supabase, never in this repository or the static build.
+- Migrations are plain PostgreSQL, so the database can move to self-managed hosting later.
+
+Trade-offs accepted:
+
+- No server-side rendering per request. Public pages that change often (listings,
+  events) are rendered in the browser from Supabase; shareable URLs still work, but
+  search engines see less content for brand-new listings. Static pages (modules, places
+  imported in bulk) can be regenerated on a schedule if SEO for them matters.
+- Long-running feed ingestion must fit Edge Function limits (chunked, scheduled runs).
+  If a feed needs a persistent worker, that one piece can move to a small worker host
+  without changing the website.
+
+If hosting changes to Vercel or a VPS later, remove `output: "export"` from
+`next.config.ts` to gain server rendering; the rest of the code keeps working.
+
+## 2. Environments and demo isolation
+
+Each environment is **a separate Supabase project and a separate static build**:
+
+| Environment | Supabase project | Build flag | Billing keys |
+| --- | --- | --- | --- |
+| Demo (public demonstration) | `mon-connect-demo` | `NEXT_PUBLIC_APP_ENVIRONMENT=demo` | Stripe test mode only, billing flag off |
+| Live (private beta → soft launch → public live) | `mon-connect-live` | `NEXT_PUBLIC_APP_ENVIRONMENT=live` | Stripe live keys only after explicit approval |
+
+Isolation is enforced in four places, not only by labels:
+
+1. Separate databases, storage buckets and analytics.
+2. `launch_state.environment` is set once per database. A demo database cannot be moved
+   to a live stage, and a live database rejects any row with `origin = 'demo'`
+   (trigger `app.guard_record_origin`).
+3. Content tables carry an `origin` column defaulting to the database's environment, and
+   every seeded sample is recorded in `demo_data_registry` for reset and removal.
+4. The demo build always shows the Demo banner, is `noindex`, and disables member sign-up
+   (genuine people use the interest registry instead).
+
+Genuine interest registrations collected on the demo site are the only records migrated
+to live, through an explicit, logged `migration_runs` job (Phase 3/10).
+
+## 3. Application structure
+
+```
+src/
+  app/
+    (root)/            "/" — picks English or Welsh in the browser and redirects
+    [locale]/          every public page, statically generated for en and cy
+      [module]/        travel, eat-drink, places, freebay, for-sale, businesses, whats-on, updates, help, advertise
+      account/         sign-in, sign-up, overview (client-side, Supabase Auth)
+      search/          island-wide search (place names now; listings etc. as modules ship)
+      about-demo/      what the demonstration is and isn't
+      offline/         PWA offline fallback
+    manifest.ts, robots.ts, sitemap.ts
+  components/          shared UI (header, footer, demo banner, auth forms, status notices)
+  lib/
+    i18n/              English + Welsh dictionaries, locale negotiation
+    auth/              capability matrix (mirrors RLS), input validation
+    moderation/        publication policy (spec §9.1)
+    supabase/          browser client
+    env.ts             validated public build settings
+supabase/
+  migrations/          schema, RLS, functions (portable SQL)
+  seed/reference.sql   genuine reference data (localities, categories, flags)
+  tests/auth_shim.sql  test-only stand-in for Supabase's auth schema
+  functions/           Edge Functions (from Phase 3: interest registry, webhooks, feeds)
+scripts/db-test.mjs    database security tests
+tests/unit/            Vitest unit tests
+```
+
+### Bilingual approach
+
+- URLs are prefixed by locale: `/en/travel/`, `/cy/travel/`. Slugs stay English so links
+  are stable; page titles, headings and metadata are translated, and `hreflang`
+  alternates are emitted.
+- Interface wording lives in `src/lib/i18n/en.ts` and `cy.ts`. The type system and a unit
+  test require Welsh to define every English key with the same placeholders.
+- From Phase 2, admins can override any key through the `translations` table, with a
+  `reviewed_by_fluent_speaker` flag. All Welsh is draft until a fluent speaker reviews it.
+- Content records store both languages side by side (`name_en`, `name_cy`, etc.).
+
+## 4. Route map
+
+| Route | Phase | Notes |
+| --- | --- | --- |
+| `/` | 1 | Browser language negotiation, remembers choice |
+| `/{en,cy}/` | 1 | Homepage: alerts panel (honest unavailable state), module tiles, latest listings, events, register interest |
+| `/{locale}/search/?q=` | 1 → 4–8 | Place names in Welsh/English/aliases now; listings, businesses, places, events added per phase |
+| `/{locale}/about-demo/` | 1 | Demonstration explanation (spec §11.1) |
+| `/{locale}/register-interest/` | 3 | Interest registry with email verification |
+| `/{locale}/account/sign-in/`, `sign-up/`, `account/` | 1 | Supabase Auth; sign-up disabled in demo |
+| `/{locale}/account/listings/`, `messages/`, `favourites/`, `settings/` | 4 | Member dashboard |
+| `/{locale}/freebay/`, `/{locale}/freebay/item/?id=` | 4 | Freebay list/detail |
+| `/{locale}/for-sale/`, `/{locale}/for-sale/item/?id=` | 4 | For Sale list/detail |
+| `/{locale}/businesses/`, `/{locale}/businesses/view/?slug=` | 5 | Directory, claims |
+| `/{locale}/business/` | 5 | Business dashboard |
+| `/{locale}/advertise/` | 5 | Plans, campaign management |
+| `/{locale}/eat-drink/`, `/{locale}/places/`, `/{locale}/whats-on/`, `/{locale}/updates/` | 6 | Discovery and events, list and map views |
+| `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |
+| `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required) |
+| `/{locale}/help/` | 9 | Help, safe exchange and scam guidance |
+
+Detail pages use query parameters (`?id=`) because the site is exported statically; they
+are still shareable and canonical.
+
+## 5. Integration strategy
+
+All external data goes through **provider adapters** in Edge Functions that write to
+staging tables (`source_records`) with provenance, licence and timestamp. Pages only read
+the database, never third-party APIs directly, so missing credentials or outages show as
+a clear unavailable/stale state instead of breaking a page.
+
+| Source | Use | Status to verify before promising |
+| --- | --- | --- |
+| National Rail Darwin | Live departures/arrivals for Holyhead, Valley, Rhosneigr, Ty Croes, Bodorgan, Llanfairpwll, Bangor | Registration on the Rail Data Marketplace; licence terms |
+| Network Rail Open Data | Train movement events for estimated positions | Account approval; positions always labelled *estimated* |
+| TrawsCymru Open Data, Traveline Cymru | Bus timetables | Dataset coverage of Anglesey services; licence |
+| NaPTAN | Stops and stations | Open Government Licence |
+| Bus Open Data Service | Live bus positions where available | **Not guaranteed for Anglesey**; test real coverage first |
+| Traffic Wales | Roads, A55, Britannia Bridge | Feed access and terms |
+| Ferry operators (Holyhead) | Schedules/status | Official links only unless a feed is licensed |
+| Met Office / licensed tide provider | Forecast, warnings, tides | Licence and fees |
+| OpenStreetMap, Wikidata, Visit Wales, council data | Places, attractions, eateries | Attribution; ODbL obligations for OSM |
+
+Transport data uses four explicit statuses (spec §3.5): `live`, `estimated`,
+`scheduled`, `unavailable/stale`, with per-provider freshness thresholds.
+
+## 6. Test strategy
+
+| Layer | Tool | Runs | Covers |
+| --- | --- | --- | --- |
+| Unit | Vitest (`npm test`) | Every commit | i18n completeness, locale handling, permissions matrix, publication policy, validation |
+| Database security | `npm run test:db` against PostgreSQL 16 + PostGIS | Every commit (CI service container) | RLS, role escalation, audit immutability, demo/live isolation, account bootstrap, search |
+| Static checks | ESLint, `tsc --noEmit`, `next build` | Every commit | Types, accessibility lint rules, export succeeds |
+| End-to-end | Playwright (from Phase 3) | Before each phase sign-off | Spec §13.1 acceptance journeys on mobile and desktop, keyboard navigation, Welsh/English switching |
+| Edge Functions | Deno tests (from Phase 3) | Every commit | Webhook signature/idempotency, feed adapters with recorded fixtures, stale-feed fallbacks |
+| Accessibility | axe in Playwright + manual screen reader pass | Phase 9 | WCAG 2.2 AA |
+
+Every acceptance test in spec §13.1 maps to an automated test by the phase that delivers
+the feature; [ROADMAP.md](ROADMAP.md) tracks them.

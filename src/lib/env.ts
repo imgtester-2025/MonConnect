@@ -1,0 +1,34 @@
+import { z } from "zod";
+
+/**
+ * Public build-time configuration. Only NEXT_PUBLIC_ values are allowed here:
+ * the site is exported as static files, so anything referenced is visible to
+ * visitors. Secrets (service role key, Stripe secret, feed credentials) live only
+ * in Supabase Edge Function secrets, never in this repository or the browser.
+ */
+const schema = z.object({
+  NEXT_PUBLIC_APP_ENVIRONMENT: z.enum(["demo", "live"]).default("demo"),
+  NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
+  NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
+});
+
+export type PublicEnv = z.infer<typeof schema>;
+
+export function parsePublicEnv(raw: Record<string, string | undefined>): PublicEnv {
+  const cleaned = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v === "" ? undefined : v]));
+  return schema.parse(cleaned);
+}
+
+// Each variable is referenced explicitly so Next.js can inline it at build time.
+export const publicEnv = parsePublicEnv({
+  NEXT_PUBLIC_APP_ENVIRONMENT: process.env.NEXT_PUBLIC_APP_ENVIRONMENT,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+});
+
+export const isDemoEnvironment = publicEnv.NEXT_PUBLIC_APP_ENVIRONMENT === "demo";
+export const isSupabaseConfigured = Boolean(
+  publicEnv.NEXT_PUBLIC_SUPABASE_URL && publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+);

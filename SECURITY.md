@@ -1,0 +1,43 @@
+# Security model
+
+## Principles
+
+- **The database is the enforcement point.** The static site talks to Supabase with the
+  visitor's own token; row-level security decides every read and write. The UI's
+  capability checks (`src/lib/auth/permissions.ts`) only decide what to display.
+- **No secrets in the browser or the repository.** The static build contains only the
+  Supabase URL and anon key (public by design). Service-role, Stripe, email and feed
+  credentials live in Supabase Edge Function secrets.
+- **Least privilege.** Roles are granted only by administrators, and every grant is audited.
+  A paid plan never grants moderation rights or changes ratings.
+- **Append-only audit trail.** `audit_logs` rejects updates, deletes and truncation.
+
+## Implemented in Phase 1
+
+| Control | Where |
+| --- | --- |
+| RLS on every table | Foundation migration |
+| No self-granted roles (sign-up metadata ignored for roles) | `app.handle_new_user`, `user_roles` policies, DB test |
+| Suspended/banned members blocked from creating organisations | `organisations_insert` policy, DB test |
+| Moderation status changes staff-only and audited | `user_moderation_settings` policies + audit trigger |
+| Demo records rejected by live databases | `app.guard_record_origin`, DB test |
+| Interest registry unreadable by the public | Grants + RLS, DB test |
+| Magic links never create accounts; uniform responses avoid account probing | `sign-in-form.tsx` |
+| HTTPS, HSTS, CSP, frame denial, nosniff | `public/.htaccess` |
+| Service worker never caches account pages or API responses | `public/sw.js` |
+| Demo site `noindex` | `robots.ts`, layout metadata |
+
+## Required before public launch (tracked in ROADMAP.md)
+
+- Admin MFA enforced (Supabase MFA, checked with `auth.jwt() ->> 'aal' = 'aal2'` in admin policies) — Phase 2.
+- Moderators cannot restrict administrators or other moderators — Phase 2.
+- Rate limiting and bot protection on sign-up, messaging and posting (Supabase Auth
+  CAPTCHA + per-user triggers) — Phases 3–4.
+- Image upload validation, re-encoding and private buckets with signed URLs — Phase 4.
+- Stripe webhook signature verification and idempotency keys — Phase 5.
+- Backup/restore test, incident response playbook, UK GDPR review, CMA review-platform
+  guidance review — Phase 9.
+
+## Reporting a vulnerability
+
+Contact the project owner privately. Do not open a public issue.

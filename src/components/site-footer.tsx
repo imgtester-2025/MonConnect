@@ -1,0 +1,32 @@
+import Link from "next/link";
+import type { Dictionary, Locale } from "@/lib/i18n";
+import { href, moduleRoutes } from "@/lib/routes";
+
+export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
+  return (
+    <footer className="mt-12 bg-sea-950 text-sea-100">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <p className="text-lg font-bold text-white">{t.meta.siteName}</p>
+          <p className="mt-2 text-sm">{t.footer.about}</p>
+          {locale === "cy" && <p className="mt-2 text-xs text-sea-100/80">{t.footer.translationNote}</p>}
+        </div>
+        <nav aria-label={t.meta.siteName}>
+          <ul className="grid grid-cols-2 gap-2 text-sm">
+            {moduleRoutes.map((item) => (
+              <li key={item.slug}>
+                <Link className="hover:underline" href={href(locale, item.slug)}>
+                  {t.nav[item.nav]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <ul className="space-y-2 text-sm">
+          <li><Link className="hover:underline" href={href(locale, "about-demo")}>{t.demo.learnMore}</Link></li>
+          <li><Link className="hover:underline" href={href(locale, "help")}>{t.footer.contact}</Link></li>
+        </ul>
+      </div>
+    </footer>
+  );
+}
