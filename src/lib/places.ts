@@ -1,0 +1,69 @@
+import type { CommunityBrief } from "@/lib/events";
+
+export type PlaceKind = "eat_drink" | "visit";
+export const eatTypes = ["restaurant", "cafe", "pub", "takeaway", "bar", "ice_cream"] as const;
+export const visitTypes = [
+  "beach", "castle", "historic_site", "museum", "gallery", "nature_reserve", "country_park", "viewpoint", "attraction", "park", "garden", "zoo",
+] as const;
+export type PlaceType = (typeof eatTypes)[number] | (typeof visitTypes)[number];
+export const eatFilters = ["vegetarian", "vegan", "dogs", "wheelchair", "outdoor_seating"] as const;
+export const visitFilters = ["free_entry", "dogs", "wheelchair"] as const;
+export type PlaceFilter = (typeof eatFilters)[number] | (typeof visitFilters)[number];
+export type HygieneRating = "0" | "1" | "2" | "3" | "4" | "5" | "Exempt" | "AwaitingInspection" | "AwaitingPublication";
+
+export interface PlaceCard {
+  id: string;
+  kind: PlaceKind;
+  type: PlaceType;
+  name: string;
+  name_cy: string | null;
+  summary_en: string | null;
+  summary_cy: string | null;
+  address: string | null;
+  postcode: string | null;
+  community: CommunityBrief | null;
+  cuisine: string[];
+  facilities: Record<string, boolean>;
+  hygiene_rating: HygieneRating | null;
+  hygiene_rating_date: string | null;
+  free: boolean | null;
+  award_en: string | null;
+  award_cy: string | null;
+  designation: string | null;
+  lat: number;
+  lon: number;
+  origin: "genuine" | "demo";
+}
+
+export interface PlaceDetail extends PlaceCard {
+  telephone: string | null;
+  website: string | null;
+  opening_hours: string | null;
+  details: Record<string, unknown>;
+  verified_at: string | null;
+  checked_at: string;
+  sources: ("fsa" | "datamap_wales" | "openstreetmap")[];
+  business: { slug: string; name: string } | null;
+  nearby: { id: string; name: string; name_cy: string | null; type: PlaceType; kind: PlaceKind; distance_m: number }[];
+}
+
+export const placeName = (p: { name: string; name_cy: string | null }, locale: string) => (locale === "cy" && p.name_cy ? p.name_cy : p.name);
+
+/** "fish_and_chips" → "Fish and chips". */
+export const cuisineLabel = (c: string) => (c.charAt(0).toUpperCase() + c.slice(1)).replace(/_/g, " ");
+
+export function distanceLabel(m: number, t: { metres: string; km: string }): string {
+  return m < 1000 ? t.metres.replace("{distance}", String(Math.round(m / 10) * 10)) : t.km.replace("{distance}", (m / 1000).toFixed(1));
+}
+
+export function directionsLink(lat: number, lon: number): string {
+  return `https://www.openstreetmap.org/directions?to=${lat.toFixed(5)}%2C${lon.toFixed(5)}#map=16/${lat.toFixed(5)}/${lon.toFixed(5)}`;
+}
+
+/** Colour for a hygiene rating badge: the official scheme's numbers, never a star score. */
+export function hygieneTone(r: HygieneRating | null): string {
+  if (r === "5" || r === "4") return "bg-teal-100 text-teal-800";
+  if (r === "3") return "bg-amber-100 text-amber-900";
+  if (r === "0" || r === "1" || r === "2") return "bg-alert-100 text-alert-700";
+  return "bg-slate-100 text-slate-700";
+}

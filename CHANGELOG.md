@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0 — 2026-12-20 — Eat & Drink and Places to Visit
+
+### Added
+- Eat & Drink (English and Welsh): restaurants, cafés, pubs and takeaways across Anglesey, each with its official food hygiene rating and a link to the Food Standards Agency page. Filters for type, community, minimum hygiene rating, dietary options, dogs and wheelchair access.
+- Places to Visit: beaches (with Seaside and Blue Flag awards), Cadw castles and monuments, national and local nature reserves and country parks, with type, community and free-entry filters.
+- Place pages: address, map and directions, phone and website, opening hours as published on OpenStreetMap (shown as source text, never as "open now"), facilities, things nearby, and the source and date checked for every place.
+- The `import-places` Edge Function fills both sections from open data: the FSA ratings API, DataMapWales (Cadw and Natural Resources Wales) and OpenStreetMap. The same place from two sources is merged. Places more than `places.shore_m` from the island are left out. Places a source stops listing lose that source, and are switched off when no source lists them.
+- Admin "Eat, drink and visit": counts per source, import buttons, search, correct the wording (which locks it against later imports; hygiene ratings still update), mark as checked, and hide with a reason.
+- Mobile caterers are left out, because their registered address is often a home.
+
 ## 0.8.0 — 2026-12-20 — Island Updates, What's On and the feed bots
 
 ### Added

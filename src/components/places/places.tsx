@@ -1,0 +1,262 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { inputClass, Notice } from "@/components/auth/field";
+import { DemoBadge, formatDay, localName } from "@/components/marketplace/shared";
+import type { CommunityBrief } from "@/lib/events";
+import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import {
+  cuisineLabel, directionsLink, distanceLabel, eatFilters, eatTypes, hygieneTone, placeName, visitFilters, visitTypes,
+  type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
+} from "@/lib/places";
+import { href } from "@/lib/routes";
+import { getSupabase } from "@/lib/supabase/client";
+
+const pageSize = 60;
+
+function HygieneBadge({ rating, t }: { rating: HygieneRating | null; t: Dictionary }) {
+  if (!rating) return null;
+  const label = /^[0-5]$/.test(rating) ? format(t.places.hygiene.short, { rating }) : t.places.hygiene.values[rating];
+  return <span className={`rounded px-1.5 py-0.5 ${hygieneTone(rating)}`} title={t.places.hygiene.label}>{label}</span>;
+}
+
+function Card({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale }) {
+  const award = locale === "cy" ? p.award_cy || p.award_en : p.award_en;
+  return (
+    <li>
+      <Link href={`${href(locale, "place")}?id=${p.id}`} data-place={p.type}
+        className="block h-full rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600">
+        <span className="flex flex-wrap gap-1.5 text-xs font-semibold">
+          <span className="rounded bg-sea-100 px-1.5 py-0.5 text-sea-900">{t.places.type[p.type]}</span>
+          <HygieneBadge rating={p.hygiene_rating} t={t} />
+          {p.free && <span className="rounded bg-teal-100 px-1.5 py-0.5 text-teal-800">{t.places.free}</span>}
+          {award && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">{award}</span>}
+          {p.origin === "demo" && <DemoBadge t={t} />}
+        </span>
+        <span className="mt-1 block text-lg font-semibold text-sea-900">{placeName(p, locale)}</span>
+        <span className="block text-sm text-slate-600">
+          {[p.community && localName(p.community, locale), p.cuisine.slice(0, 3).map(cuisineLabel).join(", ")].filter(Boolean).join(" · ")}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+/** Eat & Drink or Places to Visit: filters, search and cards. */
+export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Locale; t: Dictionary }) {
+  const supabase = getSupabase();
+  const pl = t.places;
+  const types = (kind === "eat_drink" ? eatTypes : visitTypes) as readonly PlaceType[];
+  const filters = (kind === "eat_drink" ? eatFilters : visitFilters) as readonly PlaceFilter[];
+  const [type, setType] = useState<PlaceType | "">("");
+  const [community, setCommunity] = useState("");
+  const [filter, setFilter] = useState<PlaceFilter | "">("");
+  const [hygiene, setHygiene] = useState("");
+  const [query, setQuery] = useState("");
+  const [debounced, setDebounced] = useState("");
+  const [communities, setCommunities] = useState<CommunityBrief[]>([]);
+  const [rows, setRows] = useState<PlaceCard[] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const h = setTimeout(() => setDebounced(query), 250);
+    return () => clearTimeout(h);
+  }, [query]);
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.rpc("community_list").then(({ data }) => setCommunities((data ?? []) as CommunityBrief[]));
+  }, [supabase]);
+
+  async function load(offset: number) {
+    if (!supabase) return;
+    const { data, error } = await supabase.rpc("places_list", {
+      p_kind: kind, p_type: type || null, p_community: community || null, p_query: debounced || null,
+      p_filter: filter || null, p_min_hygiene: hygiene ? Number(hygiene) : null, p_limit: pageSize, p_offset: offset,
+    });
+    setFailed(!!error);
+    const r = (data ?? { total: 0, rows: [] }) as { total: number; rows: PlaceCard[] };
+    setTotal(r.total);
+    setRows((prev) => (offset ? [...(prev ?? []), ...r.rows] : r.rows));
+  }
+  useEffect(() => {
+    setRows(null);
+    void load(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, type, community, filter, hygiene, debounced]);
+
+  if (!supabase) return <Notice tone="info">{pl.unavailable}</Notice>;
+  const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={pl.allTypes}>
+        {(["", ...types] as (PlaceType | "")[]).map((k) => (
+          <button key={k || "all"} type="button" aria-pressed={type === k} onClick={() => setType(k)}
+            className={`rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${type === k ? "bg-sea-900 text-white ring-sea-900" : "bg-white text-sea-900 ring-slate-300 hover:ring-teal-600"}`}>
+            {k ? pl.types[k] : pl.allTypes}
+          </button>
+        ))}
+      </div>
+      <div className={`grid gap-3 rounded-xl bg-white p-4 shadow-sm ${kind === "eat_drink" ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+        <label className="block text-sm font-medium" htmlFor="pl-q">
+          {pl.search}
+          <input id="pl-q" type="search" className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder={kind === "eat_drink" ? pl.searchHintEat : pl.searchHintVisit} autoComplete="off" />
+        </label>
+        <label className="block text-sm font-medium" htmlFor="pl-community">
+          {pl.community}
+          <select id="pl-community" className={inputClass} value={community} onChange={(e) => setCommunity(e.target.value)}>
+            <option value="">{pl.allCommunities}</option>
+            {sorted.map((c) => <option key={c.slug} value={c.slug}>{localName(c, locale)}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-medium" htmlFor="pl-filter">
+          {pl.filter}
+          <select id="pl-filter" className={inputClass} value={filter} onChange={(e) => setFilter(e.target.value as PlaceFilter | "")}>
+            <option value="">{pl.anything}</option>
+            {filters.map((f) => <option key={f} value={f}>{pl.filters[f]}</option>)}
+          </select>
+        </label>
+        {kind === "eat_drink" && (
+          <label className="block text-sm font-medium" htmlFor="pl-hygiene">
+            {pl.minHygiene}
+            <select id="pl-hygiene" className={inputClass} value={hygiene} onChange={(e) => setHygiene(e.target.value)}>
+              <option value="">{pl.anyRating}</option>
+              {["5", "4", "3"].map((r) => <option key={r} value={r}>{format(pl.ratingAtLeast, { rating: r })}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      {failed && <Notice tone="error">{t.auth.genericError}</Notice>}
+      {rows === null ? <p className="text-slate-600">{pl.loading}</p> : rows.length === 0 ? (
+        <p className="rounded-xl bg-white p-4 text-slate-700 shadow-sm">{pl.none}</p>
+      ) : (
+        <>
+          <p className="text-sm text-slate-600" aria-live="polite">{total === 1 ? pl.countOne : format(pl.count, { count: total })}</p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rows.map((p) => <Card key={p.id} p={p} t={t} locale={locale} />)}
+          </ul>
+          {rows.length < total && (
+            <button type="button" onClick={() => load(rows.length)} className="rounded-md border border-slate-300 bg-white px-4 py-2 font-semibold text-sea-900 hover:bg-slate-50">
+              {pl.more}
+            </button>
+          )}
+        </>
+      )}
+      <p className="text-xs text-slate-500">
+        {kind === "eat_drink" ? `${pl.place.sourceNames.fsa} · ${pl.place.sourceNames.openstreetmap}` : `${pl.place.sourceNames.datamap_wales} · ${pl.place.sourceNames.openstreetmap}`}
+      </p>
+    </div>
+  );
+}
+
+const row = "grid gap-1 border-t border-slate-100 py-3 sm:grid-cols-[11rem_1fr]";
+
+export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const supabase = getSupabase();
+  const id = useSearchParams().get("id");
+  const pl = t.places;
+  const pp = pl.place;
+  const [p, setP] = useState<PlaceDetail | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (!supabase || !id) return setP(null);
+    setP(undefined);
+    void supabase.rpc("place_page", { p_id: id }).then(({ data }) => setP((data as PlaceDetail | null) ?? null));
+  }, [supabase, id]);
+
+  if (!supabase) return <Notice tone="info">{pl.unavailable}</Notice>;
+  if (p === undefined) return <p className="text-slate-600">{pl.loading}</p>;
+  const backTo = (k: PlaceKind) => (
+    <Link href={href(locale, k === "eat_drink" ? "eat-drink" : "places")} className="text-sm font-semibold text-teal-700 underline">
+      ← {k === "eat_drink" ? pp.backEat : pp.backVisit}
+    </Link>
+  );
+  if (p === null) return <div className="space-y-4">{backTo("visit")}<Notice tone="info">{pp.notFound}</Notice></div>;
+
+  const d = p.details as Record<string, string | boolean | null | undefined>;
+  const summary = locale === "cy" ? p.summary_cy || p.summary_en : p.summary_en || p.summary_cy;
+  const description = summary || (typeof d.description === "string" ? d.description : null);
+  const award = locale === "cy" ? p.award_cy || p.award_en : p.award_en;
+  const facilities = Object.entries(p.facilities).filter(([, v]) => v).map(([k]) => k as keyof typeof pl.facilityYes).filter((k) => k in pl.facilityYes);
+  const otherName = locale === "cy" ? (p.name_cy ? p.name : null) : p.name_cy;
+
+  return (
+    <article className="space-y-4">
+      {backTo(p.kind)}
+      <div className="rounded-xl bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+          <span className="rounded bg-sea-100 px-1.5 py-0.5 text-sea-900">{pl.type[p.type]}</span>
+          {award && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">{award}</span>}
+          {p.origin === "demo" && <DemoBadge t={t} />}
+        </div>
+        <h1 className="mt-2 text-3xl font-bold text-sea-900">{placeName(p, locale)}</h1>
+        {otherName && otherName !== placeName(p, locale) && <p className="text-lg text-slate-600" lang={locale === "cy" ? "en" : "cy"}>{otherName}</p>}
+        {description && <p className="mt-3 text-slate-800">{description}</p>}
+
+        {p.hygiene_rating && (
+          <div className={`mt-4 rounded-lg p-3 ${hygieneTone(p.hygiene_rating)}`} data-hygiene={p.hygiene_rating}>
+            <p className="font-semibold">{pl.hygiene.label}: {pl.hygiene.values[p.hygiene_rating]}</p>
+            {p.hygiene_rating_date && <p className="text-sm">{format(pl.hygiene.inspected, { date: formatDay(p.hygiene_rating_date, locale) })}</p>}
+            {typeof d.fsa_url === "string" && <a href={d.fsa_url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline">{pl.hygiene.link}</a>}
+          </div>
+        )}
+
+        <dl className="mt-4">
+          {(p.address || p.community) && (
+            <div className={row}>
+              <dt className="font-semibold">{pp.address}</dt>
+              <dd>
+                {[p.address, p.postcode].filter(Boolean).join(", ")}
+                {p.community && (
+                  <> {p.address ? "· " : ""}<Link href={`${href(locale, "community")}?slug=${p.community.slug}`} className="text-teal-700 underline">{localName(p.community, locale)}</Link></>
+                )}
+                <a href={directionsLink(p.lat, p.lon)} target="_blank" rel="noopener noreferrer" className="mt-1 block font-semibold text-teal-700 underline">{pp.map}</a>
+              </dd>
+            </div>
+          )}
+          {p.telephone && <div className={row}><dt className="font-semibold">{pp.phone}</dt><dd><a className="text-teal-700 underline" href={`tel:${p.telephone.replace(/\s+/g, "")}`}>{p.telephone}</a></dd></div>}
+          {p.website && <div className={row}><dt className="font-semibold">{pp.website}</dt><dd><a className="break-all text-teal-700 underline" href={p.website} target="_blank" rel="noopener noreferrer nofollow">{new URL(p.website).hostname.replace(/^www\./, "")}</a></dd></div>}
+          {p.opening_hours && (
+            <div className={row}>
+              <dt className="font-semibold">{pp.hours}</dt>
+              <dd><span className="font-mono text-sm">{p.opening_hours}</span><span className="block text-xs text-slate-500">{pp.hoursNote}</span></dd>
+            </div>
+          )}
+          {p.cuisine.length > 0 && <div className={row}><dt className="font-semibold">{pp.cuisine}</dt><dd>{p.cuisine.map(cuisineLabel).join(", ")}</dd></div>}
+          {facilities.length > 0 && <div className={row}><dt className="font-semibold">{pp.facilities}</dt><dd>{facilities.map((f) => pl.facilityYes[f]).join(" · ")}</dd></div>}
+          {typeof d.site_type === "string" && <div className={row}><dt className="font-semibold">{pp.siteType}</dt><dd>{d.site_type}{typeof d.managed_by === "string" && <span className="block text-sm text-slate-600">{format(pp.managedBy, { org: d.managed_by })}</span>}</dd></div>}
+          {p.designation && <div className={row}><dt className="font-semibold">{pp.designation}</dt><dd>{p.designation}</dd></div>}
+          {p.free && <div className={row}><dt className="font-semibold">{pp.entry}</dt><dd>{pp.freeEntry}</dd></div>}
+        </dl>
+        {p.business ? (
+          <Link href={`${href(locale, "business")}?slug=${p.business.slug}`} className="mt-4 inline-block font-semibold text-teal-700 underline">{format(pp.business, { name: p.business.name })}</Link>
+        ) : p.kind === "eat_drink" ? (
+          <p className="mt-4 rounded-md bg-sand-100 p-3 text-sm">{pp.claim} <Link href={href(locale, "advertise")} className="font-semibold text-teal-700 underline">{pp.claimLink}</Link></p>
+        ) : null}
+      </div>
+
+      {p.nearby.length > 0 && (
+        <section className="rounded-xl bg-white p-6 shadow-sm" aria-labelledby="nearby-heading">
+          <h2 id="nearby-heading" className="text-xl font-bold text-sea-900">{pp.nearby}</h2>
+          <ul className="mt-2 space-y-1">
+            {p.nearby.map((n) => (
+              <li key={n.id}>
+                <Link href={`${href(locale, "place")}?id=${n.id}`} className="font-medium text-teal-700 underline">{placeName(n, locale)}</Link>
+                <span className="text-sm text-slate-600"> · {pl.type[n.type]} · {distanceLabel(n.distance_m, pp)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <footer className="space-y-1 text-xs text-slate-500">
+        <p>{pp.sources}: {p.sources.map((s) => pp.sourceNames[s]).join(" · ")}</p>
+        <p>{p.verified_at ? format(pp.verified, { date: formatDay(p.verified_at, locale) }) : format(pp.checked, { date: formatDay(p.checked_at, locale) })}</p>
+        <p>{pp.correction}</p>
+      </footer>
+    </article>
+  );
+}
