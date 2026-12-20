@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicEnv.NEXT_PUBLIC_SITE_URL;
-  const paths = ["", ...moduleRoutes.map((m) => m.slug), "marketplace-safety"];
+  const paths = ["", ...moduleRoutes.map((m) => m.slug), "marketplace-safety", "transparency"];
   return paths.map((path) => {
     const suffix = path ? `${path}/` : "";
     return {

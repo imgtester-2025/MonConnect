@@ -19,6 +19,12 @@ interface Counts {
   listings_live: number;
   listings_awaiting: number;
   exchanges_confirmed: number;
+  businesses_published?: number;
+  claims_pending?: number | null;
+  campaigns_pending?: number | null;
+  campaigns_live?: number | null;
+  subscriptions_paid?: number | null;
+  subscriptions_complimentary?: number | null;
   interest_total: number | null;
   interest_verified: number | null;
 }
@@ -52,6 +58,12 @@ export function AdminDashboard() {
     [a.listingsLive, counts.listings_live],
     [a.listingsAwaiting, counts.listings_awaiting],
     [a.exchangesConfirmed, counts.exchanges_confirmed],
+    [a.businessesPublished, counts.businesses_published ?? null],
+    [a.claimsPending, counts.claims_pending ?? null],
+    [a.campaignsPending, counts.campaigns_pending ?? null],
+    [a.campaignsLive, counts.campaigns_live ?? null],
+    [a.subscriptionsPaid, counts.subscriptions_paid ?? null],
+    [a.subscriptionsComplimentary, counts.subscriptions_complimentary ?? null],
     [a.interestTotal, counts.interest_total],
     [a.interestVerified, counts.interest_verified],
   ];

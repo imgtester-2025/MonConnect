@@ -1,5 +1,6 @@
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
+import { businessCy } from "./business-cy";
 import type { Dictionary } from "./en";
 
 // Welsh interface wording. Draft translations: every string must be reviewed by a
@@ -139,6 +140,7 @@ export const cy: Dictionary = {
   },
   admin: adminCy,
   market: marketCy,
+  business: businessCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
     intro:

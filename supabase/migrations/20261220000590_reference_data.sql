@@ -1,3 +1,5 @@
+-- Reference data as a migration, so the Supabase GitHub integration applies it to
+-- production too (seed files are only used for preview branches).
 -- Genuine reference data (not demonstration content): localities and the
 -- category lists named in the specification. Safe to run in every environment.
 -- Points are approximate town centres for locality search; verify against
@@ -111,7 +113,8 @@ insert into public.feature_flags (key, enabled, description) values
   ('module.updates', true, 'Island Updates'),
   ('billing.enabled', false, 'Paid billing (must stay off in demo and private beta)'),
   ('notifications.email', false, 'Real email notifications'),
-  ('notifications.push', false, 'Optional push notifications')
+  ('notifications.push', false, 'Optional push notifications'),
+  ('charity.tally_public', false, 'Show the public charity tally on the transparency page')
 on conflict (key) do nothing;
 
 insert into public.site_settings (key, value, is_public, description) values
@@ -126,6 +129,55 @@ insert into public.site_settings (key, value, is_public, description) values
   ('marketplace.max_new_conversations_per_day', '20', false, 'Sellers a member can contact per day'),
   ('marketplace.max_identical_messages', '3', false, 'Conversations that can receive the same text within an hour'),
   ('marketplace.flagged_terms', '[]', false, 'Words that send a listing to a moderator (a flag is not proof of misconduct)'),
-  ('moderation.policy', '{"global_approval": false, "module_approval": {"listing": false}}', false, 'Approval required for everything, or per content kind'),
+  ('business.max_enquiries_per_day', '10', false, 'Enquiries a member can send to businesses per day'),
+  ('ads.repeat_advertiser_min_campaigns', '2', false, 'Reviewed campaigns before a business shows as a repeat advertiser'),
+  ('moderation.policy', '{"global_approval": false, "module_approval": {"listing": false, "business": true}}', false, 'Approval required for everything, or per content kind'),
+  ('transparency.charity_percent', '25', true, 'Share of all site revenue pledged to the year''s charity (percent)'),
   ('legal.terms_version', '"2026-12-draft"', true, 'Current terms and privacy notice version')
 on conflict (key) do nothing;
+
+-- Launch plans (spec §6.1). Prices are illustrative and editable; Stripe price ids are
+-- added per environment by an administrator, never committed.
+insert into public.subscription_plans (code, kind, name_en, name_cy, description_en, description_cy, rank) values
+  ('basic', 'directory', 'Basic', 'Sylfaenol', 'Name, category, area served, contact details and website link.', 'Enw, categori, ardal a wasanaethir, manylion cyswllt a dolen i wefan.', 0),
+  ('enhanced', 'directory', 'Enhanced', 'Gwell', 'Basic plus logo, cover image, full description and social links.', 'Sylfaenol a logo, delwedd clawr, disgrifiad llawn a dolenni cyfryngau cymdeithasol.', 10),
+  ('premium', 'directory', 'Premium', 'Premiwm', 'Enhanced plus full business page, gallery, services and prices, enquiries and offers.', 'Gwell a thudalen fusnes lawn, oriel, gwasanaethau a phrisiau, ymholiadau a chynigion.', 20),
+  ('island_advertiser', 'directory', 'Island Advertiser', 'Hysbysebwr yr Ynys', 'Premium plus banner placements, homepage exposure and campaign statistics.', 'Premiwm a lleoliadau baner, sylw ar yr hafan ac ystadegau ymgyrchoedd.', 30),
+  ('advertiser_only', 'advertising', 'Standalone advertising', 'Hysbysebu yn unig', 'Image adverts without a premium directory plan, with an optional basic listing. Priced by arrangement.', 'Hysbysebion delwedd heb gynllun cyfeiriadur premiwm, gyda rhestriad sylfaenol dewisol. Pris drwy drefniant.', 5)
+on conflict (code) do nothing;
+
+insert into public.plan_entitlements (plan_code, feature, limit_value)
+select p.plan_code, f.feature, f.limit_value
+  from (values ('basic'), ('enhanced'), ('premium'), ('island_advertiser')) p(plan_code)
+  join (values
+    ('listing', null::int, 0), ('logo', null, 10), ('cover', null, 10), ('enhanced_description', null, 10),
+    ('social_links', null, 10), ('full_page', null, 20), ('gallery', 12, 20), ('services', 30, 20), ('prices', null, 20),
+    ('enquiries', null, 20), ('offers', 5, 20), ('banner_placements', null, 30), ('homepage_exposure', null, 30),
+    ('campaign_analytics', null, 30)
+  ) f(feature, limit_value, min_rank) on true
+  join public.subscription_plans sp on sp.code = p.plan_code and sp.rank >= f.min_rank
+on conflict do nothing;
+insert into public.plan_entitlements (plan_code, feature, limit_value) values
+  ('advertiser_only', 'listing', null), ('advertiser_only', 'banner_placements', null), ('advertiser_only', 'campaign_analytics', null)
+on conflict do nothing;
+
+insert into public.plan_prices (plan_code, billing_interval, amount_pence) values
+  ('enhanced', 'month', 499), ('premium', 'month', 999), ('island_advertiser', 'month', 1999)
+on conflict do nothing;
+
+-- Advert placements (spec §7). Sizes are the standard IAB units named in the spec.
+insert into public.placements (code, name_en, name_cy, width, height, mobile_width, mobile_height, max_active) values
+  ('header', 'Header banner', 'Baner y pennawd', 728, 90, 320, 50, 3),
+  ('homepage', 'Homepage banner', 'Baner yr hafan', 728, 90, 320, 100, 3),
+  ('sidebar', 'Desktop sidebar', 'Bar ochr bwrdd gwaith', 300, 250, null, null, 4),
+  ('in_content', 'In-content', 'O fewn cynnwys', 300, 250, null, null, 4),
+  ('footer', 'Footer banner', 'Baner y troedyn', 728, 90, 320, 50, 3),
+  ('directory_card', 'Business directory card', 'Cerdyn cyfeiriadur busnes', 300, 250, null, null, 3),
+  ('marketplace', 'Marketplace slot', 'Slot marchnad', 300, 250, null, null, 3),
+  ('category', 'Category sponsor', 'Noddwr categori', 300, 250, null, null, 2)
+on conflict (code) do nothing;
+
+-- A new database starts as the demonstration site. A live project is switched on the
+-- admin Launch page (live environments cannot hold demo content). Demo content itself is
+-- seeded by the nightly demo reset or by an administrator, never by a migration.
+insert into public.launch_state (id, environment, stage) values (1, 'demo', 'demo') on conflict (id) do nothing;

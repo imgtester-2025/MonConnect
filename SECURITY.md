@@ -43,13 +43,21 @@
 | Members can report only listings that aren't theirs and messages sent to them | `app.can_report`, DB test |
 | Photos stored under the owner's folder in storage, checked against the listing's owner, JPEG/PNG/WebP up to 5 MB | Storage policies, `app.check_listing_image`, bucket limits, DB test |
 | Collection shown by town or village only; no address field exists | Schema |
+| Paid business fields and sections appear only while the plan includes them; limits enforced in the database | `app.guard_organisation_write`, `app.check_business_content`, section policies, `business_page`, DB tests |
+| Ownership claims decided only by administrators, never their own, with an audited reason | `admin_decide_claim`, DB tests |
+| Stripe: live keys refused; webhook signature checked; each event processed once; older events can't overwrite newer state; redirect back grants nothing | Edge Functions, `billing_record_event`, `billing_apply_subscription`, DB and unit tests |
+| Billing functions run as the service role only; members can't write subscriptions or payments | Grants, DB tests |
+| Adverts: https destinations only, exact creative sizes, admin review and placement capacity; serving re-checks plan and dates | `app.check_advertisement`, `admin_campaign_action`, `app.campaign_serving`, DB tests |
+| Ad statistics store only a hashed per-browser token, once per hour; automated traffic kept apart | `record_ad_event`, `ad_events` unique key, DB test |
+| Discount codes created and switched only by administrators, audited; a business sees only its own; checkout re-checks business, plan type, expiry and uses, and Stripe enforces them too | `admin_create_promo_code`, `promo_business_read`, `billing_promo_for_checkout`, DB tests |
+| Charity tally hidden until switched on; counts recorded money only; demo site never reports test payments; donations and income records audited | `charity_tally`, audit triggers, DB test |
 
 ## Required before public launch (tracked in ROADMAP.md)
 
 - CAPTCHA on Supabase Auth sign-up (messaging and posting limits are in place) — before private beta.
 - Re-encode uploaded photos to strip EXIF data (including GPS location). Listing photos sit in a
   public bucket under unguessable paths, because live listings are public — before private beta.
-- Stripe webhook signature verification and idempotency keys — Phase 5.
+- Production billing (live Stripe keys) — needs the owner's explicit approval; the code refuses live keys until then.
 - Backup/restore test, incident response playbook, UK GDPR review, CMA review-platform
   guidance review — Phase 9.
 

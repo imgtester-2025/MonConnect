@@ -1,5 +1,6 @@
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
+import { businessEn } from "./business-en";
 
 // English interface wording. Welsh lives in cy.ts and must define every key here
 // (enforced by the type below and by the i18n test). Admin-edited overrides from the
@@ -139,6 +140,7 @@ export const en = {
   },
   admin: adminEn,
   market: marketEn,
+  business: businessEn,
   interest: {
     title: "Register your interest",
     intro:

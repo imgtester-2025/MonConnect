@@ -30,7 +30,7 @@ interface QueueRow {
   content_kind: string;
   reasons: string[];
   created_at: string;
-  organisation: { name: string } | null;
+  organisation: { name: string; slug: string; summary: string | null } | null;
   listing: { id: string; title: string; description: string; kind: string } | null;
 }
 
@@ -168,7 +168,7 @@ function Queue() {
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from("moderation_queue")
-      .select("id, content_kind, reasons, created_at, organisation:organisations(name), listing:marketplace_listings(id, title, description, kind)")
+      .select("id, content_kind, reasons, created_at, organisation:organisations(name, slug, summary), listing:marketplace_listings(id, title, description, kind)")
       .eq("status", "pending")
       .order("created_at", { ascending: true })
       .limit(100);
@@ -215,6 +215,14 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
         <p className="font-semibold">{item.organisation?.name ?? (item.listing ? `${mo.listing}: ${item.listing.title}` : item.content_kind)}</p>
         <p className="text-xs text-slate-500">{mo.submitted} {formatDate(item.created_at, locale)}</p>
       </div>
+      {item.organisation && (
+        <>
+          {item.organisation.summary && <p className="mt-2 rounded bg-slate-50 p-2 text-sm">{item.organisation.summary}</p>}
+          <Link href={`${href(locale as Locale, "business")}?slug=${encodeURIComponent(item.organisation.slug)}`} className="mt-1 inline-block text-sm font-semibold text-teal-700 underline">
+            {mo.viewBusiness}
+          </Link>
+        </>
+      )}
       {item.listing && <p className="mt-2 line-clamp-4 whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{item.listing.description}</p>}
       <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.join(", ") || "—"}</p>
       <div className="mt-3 space-y-2">

@@ -60,7 +60,7 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
         <dd>{overview.status.replace("_", " ")}</dd>
       </dl>
       <nav aria-label={t.account.title} className="flex flex-wrap gap-2">
-        {([["account/listings", t.market.account.listings], ["account/messages", t.market.account.messages], ["account/saved", t.market.account.saved]] as const).map(([path, label]) => (
+        {([["account/listings", t.market.account.listings], ["account/messages", t.market.account.messages], ["account/saved", t.market.account.saved], ["account/business", t.business.account.link]] as const).map(([path, label]) => (
           <Link key={path} href={href(locale, path)} className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50">
             {label}
           </Link>
