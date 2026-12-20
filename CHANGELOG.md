@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.1 — 2026-12-20 — Demo hosting
+
+### Added
+- `deploy-demo.yml` builds the demo and uploads it to IONOS shared hosting over SFTP after every merge (it skips itself until configured).
+- The site can run from a subfolder: the base path comes from `NEXT_PUBLIC_SITE_URL`.
+
+### Fixed
+- The content security policy now allows OpenStreetMap tiles, so the live bus map shows its map.
+
 ## 0.12.0 — 2026-12-20 — Live bus map
 
 ### Added

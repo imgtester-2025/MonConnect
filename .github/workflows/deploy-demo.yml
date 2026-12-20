@@ -8,8 +8,8 @@ name: Deploy demo to IONOS
 #   IONOS_SFTP_USER      the SFTP user from IONOS → Hosting → SFTP & SSH
 #   IONOS_SFTP_PASSWORD  that user's password
 # Repository variables (same page → Variables):
-#   DEMO_SITE_URL             e.g. https://demo.example.co.uk
-#   IONOS_SFTP_DIR            the subdomain's folder, e.g. /moncon-demo (never the web root "/")
+#   DEMO_SITE_URL             e.g. https://example.co.uk/monconnect (a subfolder is fine)
+#   IONOS_SFTP_DIR            the folder that address serves, e.g. /monconnect (never the web root "/")
 #   SUPABASE_URL              https://<ref>.supabase.co
 #   SUPABASE_PUBLISHABLE_KEY  the publishable (anon) key; never the service role key
 

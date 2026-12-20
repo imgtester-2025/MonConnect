@@ -19,6 +19,11 @@ export const moduleRoutes = [
 export type ModuleRoute = (typeof moduleRoutes)[number];
 export const primaryNav = moduleRoutes.slice(0, 9);
 
+/** The subfolder the site is served from ("" at a domain's root). Next.js adds it to <Link>s itself. */
+export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+/** For plain <a>, window.location, images and other paths Next.js doesn't rewrite. */
+export const withBase = (path: string) => `${basePath}${path}`;
+
 export function href(locale: Locale, path = ""): string {
   const clean = path.replace(/^\/+|\/+$/g, "");
   return clean ? `/${locale}/${clean}/` : `/${locale}/`;
