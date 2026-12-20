@@ -1,3 +1,4 @@
+import { communityCy } from "./community-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
 import { businessCy } from "./business-cy";
@@ -20,6 +21,7 @@ export const cy: Dictionary = {
     freebay: "Am Ddim",
     forSale: "Ar Werth",
     businesses: "Busnesau",
+    communities: "Cymunedau",
     whatsOn: "Beth Sydd Ymlaen",
     updates: "Newyddion yr Ynys",
     help: "Help",
@@ -84,6 +86,7 @@ export const cy: Dictionary = {
     freebay: { title: "Am Ddim", body: "Rhoi a chasglu eitemau am ddim yn lleol." },
     forSale: { title: "Ar Werth", body: "Prynu a gwerthu'n lleol. Trefnir taliadau'n breifat rhwng aelodau." },
     businesses: { title: "Busnesau", body: "Crefftau, gwasanaethau a siopau ar Ynys Môn ac yn gwasanaethu'r ynys." },
+    communities: { title: "Cymunedau", body: "Eich meddygfa, fferyllfa, tîm heddlu, bysiau a chynghorwyr agosaf, ar gyfer pob cymuned ar yr ynys." },
     whatsOn: { title: "Beth Sydd Ymlaen", body: "Sioeau, gwyliau, cerddoriaeth, marchnadoedd, chwaraeon a digwyddiadau diwylliant Cymreig." },
     updates: { title: "Newyddion yr Ynys", body: "Hysbysiadau lleol a chrynodebau tarfu wedi'u curadu gyda dolenni swyddogol." },
     help: { title: "Help", body: "Sut mae Môn Connect yn gweithio, cyfnewid yn ddiogel a chysylltu â ni." },
@@ -141,6 +144,7 @@ export const cy: Dictionary = {
   admin: adminCy,
   market: marketCy,
   business: businessCy,
+  community: communityCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
     intro:

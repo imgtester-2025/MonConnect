@@ -124,6 +124,11 @@ so it can never be mistaken for, or mixed with, the live service.
   contributors, ODbL) and the Food Standards Agency ratings API (Open Government
   Licence). Each row keeps its source and licence.
 
+- **Communities**: boundaries from DataMapWales "Community and Town Councils" (contains OS
+  data © Crown copyright and database right, OGL v3.0); wards from S.I. 2021/1112 (OGL);
+  GP surgeries from DataMapWales (OGL); police teams from police.uk (OGL); other services
+  and bus routes from OpenStreetMap (ODbL). Pages show the source on every item.
+
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented
 with licence and attribution as their adapters are added.
@@ -142,6 +147,16 @@ shows a preview link once (only its hash is stored; it expires after
 page; an administrator approves it as with any claim. Before contacting a business,
 check the Telephone Preference Service for sole traders and partnerships, and mark
 anyone who declines as **Do not contact**, which blocks sample pages for them.
+
+## Communities
+
+Community boundaries, county wards and the ward map ship in a migration, so the pages work
+as soon as it's applied. Admin → Communities → **Refresh now** runs the
+`import-community-data` Edge Function to load GP surgeries, police teams, pharmacies,
+dentists, libraries, post offices, hospitals and bus routes. Run it after the first
+deployment and then every month or so. County councillors are entered by hand with a
+"checked on" date, because names change at elections and by-elections. The next county
+council elections are due in May 2027.
 
 ## Business plans and Stripe (test mode only)
 

@@ -1346,6 +1346,76 @@ try {
     await expectError("insert into business_services (organisation_id, name, section) values ($1, 'Chips', 'Sides')", [basic], /Premium/);
   });
 
+  await test("communities, wards and the ward map come from official data and are public", async () => {
+    await as("anon", null);
+    const n = (await db.query("select count(*)::int n from communities")).rows[0].n;
+    const w = (await db.query("select count(*)::int n, sum(seats)::int s from county_wards")).rows[0];
+    if (n !== 40 || w.n !== 14 || w.s !== 35) throw new Error(`${n} communities, ${w.n} wards, ${w.s} seats`);
+    const split = (await db.query("select w.slug, cw.part_en from community_wards cw join county_wards w on w.id = cw.ward_id join communities c on c.id = cw.community_id where c.slug = 'holyhead' order by 1")).rows;
+    if (split.map((r) => r.slug).join() !== "parc-ar-mynydd,tref-cybi,ynys-gybi" || split.some((r) => !r.part_en)) throw new Error(JSON.stringify(split));
+    if ((await db.query("select count(*)::int n from communities c where not exists (select 1 from community_wards cw where cw.community_id = c.id)")).rows[0].n) throw new Error("community without a ward");
+    const rhos = (await db.query("select c.slug from locations l join communities c on c.id = l.community_id where l.slug = 'rhosneigr'")).rows[0];
+    if (rhos?.slug !== "llanfaelog") throw new Error(`Rhosneigr filed under ${rhos?.slug}`);
+    const page = (await db.query("select community_page('holyhead') p")).rows[0].p;
+    if (page.community.name_cy !== "Caergybi" || page.wards.length !== 3) throw new Error(JSON.stringify(page.community));
+    if ((await db.query("select community_page('nowhere') p")).rows[0].p !== null) throw new Error("unknown slug returned a page");
+    await expectError("update communities set name_en = 'Renamed' where slug = 'holyhead'", [], /permission denied/);
+  });
+
+  await test("only administrators import services, change councillors or council contacts", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    const gp = JSON.stringify([
+      { kind: "gp_surgery", source_ref: "gp/T1", name: "Test Surgery", lat: 53.2272, lon: -4.4937 },
+      { kind: "gp_surgery", source_ref: "gp/T2", name: "Old Surgery", lat: 53.25, lon: -4.41 },
+      { kind: "pharmacy", source_ref: "x", name: "Wrong kind", lat: 53.2, lon: -4.4 },
+      { kind: "gp_surgery", source_ref: "gp/T3", name: "Nowhere" },
+    ]);
+    for (const [who, aal] of [[mod, "aal2"], [admin, "aal1"], [member, "aal1"]]) {
+      await as("authenticated", who, aal);
+      await expectError("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb)", [gp], /Administrator/);
+      await expectError("insert into councillors (ward_id, name) select id, 'Fake Councillor' from county_wards limit 1", [], /row-level security|permission denied/);
+    }
+    await as("anon", null);
+    await expectError("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb)", [gp], /permission denied/);
+    await as("authenticated", admin, "aal2");
+    let r = (await db.query("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb) r", [gp])).rows[0].r;
+    if (r.added !== 2 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    // A complete import that no longer lists a surgery switches it off instead of deleting it.
+    r = (await db.query("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb, '{gp/T1}') r",
+      [JSON.stringify([{ kind: "gp_surgery", source_ref: "gp/T1", name: "Test Surgery", lat: 53.2272, lon: -4.4937 }])])).rows[0].r;
+    if (r.updated !== 1 || r.retired !== 1) throw new Error(JSON.stringify(r));
+    await expectError("select admin_import_community_services('made_up', '{gp_surgery}', '[]'::jsonb)", [], /Unknown source/);
+    const ward = (await db.query("select id from county_wards where slug = 'crigyll'")).rows[0].id;
+    await db.query("insert into councillors (ward_id, name, party, checked_at) values ($1, 'Test Councillor', 'Independent', current_date)", [ward]);
+    await db.query("update communities set council_website = 'https://example.org', council_checked_at = current_date where slug = 'llanfaelog'");
+    await as("anon", null);
+    const page = (await db.query("select community_page('llanfaelog') p")).rows[0].p;
+    const gps = page.nearby.filter((x) => x.kind === "gp_surgery").map((x) => x.name);
+    if (!gps.includes("Test Surgery") || gps.includes("Old Surgery")) throw new Error(JSON.stringify(gps));
+    if (!page.nearby.find((x) => x.name === "Test Surgery").inside) throw new Error("surgery should be inside Llanfaelog");
+    if (page.wards[0].councillors[0]?.name !== "Test Councillor" || page.community.council_website !== "https://example.org") throw new Error(JSON.stringify(page.wards));
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'councillors' and action = 'insert'")).rowCount) throw new Error("councillor change not audited");
+    if (!(await db.query("select 1 from audit_logs where action = 'community_services_import'")).rowCount) throw new Error("import not audited");
+  });
+
+  await test("police teams count only where their area really overlaps the community", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    // A square well inside Llangefni, and a thin strip that only grazes it.
+    const inside = { type: "Polygon", coordinates: [[[-4.33, 53.25], [-4.29, 53.25], [-4.29, 53.27], [-4.33, 53.27], [-4.33, 53.25]]] };
+    const graze = { type: "Polygon", coordinates: [[[-4.45, 53.30], [-4.20, 53.30], [-4.20, 53.3005], [-4.45, 53.3005], [-4.45, 53.30]]] };
+    await db.query("select admin_import_community_services('police_uk', '{police_team}', $1::jsonb)", [JSON.stringify([
+      { kind: "police_team", source_ref: "north-wales/T1", name: "Inside Team", lat: 53.26, lon: -4.31, area: inside, details: { officers: [] } },
+      { kind: "police_team", source_ref: "north-wales/T2", name: "Grazing Team", lat: 53.3, lon: -4.3, area: graze, details: {} },
+    ])]);
+    await as("anon", null);
+    const names = (await db.query("select community_page('llangefni') p")).rows[0].p.police.map((p) => p.name);
+    if (!names.includes("Inside Team") || names.includes("Grazing Team")) throw new Error(JSON.stringify(names));
+  });
+
   await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
     await asOwner();
     await db.query("select app.seed_demo_data()");

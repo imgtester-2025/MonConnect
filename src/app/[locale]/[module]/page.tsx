@@ -7,7 +7,7 @@ import { moduleRoutes } from "@/lib/routes";
 export const dynamicParams = false;
 
 // Sections with their own pages are excluded here.
-const builtSections = new Set<string>(["freebay", "for-sale", "businesses", "advertise"]);
+const builtSections = new Set<string>(["freebay", "for-sale", "businesses", "advertise", "communities"]);
 const comingSoonRoutes = moduleRoutes.filter((m) => !builtSections.has(m.slug));
 
 export function generateStaticParams() {

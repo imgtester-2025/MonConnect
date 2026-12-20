@@ -1,3 +1,4 @@
+import { communityEn } from "./community-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 import { businessEn } from "./business-en";
@@ -20,6 +21,7 @@ export const en = {
     freebay: "Freebay",
     forSale: "For Sale",
     businesses: "Businesses",
+    communities: "Communities",
     whatsOn: "What's On",
     updates: "Island Updates",
     help: "Help",
@@ -84,6 +86,7 @@ export const en = {
     freebay: { title: "Freebay", body: "Give away and collect free items locally." },
     forSale: { title: "For Sale", body: "Buy and sell locally. Payment is arranged privately between members." },
     businesses: { title: "Businesses", body: "Trades, services and shops on Anglesey and serving the island." },
+    communities: { title: "Communities", body: "Your nearest surgery, pharmacy, police team, buses and councillors, for every community on the island." },
     whatsOn: { title: "What's On", body: "Shows, festivals, music, markets, sport and Welsh cultural events." },
     updates: { title: "Island Updates", body: "Curated local notices and disruption summaries with official links." },
     help: { title: "Help", body: "How Môn Connect works, safe exchanges and getting in touch." },
@@ -141,6 +144,7 @@ export const en = {
   admin: adminEn,
   market: marketEn,
   business: businessEn,
+  community: communityEn,
   interest: {
     title: "Register your interest",
     intro:
