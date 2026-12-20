@@ -12,6 +12,7 @@ import {
   type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
 } from "@/lib/places";
 import { href } from "@/lib/routes";
+import { RatingLine, Reviews } from "@/components/reviews/reviews";
 import { getSupabase } from "@/lib/supabase/client";
 
 const pageSize = 60;
@@ -45,6 +46,35 @@ function Card({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale })
 }
 
 /** Eat & Drink or Places to Visit: filters, search and cards. */
+/** Best-rated places, only once enough genuine reviews exist; nothing is shown before that. */
+function BestRated({ kind, type, locale, t }: { kind: PlaceKind; type: PlaceType | ""; locale: Locale; t: Dictionary }) {
+  const supabase = getSupabase();
+  const [rows, setRows] = useState<(PlaceCard & { review_count: number; review_average: number })[]>([]);
+  const [min, setMin] = useState(5);
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.rpc("top_rated_places", { p_kind: kind, p_type: type || null, p_limit: 6 }).then(({ data }) => setRows((data ?? []) as typeof rows));
+    void supabase.from("site_settings").select("value").eq("key", "reviews.min_sample").maybeSingle().then(({ data }) => data && setMin(Number(data.value) || 5));
+  }, [supabase, kind, type]);
+  if (rows.length === 0) return null;
+  return (
+    <section aria-labelledby="best-rated" className="rounded-xl bg-white p-4 shadow-sm" data-best-rated>
+      <h2 id="best-rated" className="text-lg font-bold text-sea-900">{t.reviews.bestRated}</h2>
+      <ol className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((p) => (
+          <li key={p.id}>
+            <Link href={`${href(locale, "place")}?id=${p.id}`} className="block rounded-lg p-2 ring-1 ring-slate-200 hover:ring-teal-600">
+              <span className="block font-semibold text-sea-900">{placeName(p, locale)}</span>
+              <RatingLine summary={{ count: p.review_count, average: p.review_average, distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, criteria: {}, criteria_set: null }} t={t} locale={locale} />
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 text-xs text-slate-500">{format(t.reviews.bestRatedNote, { min })}</p>
+    </section>
+  );
+}
+
 export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const pl = t.places;
@@ -99,6 +129,7 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
           </button>
         ))}
       </div>
+      {!debounced && !community && !filter && !hygiene && <BestRated kind={kind} type={type} locale={locale} t={t} />}
       <div className={`grid gap-3 rounded-xl bg-white p-4 shadow-sm ${kind === "eat_drink" ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
         <label className="block text-sm font-medium" htmlFor="pl-q">
           {pl.search}
@@ -251,6 +282,8 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
           </ul>
         </section>
       )}
+
+      <Reviews target="place" id={p.id} locale={locale} t={t} />
 
       <footer className="space-y-1 text-xs text-slate-500">
         <p>{pp.sources}: {p.sources.map((s) => pp.sourceNames[s]).join(" · ")}</p>

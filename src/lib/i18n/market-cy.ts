@@ -73,7 +73,7 @@ export const marketCy: Widen<typeof marketEn> = {
     exchangesOne: "1 trosglwyddiad wedi'i gadarnhau gan y ddau aelod",
     noExchanges: "Dim trosglwyddiadau wedi'u cadarnhau eto",
     exchangeNote: "Mae trosglwyddiad wedi'i gadarnhau yn golygu bod y ddau aelod wedi dweud iddo ddigwydd. Dydy e ddim yn gwirio taliad.",
-    reviewsLater: "Dydy adolygiadau aelodau ddim ar gael eto.",
+    seeReviews: "Darllen eu hadolygiadau",
     liveListings: "{count} hysbyseb fyw",
     liveListingsOne: "1 hysbyseb fyw",
     message: "Anfon neges at y gwerthwr",

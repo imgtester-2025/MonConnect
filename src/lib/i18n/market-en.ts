@@ -69,7 +69,7 @@ export const marketEn = {
     exchangesOne: "1 hand-over confirmed by both members",
     noExchanges: "No confirmed hand-overs yet",
     exchangeNote: "A confirmed hand-over means both members said it happened. It doesn't verify payment.",
-    reviewsLater: "Member reviews aren't available yet.",
+    seeReviews: "Read their reviews",
     liveListings: "{count} live listings",
     liveListingsOne: "1 live listing",
     message: "Message the seller",

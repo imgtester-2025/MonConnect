@@ -12,6 +12,8 @@ import {
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { kindSlug, reportReasons, type ReportReason } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
+import { RatingLine } from "@/components/reviews/reviews";
+import type { ReviewSummary } from "@/lib/reviews";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface DetailListing extends CardListing {
@@ -144,7 +146,7 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
       </div>
 
       <aside className="space-y-4">
-        {seller && <SellerCard seller={seller} t={t} locale={locale} />}
+        {seller && <SellerCard seller={seller} memberId={listing.seller_id} t={t} locale={locale} />}
         <div className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
           {own ? (
             <>
@@ -172,8 +174,13 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
   );
 }
 
-function SellerCard({ seller, t, locale }: { seller: SellerProfile; t: Dictionary; locale: Locale }) {
+function SellerCard({ seller, memberId, t, locale }: { seller: SellerProfile; memberId: string; t: Dictionary; locale: Locale }) {
   const d = t.market.detail;
+  const supabase = getSupabase();
+  const [reviews, setReviews] = useState<ReviewSummary | null>(null);
+  useEffect(() => {
+    void supabase?.rpc("marketplace_member_reviews", { p_user: memberId }).then(({ data }) => setReviews(data as ReviewSummary));
+  }, [supabase, memberId]);
   const area = locale === "cy" ? seller.locality_cy : seller.locality_en;
   return (
     <section className="rounded-xl bg-white p-5 shadow-sm" aria-labelledby="seller-heading">
@@ -188,7 +195,10 @@ function SellerCard({ seller, t, locale }: { seller: SellerProfile; t: Dictionar
         <li>{seller.live_listings === 1 ? d.liveListingsOne : format(d.liveListings, { count: seller.live_listings })}</li>
       </ul>
       <p className="mt-2 text-xs text-slate-500">{d.exchangeNote}</p>
-      <p className="mt-1 text-xs text-slate-500">{d.reviewsLater}</p>
+      <p className="mt-2"><RatingLine summary={reviews} t={t} locale={locale} member /></p>
+      {reviews && reviews.count > 0 && (
+        <Link href={`${href(locale, "member")}?id=${memberId}`} className="text-sm font-semibold text-teal-700 underline">{d.seeReviews}</Link>
+      )}
     </section>
   );
 }

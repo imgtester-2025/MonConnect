@@ -230,14 +230,18 @@ which stations get a departure board. `travel_links` holds official links by cat
 boards are not stored: the `rail-board` Edge Function fetches and caches them. Live bus
 positions, journey planning and travel alerts by subscription come later.
 
-### Reputation (Phase 8)
+### Reputation (Phase 8, built)
 
-`reviews` with nullable `place_id`, `exchange_id`, `operator_id` and
-`check (num_nonnulls(place_id, exchange_id, operator_id) = 1)`; unique
-(`exchange_id`, `author_id`) for one review per party; hidden until both parties submit
-or the window closes. `review_criteria`, `review_scores`, `review_responses`,
-`review_reports`, `reputation_stats` (count, average, distribution; null average when
-there are no reviews, never zero).
+`reviews` (`target` place / organisation / operator / member; exactly one of `place_id`,
+`organisation_id`, `operator_id`, `exchange_id`; `subject_id` for member reviews; `criteria_set`,
+`rating` 1-5, `scores` JSON, title, body, `experience_date`, `route`, `status` awaiting_other /
+held / published / removed, `flags`, `visible_at`). One review per author per target (unique
+partial indexes). Public columns exclude the author, flags and moderator notes; pages read
+`reviews_list` and `review_summary` (null average when there are none). `review_criteria`
+(configurable points per set), `review_responses` (one public reply per review),
+`transport_operators`. Writes go through `review_submit`, `review_respond` and `review_report`.
+Staff use `moderation_decide`, `moderation_set_review`, `moderation_hide_response` and `admin_reviews`.
+`top_rated_places` ranks by a Bayesian average above `reviews.min_sample`.
 
 ## Retention
 
