@@ -9,6 +9,7 @@ export const moduleRoutes = [
   { slug: "freebay", key: "freebay", nav: "freebay", phase: 4, photo: "beaumaris-moorings" },
   { slug: "for-sale", key: "forSale", nav: "forSale", phase: 4, photo: "rhosneigr" },
   { slug: "businesses", key: "businesses", nav: "businesses", phase: 5, photo: "beaumaris-seafront" },
+  { slug: "communities", key: "communities", nav: "communities", phase: 6, photo: "benllech" },
   { slug: "whats-on", key: "whatsOn", nav: "whatsOn", phase: 6, photo: "cemaes-sunset" },
   { slug: "updates", key: "updates", nav: "updates", phase: 6, photo: "menai-bridge" },
   { slug: "help", key: "help", nav: "help", phase: 9, photo: "coast-path-aberffraw" },
@@ -16,7 +17,7 @@ export const moduleRoutes = [
 ] as const satisfies readonly { slug: string; key: string; nav: string; phase: number; photo: PhotoKey }[];
 
 export type ModuleRoute = (typeof moduleRoutes)[number];
-export const primaryNav = moduleRoutes.slice(0, 8);
+export const primaryNav = moduleRoutes.slice(0, 9);
 
 export function href(locale: Locale, path = ""): string {
   const clean = path.replace(/^\/+|\/+$/g, "");

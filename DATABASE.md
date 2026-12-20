@@ -121,7 +121,18 @@ moderation row and consent records. Roles are never read from sign-up metadata.
 - Phase 6 adds `data_sources`, `data_import_logs`, `source_records` (provider, provider
   record ID, licence, fetched_at, payload, match status, field overrides).
 
-### Discovery (Phase 5–6)
+### Eat & Drink and Places to Visit (built)
+
+`places` holds every venue and attraction from open data: `kind` (eat_drink/visit) and
+`type`, names and summaries in both languages, address, `point` and optional `area`
+(geography), `community_id` (set by trigger), cuisine, facilities (JSON booleans),
+`opening_hours` (OpenStreetMap text, shown as published), FSA hygiene rating and date, and one
+reference per source (`fsa_ref`, `datamap_ref`, `osm_ref`). Administrators may update only the
+wording and the `locked`, `verified_at` and `hidden` flags; hiding needs a reason. Imports go
+through `admin_import_places`, and the public reads through `places_list` and `place_page`.
+A claimed business links through `organisation_id`.
+
+### Discovery (original plan)
 
 One **`places`** table for every business, venue and attraction (no duplicate directory
 records), with `place_categories` linking it to Eat & Drink, Places to Visit and Business
@@ -133,16 +144,30 @@ weekday/season with `verified` flag (open-now shown only when verified). `busine
 with evidence, status and reviewer. `events` with recurrence rule, status
 (scheduled/cancelled/postponed), moderation state.
 
-### Classifieds (Phase 4)
+### Classifieds (Phase 4, built)
 
-`marketplace_listings` with `kind` (`freebay` | `for_sale`), `status` enum (draft,
-awaiting_approval, published, reserved, collected, sold, withdrawn, expired, rejected,
-removed) and a check that Freebay rows have no price; price in pence for For Sale;
-collection locality (never a home address); expiry. `marketplace_exchanges` has a unique
-`listing_id` (an item can't be claimed twice), seller and receiver confirmations, and a
-`disputed` state. `conversations` unique per (`listing_id`, `buyer_id`); `messages` with
-rate limiting by trigger. `favourites`, `saved_searches`, `listing_images` (max from
-settings).
+| Table | Key / uniqueness | Notes | Access |
+| --- | --- | --- | --- |
+| `marketplace_listings` | PK `id`; idx (kind, status, published_at), seller, category, locality, price, GIN full-text | `kind` freebay/for_sale; `status` draft → awaiting_approval → published ⇄ reserved → collected/sold, or withdrawn, expired, rejected, removed; Freebay has no price (check); For Sale price in pence with fixed/offers; collection locality only; `expires_at`; `moderation_reasons`, `moderation_note`; origin | Public read when live and unexpired; sellers read and edit their own within guarded transitions; buyers keep sight of listings they discussed; staff read all |
+| `listing_images` | PK `id`; unique `storage_path`; unique (listing, position) | Path must be in the owner's storage folder; max from `marketplace.max_images` | Read follows the listing; owner writes |
+| `favourites` | PK (user, listing) | | Own only |
+| `saved_searches` | PK `id` | Filters as JSON; max from settings; alerts off until notifications are approved | Own only |
+| `user_blocks` | PK (blocker, blocked) | Stops messages both ways | Own only |
+| `conversations` | unique (listing, buyer) | One thread per buyer per listing | The two members; created only by `marketplace_contact_seller` |
+| `messages` | PK `id`; idx (conversation, created_at) | 1–2,000 characters; `read_at` | The two members; staff only for reported messages; written only by functions |
+| `marketplace_exchanges` | partial unique (listing) where not cancelled | Seller names the receiver; receiver confirms or disputes (with a note); seller can cancel only while unanswered | The two members and staff; written only by functions |
+
+`reports` gained `target_listing_id` and `target_message_id`; `moderation_queue` gained
+`listing_id` (one pending item per listing). Member references point at `profiles`, so a
+deleted account leaves a "former member" placeholder in the other member's inbox.
+
+Operations: `marketplace_submit_listing`, `marketplace_renew_listing`,
+`marketplace_contact_seller`, `marketplace_send_message`, `marketplace_mark_read`,
+`marketplace_record_exchange`, `marketplace_respond_exchange`, `marketplace_cancel_exchange`,
+`marketplace_set_block`, `marketplace_member_profile` (public seller facts: member since,
+confirmed hand-overs, live listings), `moderation_remove_listing`. Limits come from
+`site_settings` (`marketplace.*`, `moderation.policy`). `app.expire_listings()` runs hourly
+under pg_cron; visibility already honours `expires_at` without it.
 
 ### Commercial (Phase 5)
 
@@ -151,23 +176,72 @@ settings).
 by the Stripe webhook function; `payments`; `promo_codes`; `placements`,
 `advertising_campaigns`, `advertisements`, `ad_events` (impression/click with dedupe hash
 and bot flag). No commercial table is referenced by review or moderation logic.
+`organisations` gained directory fields (slug, category, area served, mainland flag,
+paid fields, `directory_status`); `business_images`, `business_services`,
+`business_offers`, `business_enquiries`, `business_claims`; `billing_customers` and
+`billing_events` (one row per Stripe event). `promo_codes` carries the discount
+(percent, plan type, duration, limit, expiry, optional business) and Stripe's coupon and
+promotion-code ids. Transparency: `charity_years` (one charity per year, public),
+`charity_donations` and `offline_revenue` (administrators only); `charity_tally()`
+reports them, plus paid invoices in a live database, when `charity.tally_public` is on.
+Outreach: `business_prospects` (administrators only, always genuine records; unique per
+source and source id; status `new → contacted → page_created → claimed`, or
+`not_interested` / `do_not_contact`). `categories.page_layout` picks each niche's page
+layout. `organisations.preview_token_hash` / `preview_expires_at` hold a sample page's
+private link; `business_page(slug, preview)` shows a draft page to holders of a valid
+link, and approving a claim marks the prospect claimed and ends the link.
+`business_services` gained `section` (menu headings) and `image_path` (product photos).
 
-### Travel (Phase 7)
+### Communities
 
-`transport_operators`, `routes`, `stops` (NaPTAN ATCO code unique), `trips`,
-`departures` (scheduled and predicted times, platform, status), `vehicle_positions`
-(position status `live` | `estimated`, reported_at, source; **retained 24 hours**),
-`transport_alerts` (official vs community), `favourite_routes`, `transport_feed_status`
-(last success, freshness threshold, circuit-breaker state).
+`communities` (40 community council areas: ONS code, names, council contact details,
+simplified boundary and centre), `county_wards`, `community_wards` (with the part of a
+split community), `councillors` (administrator-maintained, `checked_at`),
+`community_services` (GP surgeries, pharmacies, dentists, police teams, libraries, post
+offices, hospitals, bus routes; source, licence, `checked_at`, `active`).
+`locations.community_id` files each town or village under its community.
+`community_page(slug)` gathers the nearest services, overlapping police teams, bus routes,
+councillors and published businesses; everything is publicly readable, and only
+administrators write.
 
-### Reputation (Phase 8)
+### Island Updates and What's On
 
-`reviews` with nullable `place_id`, `exchange_id`, `operator_id` and
-`check (num_nonnulls(place_id, exchange_id, operator_id) = 1)`; unique
-(`exchange_id`, `author_id`) for one review per party; hidden until both parties submit
-or the window closes. `review_criteria`, `review_scores`, `review_responses`,
-`review_reports`, `reputation_stats` (count, average, distribution; null average when
-there are no reviews, never zero).
+`community_updates` (notices, news and alerts). Feed items carry the source name, the
+source reference and a link, and have no body. Statuses are pending_review, published,
+rejected and hidden. Items have a priority, a homepage flag and an end time.
+`events` (bilingual titles, category, start and end, all-day, recurrence and until date,
+venue, community, organiser, ticket link, price or free, access notes, status, moderation
+state, featured, source). `feed_sources` (administrators only: URL, format, content,
+publish mode, excerpt length, local-only filter, interval, last status and error,
+ETag) and `feed_runs` (a log of each run, kept for `feeds.run_log_days`). The private
+`app.feed_schedule` holds the pg_cron secret. Public reads go through `updates_list`,
+`homepage_alerts`, `events_list` (which expands repeating dates in UK time) and
+`event_page`. Members write through `event_save` and `event_withdraw`. The bot writes
+through `feeds_due` and `feeds_ingest`, which accept an administrator or the schedule
+secret. `moderation_queue` gains `event_id` and `update_id`.
+
+### Travel (Phase 7, first part built)
+
+`transport_stops` (NaPTAN: ATCO code, name, indicator, street, landmark, bearing, stop type,
+`mode`, `point`, `community_id` set by trigger, `active`). Imported through
+`admin_import_stops`; stops a complete import no longer lists are switched off. Public reads
+go through `stops_search` and `stop_page`. `rail_stations` (CRS code, names, sort, active) decides
+which stations get a departure board. `travel_links` holds official links by category. Live
+boards are not stored: the `rail-board` Edge Function fetches and caches them. Live bus
+positions, journey planning and travel alerts by subscription come later.
+
+### Reputation (Phase 8, built)
+
+`reviews` (`target` place / organisation / operator / member; exactly one of `place_id`,
+`organisation_id`, `operator_id`, `exchange_id`; `subject_id` for member reviews; `criteria_set`,
+`rating` 1-5, `scores` JSON, title, body, `experience_date`, `route`, `status` awaiting_other /
+held / published / removed, `flags`, `visible_at`). One review per author per target (unique
+partial indexes). Public columns exclude the author, flags and moderator notes; pages read
+`reviews_list` and `review_summary` (null average when there are none). `review_criteria`
+(configurable points per set), `review_responses` (one public reply per review),
+`transport_operators`. Writes go through `review_submit`, `review_respond` and `review_report`.
+Staff use `moderation_decide`, `moderation_set_review`, `moderation_hide_response` and `admin_reviews`.
+`top_rated_places` ranks by a Bayesian average above `reviews.min_sample`.
 
 ## Retention
 

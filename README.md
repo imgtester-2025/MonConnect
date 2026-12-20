@@ -30,19 +30,28 @@ Without Supabase settings the site runs and shows honest "not connected" states.
 
 ## Set up Supabase (one project per environment)
 
-1. Create two projects at supabase.com in the London region: `mon-connect-demo` and,
-   later, `mon-connect-live`.
-2. Apply the schema: `supabase link --project-ref <ref>` then `supabase db push`
-   (or paste `supabase/migrations/*.sql` into the SQL editor in order).
-3. Load reference data: run `supabase/seed/reference.sql`.
-4. Set the environment **once**:
-   `insert into launch_state (environment, stage) values ('demo', 'demo');`
-   (use `('live', 'private_beta')` for the live project).
-5. Auth settings: enable email confirmations, set Site URL to your domain, add
-   `https://<domain>/en/account/` and `/cy/account/` as redirect URLs, configure SMTP
-   (e.g. Resend), and enable CAPTCHA before opening sign-ups.
-6. Make yourself an admin after signing up:
+The demo project (`iwbeckdusfrqiovrnimg`) is linked to this repository through the
+Supabase GitHub integration, configured in `supabase/config.toml`.
+
+1. **Migrations deploy themselves.** Merging to `main` applies new files in
+   `supabase/migrations/`, including reference data (localities, categories, plans,
+   placements, settings) and a `launch_state` row that starts the project as the demo
+   site. Edge Functions listed in `config.toml` deploy in the same step.
+   Without the integration: `supabase link --project-ref <ref>` then `supabase db push`.
+2. **Auth settings** (dashboard; not pushed by the integration): enable email
+   confirmations, set Site URL to your domain, add `https://<domain>/en/account/` and
+   `/cy/account/` as redirect URLs, configure SMTP (e.g. Resend), and enable CAPTCHA
+   before opening sign-ups.
+3. **Extensions:** enable `pg_cron` (Database → Extensions) for hourly listing expiry
+   and the nightly demo reset.
+4. **Make yourself an admin** after signing up, in the SQL editor:
    `insert into user_roles (user_id, role) values ('<your auth user id>', 'admin');`
+   Staff tools also need two-factor sign-in.
+5. **Site build settings** (IONOS): `NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co`
+   and `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>`. Never put the service role key in the site.
+
+A live project uses the same migrations; switch it to the live environment on the admin
+Launch page before anyone signs up. Live databases refuse demo content.
 
 ## Interest sign-ups (Edge Function)
 
@@ -60,10 +69,23 @@ supabase secrets set SITE_URL=https://demo.example.co.uk \
 
 ## Demonstration data (demo project only)
 
-Run `supabase/seed/demo.sql` in the **demo** project to load fictional, Demo-labelled
-members, businesses, reports and a queue item. It refuses to run in a live database.
+Load it with Admin → Launch → Reset demo data, or run `supabase/seed/demo.sql` in the
+**demo** project. Either way it loads fictional, Demo-labelled
+members, businesses (with complimentary plans, services, an offer, an enquiry and a
+pending claim), Demo adverts, a repeat-advertiser discount code, a fictional charity,
+Freebay and For Sale listings, conversations, hand-overs, reports and queue items. It refuses to run in a live database.
 Admins can reset it from Admin → Launch; with `pg_cron` enabled (Database → Extensions),
 it also resets nightly at 03:00. Genuine interest sign-ups and staff accounts are kept.
+
+## Marketplace settings
+
+Limits live in `site_settings` and can be changed in Admin → Settings without a deploy:
+`marketplace.max_images`, `marketplace.default_expiry_days`, `marketplace.max_active_listings`,
+`marketplace.max_new_listings_per_day`, `marketplace.max_saved_searches`,
+`marketplace.max_messages_per_hour`, `marketplace.max_new_conversations_per_day`,
+`marketplace.max_identical_messages`, `marketplace.flagged_terms` (words that send a listing
+to a moderator) and `moderation.policy` (approval for everything, or per content kind).
+Categories can be made to need approval or be prohibited in Admin → Settings.
 
 ## Deploy to IONOS
 
@@ -98,6 +120,108 @@ so it can never be mistaken for, or mixed with, the live service.
   Anglesey (W06000001): contains OS data © Crown copyright and database right, Open
   Government Licence v3.0.
 
+- **Business prospects** (admin only) come from OpenStreetMap (© OpenStreetMap
+  contributors, ODbL) and the Food Standards Agency ratings API (Open Government
+  Licence). Each row keeps its source and licence.
+
+- **Communities**: boundaries from DataMapWales "Community and Town Councils" (contains OS
+  data © Crown copyright and database right, OGL v3.0); wards from S.I. 2021/1112 (OGL);
+  GP surgeries from DataMapWales (OGL); police teams from police.uk (OGL); other services
+  and bus routes from OpenStreetMap (ODbL). Pages show the source on every item.
+
+- **Island Updates**: headlines and short summaries from each publisher's RSS feed, with a
+  link to the full article and the source named on every item. Met Office warnings
+  are from the Met Office RSS feed.
+
+- **Eat & Drink and Places to Visit**: food hygiene ratings from the Food Standards Agency
+  ratings API (OGL v3.0); Cadw guardianship monuments, bathing waters, coastal awards,
+  nature reserves and country parks from DataMapWales (OGL v3.0, contains Natural
+  Resources Wales and Cadw data); other details from OpenStreetMap (ODbL). Every place
+  page names its sources and the date they were checked.
+
+- **Travel**: stops and stations from NaPTAN as published on DataMapWales (OGL v3.0).
+  Live departure boards from National Rail Enquiries' Live Departure Board service via the
+  Rail Data Marketplace (needs a free key in the `RAIL_DATA_KEY` Supabase secret). Each
+  board names National Rail Enquiries and the time it was generated.
+
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented
 with licence and attribution as their adapters are added.
+
+## Business prospects and sample pages
+
+Admin → Business prospects lists Anglesey businesses for outreach. **Import from open data**
+calls the `import-prospects` Edge Function, which runs with the administrator's own token
+(the database re-checks administrator access with two-factor sign-in). It needs no
+secrets beyond `ALLOWED_ORIGINS`. Re-running it updates details and never overwrites
+status or notes.
+
+The **Sample page** toggle makes a private draft page in the business's niche layout and
+shows a preview link once (only its hash is stored; it expires after
+`prospects.preview_days`, default 60). The business signs in from that link and claims the
+page; an administrator approves it as with any claim. Before contacting a business,
+check the Telephone Preference Service for sole traders and partnerships, and mark
+anyone who declines as **Do not contact**, which blocks sample pages for them.
+
+## Communities
+
+Community boundaries, county wards and the ward map ship in a migration, so the pages work
+as soon as it's applied. Admin → Communities → **Refresh now** runs the
+`import-community-data` Edge Function to load GP surgeries, police teams, pharmacies,
+dentists, libraries, post offices, hospitals and bus routes. Run it after the first
+deployment and then every month or so. County councillors are entered by hand with a
+"checked on" date, because names change at elections and by-elections. The next county
+council elections are due in May 2027.
+
+## Island Updates, What's On and the feed bots
+
+Feeds live in `feed_sources`, managed under Admin → News and events. **Fetch now** runs the
+`fetch-feeds` Edge Function with the administrator's own token. **Switch automatic
+updates on** schedules a pg_cron job that calls the same function every 15 minutes. The
+database generates the shared secret at that moment and keeps it in a private table, so
+there is nothing to configure beyond `ALLOWED_ORIGINS`. News feeds keep only a headline,
+a short excerpt and a link to the publisher. Add feeds only from publishers whose terms
+allow headline use. Feeds set to **Moderator reviews each item**, and items matching
+`feeds.review_terms`, wait in the moderation approval queue. Members' events need
+approval while `moderation.policy → module_approval.event` is true, which is the default.
+
+## Business plans and Stripe (test mode only)
+
+Plans, prices, entitlements and advert placements live in `subscription_plans`,
+`plan_prices`, `plan_entitlements` and `placements`, so they change without a deploy.
+Paid plans stay off until `billing.enabled` is switched on in Admin → Settings, and the
+Edge Functions refuse any key that isn't a Stripe **test** key. Live billing needs the
+owner's explicit approval.
+
+To try checkout in test mode:
+
+1. In the Stripe dashboard (test mode) create a product and monthly price for each paid
+   plan, then store each price id in `plan_prices.stripe_price_id`.
+2. Add a webhook endpoint `https://<ref>.supabase.co/functions/v1/stripe-webhook` for
+   `checkout.session.completed`, `customer.subscription.*`, `invoice.paid` and
+   `invoice.payment_failed`.
+3. Set the secrets: `supabase secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_... SITE_URL=https://<domain> ALLOWED_ORIGINS=https://<domain>`
+4. Switch on `billing.enabled`. Plans change only when Stripe's signed webhook arrives;
+   the redirect back from Checkout grants nothing.
+
+Administrators can also grant complimentary plans (Admin → Businesses and adverts).
+
+## Discount codes
+
+Administrators create codes in Admin → Businesses and adverts → Discount codes. The page
+lists repeat advertisers (businesses with at least `ads.repeat_advertiser_min_campaigns`
+reviewed campaigns). A code can be tied to one business or open to anyone, and limited
+by plan type (advertising or directory), duration, uses and expiry. The business sees
+its code on its Plan page. At checkout the Edge Function checks the code and creates the
+matching Stripe coupon and promotion code (test mode), so Stripe enforces the same
+limits. Every code change is audited.
+
+## Charity transparency
+
+The public page `/en/transparency/` states that `transparency.charity_percent` (25%) of
+all site revenue goes to a charity chosen each year, and that the rest pays for hosting,
+maintenance and development. Administrators set each year's charity, record income
+received outside Stripe and record donations paid (with a bank reference) in Admin →
+Businesses and adverts → Charity and revenue. The tally appears on the public page only
+when `charity.tally_public` is switched on. It counts recorded money only, and the demo
+site never shows test payments as revenue.

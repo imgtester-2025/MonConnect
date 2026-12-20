@@ -1,12 +1,12 @@
 import type { MemberStatus, Role } from "@/lib/auth/permissions";
 
-export const adminSections = ["dashboard", "members", "moderation", "interest", "settings", "launch", "audit"] as const;
+export const adminSections = ["dashboard", "members", "moderation", "commercial", "prospects", "communities", "news", "places", "travel", "reviews", "interest", "settings", "launch", "audit"] as const;
 export type AdminSection = (typeof adminSections)[number];
 
 /** Sections visible to a staff member. The database enforces the same split. */
 export function visibleSections(roles: readonly Role[]): AdminSection[] {
   if (roles.includes("admin")) return [...adminSections];
-  if (roles.includes("moderator")) return ["dashboard", "members", "moderation"];
+  if (roles.includes("moderator")) return ["dashboard", "members", "moderation", "reviews"];
   return [];
 }
 

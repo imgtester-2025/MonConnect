@@ -1,4 +1,11 @@
+import { communityEn } from "./community-en";
+import { newsEn } from "./news-en";
+import { travelEn } from "./travel-en";
+import { reviewsEn } from "./reviews-en";
+import { placesEn } from "./places-en";
+import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
+import { businessEn } from "./business-en";
 
 // English interface wording. Welsh lives in cy.ts and must define every key here
 // (enforced by the type below and by the i18n test). Admin-edited overrides from the
@@ -18,6 +25,7 @@ export const en = {
     freebay: "Freebay",
     forSale: "For Sale",
     businesses: "Businesses",
+    communities: "Communities",
     whatsOn: "What's On",
     updates: "Island Updates",
     help: "Help",
@@ -67,7 +75,7 @@ export const en = {
       "Live weather warnings and road and bridge alerts will appear here once official feeds are connected. We won't show alerts we can't source.",
     quickAccess: "Explore",
     latestListings: "Latest Freebay and For Sale",
-    latestListingsEmpty: "No listings yet. The marketplaces open after the demonstration stage.",
+    latestListingsEmpty: "No listings yet. Be the first to post one.",
     featuredEvents: "What's on soon",
     featuredEventsEmpty: "No events listed yet.",
     registerInterestTitle: "Help build Môn Connect",
@@ -82,8 +90,9 @@ export const en = {
     freebay: { title: "Freebay", body: "Give away and collect free items locally." },
     forSale: { title: "For Sale", body: "Buy and sell locally. Payment is arranged privately between members." },
     businesses: { title: "Businesses", body: "Trades, services and shops on Anglesey and serving the island." },
+    communities: { title: "Communities", body: "Your nearest surgery, pharmacy, police team, buses and councillors, for every community on the island." },
     whatsOn: { title: "What's On", body: "Shows, festivals, music, markets, sport and Welsh cultural events." },
-    updates: { title: "Island Updates", body: "Curated local notices and disruption summaries with official links." },
+    updates: { title: "Island Updates", body: "Notices, official weather warnings and local news headlines, each with its source." },
     help: { title: "Help", body: "How Môn Connect works, safe exchanges and getting in touch." },
     advertise: { title: "Advertise", body: "Business plans and advertising for Anglesey businesses." },
   },
@@ -137,6 +146,13 @@ export const en = {
     cta: "Register your interest",
   },
   admin: adminEn,
+  market: marketEn,
+  business: businessEn,
+  community: communityEn,
+  news: newsEn,
+  travel: travelEn,
+  reviews: reviewsEn,
+  places: placesEn,
   interest: {
     title: "Register your interest",
     intro:

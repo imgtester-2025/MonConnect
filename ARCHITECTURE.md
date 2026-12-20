@@ -84,7 +84,8 @@ src/
     env.ts             validated public build settings
 supabase/
   migrations/          schema, RLS, functions (portable SQL)
-  seed/reference.sql   genuine reference data (localities, categories, flags)
+  migrations/…_reference_data.sql   genuine reference data (localities, categories, plans, flags)
+  config.toml          Supabase GitHub integration (migrations and Edge Functions deploy from main)
   tests/auth_shim.sql  test-only stand-in for Supabase's auth schema
   functions/           Edge Functions (from Phase 3: interest registry, webhooks, feeds)
 scripts/db-test.mjs    database security tests
@@ -112,9 +113,14 @@ tests/unit/            Vitest unit tests
 | `/{locale}/about-demo/` | 1 | Demonstration explanation (spec §11.1) |
 | `/{locale}/register-interest/` | 3 | Interest registry with email verification |
 | `/{locale}/account/sign-in/`, `sign-up/`, `account/` | 1 | Supabase Auth; sign-up disabled in demo |
-| `/{locale}/account/listings/`, `messages/`, `favourites/`, `settings/` | 4 | Member dashboard |
-| `/{locale}/freebay/`, `/{locale}/freebay/item/?id=` | 4 | Freebay list/detail |
-| `/{locale}/for-sale/`, `/{locale}/for-sale/item/?id=` | 4 | For Sale list/detail |
+| `/{locale}/account/listings/`, `listings/edit/?id=`, `messages/?c=`, `saved/` | 4 | Member dashboard: my listings and hand-overs, post/edit with photos, inbox, saved listings and searches |
+| `/{locale}/businesses/`, `business/?slug=` | 5 | Directory and entitlement-aware business pages with claim and enquiry |
+| `/{locale}/account/business/?org=&tab=` | 5 | Business dashboard: details, page content, plan and billing, enquiries, adverts |
+| `/{locale}/advertise/`, `/{locale}/transparency/` | 5 | Plans and placements from the database; charity pledge and optional tally |
+| `/{locale}/admin/commercial/` | 5 | Claims, campaigns, complimentary plans, merges, discount codes, charity records (admins) |
+| `/{locale}/freebay/`, `/{locale}/for-sale/` | 4 | Browse with search, category, area, condition and (For Sale) price filters, kept in the URL |
+| `/{locale}/listing/?id=` | 4 | Listing detail for both marketplaces |
+| `/{locale}/marketplace-safety/` | 4 | Safe exchange and scam advice |
 | `/{locale}/businesses/`, `/{locale}/businesses/view/?slug=` | 5 | Directory, claims |
 | `/{locale}/business/` | 5 | Business dashboard |
 | `/{locale}/advertise/` | 5 | Plans, campaign management |

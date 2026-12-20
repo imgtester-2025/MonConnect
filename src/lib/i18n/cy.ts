@@ -1,4 +1,11 @@
+import { communityCy } from "./community-cy";
+import { newsCy } from "./news-cy";
+import { travelCy } from "./travel-cy";
+import { reviewsCy } from "./reviews-cy";
+import { placesCy } from "./places-cy";
+import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
+import { businessCy } from "./business-cy";
 import type { Dictionary } from "./en";
 
 // Welsh interface wording. Draft translations: every string must be reviewed by a
@@ -18,6 +25,7 @@ export const cy: Dictionary = {
     freebay: "Am Ddim",
     forSale: "Ar Werth",
     businesses: "Busnesau",
+    communities: "Cymunedau",
     whatsOn: "Beth Sydd Ymlaen",
     updates: "Newyddion yr Ynys",
     help: "Help",
@@ -67,7 +75,7 @@ export const cy: Dictionary = {
       "Bydd rhybuddion tywydd a rhybuddion ffyrdd a phontydd byw yn ymddangos yma unwaith y bydd ffrydiau swyddogol wedi'u cysylltu. Ni fyddwn yn dangos rhybuddion na allwn eu cyrchu.",
     quickAccess: "Archwilio",
     latestListings: "Am Ddim ac Ar Werth diweddaraf",
-    latestListingsEmpty: "Dim hysbysebion eto. Bydd y marchnadoedd yn agor ar ôl y cam arddangos.",
+    latestListingsEmpty: "Dim hysbysebion eto. Byddwch y cyntaf i roi un.",
     featuredEvents: "Beth sydd ymlaen cyn bo hir",
     featuredEventsEmpty: "Dim digwyddiadau eto.",
     registerInterestTitle: "Helpwch i adeiladu Môn Connect",
@@ -82,8 +90,9 @@ export const cy: Dictionary = {
     freebay: { title: "Am Ddim", body: "Rhoi a chasglu eitemau am ddim yn lleol." },
     forSale: { title: "Ar Werth", body: "Prynu a gwerthu'n lleol. Trefnir taliadau'n breifat rhwng aelodau." },
     businesses: { title: "Busnesau", body: "Crefftau, gwasanaethau a siopau ar Ynys Môn ac yn gwasanaethu'r ynys." },
+    communities: { title: "Cymunedau", body: "Eich meddygfa, fferyllfa, tîm heddlu, bysiau a chynghorwyr agosaf, ar gyfer pob cymuned ar yr ynys." },
     whatsOn: { title: "Beth Sydd Ymlaen", body: "Sioeau, gwyliau, cerddoriaeth, marchnadoedd, chwaraeon a digwyddiadau diwylliant Cymreig." },
-    updates: { title: "Newyddion yr Ynys", body: "Hysbysiadau lleol a chrynodebau tarfu wedi'u curadu gyda dolenni swyddogol." },
+    updates: { title: "Newyddion yr Ynys", body: "Hysbysiadau, rhybuddion tywydd swyddogol a phenawdau newyddion lleol, pob un gyda'i ffynhonnell." },
     help: { title: "Help", body: "Sut mae Môn Connect yn gweithio, cyfnewid yn ddiogel a chysylltu â ni." },
     advertise: { title: "Hysbysebu", body: "Cynlluniau busnes a hysbysebu i fusnesau Ynys Môn." },
   },
@@ -137,6 +146,13 @@ export const cy: Dictionary = {
     cta: "Cofrestrwch eich diddordeb",
   },
   admin: adminCy,
+  market: marketCy,
+  business: businessCy,
+  community: communityCy,
+  news: newsCy,
+  travel: travelCy,
+  reviews: reviewsCy,
+  places: placesCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
     intro:

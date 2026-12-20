@@ -59,6 +59,13 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
         <dt className="font-medium">{t.account.status}</dt>
         <dd>{overview.status.replace("_", " ")}</dd>
       </dl>
+      <nav aria-label={t.account.title} className="flex flex-wrap gap-2">
+        {([["account/listings", t.market.account.listings], ["account/messages", t.market.account.messages], ["account/saved", t.market.account.saved], ["account/business", t.business.account.link]] as const).map(([path, label]) => (
+          <Link key={path} href={href(locale, path)} className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50">
+            {label}
+          </Link>
+        ))}
+      </nav>
       {(overview.roles.includes("admin") || overview.roles.includes("moderator")) && (
         <Link href={href(locale, "admin")} className="mr-3 inline-block rounded-md bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">
           {t.admin.title}

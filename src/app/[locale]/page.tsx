@@ -1,3 +1,7 @@
+import { AdSlot } from "@/components/business/ad-slot";
+import { LatestListings } from "@/components/marketplace/latest-listings";
+import { HomeAlerts } from "@/components/news/updates";
+import { HomeEvents } from "@/components/news/whats-on";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PhotoBackground } from "@/components/photo-background";
@@ -37,9 +41,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">
         <section aria-labelledby="alerts-heading" className="rounded-xl border border-sea-100 bg-white p-6 shadow-sm">
           <h2 id="alerts-heading" className="text-xl font-bold text-sea-900">{t.home.alertsTitle}</h2>
-          <p className="mt-1 text-sm font-semibold uppercase tracking-wide text-slate-500">{t.status.notConnected}</p>
-          <p className="mt-2 text-slate-700">{t.home.alertsEmpty}</p>
+          <HomeAlerts locale={locale} t={t} />
         </section>
+
+        <AdSlot placement="homepage" t={t} />
 
         <section aria-labelledby="explore-heading">
           <h2 id="explore-heading" className="text-2xl font-bold text-sea-900">{t.home.quickAccess}</h2>
@@ -73,11 +78,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="grid gap-6 lg:grid-cols-2">
           <section aria-labelledby="listings-heading" className="rounded-xl bg-white p-6 shadow-sm">
             <h2 id="listings-heading" className="text-xl font-bold text-sea-900">{t.home.latestListings}</h2>
-            <p className="mt-2 text-slate-700">{t.home.latestListingsEmpty}</p>
+            <LatestListings locale={locale} t={t} />
           </section>
           <section aria-labelledby="events-heading" className="rounded-xl bg-white p-6 shadow-sm">
             <h2 id="events-heading" className="text-xl font-bold text-sea-900">{t.home.featuredEvents}</h2>
-            <p className="mt-2 text-slate-700">{t.home.featuredEventsEmpty}</p>
+            <HomeEvents locale={locale} t={t} />
           </section>
         </div>
       </div>

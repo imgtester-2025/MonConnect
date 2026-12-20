@@ -36,5 +36,5 @@ export const card = "rounded-xl bg-white p-5 shadow-sm";
 
 export function formatDate(value: string | null | undefined, locale: string): string {
   if (!value) return "";
-  return new Intl.DateTimeFormat(locale === "cy" ? "cy-GB" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat(locale === "cy" ? ["cy-GB", "en-GB"] : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }

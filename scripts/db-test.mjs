@@ -79,8 +79,7 @@ try {
   for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort()) {
     await db.query(readFileSync(join(migrationsDir, file), "utf8"));
   }
-  await db.query(readFileSync(join(root, "supabase/seed/reference.sql"), "utf8"));
-  await db.query("insert into public.launch_state (environment, stage) values ('demo', 'demo')");
+  await db.query("insert into public.launch_state (environment, stage) values ('demo', 'demo') on conflict (id) do nothing");
   results.push("  ✓ migrations and reference seed apply cleanly");
 
   await test("new account gets a profile, member role, moderation row and consents", async () => {
@@ -510,6 +509,1331 @@ try {
     await as("authenticated", mod, "aal2");
     await expectError("select admin_reset_demo_data('reset demo', 'trying')", [], /Administrator access/);
     await expectError("select admin_interest_summary()", [], /Administrator access/);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Phase 4: marketplace
+  // ---------------------------------------------------------------------------
+  async function category(module, slug = "furniture") {
+    await asOwner();
+    const { rows } = await db.query("select id from categories where module = $1 and slug = $2", [module, slug]);
+    return rows[0].id;
+  }
+  async function locality(slug = "llangefni") {
+    await asOwner();
+    return (await db.query("select id from locations where slug = $1", [slug])).rows[0].id;
+  }
+  async function draft(uid, opts = {}) {
+    const kind = opts.kind ?? "freebay";
+    const cat = await category(kind, opts.category ?? "furniture");
+    const loc = await locality();
+    await as("authenticated", uid);
+    const { rows } = await db.query(
+      `insert into marketplace_listings (kind, category_id, title, description, condition, price_pence, price_type, locality_id)
+       values ($1, $2, $3, $4, 'good', $5, $6, $7) returning id`,
+      [kind, cat, opts.title ?? `Item ${Math.random().toString(36).slice(2, 8)}`,
+       opts.description ?? "A perfectly ordinary item in good order.",
+       kind === "for_sale" ? (opts.price ?? 1500) : null, kind === "for_sale" ? "fixed" : null, loc]);
+    return rows[0].id;
+  }
+  async function published(uid, opts = {}) {
+    const id = await draft(uid, opts);
+    await as("authenticated", uid);
+    const { rows } = await db.query("select marketplace_submit_listing($1) s", [id]);
+    if (rows[0].s !== "published") throw new Error(`expected published, got ${rows[0].s}`);
+    return id;
+  }
+  async function setPolicy(policy) {
+    await asOwner();
+    await db.query("update site_settings set value = $1 where key = 'moderation.policy'", [policy]);
+  }
+
+  await test("guests cannot create listings or message sellers", async () => {
+    const seller = await createUser();
+    const listing = await published(seller);
+    const cat = await category("freebay");
+    const loc = await locality();
+    await as("anon");
+    await expectError(
+      "insert into marketplace_listings (kind, category_id, title, description, condition, locality_id) values ('freebay', $1, 'Free chair', 'A chair that is free.', 'good', $2)",
+      [cat, loc], /permission denied|row-level security/);
+    await expectError("select marketplace_contact_seller($1, 'hello')", [listing], /permission denied/);
+    const visible = await db.query("select 1 from marketplace_listings where id = $1", [listing]);
+    if (visible.rowCount !== 1) throw new Error("guests should see published listings");
+  });
+
+  await test("Freebay stays free and For Sale needs a price in its own categories", async () => {
+    const uid = await createUser();
+    const freebayCat = await category("freebay");
+    const saleCat = await category("for_sale");
+    const loc = await locality();
+    await as("authenticated", uid);
+    const insert = "insert into marketplace_listings (kind, category_id, title, description, condition, price_pence, price_type, locality_id) values ($1, $2, 'Garden bench', 'Wooden bench, sturdy.', 'good', $3, $4, $5)";
+    await expectError(insert, ["freebay", freebayCat, 500, "fixed", loc], /freebay_is_free/);
+    await expectError(insert, ["for_sale", saleCat, null, null, loc], /for_sale_has_price/);
+    await expectError(insert, ["for_sale", freebayCat, 500, "fixed", loc], /category from this marketplace/);
+    await db.query(insert, ["for_sale", saleCat, 500, "fixed", loc]);
+  });
+
+  await test("drafts are private and members cannot publish by editing the status", async () => {
+    const seller = await createUser();
+    const other = await createUser();
+    const id = await draft(seller);
+    await as("anon");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [id])).rowCount) throw new Error("draft visible to guests");
+    await as("authenticated", other);
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [id])).rowCount) throw new Error("draft visible to others");
+    await as("authenticated", seller);
+    await expectError("update marketplace_listings set status = 'published' where id = $1", [id], /listing actions/);
+    await expectError("update marketplace_listings set expires_at = now() + interval '1 year' where id = $1", [id], /cannot be changed/);
+    await expectError("insert into marketplace_listings (kind, category_id, title, description, condition, locality_id, status) select kind, category_id, title, description, condition, locality_id, 'published' from marketplace_listings where id = $1", [id], /start as drafts/);
+  });
+
+  await test("restricted members' listings go to the queue and a moderator decision is audited", async () => {
+    const seller = await createUser();
+    const mod = await makeStaff("moderator");
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'approval_required', reason = 'spam' where user_id = $1", [seller]);
+    const id = await draft(seller);
+    await as("authenticated", seller);
+    const r = await db.query("select marketplace_submit_listing($1) s", [id]);
+    if (r.rows[0].s !== "awaiting_approval") throw new Error(r.rows[0].s);
+    await as("anon");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [id])).rowCount) throw new Error("pending listing is public");
+    await as("authenticated", mod, "aal2");
+    const q = await db.query("select id, reasons from moderation_queue where listing_id = $1 and status = 'pending'", [id]);
+    if (!q.rows[0]?.reasons.includes("member_approval_required")) throw new Error(JSON.stringify(q.rows));
+    await db.query("select moderation_decide($1, 'approved')", [q.rows[0].id]);
+    await asOwner();
+    const after = await db.query("select status, expires_at > now() live from marketplace_listings where id = $1", [id]);
+    if (after.rows[0].status !== "published" || !after.rows[0].live) throw new Error(JSON.stringify(after.rows));
+    const act = await db.query("select actor_id from moderation_actions where listing_id = $1", [id]);
+    if (act.rows[0]?.actor_id !== mod) throw new Error("decision not recorded");
+    const note = await db.query("select 1 from notifications where user_id = $1 and kind = 'listing_decision'", [seller]);
+    if (note.rowCount !== 1) throw new Error("seller not told the outcome");
+  });
+
+  await test("suspended members cannot create or submit listings", async () => {
+    const seller = await createUser();
+    const id = await draft(seller);
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'suspended', reason = 'abuse' where user_id = $1", [seller]);
+    await as("authenticated", seller);
+    await expectError("select marketplace_submit_listing($1)", [id], /cannot do this/);
+    await expectError("insert into marketplace_listings (kind, category_id, title, description, condition, locality_id) select kind, category_id, 'Another', description, condition, locality_id from marketplace_listings where id = $1", [id], /cannot create listings/);
+  });
+
+  await test("trusted members skip routine approval but not automated flags", async () => {
+    const seller = await createUser();
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'trusted', reason = 'long-standing member' where user_id = $1", [seller]);
+    await setPolicy({ global_approval: true, module_approval: { listing: true } });
+    await published(seller);
+    const linky = await draft(seller, { description: "Details at https://example.com/item please" });
+    await as("authenticated", seller);
+    const r = await db.query("select marketplace_submit_listing($1) s", [linky]);
+    if (r.rows[0].s !== "awaiting_approval") throw new Error(r.rows[0].s);
+    await asOwner();
+    const q = await db.query("select reasons from moderation_queue where listing_id = $1", [linky]);
+    if (q.rows[0].reasons.join() !== "flag:link") throw new Error(q.rows[0].reasons.join());
+  });
+
+  await test("rewording a live listing returns it to approval when the policy requires it", async () => {
+    const seller = await createUser();
+    const id = await published(seller);
+    await setPolicy({ global_approval: true });
+    await as("authenticated", seller);
+    await db.query("update marketplace_listings set price_pence = null, condition = 'fair' where id = $1", [id]);
+    let s = (await db.query("select status from marketplace_listings where id = $1", [id])).rows[0].status;
+    if (s !== "published") throw new Error(`minor edit changed status to ${s}`);
+    await db.query("update marketplace_listings set title = 'Completely different item' where id = $1", [id]);
+    s = (await db.query("select status from marketplace_listings where id = $1", [id])).rows[0].status;
+    if (s !== "awaiting_approval") throw new Error(s);
+    await asOwner();
+    const q = await db.query("select reasons from moderation_queue where listing_id = $1 and status = 'pending'", [id]);
+    if (!q.rows[0]?.reasons.includes("edited_after_publication")) throw new Error(JSON.stringify(q.rows));
+  });
+
+  await test("messages are private to the two members; staff see one only when it is reported", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const stranger = await createUser();
+    const mod = await makeStaff("moderator");
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    const conv = (await db.query("select marketplace_contact_seller($1, 'Is this still available?') c", [listing])).rows[0].c;
+    await as("authenticated", seller);
+    await db.query("select marketplace_send_message($1, 'Yes, come by on Saturday.')", [conv]);
+    const msgs = await db.query("select id, sender_id from messages where conversation_id = $1 order by created_at", [conv]);
+    if (msgs.rowCount !== 2) throw new Error(`seller sees ${msgs.rowCount}`);
+    await as("authenticated", stranger);
+    if ((await db.query("select 1 from messages where conversation_id = $1", [conv])).rowCount) throw new Error("stranger read messages");
+    await expectError("select marketplace_send_message($1, 'hi')", [conv], /Conversation not found/);
+    await expectError("insert into messages (conversation_id, body) values ($1, 'sneaky')", [conv], /permission denied/);
+    await as("authenticated", mod, "aal2");
+    if ((await db.query("select 1 from messages where conversation_id = $1", [conv])).rowCount) throw new Error("staff read unreported messages");
+    const sellerMsg = msgs.rows.find((m) => m.sender_id === seller).id;
+    await as("authenticated", stranger);
+    await expectError("insert into reports (reporter_id, target_message_id, reason) values ($1, $2, 'scam')", [stranger, sellerMsg], /row-level security/);
+    await as("authenticated", buyer);
+    await db.query("insert into reports (reporter_id, target_message_id, reason) values ($1, $2, 'scam')", [buyer, sellerMsg]);
+    await as("authenticated", mod, "aal2");
+    const seen = await db.query("select id from messages where conversation_id = $1", [conv]);
+    if (seen.rowCount !== 1 || seen.rows[0].id !== sellerMsg) throw new Error(`staff see ${seen.rowCount} messages`);
+    await as("authenticated", buyer);
+    const read = await db.query("select marketplace_mark_read($1) n", [conv]);
+    if (read.rows[0].n !== 1) throw new Error(`marked ${read.rows[0].n}`);
+  });
+
+  await test("blocking stops messages in both directions", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    const conv = (await db.query("select marketplace_contact_seller($1, 'Hello there') c", [listing])).rows[0].c;
+    await as("authenticated", seller);
+    await db.query("select marketplace_set_block($1, true)", [buyer]);
+    await expectError("select marketplace_send_message($1, 'reply')", [conv], /can't message/);
+    await as("authenticated", buyer);
+    await expectError("select marketplace_send_message($1, 'are you there?')", [conv], /can't message/);
+    await expectError("select marketplace_contact_seller($1, 'again')", [listing], /can't message/);
+  });
+
+  await test("the same message sent to many sellers is stopped as mass messaging", async () => {
+    const buyer = await createUser();
+    for (let i = 0; i < 3; i++) {
+      const seller = await createUser();
+      const listing = await published(seller);
+      await as("authenticated", buyer);
+      await db.query("select marketplace_contact_seller($1, 'Cheap watches at my site')", [listing]);
+    }
+    const seller = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    await expectError("select marketplace_contact_seller($1, 'Cheap watches at my site')", [listing], /same message sent to many/);
+  });
+
+  await test("an item can be handed over once; the receiver confirms or disputes", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const other = await createUser();
+    const stranger = await createUser();
+    const listing = await published(seller, { kind: "for_sale" });
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'I''ll take it')", [listing]);
+    await as("authenticated", other);
+    await db.query("select marketplace_contact_seller($1, 'Me too please')", [listing]);
+    await as("authenticated", seller);
+    await expectError("select marketplace_record_exchange($1, $2)", [listing, stranger], /messaged you/);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    const st = (await db.query("select status from marketplace_listings where id = $1", [listing])).rows[0].status;
+    if (st !== "sold") throw new Error(st);
+    await expectError("select marketplace_record_exchange($1, $2)", [listing, other], /already been handed over/);
+    await asOwner();
+    await expectError("insert into marketplace_exchanges (listing_id, seller_id, receiver_id) values ($1, $2, $3)", [listing, seller, other], /exchanges_one_per_listing/);
+    await as("authenticated", other);
+    await expectError("select marketplace_respond_exchange($1, true)", [ex], /not found/);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_respond_exchange($1, true)", [ex]);
+    await as("authenticated", seller);
+    await expectError("select marketplace_cancel_exchange($1, 'changed my mind')", [ex], /unanswered/);
+    await as("authenticated", stranger);
+    const profile = (await db.query("select confirmed_exchanges from marketplace_member_profile($1)", [seller])).rows[0];
+    if (profile.confirmed_exchanges !== 1) throw new Error(JSON.stringify(profile));
+  });
+
+  await test("a disputed hand-over needs a note and is not counted as confirmed", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Can I collect?')", [listing]);
+    await as("authenticated", seller);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    if ((await db.query("select status from marketplace_listings where id = $1", [listing])).rows[0].status !== "collected") throw new Error("Freebay item should be collected");
+    await as("authenticated", buyer);
+    await expectError("select marketplace_respond_exchange($1, false, '')", [ex], /reason is required/);
+    await db.query("select marketplace_respond_exchange($1, false, 'I never received it')", [ex]);
+    const n = (await db.query("select confirmed_exchanges n from marketplace_member_profile($1)", [seller])).rows[0].n;
+    if (n !== 0) throw new Error(`counted ${n}`);
+  });
+
+  await test("a cancelled hand-over puts the item back on the market", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Can I collect?')", [listing]);
+    await as("authenticated", seller);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    await db.query("select marketplace_cancel_exchange($1, 'They did not turn up')", [ex]);
+    if ((await db.query("select status from marketplace_listings where id = $1", [listing])).rows[0].status !== "published") throw new Error("not republished");
+    await db.query("select marketplace_record_exchange($1, $2)", [listing, buyer]);
+  });
+
+  await test("expired listings disappear from public view until renewed", async () => {
+    const seller = await createUser();
+    const listing = await published(seller);
+    await asOwner();
+    await db.query("update marketplace_listings set expires_at = now() - interval '1 minute' where id = $1", [listing]);
+    await as("anon");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [listing])).rowCount) throw new Error("expired listing public");
+    await asOwner();
+    const n = (await db.query("select app.expire_listings() n")).rows[0].n;
+    if (n < 1) throw new Error("expiry job did nothing");
+    await as("authenticated", seller);
+    const r = (await db.query("select marketplace_renew_listing($1) s", [listing])).rows[0].s;
+    if (r !== "published") throw new Error(r);
+    await as("anon");
+    if (!(await db.query("select 1 from marketplace_listings where id = $1", [listing])).rowCount) throw new Error("renewed listing hidden");
+  });
+
+  await test("a moderator can remove a listing, with a reason, and the seller cannot restore it", async () => {
+    const seller = await createUser();
+    const mod = await makeStaff("moderator");
+    const listing = await published(seller);
+    await as("authenticated", mod, "aal1");
+    await expectError("select moderation_remove_listing($1, 'prohibited item')", [listing], /two-factor/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select moderation_remove_listing($1, '')", [listing], /reason is required/);
+    await db.query("select moderation_remove_listing($1, 'Prohibited item')", [listing]);
+    await as("authenticated", seller);
+    await expectError("update marketplace_listings set status = 'withdrawn' where id = $1", [listing], /no longer be changed/);
+    await expectError("select marketplace_renew_listing($1)", [listing], /Only live or expired/);
+  });
+
+  await test("photos must live in the seller's folder, within the configured limit", async () => {
+    const seller = await createUser();
+    const other = await createUser();
+    const listing = await draft(seller);
+    await as("authenticated", other);
+    await expectError("insert into listing_images (listing_id, storage_path) values ($1, $2)", [listing, `${other}/a.jpg`], /row-level security|seller's folder/);
+    await as("authenticated", seller);
+    await expectError("insert into listing_images (listing_id, storage_path) values ($1, $2)", [listing, `${other}/a.jpg`], /seller's folder/);
+    for (let i = 0; i < 5; i++) {
+      await db.query("insert into listing_images (listing_id, storage_path, position) values ($1, $2, $3)", [listing, `${seller}/p${i}.jpg`, i]);
+    }
+    await expectError("insert into listing_images (listing_id, storage_path, position) values ($1, $2, 5)", [listing, `${seller}/p5.jpg`], /maximum number of photos/);
+  });
+
+  await test("favourites and saved searches belong to their member", async () => {
+    const seller = await createUser();
+    const a = await createUser();
+    const b = await createUser();
+    const listing = await published(seller);
+    await as("authenticated", a);
+    await db.query("insert into favourites (listing_id) values ($1)", [listing]);
+    await db.query("insert into saved_searches (kind, name, query) values ('freebay', 'Chairs', '{\"q\": \"chair\"}')");
+    await expectError("insert into favourites (user_id, listing_id) values ($1, $2)", [b, listing], /row-level security/);
+    await as("authenticated", b);
+    const seen = await db.query("select (select count(*) from favourites)::int f, (select count(*) from saved_searches)::int s");
+    if (seen.rows[0].f || seen.rows[0].s) throw new Error(JSON.stringify(seen.rows[0]));
+  });
+
+  await test("demo listings are refused by a live database and removed by the demo reset", async () => {
+    const seller = await createUser();
+    await asOwner();
+    await db.query("select app.seed_demo_data()");
+    const seeded = await db.query("select title, origin from marketplace_listings where origin = 'demo'");
+    if (seeded.rowCount < 5 || seeded.rows.some((r) => !r.title.startsWith("Demo:"))) throw new Error(JSON.stringify(seeded.rows));
+    const visitor = await published(seller);
+    await asOwner();
+    await db.query("select app.reset_demo_data()");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [visitor])).rowCount) throw new Error("visitor demo listing survived reset");
+    const again = await db.query("select count(*)::int n from marketplace_listings where origin = 'demo'");
+    if (again.rows[0].n !== seeded.rowCount) throw new Error(`reseeded ${again.rows[0].n}`);
+    await db.query("delete from marketplace_listings");
+    await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
+    const cat = await category("freebay");
+    const loc = await locality();
+    await asOwner();
+    await expectError(
+      "insert into marketplace_listings (seller_id, kind, category_id, title, description, condition, locality_id, origin) values ($1, 'freebay', $2, 'Demo: chair', 'Fictional chair listing.', 'good', $3, 'demo')",
+      [seller, cat, loc], /cannot be stored in the live environment/);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Phase 5: businesses, plans, billing and advertising
+  // ---------------------------------------------------------------------------
+  async function bizCategory(slug = "plumbers") {
+    await asOwner();
+    return (await db.query("select id from categories where module = 'businesses' and slug = $1", [slug])).rows[0].id;
+  }
+  async function createBusiness(owner, opts = {}) {
+    const cat = await bizCategory();
+    const loc = await locality();
+    await as("authenticated", owner);
+    const { rows } = await db.query(
+      "insert into organisations (name, created_by, category_id, locality_id, summary) values ($1, $2, $3, $4, 'Local plumbing and heating.') returning id",
+      [opts.name ?? `Test Business ${Math.random().toString(36).slice(2, 7)}`, owner, cat, loc]);
+    return rows[0].id;
+  }
+  async function publishedBusiness(owner) {
+    const org = await createBusiness(owner);
+    await asOwner();
+    await db.query("update organisations set directory_status = 'published', published_at = now() where id = $1", [org]);
+    return org;
+  }
+  async function grantPlan(org, plan, until = "2099-01-01") {
+    await asOwner();
+    await db.query(
+      "insert into subscriptions (organisation_id, plan_code, status, source, current_period_end) values ($1, $2, 'complimentary', 'manual', $3)",
+      [org, plan, until]);
+  }
+
+  await test("a member's new business is theirs, private until approved, then public", async () => {
+    const owner = await createUser();
+    const mod = await makeStaff("moderator");
+    const org = await createBusiness(owner);
+    await asOwner();
+    const m = await db.query("select member_role from organisation_members where organisation_id = $1 and user_id = $2", [org, owner]);
+    if (m.rows[0]?.member_role !== "owner") throw new Error("creator is not owner");
+    if (!(await db.query("select 1 from user_roles where user_id = $1 and role = 'business'", [owner])).rowCount) throw new Error("no business role");
+    await as("anon");
+    if ((await db.query("select 1 from organisations where id = $1", [org])).rowCount) throw new Error("draft business is public");
+    await as("authenticated", owner);
+    await expectError("update organisations set directory_status = 'published' where id = $1", [org], /business actions/);
+    await expectError("update organisations set last_verified_at = now() where id = $1", [org], /cannot be changed/);
+    const r = (await db.query("select business_submit($1) s", [org])).rows[0].s;
+    if (r !== "pending") throw new Error(`expected pending (business approval is on), got ${r}`);
+    await as("authenticated", mod, "aal2");
+    const q = (await db.query("select id from moderation_queue where organisation_id = $1 and status = 'pending'", [org])).rows[0].id;
+    await db.query("select moderation_decide($1, 'approved')", [q]);
+    await as("anon");
+    const page = (await db.query("select business_page(o.slug) p from organisations o where o.id = $1", [org])).rows[0];
+    if (page?.p?.status !== "published") throw new Error(JSON.stringify(page));
+  });
+
+  await test("plan features are enforced: Basic can't add a logo or services, Premium can within limits", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await as("authenticated", owner);
+    await expectError("update organisations set logo_path = $1 || '/logo.png' where id = $1", [org], /Enhanced plan/);
+    await expectError("update organisations set description = 'A long description of our services.' where id = $1", [org], /Enhanced plan/);
+    await expectError("insert into business_services (organisation_id, name) values ($1, 'Boiler service')", [org], /Premium plan/);
+    await grantPlan(org, "enhanced");
+    await as("authenticated", owner);
+    await db.query("update organisations set logo_path = $1 || '/logo.png', social_links = '{\"facebook\": \"https://facebook.com/x\"}' where id = $1", [org]);
+    await expectError("update organisations set social_links = '{\"facebook\": \"javascript:alert(1)\"}' where id = $1", [org], /social_links_https/);
+    await expectError("insert into business_offers (organisation_id, title) values ($1, 'Winter deal')", [org], /Premium plan/);
+    await grantPlan(org, "premium");
+    await as("authenticated", owner);
+    await db.query("insert into business_services (organisation_id, name, price_text) values ($1, 'Boiler service', '£80')", [org]);
+    for (let i = 0; i < 5; i++) await db.query("insert into business_offers (organisation_id, title) values ($1, $2)", [org, `Offer number ${i}`]);
+    await expectError("insert into business_offers (organisation_id, title) values ($1, 'One too many')", [org], /limit/);
+  });
+
+  await test("public pages hide paid sections once a plan lapses", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "premium");
+    await as("authenticated", owner);
+    await db.query("update organisations set logo_path = $1 || '/logo.png' where id = $1", [org]);
+    await db.query("insert into business_services (organisation_id, name) values ($1, 'Repairs')", [org]);
+    await asOwner();
+    await db.query("update subscriptions set current_period_end = now() - interval '1 day' where organisation_id = $1", [org]);
+    await as("anon");
+    const page = (await db.query("select business_page(slug) p from organisations where id = $1", [org])).rows[0].p;
+    if (page.logo_path !== null || page.takes_enquiries) throw new Error(JSON.stringify(page));
+    if ((await db.query("select 1 from business_services where organisation_id = $1", [org])).rowCount) throw new Error("services still public");
+  });
+
+  await test("ownership claims can't be spoofed and only administrators approve them", async () => {
+    const claimant = await createUser();
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    await asOwner();
+    const org = (await db.query(
+      "insert into organisations (name, directory_status, imported_source) values ('Imported Garage', 'published', 'test import') returning id")).rows[0].id;
+    await as("authenticated", claimant);
+    await expectError("insert into organisation_members (organisation_id, user_id, member_role) values ($1, $2, 'owner')", [org, claimant], /row-level security/);
+    await expectError("insert into business_claims (organisation_id, claimant_id, evidence, status) values ($1, $2, 'I own it honestly', 'approved')", [org, claimant], /permission denied/);
+    const claim = (await db.query("select business_claim($1, 'I run this garage; utility bill available.') c", [org])).rows[0].c;
+    await expectError("select business_claim($1, 'Second claim for the same garage.')", [org], /already have a claim/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_decide_claim($1, true, 'looks fine')", [claim], /Administrator access/);
+    await as("authenticated", admin, "aal1");
+    await expectError("select admin_decide_claim($1, true, 'looks fine')", [claim], /two-factor/);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_decide_claim($1, true, 'Checked utility bill')", [claim]);
+    await asOwner();
+    const role = await db.query("select member_role from organisation_members where organisation_id = $1 and user_id = $2", [org, claimant]);
+    if (role.rows[0]?.member_role !== "owner") throw new Error("claim approval did not grant ownership");
+    const audit = await db.query("select 1 from audit_logs where action = 'claim_approved' and entity_id = $1", [claim]);
+    if (!audit.rowCount) throw new Error("not audited");
+  });
+
+  await test("only the verified webhook path changes paid plans, idempotently and in order", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await asOwner();
+    await db.query("update plan_prices set stripe_price_id = 'price_test_premium' where plan_code = 'premium'");
+    await as("authenticated", owner);
+    await expectError("insert into subscriptions (organisation_id, plan_code, status, source) values ($1, 'premium', 'complimentary', 'manual')", [org], /permission denied/);
+    await expectError("select billing_apply_subscription(now(), 'sub_1', 'cus_1', $1, 'price_test_premium', 'active', now() + interval '30 days', false)", [org], /permission denied/);
+    await as("service_role");
+    const first = (await db.query("select billing_record_event('evt_1', 'customer.subscription.created', now(), '{}') r")).rows[0].r;
+    const retry = (await db.query("select billing_record_event('evt_1', 'customer.subscription.created', now(), '{}') r")).rows[0].r;
+    await db.query("select billing_mark_event('evt_1')");
+    const again = (await db.query("select billing_record_event('evt_1', 'customer.subscription.created', now(), '{}') r")).rows[0].r;
+    if (!first || !retry || again) throw new Error(`event recording not idempotent: ${first} ${retry} ${again}`);
+    await db.query("select billing_apply_subscription(now(), 'sub_1', 'cus_1', $1, 'price_test_premium', 'active', now() + interval '30 days', false)", [org]);
+    let has = (await db.query("select app.org_has($1, 'enquiries') h", [org])).rows[0].h;
+    if (!has) throw new Error("active subscription did not grant Premium");
+    const stale = (await db.query("select billing_apply_subscription(now() - interval '1 hour', 'sub_1', 'cus_1', $1, 'price_test_premium', 'canceled', now(), false) r", [org])).rows[0].r;
+    if (stale !== "stale") throw new Error(`older event applied: ${stale}`);
+    has = (await db.query("select app.org_has($1, 'enquiries') h", [org])).rows[0].h;
+    if (!has) throw new Error("stale event removed entitlement");
+    await db.query("select billing_apply_subscription(now() + interval '1 minute', 'sub_1', 'cus_1', $1, 'price_test_premium', 'canceled', now(), false)", [org]);
+    has = (await db.query("select app.org_has($1, 'enquiries') h", [org])).rows[0].h;
+    if (has) throw new Error("cancellation kept entitlement");
+    await expectError("select billing_apply_subscription(now(), 'sub_2', 'cus_1', $1, 'price_unknown', 'active', now(), false)", [org], /Unknown Stripe price/);
+  });
+
+  await test("a failed payment keeps the plan for a 7-day grace period only", async () => {
+    const org = await publishedBusiness(await createUser());
+    await asOwner();
+    await db.query("insert into subscriptions (organisation_id, plan_code, status, source, stripe_subscription_id, current_period_end) values ($1, 'premium', 'past_due', 'stripe', 'sub_grace', now() - interval '3 days')", [org]);
+    if (!(await db.query("select app.org_has($1, 'offers') h", [org])).rows[0].h) throw new Error("grace period not honoured");
+    await db.query("update subscriptions set current_period_end = now() - interval '10 days' where stripe_subscription_id = 'sub_grace'");
+    if ((await db.query("select app.org_has($1, 'offers') h", [org])).rows[0].h) throw new Error("grace period too long");
+  });
+
+  await test("complimentary access is an audited administrator decision", async () => {
+    const org = await publishedBusiness(await createUser());
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_grant_complimentary($1, 'premium', null, 'founding business')", [org], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_grant_complimentary($1, 'premium', null, '')", [org], /reason is required/);
+    const sid = (await db.query("select admin_grant_complimentary($1, 'premium', now() + interval '90 days', 'Founding business offer') s", [org])).rows[0].s;
+    await asOwner();
+    if (!(await db.query("select app.org_has($1, 'gallery') h", [org])).rows[0].h) throw new Error("not granted");
+    if (!(await db.query("select 1 from audit_logs where action = 'complimentary_granted' and entity_id = $1", [sid])).rowCount) throw new Error("not audited");
+  });
+
+  async function campaign(owner, org, placement = "sidebar", days = 30) {
+    await as("authenticated", owner);
+    const c = (await db.query(
+      "insert into advertising_campaigns (organisation_id, name, placement_code, starts_at, ends_at, status, weight) values ($1, 'Winter campaign', $2, now() - interval '1 hour', now() + make_interval(days => $3), 'approved', 10) returning id, status, weight",
+      [org, placement, days])).rows[0];
+    if (c.status !== "draft" || c.weight !== 1) throw new Error(`members set campaign fields: ${JSON.stringify(c)}`);
+    await db.query("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, 300, 250, 'Our winter offer', 'https://example.com/offer')",
+      [c.id, `${org}/ad.png`]);
+    return c.id;
+  }
+
+  await test("adverts need the right plan, safe links, the right size and administrator approval", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const c = await campaign(owner, org);
+    await expectError("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, 300, 250, 'Alt text', 'http://example.com')", [c, `${org}/b.png`], /destination_url/);
+    await expectError("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, 300, 250, 'Alt text', 'javascript:alert(1)')", [c, `${org}/b.png`], /destination_url/);
+    await expectError("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, 500, 500, 'Alt text', 'https://example.com')", [c, `${org}/b.png`], /must be 300 × 250/);
+    await expectError("select campaign_submit($1)", [c], /Island Advertiser/);
+    await grantPlan(org, "island_advertiser");
+    await as("authenticated", owner);
+    await db.query("select campaign_submit($1)", [c]);
+    await expectError("update advertising_campaigns set name = 'Changed after submit' where id = $1", [c], /draft or rejected/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_campaign_action($1, 'approve')", [c], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [c]);
+    await as("anon");
+    const ads = await db.query("select organisation_name from ads_for_placement('sidebar')");
+    if (ads.rowCount !== 1) throw new Error(`served ${ads.rowCount}`);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'pause', 'Creative needs updating')", [c]);
+    await as("anon");
+    if ((await db.query("select 1 from ads_for_placement('sidebar')")).rowCount) throw new Error("paused campaign served");
+  });
+
+  await test("a placement can't be overbooked", async () => {
+    const admin = await makeStaff("admin");
+    await asOwner();
+    await db.query("update placements set max_active = 1 where code = 'category'");
+    const ownerA = await createUser();
+    const ownerB = await createUser();
+    const a = await publishedBusiness(ownerA);
+    const b = await publishedBusiness(ownerB);
+    await grantPlan(a, "island_advertiser");
+    await grantPlan(b, "island_advertiser");
+    const ca = await campaign(ownerA, a, "category");
+    const cb = await campaign(ownerB, b, "category");
+    for (const [o, c] of [[ownerA, ca], [ownerB, cb]]) {
+      await as("authenticated", o);
+      await db.query("select campaign_submit($1)", [c]);
+    }
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [ca]);
+    await expectError("select admin_campaign_action($1, 'approve')", [cb], /fully booked/);
+  });
+
+  await test("ad statistics count each visitor once an hour and leave out bots", async () => {
+    const owner = await createUser();
+    const admin = await makeStaff("admin");
+    const stranger = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "island_advertiser");
+    const c = await campaign(owner, org, "in_content");
+    await as("authenticated", owner);
+    await db.query("select campaign_submit($1)", [c]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [c]);
+    await as("anon");
+    const ad = (await db.query("select advertisement_id from ads_for_placement('in_content')")).rows[0].advertisement_id;
+    const v1 = "visitor-token-aaaaaaaaaaaaaaaa", v2 = "visitor-token-bbbbbbbbbbbbbbbb", bot = "visitor-token-cccccccccccccccc";
+    await db.query("select record_ad_event($1, 'impression', $2)", [ad, v1]);
+    await db.query("select record_ad_event($1, 'impression', $2)", [ad, v1]);
+    await db.query("select record_ad_event($1, 'impression', $2)", [ad, v2]);
+    await db.query("select record_ad_event($1, 'click', $2)", [ad, v1]);
+    await db.query("select record_ad_event($1, 'impression', $2, true)", [ad, bot]);
+    if ((await db.query("select record_ad_event($1, 'impression', 'short')", [ad])).rows[0].record_ad_event) throw new Error("accepted a junk visitor token");
+    await expectError("select * from ad_events", [], /permission denied/);
+    await as("authenticated", stranger);
+    await expectError("select * from campaign_stats($1)", [c], /not found/);
+    await as("authenticated", owner);
+    const s = (await db.query("select * from campaign_stats($1)", [c])).rows[0];
+    if (Number(s.impressions) !== 2 || Number(s.clicks) !== 1 || Number(s.ctr) !== 50 || Number(s.bot_events) !== 1) throw new Error(JSON.stringify(s));
+  });
+
+  await test("enquiries reach only Premium businesses and stay between the two parties", async () => {
+    const owner = await createUser();
+    const sender = await createUser();
+    const other = await createUser();
+    const org = await publishedBusiness(owner);
+    await as("authenticated", sender);
+    await expectError("select business_send_enquiry($1, 'Do you cover Holyhead for boiler repairs?')", [org], /does not take enquiries/);
+    await grantPlan(org, "premium");
+    await as("authenticated", sender);
+    const e = (await db.query("select business_send_enquiry($1, 'Do you cover Holyhead for boiler repairs?') e", [org])).rows[0].e;
+    await as("authenticated", other);
+    if ((await db.query("select 1 from business_enquiries where id = $1", [e])).rowCount) throw new Error("third party read enquiry");
+    await as("authenticated", owner);
+    await db.query("select business_reply_enquiry($1, 'Yes, we cover the whole island.')", [e]);
+    await as("authenticated", sender);
+    const r = (await db.query("select reply from business_enquiries where id = $1", [e])).rows[0];
+    if (!r?.reply) throw new Error("sender can't see reply");
+  });
+
+  await test("administrators can merge duplicates, but not while the duplicate has a live plan", async () => {
+    const admin = await makeStaff("admin");
+    const ownerA = await createUser();
+    const ownerB = await createUser();
+    const keep = await publishedBusiness(ownerA);
+    const dup = await publishedBusiness(ownerB);
+    await grantPlan(dup, "enhanced");
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_merge_organisations($1, $2, 'Same plumber listed twice')", [keep, dup], /live plan/);
+    await asOwner();
+    await db.query("delete from subscriptions where organisation_id = $1", [dup]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_merge_organisations($1, $2, 'Same plumber listed twice')", [keep, dup]);
+    await asOwner();
+    const m = await db.query("select 1 from organisation_members where organisation_id = $1 and user_id = $2", [keep, ownerB]);
+    const d = await db.query("select merged_into from organisations where id = $1", [dup]);
+    if (!m.rowCount || d.rows[0].merged_into !== keep) throw new Error("merge incomplete");
+  });
+
+  await test("administrators create audited discount codes for repeat advertisers; businesses see only their own", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const owner = await createUser();
+    const stranger = await createUser();
+    const org = await publishedBusiness(owner);
+    await asOwner();
+    for (const status of ["ended", "approved"]) {
+      await db.query(
+        "insert into advertising_campaigns (organisation_id, name, placement_code, status, starts_at, ends_at) values ($1, 'Spring', 'sidebar', $2, now() - interval '40 days', now() - interval '10 days')",
+        [org, status],
+      );
+    }
+    await as("authenticated", admin, "aal2");
+    const repeat = await db.query("select organisation_id, campaigns_run from admin_repeat_advertisers()");
+    if (!repeat.rows.some((r) => r.organisation_id === org && Number(r.campaigns_run) === 2)) throw new Error(JSON.stringify(repeat.rows));
+    await expectError("select admin_create_promo_code($1, 20, 'advertising', 'once', null, 1, null, '')", [org], /reason/i);
+    await expectError("select admin_create_promo_code($1, 120, 'advertising', 'once', null, 1, null, 'Thanks for advertising')", [org], /check/);
+    await expectError("select admin_create_promo_code($1, 20, 'advertising', 'repeating', null, 1, null, 'Thanks for advertising')", [org], /promo_repeating_months/);
+    const code = (await db.query("select admin_create_promo_code($1, 20, 'advertising', 'once', null, 1, now() + interval '30 days', 'Thanks for advertising') c", [org])).rows[0].c;
+    if (!/^MON-[0-9A-F]{8}$/.test(code)) throw new Error(code);
+    await asOwner();
+    const audit = await db.query("select 1 from audit_logs where action = 'promo_code_created' and entity_id = $1", [code]);
+    const note = await db.query("select 1 from notifications where user_id = $1 and kind = 'discount_code'", [owner]);
+    if (!audit.rowCount || !note.rowCount) throw new Error("not audited or not notified");
+    await as("authenticated", owner);
+    if ((await db.query("select 1 from promo_codes where code = $1", [code])).rowCount !== 1) throw new Error("owner can't see their code");
+    await expectError("update promo_codes set percent_off = 100 where code = $1", [code], /permission denied/);
+    await as("authenticated", stranger);
+    if ((await db.query("select 1 from promo_codes where code = $1", [code])).rowCount) throw new Error("stranger saw code");
+    await expectError("insert into promo_codes (code, percent_off) values ('FREE-ALL', 100)", [], /permission denied/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_create_promo_code(null, 50, 'any', 'forever', null, null, null, 'Just because')", [], /Administrator/);
+    await as("authenticated", admin, "aal1");
+    await expectError("select admin_create_promo_code(null, 50, 'any', 'forever', null, null, null, 'Just because')", [], /Administrator/);
+  });
+
+  await test("checkout accepts a discount code only for its business, plan type, dates and limit", async () => {
+    const admin = await makeStaff("admin");
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    const other = await publishedBusiness(await createUser());
+    await as("authenticated", admin, "aal2");
+    const code = (await db.query("select admin_create_promo_code($1, 15, 'advertising', 'once', null, 1, null, 'Repeat advertiser') c", [org])).rows[0].c;
+    const open = (await db.query("select admin_create_promo_code(null, 10, 'directory', 'repeating', 3, null, null, 'Founding offer') c")).rows[0].c;
+    await as("authenticated", owner);
+    await expectError("select billing_promo_for_checkout($1, $2, 'island_advertiser')", [org, code], /permission denied/);
+    await asOwner();
+    const check = async (o, c, plan) => (await db.query("select billing_promo_for_checkout($1, $2, $3) r", [o, c, plan])).rows[0].r;
+    let r = await check(org, code.toLowerCase(), "island_advertiser");
+    if (!r.ok || r.percent_off !== 15) throw new Error(JSON.stringify(r));
+    if ((await check(other, code, "island_advertiser")).error !== "promo_invalid") throw new Error("other business used code");
+    if ((await check(org, code, "premium")).error !== "promo_wrong_plan") throw new Error("advertising code on directory plan");
+    if (!(await check(other, open, "premium")).ok) throw new Error("open directory code refused");
+    await db.query("select billing_set_promo_stripe($1, 'co_test', 'promo_test')", [code]);
+    await db.query("select billing_record_promo_redemption('promo_test')");
+    if ((await check(org, code, "island_advertiser")).error !== "promo_used_up") throw new Error("limit not enforced");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_set_promo_active($1, false, 'Offer withdrawn')", [open]);
+    await asOwner();
+    if ((await check(other, open, "premium")).error !== "promo_invalid") throw new Error("disabled code accepted");
+    await db.query("update promo_codes set active = true, expires_at = now() - interval '1 minute' where code = $1", [open]);
+    if ((await check(other, open, "premium")).error !== "promo_expired") throw new Error("expired code accepted");
+  });
+
+  await test("the charity tally is hidden until switched on and counts only recorded live money", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    await asOwner();
+    await db.query("insert into charity_years (year, name_en, name_cy) values (extract(year from now())::int, 'Example Charity', 'Elusen Enghreifftiol')");
+    await db.query("insert into payments (stripe_invoice_id, amount_pence, status, paid_at) values ('in_1', 10000, 'paid', now()), ('in_2', 5000, 'failed', null)");
+    await as("anon");
+    if ((await db.query("select charity_tally() t")).rows[0].t !== null) throw new Error("tally visible while switched off");
+    await expectError("select * from charity_donations", [], /permission denied/);
+    if ((await db.query("select name_en from charity_years")).rowCount !== 1) throw new Error("charity not public");
+    await as("authenticated", admin, "aal2");
+    let t = (await db.query("select charity_tally() t")).rows[0].t;
+    if (t.revenue_pence !== 0 || t.environment !== "demo") throw new Error("demo environment reported revenue: " + JSON.stringify(t));
+    await asOwner();
+    await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
+    await as("authenticated", admin, "aal2");
+    await db.query("insert into offline_revenue (received_on, amount_pence, description) values (current_date, 2000, 'Standalone banner booking')");
+    await db.query("insert into charity_donations (charity_year, amount_pence, paid_on, reference) values (extract(year from now())::int, 1000, current_date, 'BACS 0001')");
+    await db.query("update feature_flags set enabled = true where key = 'charity.tally_public'");
+    await as("authenticated", mod, "aal2");
+    await expectError("insert into charity_donations (charity_year, amount_pence, paid_on, reference) values (extract(year from now())::int, 99999, current_date, 'fake')", [], /row-level security/);
+    await as("anon");
+    t = (await db.query("select charity_tally() t")).rows[0].t;
+    if (t.revenue_pence !== 12000 || t.pledged_pence !== 3000 || t.donated_pence !== 1000 || Number(t.percent) !== 25 || t.charity.name_en !== "Example Charity") {
+      throw new Error(JSON.stringify(t));
+    }
+    await asOwner();
+    const audit = await db.query("select 1 from audit_logs where entity_type = 'charity_donations'");
+    if (!audit.rowCount) throw new Error("donation not audited");
+  });
+
+  await test("only administrators see and import prospects; imports keep outreach notes", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    const rows = JSON.stringify([
+      { source: "openstreetmap", source_ref: "node/1", name: "Siop Prawf", category: "retail", lat: 53.2557, lon: -4.3105, telephone: "01248 000000" },
+      { source: "fsa", source_ref: "999", name: "Tecawê Prawf", category: "takeaways", postcode: "ll77 7aa" },
+      { source: "openstreetmap", source_ref: "", name: "No ref" },
+      { source: "made-up", source_ref: "x", name: "Bad source" },
+    ]);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_import_prospects($1::jsonb)", [rows], /Administrator/);
+    await as("authenticated", member);
+    if ((await db.query("select 1 from business_prospects")).rowCount) throw new Error("member saw prospects");
+    await expectError("insert into business_prospects (name, source, source_ref) values ('X Ltd', 'manual', 'x')", [], /permission denied/);
+    await as("authenticated", admin, "aal2");
+    let r = (await db.query("select admin_import_prospects($1::jsonb) r", [rows])).rows[0].r;
+    if (r.added !== 2 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    const shop = (await db.query("select p.id, l.slug, p.postcode from business_prospects p left join locations l on l.id = p.locality_id where source_ref = 'node/1'")).rows[0];
+    if (shop.slug !== "llangefni") throw new Error(`nearest locality ${shop.slug}`);
+    const fsa = (await db.query("select postcode, source_licence from business_prospects where source = 'fsa'")).rows[0];
+    if (fsa.postcode !== "LL77 7AA" || !/Open Government/.test(fsa.source_licence)) throw new Error(JSON.stringify(fsa));
+    await db.query("select admin_update_prospect($1, 'contacted', 'Spoke to the owner, call back in spring')", [shop.id]);
+    r = (await db.query("select admin_import_prospects($1::jsonb) r", [JSON.stringify([{ source: "openstreetmap", source_ref: "node/1", name: "Siop Prawf Newydd" }])])).rows[0].r;
+    if (r.updated !== 1) throw new Error(JSON.stringify(r));
+    const after = (await db.query("select name, status, contact_notes, telephone from business_prospects where id = $1", [shop.id])).rows[0];
+    if (after.name !== "Siop Prawf Newydd" || after.status !== "contacted" || !after.contact_notes || !after.telephone) throw new Error(JSON.stringify(after));
+    await expectError("select admin_update_prospect($1, 'claimed')", [shop.id], /automatically/);
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where action = 'prospects_import'")).rowCount) throw new Error("import not audited");
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'business_prospects' and entity_id = $1 and action = 'update'", [shop.id])).rowCount) throw new Error("outreach not audited");
+  });
+
+  await test("a sample page is private, opens only with its link, and is claimed through admin approval", async () => {
+    const admin = await makeStaff("admin");
+    const owner = await createUser();
+    const stranger = await createUser();
+    await as("authenticated", admin, "aal2");
+    const cat = (await db.query("select id from categories where module = 'businesses' and slug = 'takeaways'")).rows[0].id;
+    const loc = (await db.query("select id from locations where slug = 'llangefni'")).rows[0].id;
+    const pid = (await db.query("select admin_add_prospect('Bwyd Prawf Take-away', $1, $2, '01248 111111') id", [cat, loc])).rows[0].id;
+    const made = (await db.query("select admin_create_prospect_page($1) r", [pid])).rows[0].r;
+    if (!/^bwyd-prawf-take-away/.test(made.slug) || made.token.length !== 36) throw new Error(JSON.stringify(made));
+    await asOwner();
+    const stored = (await db.query("select directory_status, origin, preview_token_hash from organisations where id = $1", [made.organisation_id])).rows[0];
+    if (stored.directory_status !== "draft" || stored.origin !== "genuine" || stored.preview_token_hash === made.token) throw new Error(JSON.stringify(stored));
+    await as("anon", null);
+    if ((await db.query("select 1 from organisations where id = $1", [made.organisation_id])).rowCount) throw new Error("sample page listed publicly");
+    if ((await db.query("select business_page($1) p", [made.slug])).rows[0].p) throw new Error("page shown without link");
+    if ((await db.query("select business_page($1, $2) p", [made.slug, "0".repeat(36)])).rows[0].p) throw new Error("wrong token accepted");
+    const page = (await db.query("select business_page($1, $2) p", [made.slug, made.token])).rows[0].p;
+    if (!page.preview || !page.sample || page.category.layout !== "food" || page.claimed) throw new Error(JSON.stringify(page));
+    // Renewing the link invalidates the old one and keeps the same page.
+    await as("authenticated", admin, "aal2");
+    const renewed = (await db.query("select admin_create_prospect_page($1) r", [pid])).rows[0].r;
+    if (renewed.organisation_id !== made.organisation_id) throw new Error("renew made a second page");
+    await as("authenticated", owner);
+    await expectError("select business_claim_preview($1, $2, 'I am the owner of this take-away.')", [made.slug, made.token], /expired/);
+    await expectError("select business_claim($1, 'I am the owner of this take-away.')", [made.organisation_id], /not found/);
+    const claim = (await db.query("select business_claim_preview($1, $2, 'I am the owner of this take-away.', '01248 111111') id", [renewed.slug, renewed.token])).rows[0].id;
+    await as("authenticated", stranger);
+    await expectError("select admin_decide_claim($1, true, 'Looks right')", [claim], /Administrator/);
+    await asOwner();
+    await db.query("update organisations set preview_expires_at = now() - interval '1 minute' where id = $1", [made.organisation_id]);
+    await as("anon", null);
+    if ((await db.query("select business_page($1, $2) p", [made.slug, renewed.token])).rows[0].p) throw new Error("expired link worked");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_decide_claim($1, true, 'Checked by phone')", [claim]);
+    const p = (await db.query("select status from business_prospects where id = $1", [pid])).rows[0];
+    if (p.status !== "claimed") throw new Error(p.status);
+    await expectError("select admin_remove_prospect_page($1)", [pid], /claimed/);
+    await asOwner();
+    const org = (await db.query("select preview_token_hash, directory_status from organisations where id = $1", [made.organisation_id])).rows[0];
+    if (org.preview_token_hash || org.directory_status !== "draft") throw new Error(JSON.stringify(org));
+    await as("authenticated", owner);
+    if (!(await db.query("select 1 from organisations where id = $1", [made.organisation_id])).rowCount) throw new Error("new owner can't see their page");
+  });
+
+  await test("do-not-contact blocks sample pages, and an unclaimed page can be switched off", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const cat = (await db.query("select id from categories where module = 'businesses' and slug = 'plumbers'")).rows[0].id;
+    const a = (await db.query("select admin_add_prospect('Plymwr Prawf', $1, null) id", [cat])).rows[0].id;
+    const b = (await db.query("select admin_add_prospect('No Category Ltd', null, null) id")).rows[0].id;
+    await expectError("select admin_create_prospect_page($1)", [b], /category/);
+    const made = (await db.query("select admin_create_prospect_page($1) r", [a])).rows[0].r;
+    await db.query("select admin_remove_prospect_page($1)", [a]);
+    if ((await db.query("select 1 from organisations where id = $1", [made.organisation_id])).rowCount) throw new Error("page not removed");
+    const s = (await db.query("select status, organisation_id from business_prospects where id = $1", [a])).rows[0];
+    if (s.status !== "new" || s.organisation_id) throw new Error(JSON.stringify(s));
+    await db.query("select admin_update_prospect($1, 'do_not_contact', 'Asked not to be contacted')", [a]);
+    await expectError("select admin_create_prospect_page($1)", [a], /not to be contacted/);
+    const layouts = (await db.query("select slug, page_layout from categories where module = 'businesses' and slug in ('takeaways', 'plumbers', 'retail', 'accommodation', 'hair-beauty')")).rows;
+    const want = { takeaways: "food", plumbers: "trades", retail: "retail", accommodation: "accommodation", "hair-beauty": "wellbeing" };
+    for (const row of layouts) if (want[row.slug] !== row.page_layout) throw new Error(`${row.slug}: ${row.page_layout}`);
+    if (layouts.length !== 5) throw new Error("missing categories");
+  });
+
+  await test("menu sections and product photos follow the plan's entitlements", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "premium");
+    await as("authenticated", owner);
+    await db.query("insert into business_services (organisation_id, name, section, price_text) values ($1, 'Fish and chips', 'Mains', '£9.50')", [org]);
+    await db.query("insert into business_services (organisation_id, name, image_path) values ($1, 'Handmade mug', $2)", [org, `${org}/mug.jpg`]);
+    await expectError("insert into business_services (organisation_id, name, image_path) values ($1, 'Stolen', 'someone-else/x.jpg')", [org], /service_image_in_folder/);
+    const basic = await publishedBusiness(owner);
+    await grantPlan(basic, "basic");
+    await as("authenticated", owner);
+    await expectError("insert into business_services (organisation_id, name, section) values ($1, 'Chips', 'Sides')", [basic], /Premium/);
+  });
+
+  await test("communities, wards and the ward map come from official data and are public", async () => {
+    await as("anon", null);
+    const n = (await db.query("select count(*)::int n from communities")).rows[0].n;
+    const w = (await db.query("select count(*)::int n, sum(seats)::int s from county_wards")).rows[0];
+    if (n !== 40 || w.n !== 14 || w.s !== 35) throw new Error(`${n} communities, ${w.n} wards, ${w.s} seats`);
+    const split = (await db.query("select w.slug, cw.part_en from community_wards cw join county_wards w on w.id = cw.ward_id join communities c on c.id = cw.community_id where c.slug = 'holyhead' order by 1")).rows;
+    if (split.map((r) => r.slug).join() !== "parc-ar-mynydd,tref-cybi,ynys-gybi" || split.some((r) => !r.part_en)) throw new Error(JSON.stringify(split));
+    if ((await db.query("select count(*)::int n from communities c where not exists (select 1 from community_wards cw where cw.community_id = c.id)")).rows[0].n) throw new Error("community without a ward");
+    const rhos = (await db.query("select c.slug from locations l join communities c on c.id = l.community_id where l.slug = 'rhosneigr'")).rows[0];
+    if (rhos?.slug !== "llanfaelog") throw new Error(`Rhosneigr filed under ${rhos?.slug}`);
+    const page = (await db.query("select community_page('holyhead') p")).rows[0].p;
+    if (page.community.name_cy !== "Caergybi" || page.wards.length !== 3) throw new Error(JSON.stringify(page.community));
+    if ((await db.query("select community_page('nowhere') p")).rows[0].p !== null) throw new Error("unknown slug returned a page");
+    await expectError("update communities set name_en = 'Renamed' where slug = 'holyhead'", [], /permission denied/);
+  });
+
+  await test("only administrators import services, change councillors or council contacts", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    const gp = JSON.stringify([
+      { kind: "gp_surgery", source_ref: "gp/T1", name: "Test Surgery", lat: 53.2272, lon: -4.4937 },
+      { kind: "gp_surgery", source_ref: "gp/T2", name: "Old Surgery", lat: 53.25, lon: -4.41 },
+      { kind: "pharmacy", source_ref: "x", name: "Wrong kind", lat: 53.2, lon: -4.4 },
+      { kind: "gp_surgery", source_ref: "gp/T3", name: "Nowhere" },
+    ]);
+    for (const [who, aal] of [[mod, "aal2"], [admin, "aal1"], [member, "aal1"]]) {
+      await as("authenticated", who, aal);
+      await expectError("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb)", [gp], /Administrator/);
+      await expectError("insert into councillors (ward_id, name) select id, 'Fake Councillor' from county_wards limit 1", [], /row-level security|permission denied/);
+    }
+    await as("anon", null);
+    await expectError("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb)", [gp], /permission denied/);
+    await as("authenticated", admin, "aal2");
+    let r = (await db.query("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb) r", [gp])).rows[0].r;
+    if (r.added !== 2 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    // A complete import that no longer lists a surgery switches it off instead of deleting it.
+    r = (await db.query("select admin_import_community_services('datamap_wales', '{gp_surgery}', $1::jsonb, '{gp/T1}') r",
+      [JSON.stringify([{ kind: "gp_surgery", source_ref: "gp/T1", name: "Test Surgery", lat: 53.2272, lon: -4.4937 }])])).rows[0].r;
+    if (r.updated !== 1 || r.retired !== 1) throw new Error(JSON.stringify(r));
+    await expectError("select admin_import_community_services('made_up', '{gp_surgery}', '[]'::jsonb)", [], /Unknown source/);
+    const ward = (await db.query("select id from county_wards where slug = 'crigyll'")).rows[0].id;
+    await db.query("insert into councillors (ward_id, name, party, checked_at) values ($1, 'Test Councillor', 'Independent', current_date)", [ward]);
+    await db.query("update communities set council_website = 'https://example.org', council_checked_at = current_date where slug = 'llanfaelog'");
+    await as("anon", null);
+    const page = (await db.query("select community_page('llanfaelog') p")).rows[0].p;
+    const gps = page.nearby.filter((x) => x.kind === "gp_surgery").map((x) => x.name);
+    if (!gps.includes("Test Surgery") || gps.includes("Old Surgery")) throw new Error(JSON.stringify(gps));
+    if (!page.nearby.find((x) => x.name === "Test Surgery").inside) throw new Error("surgery should be inside Llanfaelog");
+    if (page.wards[0].councillors[0]?.name !== "Test Councillor" || page.community.council_website !== "https://example.org") throw new Error(JSON.stringify(page.wards));
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'councillors' and action = 'insert'")).rowCount) throw new Error("councillor change not audited");
+    if (!(await db.query("select 1 from audit_logs where action = 'community_services_import'")).rowCount) throw new Error("import not audited");
+  });
+
+  await test("police teams count only where their area really overlaps the community", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    // A square well inside Llangefni, and a thin strip that only grazes it.
+    const inside = { type: "Polygon", coordinates: [[[-4.33, 53.25], [-4.29, 53.25], [-4.29, 53.27], [-4.33, 53.27], [-4.33, 53.25]]] };
+    const graze = { type: "Polygon", coordinates: [[[-4.45, 53.30], [-4.20, 53.30], [-4.20, 53.3005], [-4.45, 53.3005], [-4.45, 53.30]]] };
+    await db.query("select admin_import_community_services('police_uk', '{police_team}', $1::jsonb)", [JSON.stringify([
+      { kind: "police_team", source_ref: "north-wales/T1", name: "Inside Team", lat: 53.26, lon: -4.31, area: inside, details: { officers: [] } },
+      { kind: "police_team", source_ref: "north-wales/T2", name: "Grazing Team", lat: 53.3, lon: -4.3, area: graze, details: {} },
+    ])]);
+    await as("anon", null);
+    const names = (await db.query("select community_page('llangefni') p")).rows[0].p.police.map((p) => p.name);
+    if (!names.includes("Inside Team") || names.includes("Grazing Team")) throw new Error(JSON.stringify(names));
+  });
+
+  await test("feed sources, runs and the bots' operations are for administrators or the schedule only", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    await as("anon", null);
+    await expectError("select count(*) from feed_sources", [], /permission denied/);
+    await expectError("select feeds_due()", [], /Not allowed/);
+    await expectError("select feeds_ingest(gen_random_uuid(), '{\"status\":\"ok\"}', 'guess')", [], /Not allowed/);
+    await expectError("select * from app.feed_schedule", [], /permission denied/);
+    for (const [who, aal] of [[mod, "aal2"], [admin, "aal1"], [member, "aal1"]]) {
+      await as("authenticated", who, aal);
+      if ((await db.query("select count(*)::int n from feed_sources")).rows[0].n !== 0) throw new Error("non-admin read feed sources");
+      await expectError("select feeds_due()", [], /Not allowed/);
+      await expectError("select admin_feed_status()", [], /Administrator/);
+      await expectError("insert into feed_sources (name, kind, url, content) values ('X', 'rss', 'https://example.org/x', 'news')", [], /row-level security/);
+    }
+    await as("authenticated", admin, "aal2");
+    const due = (await db.query("select feeds_due() d")).rows[0].d;
+    if (due.length !== 3) throw new Error(`${due.length} starting feeds due`);
+    await expectError("insert into feed_sources (name, kind, url, content) values ('Bad', 'ical', 'https://example.org/n', 'news')", [], /feed_kind_matches_content/);
+    await expectError("insert into feed_sources (name, kind, url, content) values ('Bad', 'rss', 'http://example.org/n', 'news')", [], /check/);
+    const status = (await db.query("select admin_feed_status() s")).rows[0].s;
+    if (status.enabled || status.scheduling_available) throw new Error(JSON.stringify(status));
+    await expectError("select admin_set_feed_schedule(true, 'https://x.supabase.co/functions/v1/fetch-feeds')", [], /pg_cron/);
+    // With the schedule on, the shared secret lets the Edge Function in without a user.
+    await asOwner();
+    await db.query("update app.feed_schedule set enabled = true, secret = 's3cret-value'");
+    await as("anon", null);
+    await expectError("select feeds_due('wrong')", [], /Not allowed/);
+    if ((await db.query("select jsonb_array_length(feeds_due('s3cret-value')) n")).rows[0].n !== 3) throw new Error("schedule secret refused");
+  });
+
+  await test("feed news publishes with its source, review words hold items, and staff decisions stick", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const src = (await db.query("select id from feed_sources where name like 'North Wales Live%'")).rows[0].id;
+    const items = (extra = []) => JSON.stringify({ status: "ok", etag: "W/1", items: [
+      { ref: "a1", title: "Holyhead lifeboat crew honoured", summary: "Volunteers recognised.", link: "https://news.example/a1", community: "holyhead" },
+      { ref: "a2", title: "Man charged with abuse offences", summary: "Court hearing.", link: "https://news.example/a2" },
+      { ref: "a3", title: "x" },
+      ...extra,
+    ] });
+    let r = (await db.query("select feeds_ingest($1, $2) r", [src, items()])).rows[0].r;
+    if (r.added !== 2 || r.held !== 1 || r.skipped !== 1) throw new Error(JSON.stringify(r));
+    if ((await db.query("select etag from feed_sources where id = $1", [src])).rows[0].etag !== "W/1") throw new Error("etag not kept");
+    await as("anon", null);
+    let list = (await db.query("select updates_list() l")).rows[0].l;
+    if (list.length !== 1 || list[0].source_name !== "North Wales Live – Anglesey" || list[0].community?.slug !== "holyhead" || list[0].body_en) throw new Error(JSON.stringify(list));
+    // Running again changes nothing; a reworded headline updates in place.
+    await as("authenticated", admin, "aal2");
+    r = (await db.query("select feeds_ingest($1, $2) r", [src, items()])).rows[0].r;
+    if (r.added !== 0 || r.updated !== 0) throw new Error(JSON.stringify(r));
+    // The held item is approved by a moderator through the shared queue.
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    const q = (await db.query("select id, reasons from moderation_queue where content_kind = 'update' and status = 'pending'")).rows;
+    if (q.length !== 1 || q[0].reasons[0] !== "feed:review_term") throw new Error(JSON.stringify(q));
+    await db.query("select moderation_decide($1, 'approved')", [q[0].id]);
+    // A hidden item stays hidden when the feed repeats it.
+    const a1 = (await db.query("select id from community_updates where source_ref = 'a1'")).rows[0].id;
+    await expectError("select moderation_hide_update($1, '')", [a1], /reason/i);
+    await db.query("select moderation_hide_update($1, 'Duplicate of an official notice')", [a1]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select feeds_ingest($1, $2)", [src, JSON.stringify({ status: "ok", items: [{ ref: "a1", title: "Holyhead lifeboat crew honoured again" }] })]);
+    await as("anon", null);
+    list = (await db.query("select updates_list() l")).rows[0].l;
+    if (list.length !== 1 || list[0].title_en !== "Man charged with abuse offences") throw new Error(JSON.stringify(list.map((x) => x.title_en)));
+    await as("authenticated", admin, "aal2");
+    const runs = (await db.query("select trigger, status from feed_runs where source_id = $1", [src])).rows;
+    if (runs.length !== 3 || runs[0].trigger !== "admin") throw new Error(JSON.stringify(runs));
+  });
+
+  await test("a failing feed records the error and pauses itself after repeated failures", async () => {
+    const admin = await makeStaff("admin");
+    await asOwner();
+    await db.query("update site_settings set value = '3' where key = 'feeds.pause_after_failures'");
+    await as("authenticated", admin, "aal2");
+    const src = (await db.query("select id from feed_sources where name like 'BBC%'")).rows[0].id;
+    for (let i = 0; i < 3; i++) await db.query("select feeds_ingest($1, '{\"status\":\"error\",\"error\":\"feeds.example returned 500\"}')", [src]);
+    const s = (await db.query("select active, consecutive_failures, last_error from feed_sources where id = $1", [src])).rows[0];
+    if (s.active || s.consecutive_failures !== 3 || !s.last_error.includes("500")) throw new Error(JSON.stringify(s));
+    if ((await db.query("select jsonb_array_length(feeds_due()) n")).rows[0].n !== 2) throw new Error("paused feed still due");
+  });
+
+  await test("alerts end on their own, and only alert feeds reach the homepage", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const met = (await db.query("select id from feed_sources where name like 'Met Office%'")).rows[0].id;
+    await db.query("select feeds_ingest($1, $2)", [met, JSON.stringify({ status: "ok", items: [{ ref: "w1", title: "Yellow warning of wind", summary: "Strong winds", link: "https://www.metoffice.gov.uk/x" }] })]);
+    await db.query("insert into community_updates (kind, title_en, status, published_at, ends_at) values ('announcement', 'Old notice', 'published', now() - interval '3 days', now() - interval '1 day')");
+    await db.query("insert into community_updates (kind, title_en, status) values ('announcement', 'Draft notice', 'pending_review')");
+    await as("anon", null);
+    const alerts = (await db.query("select homepage_alerts() a")).rows[0].a;
+    if (alerts.length !== 1 || alerts[0].kind !== "alert" || !alerts[0].ends_at) throw new Error(JSON.stringify(alerts));
+    const titles = (await db.query("select title_en from community_updates")).rows.map((r) => r.title_en);
+    if (titles.includes("Old notice") || titles.includes("Draft notice")) throw new Error(JSON.stringify(titles));
+    const member = await createUser();
+    await as("authenticated", member);
+    await expectError("insert into community_updates (kind, title_en, status) values ('announcement', 'Fake', 'published')", [], /row-level security/);
+  });
+
+  await test("members' events wait for a moderator, then show with their repeating dates", async () => {
+    const member = await createUser();
+    const ev = (o = {}) => JSON.stringify({
+      title_en: "Beaumaris farmers market", summary_en: "Local produce", category: "market",
+      starts_at: new Date(Date.now() + 2 * 86400000).toISOString(), recurrence: "weekly", community: "beaumaris", is_free: true, ...o,
+    });
+    await as("anon", null);
+    await expectError("select event_save(null, $1)", [ev()], /permission denied/);
+    await as("authenticated", member);
+    await expectError("insert into events (title_en, starts_at) values ('Direct', now())", [], /permission denied/);
+    await expectError("select event_save(null, $1)", [ev({ community: "atlantis" })], /community/);
+    await expectError("select event_save(null, $1)", [ev({ starts_at: "2020-01-01T10:00:00Z" })], /future/);
+    const saved = (await db.query("select event_save(null, $1) r", [ev()])).rows[0].r;
+    if (saved.moderation !== "awaiting_approval") throw new Error(JSON.stringify(saved));
+    if ((await db.query("select event_page($1) p", [saved.id])).rows[0].p?.mine !== true) throw new Error("owner cannot see own event");
+    await as("anon", null);
+    if ((await db.query("select event_page($1) p", [saved.id])).rows[0].p !== null) throw new Error("pending event is public");
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    const q = (await db.query("select id from moderation_queue where event_id = $1 and status = 'pending'", [saved.id])).rows[0].id;
+    await db.query("select moderation_decide($1, 'approved')", [q]);
+    await as("anon", null);
+    const list = (await db.query("select events_list(now(), now() + interval '30 days') l")).rows[0].l;
+    if (list.length < 4 || list.some((e) => e.id !== saved.id) || list[0].community.slug !== "beaumaris") throw new Error(`${list.length} dates`);
+    const gap = (new Date(list[1].occ_start) - new Date(list[0].occ_start)) / 86400000;
+    if (Math.round(gap) !== 7) throw new Error(`gap ${gap}`);
+    if ((await db.query("select events_list(now(), now() + interval '30 days', 'sport') l")).rows[0].l.length !== 0) throw new Error("category filter");
+    await expectError("select events_list(now(), now() + interval '400 days')", [], /shorter/);
+    const page = (await db.query("select event_page($1) p", [saved.id])).rows[0].p;
+    if (page.next.length !== 6 || page.submitted_by !== undefined || page.mine) throw new Error(JSON.stringify(page.next));
+    // Editing a published event sends it back to a moderator; featuring is for administrators.
+    await as("authenticated", member);
+    const again = (await db.query("select event_save($1, $2) r", [saved.id, ev({ title_en: "Beaumaris market" })])).rows[0].r;
+    if (again.moderation !== "awaiting_approval") throw new Error(JSON.stringify(again));
+    await expectError("select admin_set_event_featured($1, true)", [saved.id], /Administrator/);
+    const other = await createUser();
+    await as("authenticated", other);
+    await expectError("select event_save($1, $2)", [saved.id, ev()], /not found/);
+    await expectError("select event_withdraw($1)", [saved.id], /not found/);
+  });
+
+  await test("suspended members cannot list events, and removal by staff is recorded", async () => {
+    const member = await createUser();
+    await asOwner();
+    await db.query("update site_settings set value = jsonb_set(value, '{module_approval,event}', 'false') where key = 'moderation.policy'");
+    await as("authenticated", member);
+    const ev = JSON.stringify({ title_en: "Quiz night", starts_at: new Date(Date.now() + 86400000).toISOString() });
+    const r = (await db.query("select event_save(null, $1) r", [ev])).rows[0].r;
+    if (r.moderation !== "published") throw new Error(JSON.stringify(r));
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    await db.query("select moderation_remove_event($1, 'Not a real event')", [r.id]);
+    if (!(await db.query("select 1 from moderation_actions where action = 'remove_event' and event_id = $1", [r.id])).rowCount) throw new Error("not recorded");
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'suspended', reason = 'test' where user_id = $1", [member]);
+    await as("authenticated", member);
+    await expectError("select event_save(null, $1)", [ev], /cannot/);
+  });
+
+  await test("calendar feeds add events, mark cancellations, and keep repeating rules", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const src = (await db.query("insert into feed_sources (name, kind, url, content, publish_mode, default_category) values ('Test hall', 'ical', 'https://hall.example/cal.ics', 'events', 'auto', 'arts') returning id")).rows[0].id;
+    const start = new Date(Date.now() + 3 * 86400000).toISOString();
+    const result = (cancelled) => JSON.stringify({ status: "ok", items: [
+      { ref: "uid-1", title: "Film night", starts_at: start, recurrence: "monthly_weekday", recurrence_until: "2027-12-31", venue: "Village hall", cancelled },
+      { ref: "uid-2", title: "No start" },
+    ] });
+    let r = (await db.query("select feeds_ingest($1, $2) r", [src, result(false)])).rows[0].r;
+    if (r.added !== 1 || r.skipped !== 1) throw new Error(JSON.stringify(r));
+    r = (await db.query("select feeds_ingest($1, $2) r", [src, result(true)])).rows[0].r;
+    if (r.updated !== 1) throw new Error(JSON.stringify(r));
+    await as("anon", null);
+    const e = (await db.query("select category, status, recurrence, source_name, origin from events where source_ref = 'uid-1'")).rows[0];
+    if (e.category !== "arts" || e.status !== "cancelled" || e.recurrence !== "monthly_weekday" || e.source_name !== "Test hall" || e.origin !== "genuine") throw new Error(JSON.stringify(e));
+  });
+
+  await test("places import is admin-only, keeps to the island and merges the same place from two sources", async () => {
+    const member = await createUser();
+    await as("authenticated", member);
+    await expectError("select admin_import_places('fsa', '[]')", [], /Administrator/);
+    await as("anon", null);
+    await expectError("select admin_import_places('fsa', '[]')", [], /permission denied/);
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const fsaRows = JSON.stringify([
+      { source_ref: "9001", type: "pub", name: "The Test Arms", lat: 53.2565, lon: -4.3105, hygiene_rating: "4", hygiene_rating_date: "2025-01-01", postcode: "LL77 7AA" },
+      { source_ref: "9002", type: "cafe", name: "Caernarfon Castle Cafe", lat: 53.1393, lon: -4.2768 },
+      { source_ref: "9003", type: "restaurant", name: "X", lat: 53.25, lon: -4.31 },
+    ]);
+    let r = (await db.query("select admin_import_places('fsa', $1) r", [fsaRows])).rows[0].r;
+    if (r.added !== 1 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    const osmRows = JSON.stringify([
+      { source_ref: "node/1", type: "pub", name: "Test Arms", lat: 53.2566, lon: -4.3104, opening_hours: "Mo-Su 12:00-23:00", cuisine: ["british"], facilities: { dogs: true } },
+    ]);
+    r = (await db.query("select admin_import_places('openstreetmap', $1) r", [osmRows])).rows[0].r;
+    if (r.merged !== 1 || r.updated !== 1 || r.added !== 0) throw new Error(JSON.stringify(r));
+    const p = (await db.query("select name, fsa_ref, osm_ref, hygiene_rating, opening_hours, community_id from places where fsa_ref = '9001'")).rows[0];
+    if (p.osm_ref !== "node/1" || p.hygiene_rating !== "4" || p.opening_hours !== "Mo-Su 12:00-23:00" || !p.community_id) throw new Error(JSON.stringify(p));
+    if (!(await db.query("select 1 from audit_logs where action = 'places_import' and entity_id = 'fsa'")).rowCount) throw new Error("import not audited");
+    await as("anon", null);
+    const list = (await db.query("select places_list('eat_drink', null, null, 'test', 'dogs') r")).rows[0].r;
+    if (list.total !== 1 || list.rows[0].hygiene_rating !== "4") throw new Error(JSON.stringify(list));
+  });
+
+  await test("locked places keep their wording, hygiene still updates, hidden places leave the public list, and closed places retire", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const row = (rating, name) => JSON.stringify([{ source_ref: "9101", type: "restaurant", name, lat: 53.2569, lon: -4.3115, hygiene_rating: rating }]);
+    await db.query("select admin_import_places('fsa', $1)", [row("3", "LOCK TEST BISTRO")]);
+    const id = (await db.query("select id from places where fsa_ref = '9101'")).rows[0].id;
+    await db.query("update places set name = 'Lock Test Bistro', summary_en = 'Fresh local fish.', locked = true where id = $1", [id]);
+    await db.query("select admin_import_places('openstreetmap', $1)", [JSON.stringify([{ source_ref: "node/9101", type: "restaurant", name: "Lock Test Bistro & Bar", lat: 53.2569, lon: -4.3115 }])]);
+    await db.query("select admin_import_places('fsa', $1)", [row("5", "LOCK TEST BISTRO")]);
+    let p = (await db.query("select name, summary_en, hygiene_rating, osm_ref from places where id = $1", [id])).rows[0];
+    if (p.name !== "Lock Test Bistro" || p.summary_en !== "Fresh local fish." || p.hygiene_rating !== "5" || p.osm_ref !== "node/9101") throw new Error(JSON.stringify(p));
+    await expectError("update places set hidden = true where id = $1", [id], /place_hidden_reason/);
+    await db.query("update places set hidden = true, hidden_reason = 'Closed for good' where id = $1", [id]);
+    await expectError("update places set point = extensions.st_makepoint(0, 0)::extensions.geography where id = $1", [id], /permission denied/);
+    await as("anon", null);
+    if ((await db.query("select 1 from places where id = $1", [id])).rowCount) throw new Error("hidden place visible");
+    if ((await db.query("select place_page($1) r", [id])).rows[0].r) throw new Error("hidden place page served");
+    await as("authenticated", admin, "aal2");
+    await db.query("update places set hidden = false, hidden_reason = null where id = $1", [id]);
+    // A complete import that no longer lists it drops the FSA reference and rating, keeping OSM.
+    const r = (await db.query("select admin_import_places('fsa', '[]', array['9001']) r")).rows[0].r;
+    p = (await db.query("select fsa_ref, hygiene_rating, active from places where id = $1", [id])).rows[0];
+    if (p.fsa_ref !== null || p.hygiene_rating !== null || !p.active) throw new Error(JSON.stringify({ r, p }));
+    await db.query("select admin_import_places('openstreetmap', '[]', array['node/1'])");
+    p = (await db.query("select active from places where id = $1", [id])).rows[0];
+    if (p.active) throw new Error("place with no sources still active");
+    const member = await createUser();
+    await as("authenticated", member);
+    if ((await db.query("update places set name = 'Mine now' where id = $1", [id]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Error("member edited a place");
+  });
+
+  await test("stops import is admin-only and keeps stops near the island; travel links and stations are admin-edited", async () => {
+    const member = await createUser();
+    await as("authenticated", member);
+    await expectError("select admin_import_stops('[]')", [], /Administrator/);
+    await expectError("insert into travel_links (category, title_en, url) values ('roads', 'Mine', 'https://example.org')", [], /row-level security/);
+    if ((await db.query("update rail_stations set active = false where crs = 'HHD'")).rowCount) throw new Error("member changed a station");
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const rows = JSON.stringify([
+      { atco_code: "541000123", name: "Bulkeley Square", indicator: "opposite", stop_type: "BCT", mode: "bus", lat: 53.2565, lon: -4.3105, bearing: "SE" },
+      { atco_code: "9100BANGOR", name: "Bangor (Gwynedd) Rail Station", stop_type: "RLY", mode: "rail", lat: 53.2224, lon: -4.1358 },
+      { atco_code: "541000999", name: "Far away", stop_type: "BCT", mode: "bus", lat: 52.4, lon: -4.08 },
+      { atco_code: "541000998", name: "Bad mode", stop_type: "BCT", mode: "tram", lat: 53.25, lon: -4.31 },
+    ]);
+    let r = (await db.query("select admin_import_stops($1) r", [rows])).rows[0].r;
+    if (r.added !== 2 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    r = (await db.query("select admin_import_stops($1, array['541000123']) r", [rows])).rows[0].r;
+    if (r.updated !== 2 || r.added !== 0 || r.retired !== 1) throw new Error(JSON.stringify(r));
+    const s = (await db.query("select community_id, active from transport_stops where atco_code = '541000123'")).rows[0];
+    if (!s.community_id || !s.active) throw new Error(JSON.stringify(s));
+    await db.query("insert into travel_links (category, title_en, url) values ('parking', 'Car parks', 'https://example.org/parking')");
+    await expectError("insert into travel_links (category, title_en, url) values ('parking', 'Bad', 'http://example.org')", [], /check/);
+    await db.query("update rail_stations set active = false where crs = 'BOR'");
+    await as("anon", null);
+    const found = (await db.query("select stops_search('bulkeley') r")).rows[0].r;
+    if (found.total !== 1 || found.rows[0].indicator !== "opposite") throw new Error(JSON.stringify(found));
+    if ((await db.query("select stops_search('bangor') r")).rows[0].r.total !== 0) throw new Error("retired stop listed");
+    const page = (await db.query("select stop_page(id) r from transport_stops where atco_code = '541000123'")).rows[0].r;
+    if (!page || page.bearing !== "SE") throw new Error(JSON.stringify(page));
+    if ((await db.query("select 1 from rail_stations where crs = 'BOR'")).rowCount) throw new Error("hidden station listed");
+    if ((await db.query("select 1 from rail_stations")).rowCount !== 6) throw new Error("stations missing");
+    await expectError("select admin_travel_summary()", [], /permission denied/);
+  });
+
+  await test("reviews: verified members only, no self-review, criteria checked, one per target, summaries never zero stars", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_import_places('fsa', $1)", [JSON.stringify([{ source_ref: "9301", type: "restaurant", name: "Review Test Bistro", lat: 53.2567, lon: -4.3109 }])]);
+    const place = (await db.query("select id from places where fsa_ref = '9301'")).rows[0].id;
+    await as("anon", null);
+    const empty = (await db.query("select review_summary('place', $1) s", [place])).rows[0].s;
+    if (empty.count !== 0 || empty.average !== null) throw new Error(JSON.stringify(empty));
+    await expectError("select review_submit('place', $1, 5)", [place], /permission denied/);
+    const alice = await createUser({ display_name: "Alice" });
+    await asOwner();
+    await db.query("update auth.users set email_confirmed_at = null where id = $1", [alice]);
+    await as("authenticated", alice);
+    await expectError("select review_submit('place', $1, 5)", [place], /confirm your email/);
+    await asOwner();
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [alice]);
+    await as("authenticated", alice);
+    await expectError("select review_submit('place', $1, 6)", [place], /1 to 5/);
+    await expectError("select review_submit('place', $1, 4, '{\"drinks\": 5}')", [place], /Scores must be/);
+    await expectError("select review_submit('place', $1, 4, '{}', null, null, current_date + 3)", [place], /not in the future/);
+    let r = (await db.query("select review_submit('place', $1, 4, '{\"food\": 5, \"value\": 3}', 'Lovely chowder', 'Friendly staff and a great view of the harbour.') r", [place])).rows[0].r;
+    if (r.status !== "published") throw new Error(JSON.stringify(r));
+    r = (await db.query("select review_submit('place', $1, 2, '{}', 'Changed my mind', 'Cold food on the second visit.') r", [place])).rows[0].r;
+    if ((await db.query("select count(*)::int n from reviews where place_id = $1", [place])).rows[0].n !== 1) throw new Error("second review created");
+    const bob = await createUser({ display_name: "Bob" });
+    await as("authenticated", bob);
+    await db.query("select review_submit('place', $1, 5)", [place]);
+    await as("anon", null);
+    const sum = (await db.query("select review_summary('place', $1) s", [place])).rows[0].s;
+    if (sum.count !== 2 || Number(sum.average) !== 3.5 || sum.distribution["2"] !== 1 || sum.distribution["5"] !== 1) throw new Error(JSON.stringify(sum));
+    const list = (await db.query("select reviews_list('place', $1) l", [place])).rows[0].l;
+    if (list.length !== 2 || !list.some((x) => x.author === "Alice" && x.title === "Changed my mind")) throw new Error(JSON.stringify(list));
+    // A business owner cannot review their own place, and can respond to reviews of it.
+    const owner = await createUser();
+    await asOwner();
+    const org = (await db.query("insert into organisations (name, created_by) values ('Review Test Bistro Ltd', $1) returning id", [owner])).rows[0].id;
+    await db.query("insert into organisation_members (organisation_id, user_id, member_role) values ($1, $2, 'owner') on conflict do nothing", [org, owner]);
+    await db.query("update places set organisation_id = $1 where id = $2", [org, place]);
+    await as("authenticated", owner);
+    await expectError("select review_submit('place', $1, 5)", [place], /business you belong to/);
+    await expectError("select author_id from reviews where place_id = $1", [place], /permission denied/);
+    const rid = (await db.query("select (reviews_list('place', $1) -> 0 ->> 'id')::uuid id", [place])).rows[0].id;
+    await db.query("select review_respond($1, 'Sorry to hear that, please come back and ask for Gwen.')", [rid]);
+    await as("authenticated", bob);
+    await expectError("select review_respond($1, 'I am the owner really')", [rid], /Only the business/);
+    await as("anon", null);
+    const withResponse = (await db.query("select reviews_list('place', $1) l", [place])).rows[0].l;
+    if (!withResponse.some((x) => x.response?.body?.includes("ask for Gwen"))) throw new Error("response missing");
+  });
+
+  await test("reviews: limits, flagged words and bursts hold reviews; moderators decide, remove and restore", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await db.query("update site_settings set value = '[\"scam\"]' where key = 'reviews.flag_terms'");
+    await db.query("update site_settings set value = '2' where key = 'reviews.daily_limit'");
+    const ops = (await db.query("select id from transport_operators order by name limit 3")).rows.map((x) => x.id);
+    const carol = await createUser({ display_name: "Carol" });
+    await as("authenticated", carol);
+    let r = (await db.query("select review_submit('operator', $1, 1, '{\"punctuality\": 1}', 'Total scam', 'Never turned up.') r", [ops[0]])).rows[0].r;
+    if (r.status !== "held") throw new Error(JSON.stringify(r));
+    await db.query("select review_submit('operator', $1, 4)", [ops[1]]);
+    await expectError("select review_submit('operator', $1, 4)", [ops[2]], /today's limit/);
+    await as("anon", null);
+    if ((await db.query("select review_summary('operator', $1) s", [ops[0]])).rows[0].s.count !== 0) throw new Error("held review counted");
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    const item = (await db.query("select id, reasons from moderation_queue where review_id = $1 and status = 'pending'", [r.id])).rows[0];
+    if (!item || !item.reasons.includes("flagged_words")) throw new Error(JSON.stringify(item));
+    await db.query("select moderation_decide($1, 'approved')", [item.id]);
+    await as("anon", null);
+    if ((await db.query("select review_summary('operator', $1) s", [ops[0]])).rows[0].s.count !== 1) throw new Error("approved review not counted");
+    await as("authenticated", mod, "aal2");
+    await expectError("select moderation_set_review($1, true, '')", [r.id], /reason/i);
+    await db.query("select moderation_set_review($1, true, 'Personal details in the text')", [r.id]);
+    await as("authenticated", carol);
+    await expectError("select review_submit('operator', $1, 3)", [ops[0]], /removed by a moderator/);
+    await as("authenticated", mod, "aal2");
+    await db.query("select moderation_set_review($1, false, 'Restored after appeal')", [r.id]);
+    if ((await db.query("select count(*)::int n from moderation_actions where review_id = $1", [r.id])).rows[0].n !== 3) throw new Error("actions not recorded");
+    // Reports go to staff; authors cannot report their own review.
+    const dan = await createUser();
+    await as("authenticated", dan);
+    await db.query("select review_report($1, 'misleading', 'Not my experience')", [r.id]);
+    await as("authenticated", carol);
+    await expectError("select review_report($1, 'spam')", [r.id], /not found/);
+    // Burst: many reviews of one target in an hour are held.
+    await as("authenticated", admin, "aal2");
+    await db.query("update site_settings set value = '2' where key = 'reviews.burst_per_hour'");
+    await db.query("update site_settings set value = '5' where key = 'reviews.daily_limit'");
+    let last;
+    for (let i = 0; i < 3; i++) {
+      const u = await createUser();
+      await as("authenticated", u);
+      last = (await db.query("select review_submit('operator', $1, 5) r", [ops[2]])).rows[0].r;
+    }
+    if (last.status !== "held") throw new Error(JSON.stringify(last));
+  });
+
+  await test("member reviews: parties only, hidden until both submit, then published together", async () => {
+    const seller = await createUser({ display_name: "Seller" });
+    const buyer = await createUser({ display_name: "Buyer" });
+    const stranger = await createUser();
+    const listing = await published(seller, { kind: "freebay" });
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Could I collect it?')", [listing]);
+    await as("authenticated", seller);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    await expectError("select review_submit('member', $1, 5)", [ex], /confirmed exchange/);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_respond_exchange($1, true)", [ex]);
+    const pending = (await db.query("select reviews_pending_exchanges() p")).rows[0].p;
+    if (pending.length !== 1) throw new Error(JSON.stringify(pending));
+    await as("authenticated", stranger);
+    await expectError("select review_submit('member', $1, 5)", [ex], /took part in/);
+    await as("authenticated", seller);
+    const first = (await db.query("select review_submit('member', $1, 5, '{\"communication\": 5}', null, 'Collected on time.') r", [ex])).rows[0].r;
+    if (first.status !== "awaiting_other") throw new Error(JSON.stringify(first));
+    await as("anon", null);
+    if ((await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count !== 0) throw new Error("visible before both submitted");
+    await as("authenticated", buyer);
+    await db.query("select review_submit('member', $1, 4, '{\"accuracy\": 4}', null, 'Exactly as described.')", [ex]);
+    await as("anon", null);
+    const both = [(await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count, (await db.query("select review_summary('member', $1) s", [seller])).rows[0].s.count];
+    if (both[0] !== 1 || both[1] !== 1) throw new Error(JSON.stringify(both));
+    // A window that closes without the other party publishes the lone review.
+    await asOwner();
+    await db.query("update reviews set status = 'awaiting_other', visible_at = now() - interval '1 minute' where exchange_id = $1 and author_id = $2", [ex, seller]);
+    await as("anon", null);
+    if ((await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count !== 1) throw new Error("window close not honoured");
+  });
+
+  await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
+    await asOwner();
+    await db.query("select app.seed_demo_data()");
+    const biz = await db.query("select name, directory_status from organisations where origin = 'demo'");
+    if (biz.rows.some((r) => !r.name.startsWith("Demo:"))) throw new Error(JSON.stringify(biz.rows));
+    await as("anon");
+    const ads = await db.query("select organisation_name, origin from ads_for_placement('homepage')");
+    if (ads.rowCount !== 1 || ads.rows[0].origin !== "demo") throw new Error(JSON.stringify(ads.rows));
+    await asOwner();
+    const demoCode = await db.query("select origin from promo_codes where code = 'DEMO-REPEAT15'");
+    if (demoCode.rows[0]?.origin !== "demo") throw new Error("demo discount code missing");
+    await db.query("select app.reset_demo_data()");
+    await db.query("delete from organisations where origin = 'demo'");
+    await db.query("delete from marketplace_listings");
+    await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
+    await expectError("insert into organisations (name, origin) values ('Demo: shop', 'demo')", [], /cannot be stored in the live environment/);
   });
 } catch (err) {
   failures += 1;

@@ -1,5 +1,141 @@
 # Changelog
 
+## 0.11.0 — 2026-12-20 — Ratings, reviews and reputation
+
+### Added
+- One review system for places to eat and visit, business pages, transport operators, and Freebay / For Sale members.
+  - Every review has a 1 to 5 star rating, optional scores for set points (food, service, punctuality and so on), text, and the date of the visit or journey.
+  - The scoring points come from the specification's table and can be changed in `review_criteria`.
+- Summaries show the count, average, star distribution and averages for each point. With no reviews they say "No reviews yet", never zero stars.
+- Rules the database enforces:
+  - Only members with a confirmed email can review, and suspended members can't.
+  - Nobody can review a business they belong to, or review themselves.
+  - Each member has one review per target (they can edit it) and a daily limit on new reviews.
+- Reviews are held for a moderator when the text repeats another review, when one place gets a burst of reviews, when they contain words in `reviews.flag_terms`, when the member needs approval, or when `moderation.policy.module_approval.review` is on.
+- Member reviews: one per party per confirmed exchange. They stay hidden until both have reviewed, or until `reviews.exchange_window_days` (14) have passed. The account page lists exchanges still to review.
+- Businesses (and reviewed members) can reply in public. Members can report a review.
+- Staff:
+  - Held reviews appear in the approval queue, and reported reviews show in reports with a remove action.
+  - The new Admin "Reviews" page removes and restores reviews (for appeals) and hides responses, always with a reason in the audit trail.
+- "Best rated" on Eat & Drink and Places to Visit: a Bayesian average, with no ranking until a place has `reviews.min_sample` reviews.
+- "Rate your journey" on Travel, with a page for each operator.
+- Nothing in the review system reads plans, subscriptions or adverts.
+
+## 0.10.0 — 2026-12-20 — Travel centre (first part)
+
+### Added
+- Travel (English and Welsh): travel alerts, live train departure boards, a stop and station finder, and official links for ferries, roads and bridges, and tides.
+- Train departures for Holyhead, Valley, Rhosneigr, Ty Croes, Bodorgan, Llanfairpwll and Bangor. Boards show platforms, delays, cancellations with their reasons, calling points and station messages. The `rail-board` Edge Function calls National Rail's Live Departure Board service with a Rail Data Marketplace key in the `RAIL_DATA_KEY` secret.
+  - Boards are cached for 60 seconds and stop calling the service after repeated failures.
+  - Every board names its source and update time, is marked out of date after `travel.rail_stale_seconds`, and says live times are unavailable when there is no key or the service is down.
+- Stops and stations: the `import-transport` Edge Function loads NaPTAN from DataMapWales. That covers 1,186 bus stops, 7 railway stations and Holyhead ferry terminal, on the island and within `travel.reach_m` of it. Stop pages give directions, the stop code, the direction buses face, a Traveline Cymru timetable link, stops nearby and, for stations, the live board.
+- Live bus positions are labelled "Timetable only", because no approved feed covers Anglesey yet.
+- Admin "Travel": stop import, which stations get a board, and the travel links list.
+
+## 0.9.0 — 2026-12-20 — Eat & Drink and Places to Visit
+
+### Added
+- Eat & Drink (English and Welsh): restaurants, cafés, pubs and takeaways across Anglesey, each with its official food hygiene rating and a link to the Food Standards Agency page. Filters for type, community, minimum hygiene rating, dietary options, dogs and wheelchair access.
+- Places to Visit: beaches (with Seaside and Blue Flag awards), Cadw castles and monuments, national and local nature reserves and country parks, with type, community and free-entry filters.
+- Place pages: address, map and directions, phone and website, opening hours as published on OpenStreetMap (shown as source text, never as "open now"), facilities, things nearby, and the source and date checked for every place.
+- The `import-places` Edge Function fills both sections from open data: the FSA ratings API, DataMapWales (Cadw and Natural Resources Wales) and OpenStreetMap. The same place from two sources is merged. Places more than `places.shore_m` from the island are left out. Places a source stops listing lose that source, and are switched off when no source lists them.
+- Admin "Eat, drink and visit": counts per source, import buttons, search, correct the wording (which locks it against later imports; hygiene ratings still update), mark as checked, and hide with a reason.
+- Mobile caterers are left out, because their registered address is often a home.
+
+## 0.8.0 — 2026-12-20 — Island Updates, What's On and the feed bots
+
+### Added
+- Island Updates (English and Welsh): island notices, official alerts and local news headlines. Each item shows its source, and news links go to the publisher's own article.
+- Feed bots: the `fetch-feeds` Edge Function reads RSS, Atom and iCalendar feeds. It stores only a headline, a short excerpt and a link, never the article text.
+  - Regional feeds can keep only items that mention a place on Anglesey.
+  - Items are tagged with a community when a place name matches.
+  - Repeat runs update items in place. Staff edits and hidden items are never overwritten.
+  - A feed that keeps failing pauses itself after `feeds.pause_after_failures` attempts.
+- Starting feeds: Met Office weather warnings for Wales (homepage alerts), BBC News North West Wales (Anglesey stories only) and North Wales Live's Anglesey feed.
+- Words in `feeds.review_terms` hold an item for a moderator, even when its feed publishes automatically.
+- Automatic updates: pg_cron calls the bot every 15 minutes once an administrator switches it on. The shared secret is generated at that moment and kept in a private table, so it's never in the repository.
+- What's On:
+  - Upcoming dates grouped by day, with type, community and free-only filters.
+  - Repeating events (weekly, fortnightly, monthly by date or weekday) show every date.
+  - Event pages include "Add to calendar".
+- Members can list events. Events go through the publication policy (moderator approval by default) and return for approval when edited.
+- Calendar feeds add events, and mark them cancelled when the organiser does.
+- The moderation approval queue now covers events and held feed items.
+- Admin "News and events": automatic updates switch, feeds (add, pause, review mode, Fetch now), run log, island notices with homepage alerts, hiding items, and featuring or removing events.
+- Homepage: live alerts panel and "What's on soon".
+
+## 0.7.0 — 2026-12-20 — Communities
+
+### Added
+- Communities section (English and Welsh): all 40 community council areas on Anglesey, searchable by Welsh or English name or by a town or village inside them.
+- Each community page shows:
+  - its community council, with contact details added by administrators
+  - the county ward and councillors; split communities say which part is in which ward
+  - the nearest GP surgeries, pharmacies, dentists and hospitals, with distances and map links
+  - the police neighbourhood team, with links to police.uk
+  - bus routes through the community, with a link to Traveline Cymru
+  - libraries, post offices and local businesses
+- Every imported item shows its source, licence and when it was checked. Anything older than `communities.stale_days` is marked as possibly out of date.
+- Official reference data in a migration: community boundaries (DataMapWales, OGL), the 14 county wards, and which communities each ward covers (Electoral Arrangements Order 2021).
+- `import-community-data` Edge Function (administrators only):
+  - GP surgeries from DataMapWales
+  - police neighbourhood teams from police.uk
+  - pharmacies, dentists, libraries, post offices, hospitals and bus routes from OpenStreetMap
+  - Services that drop out of a feed are switched off rather than deleted.
+- Admin "Communities" section: refresh the data, record county councillors with a "checked on" date (none are seeded, because names change), and edit community council contacts.
+- "Communities" added to the main navigation.
+
+
+## 0.6.1 — 2026-12-20 — Business prospects and niche page layouts
+
+### Added
+- Admin "Business prospects" list of Anglesey businesses from open data (OpenStreetMap, ODbL; Food Standards Agency, OGL), with filters, contact status, notes and do-not-contact. Businesses can also be added by hand.
+- `import-prospects` Edge Function (administrators only) that fetches both sources, maps them to categories, removes duplicates and files each business under its nearest town or village. Re-importing keeps outreach notes and status.
+- "Sample page" toggle: creates a private draft page in the business's niche layout and a preview link (shown once, stored hashed, expires after `prospects.preview_days`). Switching the toggle off removes an unclaimed page. Do-not-contact businesses can't get one.
+- Businesses claim their sample page from the preview link; an administrator still approves, then the business edits, chooses a plan and publishes.
+- Page layouts per niche, set on each category: menus grouped by section for food (call to order), services for trades (ask for a quote), product showcase cards for shops (browsing only, no online sales), rooms for accommodation, treatments for wellbeing, activities for attractions. Sample pages show clearly marked Example sections with no made-up prices.
+- Categories: Take-aways, Cafés and restaurants, Pubs and bars, Hair and beauty, Attractions and activities, Food and drink producers.
+- Page items gain an optional menu section and an optional photo (photos use the gallery allowance).
+
+
+## 0.6.0 — 2026-12-20 — Phase 5: businesses, plans, adverts and transparency
+
+### Added
+- Business directory (English and Welsh) with search, category, area served and on-island or mainland filters, listed alphabetically; paid plans never change the order.
+- Business pages showing only what the business's plan includes (logo, cover, description, social links, services and prices, offers, gallery, enquiries), with claim and enquiry forms.
+- Business dashboard: create and edit a business, submit it through moderation, manage page content within plan limits, see the plan, answer enquiries and run advert campaigns with statistics.
+- Plans and prices read from the database; Stripe Checkout, customer portal and a signed, idempotent webhook as Edge Functions, test mode only and off until `billing.enabled`.
+- Advertising: campaigns with exact-size creatives, admin review, placement capacity, weighted rotation, "Sponsored" labels, and impressions and clicks counted once per visitor per hour with automated traffic excluded. Slots on the homepage, marketplaces and directory.
+- Advertise page built from the plan and placement tables.
+- Admin "Businesses and adverts" section: ownership claims, campaign review, complimentary plans, suspend, restore and merge, discount codes for repeat advertisers, and charity and revenue records.
+- Discount codes: generated by administrators, tied to one business or open, checked by the database and enforced by Stripe.
+- Transparency page: the 25% charity pledge, each year's charity, and an optional public tally that administrators switch on.
+- Demo seed adds fictional businesses, plans, adverts, an enquiry, a claim, a discount code and a charity.
+- `supabase/config.toml` for the Supabase GitHub integration.
+
+### Changed
+- Reference data is now a migration, so the GitHub integration applies it to production.
+- Listing photo descriptions now save when you leave the field (they weren't being sent).
+
+## 0.5.0 — 2026-12-20 — Phase 4: Freebay and For Sale
+
+### Added
+- Freebay and For Sale pages (English and Welsh) with search, category, area, condition and price filters that stay in the address so searches can be shared or saved.
+- Listing pages with photos, seller facts (member since, hand-overs both members confirmed, live listings), safety advice and a clear note that Môn Connect takes no payments.
+- Post and edit listings with up to five photos (configurable), drafts, publishing through the moderation policy, renewal, reserve, withdraw and expiry.
+- Private messages tied to a listing, with blocking, reporting, unread counts and rate limits against spam and mass messaging.
+- Hand-overs: the seller names who received the item; the receiver confirms or disputes. An item can't be claimed twice.
+- Member dashboard: My listings, Messages and Saved (saved listings and searches).
+- Moderation centre shows queued listings and reported listings and messages, and can remove a listing with a reason; dashboard counts live and pending listings and confirmed hand-overs.
+- Homepage shows the newest real listings.
+- Safe exchange and scam advice page.
+- Demo seed adds fictional, Demo-labelled listings, conversations, hand-overs and a listing report.
+- 18 database tests and 13 unit tests.
+
+### Changed
+- "Post a listing" in the header opens the listing form.
+- Test auth shim reads the user from the JWT claims JSON as Supabase does.
+
 ## 0.4.0 — 2026-12-20 — Phase 3: demo environment and interest registry
 
 ### Added
