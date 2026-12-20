@@ -121,7 +121,18 @@ moderation row and consent records. Roles are never read from sign-up metadata.
 - Phase 6 adds `data_sources`, `data_import_logs`, `source_records` (provider, provider
   record ID, licence, fetched_at, payload, match status, field overrides).
 
-### Discovery (Phase 5–6)
+### Eat & Drink and Places to Visit (built)
+
+`places` holds every venue and attraction from open data: `kind` (eat_drink/visit) and
+`type`, names and summaries in both languages, address, `point` and optional `area`
+(geography), `community_id` (set by trigger), cuisine, facilities (JSON booleans),
+`opening_hours` (OpenStreetMap text, shown as published), FSA hygiene rating and date, and one
+reference per source (`fsa_ref`, `datamap_ref`, `osm_ref`). Administrators may update only the
+wording and the `locked`, `verified_at` and `hidden` flags; hiding needs a reason. Imports go
+through `admin_import_places`, and the public reads through `places_list` and `place_page`.
+A claimed business links through `organisation_id`.
+
+### Discovery (original plan)
 
 One **`places`** table for every business, venue and attraction (no duplicate directory
 records), with `place_categories` linking it to Eat & Drink, Places to Visit and Business

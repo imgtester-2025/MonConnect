@@ -1594,6 +1594,65 @@ try {
     if (e.category !== "arts" || e.status !== "cancelled" || e.recurrence !== "monthly_weekday" || e.source_name !== "Test hall" || e.origin !== "genuine") throw new Error(JSON.stringify(e));
   });
 
+  await test("places import is admin-only, keeps to the island and merges the same place from two sources", async () => {
+    const member = await createUser();
+    await as("authenticated", member);
+    await expectError("select admin_import_places('fsa', '[]')", [], /Administrator/);
+    await as("anon", null);
+    await expectError("select admin_import_places('fsa', '[]')", [], /permission denied/);
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const fsaRows = JSON.stringify([
+      { source_ref: "9001", type: "pub", name: "The Test Arms", lat: 53.2565, lon: -4.3105, hygiene_rating: "4", hygiene_rating_date: "2025-01-01", postcode: "LL77 7AA" },
+      { source_ref: "9002", type: "cafe", name: "Caernarfon Castle Cafe", lat: 53.1393, lon: -4.2768 },
+      { source_ref: "9003", type: "restaurant", name: "X", lat: 53.25, lon: -4.31 },
+    ]);
+    let r = (await db.query("select admin_import_places('fsa', $1) r", [fsaRows])).rows[0].r;
+    if (r.added !== 1 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    const osmRows = JSON.stringify([
+      { source_ref: "node/1", type: "pub", name: "Test Arms", lat: 53.2566, lon: -4.3104, opening_hours: "Mo-Su 12:00-23:00", cuisine: ["british"], facilities: { dogs: true } },
+    ]);
+    r = (await db.query("select admin_import_places('openstreetmap', $1) r", [osmRows])).rows[0].r;
+    if (r.merged !== 1 || r.updated !== 1 || r.added !== 0) throw new Error(JSON.stringify(r));
+    const p = (await db.query("select name, fsa_ref, osm_ref, hygiene_rating, opening_hours, community_id from places where fsa_ref = '9001'")).rows[0];
+    if (p.osm_ref !== "node/1" || p.hygiene_rating !== "4" || p.opening_hours !== "Mo-Su 12:00-23:00" || !p.community_id) throw new Error(JSON.stringify(p));
+    if (!(await db.query("select 1 from audit_logs where action = 'places_import' and entity_id = 'fsa'")).rowCount) throw new Error("import not audited");
+    await as("anon", null);
+    const list = (await db.query("select places_list('eat_drink', null, null, 'test', 'dogs') r")).rows[0].r;
+    if (list.total !== 1 || list.rows[0].hygiene_rating !== "4") throw new Error(JSON.stringify(list));
+  });
+
+  await test("locked places keep their wording, hygiene still updates, hidden places leave the public list, and closed places retire", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const row = (rating, name) => JSON.stringify([{ source_ref: "9101", type: "restaurant", name, lat: 53.2569, lon: -4.3115, hygiene_rating: rating }]);
+    await db.query("select admin_import_places('fsa', $1)", [row("3", "LOCK TEST BISTRO")]);
+    const id = (await db.query("select id from places where fsa_ref = '9101'")).rows[0].id;
+    await db.query("update places set name = 'Lock Test Bistro', summary_en = 'Fresh local fish.', locked = true where id = $1", [id]);
+    await db.query("select admin_import_places('openstreetmap', $1)", [JSON.stringify([{ source_ref: "node/9101", type: "restaurant", name: "Lock Test Bistro & Bar", lat: 53.2569, lon: -4.3115 }])]);
+    await db.query("select admin_import_places('fsa', $1)", [row("5", "LOCK TEST BISTRO")]);
+    let p = (await db.query("select name, summary_en, hygiene_rating, osm_ref from places where id = $1", [id])).rows[0];
+    if (p.name !== "Lock Test Bistro" || p.summary_en !== "Fresh local fish." || p.hygiene_rating !== "5" || p.osm_ref !== "node/9101") throw new Error(JSON.stringify(p));
+    await expectError("update places set hidden = true where id = $1", [id], /place_hidden_reason/);
+    await db.query("update places set hidden = true, hidden_reason = 'Closed for good' where id = $1", [id]);
+    await expectError("update places set point = extensions.st_makepoint(0, 0)::extensions.geography where id = $1", [id], /permission denied/);
+    await as("anon", null);
+    if ((await db.query("select 1 from places where id = $1", [id])).rowCount) throw new Error("hidden place visible");
+    if ((await db.query("select place_page($1) r", [id])).rows[0].r) throw new Error("hidden place page served");
+    await as("authenticated", admin, "aal2");
+    await db.query("update places set hidden = false, hidden_reason = null where id = $1", [id]);
+    // A complete import that no longer lists it drops the FSA reference and rating, keeping OSM.
+    const r = (await db.query("select admin_import_places('fsa', '[]', array['9001']) r")).rows[0].r;
+    p = (await db.query("select fsa_ref, hygiene_rating, active from places where id = $1", [id])).rows[0];
+    if (p.fsa_ref !== null || p.hygiene_rating !== null || !p.active) throw new Error(JSON.stringify({ r, p }));
+    await db.query("select admin_import_places('openstreetmap', '[]', array['node/1'])");
+    p = (await db.query("select active from places where id = $1", [id])).rows[0];
+    if (p.active) throw new Error("place with no sources still active");
+    const member = await createUser();
+    await as("authenticated", member);
+    if ((await db.query("update places set name = 'Mine now' where id = $1", [id]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Error("member edited a place");
+  });
+
   await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
     await asOwner();
     await db.query("select app.seed_demo_data()");
