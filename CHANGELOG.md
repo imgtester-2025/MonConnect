@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 — 2026-12-20 — Travel centre (first part)
+
+### Added
+- Travel (English and Welsh): travel alerts, live train departure boards, a stop and station finder, and official links for ferries, roads and bridges, and tides.
+- Train departures for Holyhead, Valley, Rhosneigr, Ty Croes, Bodorgan, Llanfairpwll and Bangor. Boards show platforms, delays, cancellations with their reasons, calling points and station messages. The `rail-board` Edge Function calls National Rail's Live Departure Board service with a Rail Data Marketplace key in the `RAIL_DATA_KEY` secret.
+  - Boards are cached for 60 seconds and stop calling the service after repeated failures.
+  - Every board names its source and update time, is marked out of date after `travel.rail_stale_seconds`, and says live times are unavailable when there is no key or the service is down.
+- Stops and stations: the `import-transport` Edge Function loads NaPTAN from DataMapWales. That covers 1,186 bus stops, 7 railway stations and Holyhead ferry terminal, on the island and within `travel.reach_m` of it. Stop pages give directions, the stop code, the direction buses face, a Traveline Cymru timetable link, stops nearby and, for stations, the live board.
+- Live bus positions are labelled "Timetable only", because no approved feed covers Anglesey yet.
+- Admin "Travel": stop import, which stations get a board, and the travel links list.
+
 ## 0.9.0 — 2026-12-20 — Eat & Drink and Places to Visit
 
 ### Added
