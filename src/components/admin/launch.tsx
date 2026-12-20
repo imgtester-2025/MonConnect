@@ -107,6 +107,8 @@ export function AdminLaunch() {
         </section>
       </div>
 
+      <DemoReset environment={state.environment} />
+
       <section className={card} aria-labelledby="ready-heading">
         <h2 id="ready-heading" className="text-xl font-bold text-sea-900">{l.readinessTitle}</h2>
         <p className="mt-1 text-sm text-slate-600">{l.readinessIntro}</p>
@@ -120,5 +122,45 @@ export function AdminLaunch() {
         </ul>
       </section>
     </div>
+  );
+}
+
+function DemoReset({ environment }: { environment: Environment }) {
+  const { supabase, t } = useAdmin();
+  const d = t.admin.demo;
+  const [confirm, setConfirm] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const feedback = useFeedback(t);
+
+  async function reset(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_reset_demo_data", { p_confirm: confirm.trim(), p_reason: reason });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    feedback.ok(d.done);
+    setConfirm("");
+    setReason("");
+  }
+
+  return (
+    <section className={card} aria-labelledby="demo-heading">
+      <h2 id="demo-heading" className="text-xl font-bold text-sea-900">{d.title}</h2>
+      {environment === "live" ? (
+        <p className="mt-2 text-slate-600">{d.liveNotice}</p>
+      ) : (
+        <form onSubmit={reset} className="mt-2 max-w-xl space-y-3">
+          <p className="text-sm text-slate-600">{d.intro}</p>
+          <label className="block">
+            <span className="text-sm font-medium">{d.typeToConfirm}</span>
+            <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass + " font-mono"} autoComplete="off" spellCheck={false} />
+          </label>
+          <ReasonField t={t} id="demo-reason" value={reason} onChange={setReason} />
+          <button type="submit" className={buttonPrimary} disabled={busy || confirm.trim() !== "reset demo" || !isValidReason(reason)}>{d.reset}</button>
+          {feedback.node}
+        </form>
+      )}
+    </section>
   );
 }

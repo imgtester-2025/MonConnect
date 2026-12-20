@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 — 2026-12-20 — Phase 3: demo environment and interest registry
+
+### Added
+- Register-interest form (English and Welsh) with area, interests, early-access and update preferences, privacy notice and bot honeypot.
+- `interest` Edge Function: validates, rate-limits and stores sign-ups, then emails a confirmation link via Resend. Stores nothing if email isn't configured.
+- Email confirmation page, plus a page to unsubscribe or delete your details from the link in every email.
+- Fictional, Demo-labelled sample members, businesses, reports and a queue item for the demo project, recorded in the demo registry.
+- Demo reset (admin control and nightly job) that keeps genuine sign-ups and staff accounts.
+- Admin interest summary (confirmed counts by area and interest) and Demo badges in the member list.
+- 9 database tests and 5 unit tests.
+
 ## 0.3.0 — 2026-12-20 — Phase 2: admin and moderation centre
 
 ### Added

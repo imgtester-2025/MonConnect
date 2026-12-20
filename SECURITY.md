@@ -31,6 +31,9 @@
 | Role, launch-stage and maintenance changes need a reason; stage changes need typed confirmation | `admin_*` functions, DB tests |
 | Moderation decisions logged append-only with reasons | `moderation_actions`, DB tests |
 | Member emails visible to administrators only | `admin_search_members`, DB test |
+| Interest sign-ups: tokens stored only as SHA-256 hashes, 48-hour expiry, single use | `register_interest_internal`, `verify_interest`, DB tests |
+| Sign-up rate limits per hashed IP and per email; honeypot field; uniform responses | Edge Function, DB tests, unit tests |
+| Demo seed/reset refuse to run on live; reset keeps genuine sign-ups and staff | `app.seed_demo_data`, `app.reset_demo_data`, DB tests |
 
 ## Required before public launch (tracked in ROADMAP.md)
 

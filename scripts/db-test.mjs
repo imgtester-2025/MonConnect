@@ -4,6 +4,7 @@
 // Usage: DATABASE_ADMIN_URL=postgres://postgres@localhost/postgres node scripts/db-test.mjs
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { createHash, randomBytes } from "node:crypto";
 import pg from "pg";
 
 const adminUrl = process.env.DATABASE_ADMIN_URL ?? "postgres://postgres@localhost:5432/postgres";
@@ -390,6 +391,126 @@ try {
     if (rows.at(-1)?.actor_id !== admin) throw new Error(JSON.stringify(rows));
   });
 
+  // ---------------------------------------------------------------- Phase 3
+  const sha = (v) => createHash("sha256").update(v).digest("hex");
+  const token = () => randomBytes(32).toString("hex");
+  async function register(email, opts = {}) {
+    await asOwner();
+    await db.query("set local role service_role");
+    const v = opts.verify ?? token();
+    const u = opts.unsub ?? token();
+    const { rows } = await db.query(
+      `select register_interest_internal($1, 'llangefni', $2, 'resident', 'cy', true, false, '2026-12-draft', $3, $4, $5) r`,
+      [email, opts.topics ?? ["travel", "freebay", "nonsense"], opts.ip ?? "ip-a", sha(v), sha(u)],
+    );
+    await asOwner();
+    return { result: rows[0].r, v, u };
+  }
+
+  await test("interest registration stores only token hashes and filters topics", async () => {
+    const { result, v } = await register("Person@Example.test");
+    if (result !== "send_verification") throw new Error(result);
+    const { rows } = await db.query("select email, topics, verification_token_hash from interest_registrations");
+    if (rows[0].email !== "person@example.test") throw new Error(rows[0].email);
+    if (rows[0].topics.join() !== "freebay,travel" && rows[0].topics.join() !== "travel,freebay") throw new Error(rows[0].topics);
+    if (rows[0].verification_token_hash === v || rows[0].verification_token_hash !== sha(v)) throw new Error("token not hashed");
+  });
+
+  await test("only the server function can register interest directly", async () => {
+    await as("anon");
+    await expectError("select register_interest_internal('a@b.test','llangefni','{}','resident','en',false,false,'v','ip','h1','h2')", [], /permission denied/);
+    const uid = await createUser();
+    await as("authenticated", uid);
+    await expectError("select register_interest_internal('a@b.test','llangefni','{}','resident','en',false,false,'v','ip','h1','h2')", [], /permission denied/);
+  });
+
+  await test("verification links work once and expire", async () => {
+    const { v } = await register("verify@example.test");
+    await as("anon");
+    const bad = await db.query("select verify_interest($1) r", [token()]);
+    if (bad.rows[0].r !== "invalid") throw new Error(bad.rows[0].r);
+    const ok = await db.query("select verify_interest($1) r", [v]);
+    if (ok.rows[0].r !== "verified") throw new Error(ok.rows[0].r);
+    const again = await db.query("select verify_interest($1) r", [v]);
+    if (again.rows[0].r !== "invalid") throw new Error("token reusable");
+    const { v: v2 } = await register("late@example.test");
+    await asOwner();
+    await db.query("update interest_registrations set verification_expires_at = now() - interval '1 minute' where email = 'late@example.test'");
+    await as("anon");
+    const late = await db.query("select verify_interest($1) r", [v2]);
+    if (late.rows[0].r !== "expired") throw new Error(late.rows[0].r);
+  });
+
+  await test("registration is rate limited by address and by email", async () => {
+    for (let i = 0; i < 5; i++) await register(`burst${i}@example.test`, { ip: "ip-burst" });
+    const sixth = await register("burst6@example.test", { ip: "ip-burst" });
+    if (sixth.result !== "rate_limited") throw new Error(sixth.result);
+    await register("repeat@example.test", { ip: "ip-1" });
+    await register("repeat@example.test", { ip: "ip-2" });
+    await register("repeat@example.test", { ip: "ip-3" });
+    const fourth = await register("repeat@example.test", { ip: "ip-4" });
+    if (fourth.result !== "rate_limited") throw new Error(fourth.result);
+  });
+
+  await test("unsubscribe and deletion honour the emailed token", async () => {
+    const a = await register("leave@example.test");
+    const b = await register("erase@example.test");
+    await as("anon");
+    if (!(await db.query("select unsubscribe_interest($1) r", [a.u])).rows[0].r) throw new Error("unsubscribe failed");
+    if (!(await db.query("select delete_interest($1) r", [b.u])).rows[0].r) throw new Error("delete failed");
+    if ((await db.query("select delete_interest($1) r", [token()])).rows[0].r) throw new Error("random token deleted something");
+    await asOwner();
+    const { rows } = await db.query("select email, unsubscribed_at, marketing_consent from interest_registrations where email in ('leave@example.test','erase@example.test')");
+    if (rows.length !== 1 || !rows[0].unsubscribed_at || rows[0].marketing_consent) throw new Error(JSON.stringify(rows));
+  });
+
+  await test("demo data seeds fictional, labelled, registered records", async () => {
+    await asOwner();
+    const { rows } = await db.query("select app.seed_demo_data() n");
+    if (rows[0].n < 10) throw new Error(`seeded ${rows[0].n}`);
+    const names = await db.query("select display_name, origin from profiles where display_name like 'Demo – %'");
+    if (names.rowCount !== 6 || names.rows.some((r) => r.origin !== "demo")) throw new Error(JSON.stringify(names.rows));
+    const orgs = await db.query("select name from organisations where origin = 'demo'");
+    if (orgs.rows.some((r) => !r.name.startsWith("Demo:"))) throw new Error(JSON.stringify(orgs.rows));
+    const reg = await db.query("select count(*)::int n from demo_data_registry");
+    if (reg.rows[0].n < 10) throw new Error(`registry ${reg.rows[0].n}`);
+  });
+
+  await test("demo data cannot be seeded or reset in a live database", async () => {
+    await asOwner();
+    await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
+    await expectError("select app.seed_demo_data()", [], /only be seeded in the demo environment/);
+    await expectError("select app.reset_demo_data()", [], /only be reset in the demo environment/);
+  });
+
+  await test("demo reset replaces samples, keeps genuine sign-ups and staff accounts", async () => {
+    const admin = await makeStaff("admin");
+    await register("genuine@example.test");
+    await asOwner();
+    await db.query("select app.seed_demo_data()");
+    const visitorOrg = await db.query("insert into organisations (name) values ('Visitor-made demo org') returning id");
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_reset_demo_data('reset', 'nightly')", [], /reset demo/);
+    await db.query("select admin_reset_demo_data('reset demo', 'Clearing visitor changes')");
+    await asOwner();
+    const gone = await db.query("select 1 from organisations where id = $1", [visitorOrg.rows[0].id]);
+    if (gone.rowCount !== 0) throw new Error("visitor demo record survived reset");
+    const members = await db.query("select count(*)::int n from profiles where display_name like 'Demo – %'");
+    if (members.rows[0].n !== 6) throw new Error(`demo members after reset: ${members.rows[0].n}`);
+    const genuine = await db.query("select 1 from interest_registrations where email = 'genuine@example.test'");
+    if (genuine.rowCount !== 1) throw new Error("reset removed a genuine registration");
+    const staff = await db.query("select 1 from profiles where id = $1", [admin]);
+    if (staff.rowCount !== 1) throw new Error("reset removed a staff account");
+    const run = await db.query("select status from migration_runs where kind = 'demo_reset'");
+    if (run.rows[0]?.status !== "succeeded") throw new Error(JSON.stringify(run.rows));
+  });
+
+  await test("moderators cannot reset demo data or read the interest summary", async () => {
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_reset_demo_data('reset demo', 'trying')", [], /Administrator access/);
+    await expectError("select admin_interest_summary()", [], /Administrator access/);
+  });
 } catch (err) {
   failures += 1;
   results.push(`  ✗ setup failed: ${err.message}`);

@@ -18,6 +18,7 @@ interface MemberRow {
   status_reason: string | null;
   status_expires_at: string | null;
   created_at: string;
+  origin: "genuine" | "demo";
   total_count: number;
 }
 
@@ -83,6 +84,9 @@ export function AdminMembers() {
                     <button type="button" className="font-medium text-teal-700 underline" onClick={() => setSelected(r)}>
                       {r.display_name}
                     </button>
+                    {r.origin === "demo" && (
+                      <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold uppercase text-amber-900">{t.admin.demo.badge}</span>
+                    )}
                   </td>
                   {isAdmin && <td className="px-3 py-2">{r.email}</td>}
                   <td className="px-3 py-2">{r.locality}</td>

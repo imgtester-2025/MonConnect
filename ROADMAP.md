@@ -9,8 +9,8 @@ launch need explicit approval from the project owner.
 | 0 | Requirements, feasibility, architecture, ERD, route map, test strategy | **Done** (ARCHITECTURE.md, DATABASE.md, SECURITY.md) |
 | 1 | Repository, schema/migrations, auth and permissions, bilingual framework, responsive shell, environment separation | **Done** |
 | 2 | Admin centre, roles/categories/settings, moderation queue, audit views, launch-state controls, admin MFA | **Done** (needs a Supabase project to try end to end) |
-| 3 | Demo environment, labelled sample data, genuine interest registry with email verification, invitations, reset/isolation tests | Next |
-| 4 | Freebay, For Sale, messaging, reporting, exchange confirmation, member dashboard | |
+| 3 | Demo environment, labelled sample data, genuine interest registry with email verification, invitations, reset/isolation tests | **Done** except beta invitation emails (with Phase 9 private beta); needs Supabase + email provider to try end to end |
+| 4 | Freebay, For Sale, messaging, reporting, exchange confirmation, member dashboard | Next |
 | 5 | Business registration and claims, directory, plans, Stripe in test mode, ad inventory and campaigns | |
 | 6 | Eat & Drink, Places, What's On, Island Updates, maps, data import staging | |
 | 7 | Travel: timetables, station boards, feed adapters, live data where licensed, stale/fallback tests | |
@@ -28,7 +28,7 @@ launch need explicit approval from the project owner.
 | Claims can't be spoofed; webhooks update entitlements idempotently | — | Phase 5 |
 | Ads schedule, pause, labelled sponsored; no effect on rankings | — | Phase 5, 8 |
 | Imports deduplicate; missing feeds show unavailable; stale transport not shown as live | Homepage unavailable states | Phase 6, 7 |
-| Demo records can't enter live; genuine registrations intact | DB: live rejects demo rows; demo stage locked | Partial (migration in Phase 3/10) |
+| Demo records can't enter live; genuine registrations intact | DB: live rejects demo rows; demo stage locked; seed/reset refuse live; reset keeps sign-ups and staff | Done for current data; live migration in Phase 10 |
 | Mobile/desktop, keyboard, Welsh/English, search, empty/error states | i18n tests; manual checks | Ongoing; Playwright from Phase 3 |
 
 ## Known follow-ups

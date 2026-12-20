@@ -110,8 +110,10 @@ moderation row and consent records. Roles are never read from sign-up metadata.
 - `audit_logs`: identity PK, append-only (update/delete/truncate blocked by trigger),
   written by triggers on roles, moderation settings, organisation members, settings,
   flags and launch state. Admin read only.
-- `interest_registrations`: unique email (citext), verification token hash, locality,
-  topics, interest type, locale, consent version, unsubscribe. Server-written; admin read.
+- `interest_registrations`: unique email (citext), verification and unsubscribe token hashes
+  (never the tokens), expiry, send counts, hashed IP for rate limiting, locality, topics, interest
+  type, locale, consent version. Written only by the `interest` Edge Function (service role);
+  confirmed, unsubscribed or deleted through token functions; admins see aggregates.
 - `beta_invitations`, `demo_data_registry`, `migration_runs`.
 - `reports`, `moderation_queue`, `moderation_actions` (Phase 2, built): one FK per target type with a
   `num_nonnulls(...) = 1` check, one open report per reporter and target, append-only actions.

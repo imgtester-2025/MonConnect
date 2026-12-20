@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { ComingSoon } from "@/components/coming-soon";
+import { InterestForm } from "@/components/interest/interest-form";
+import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
 export default async function RegisterInterestPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -7,13 +8,9 @@ export default async function RegisterInterestPage({ params }: { params: Promise
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   return (
-    <ComingSoon
-      t={t}
-      locale={locale}
-      title={t.home.registerInterestTitle}
-      body={t.home.registerInterestBody}
-      phase={3}
-      photo="benllech"
-    />
+    <PhotoPanelPage photo="benllech" locale={locale} title={t.interest.title} width="max-w-xl">
+      <p className="mt-3 text-slate-700">{t.interest.intro}</p>
+      <InterestForm locale={locale} t={t} />
+    </PhotoPanelPage>
   );
 }
