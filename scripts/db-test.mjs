@@ -1416,6 +1416,184 @@ try {
     if (!names.includes("Inside Team") || names.includes("Grazing Team")) throw new Error(JSON.stringify(names));
   });
 
+  await test("feed sources, runs and the bots' operations are for administrators or the schedule only", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const member = await createUser();
+    await as("anon", null);
+    await expectError("select count(*) from feed_sources", [], /permission denied/);
+    await expectError("select feeds_due()", [], /Not allowed/);
+    await expectError("select feeds_ingest(gen_random_uuid(), '{\"status\":\"ok\"}', 'guess')", [], /Not allowed/);
+    await expectError("select * from app.feed_schedule", [], /permission denied/);
+    for (const [who, aal] of [[mod, "aal2"], [admin, "aal1"], [member, "aal1"]]) {
+      await as("authenticated", who, aal);
+      if ((await db.query("select count(*)::int n from feed_sources")).rows[0].n !== 0) throw new Error("non-admin read feed sources");
+      await expectError("select feeds_due()", [], /Not allowed/);
+      await expectError("select admin_feed_status()", [], /Administrator/);
+      await expectError("insert into feed_sources (name, kind, url, content) values ('X', 'rss', 'https://example.org/x', 'news')", [], /row-level security/);
+    }
+    await as("authenticated", admin, "aal2");
+    const due = (await db.query("select feeds_due() d")).rows[0].d;
+    if (due.length !== 3) throw new Error(`${due.length} starting feeds due`);
+    await expectError("insert into feed_sources (name, kind, url, content) values ('Bad', 'ical', 'https://example.org/n', 'news')", [], /feed_kind_matches_content/);
+    await expectError("insert into feed_sources (name, kind, url, content) values ('Bad', 'rss', 'http://example.org/n', 'news')", [], /check/);
+    const status = (await db.query("select admin_feed_status() s")).rows[0].s;
+    if (status.enabled || status.scheduling_available) throw new Error(JSON.stringify(status));
+    await expectError("select admin_set_feed_schedule(true, 'https://x.supabase.co/functions/v1/fetch-feeds')", [], /pg_cron/);
+    // With the schedule on, the shared secret lets the Edge Function in without a user.
+    await asOwner();
+    await db.query("update app.feed_schedule set enabled = true, secret = 's3cret-value'");
+    await as("anon", null);
+    await expectError("select feeds_due('wrong')", [], /Not allowed/);
+    if ((await db.query("select jsonb_array_length(feeds_due('s3cret-value')) n")).rows[0].n !== 3) throw new Error("schedule secret refused");
+  });
+
+  await test("feed news publishes with its source, review words hold items, and staff decisions stick", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const src = (await db.query("select id from feed_sources where name like 'North Wales Live%'")).rows[0].id;
+    const items = (extra = []) => JSON.stringify({ status: "ok", etag: "W/1", items: [
+      { ref: "a1", title: "Holyhead lifeboat crew honoured", summary: "Volunteers recognised.", link: "https://news.example/a1", community: "holyhead" },
+      { ref: "a2", title: "Man charged with abuse offences", summary: "Court hearing.", link: "https://news.example/a2" },
+      { ref: "a3", title: "x" },
+      ...extra,
+    ] });
+    let r = (await db.query("select feeds_ingest($1, $2) r", [src, items()])).rows[0].r;
+    if (r.added !== 2 || r.held !== 1 || r.skipped !== 1) throw new Error(JSON.stringify(r));
+    if ((await db.query("select etag from feed_sources where id = $1", [src])).rows[0].etag !== "W/1") throw new Error("etag not kept");
+    await as("anon", null);
+    let list = (await db.query("select updates_list() l")).rows[0].l;
+    if (list.length !== 1 || list[0].source_name !== "North Wales Live – Anglesey" || list[0].community?.slug !== "holyhead" || list[0].body_en) throw new Error(JSON.stringify(list));
+    // Running again changes nothing; a reworded headline updates in place.
+    await as("authenticated", admin, "aal2");
+    r = (await db.query("select feeds_ingest($1, $2) r", [src, items()])).rows[0].r;
+    if (r.added !== 0 || r.updated !== 0) throw new Error(JSON.stringify(r));
+    // The held item is approved by a moderator through the shared queue.
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    const q = (await db.query("select id, reasons from moderation_queue where content_kind = 'update' and status = 'pending'")).rows;
+    if (q.length !== 1 || q[0].reasons[0] !== "feed:review_term") throw new Error(JSON.stringify(q));
+    await db.query("select moderation_decide($1, 'approved')", [q[0].id]);
+    // A hidden item stays hidden when the feed repeats it.
+    const a1 = (await db.query("select id from community_updates where source_ref = 'a1'")).rows[0].id;
+    await expectError("select moderation_hide_update($1, '')", [a1], /reason/i);
+    await db.query("select moderation_hide_update($1, 'Duplicate of an official notice')", [a1]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select feeds_ingest($1, $2)", [src, JSON.stringify({ status: "ok", items: [{ ref: "a1", title: "Holyhead lifeboat crew honoured again" }] })]);
+    await as("anon", null);
+    list = (await db.query("select updates_list() l")).rows[0].l;
+    if (list.length !== 1 || list[0].title_en !== "Man charged with abuse offences") throw new Error(JSON.stringify(list.map((x) => x.title_en)));
+    await as("authenticated", admin, "aal2");
+    const runs = (await db.query("select trigger, status from feed_runs where source_id = $1", [src])).rows;
+    if (runs.length !== 3 || runs[0].trigger !== "admin") throw new Error(JSON.stringify(runs));
+  });
+
+  await test("a failing feed records the error and pauses itself after repeated failures", async () => {
+    const admin = await makeStaff("admin");
+    await asOwner();
+    await db.query("update site_settings set value = '3' where key = 'feeds.pause_after_failures'");
+    await as("authenticated", admin, "aal2");
+    const src = (await db.query("select id from feed_sources where name like 'BBC%'")).rows[0].id;
+    for (let i = 0; i < 3; i++) await db.query("select feeds_ingest($1, '{\"status\":\"error\",\"error\":\"feeds.example returned 500\"}')", [src]);
+    const s = (await db.query("select active, consecutive_failures, last_error from feed_sources where id = $1", [src])).rows[0];
+    if (s.active || s.consecutive_failures !== 3 || !s.last_error.includes("500")) throw new Error(JSON.stringify(s));
+    if ((await db.query("select jsonb_array_length(feeds_due()) n")).rows[0].n !== 2) throw new Error("paused feed still due");
+  });
+
+  await test("alerts end on their own, and only alert feeds reach the homepage", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const met = (await db.query("select id from feed_sources where name like 'Met Office%'")).rows[0].id;
+    await db.query("select feeds_ingest($1, $2)", [met, JSON.stringify({ status: "ok", items: [{ ref: "w1", title: "Yellow warning of wind", summary: "Strong winds", link: "https://www.metoffice.gov.uk/x" }] })]);
+    await db.query("insert into community_updates (kind, title_en, status, published_at, ends_at) values ('announcement', 'Old notice', 'published', now() - interval '3 days', now() - interval '1 day')");
+    await db.query("insert into community_updates (kind, title_en, status) values ('announcement', 'Draft notice', 'pending_review')");
+    await as("anon", null);
+    const alerts = (await db.query("select homepage_alerts() a")).rows[0].a;
+    if (alerts.length !== 1 || alerts[0].kind !== "alert" || !alerts[0].ends_at) throw new Error(JSON.stringify(alerts));
+    const titles = (await db.query("select title_en from community_updates")).rows.map((r) => r.title_en);
+    if (titles.includes("Old notice") || titles.includes("Draft notice")) throw new Error(JSON.stringify(titles));
+    const member = await createUser();
+    await as("authenticated", member);
+    await expectError("insert into community_updates (kind, title_en, status) values ('announcement', 'Fake', 'published')", [], /row-level security/);
+  });
+
+  await test("members' events wait for a moderator, then show with their repeating dates", async () => {
+    const member = await createUser();
+    const ev = (o = {}) => JSON.stringify({
+      title_en: "Beaumaris farmers market", summary_en: "Local produce", category: "market",
+      starts_at: new Date(Date.now() + 2 * 86400000).toISOString(), recurrence: "weekly", community: "beaumaris", is_free: true, ...o,
+    });
+    await as("anon", null);
+    await expectError("select event_save(null, $1)", [ev()], /permission denied/);
+    await as("authenticated", member);
+    await expectError("insert into events (title_en, starts_at) values ('Direct', now())", [], /permission denied/);
+    await expectError("select event_save(null, $1)", [ev({ community: "atlantis" })], /community/);
+    await expectError("select event_save(null, $1)", [ev({ starts_at: "2020-01-01T10:00:00Z" })], /future/);
+    const saved = (await db.query("select event_save(null, $1) r", [ev()])).rows[0].r;
+    if (saved.moderation !== "awaiting_approval") throw new Error(JSON.stringify(saved));
+    if ((await db.query("select event_page($1) p", [saved.id])).rows[0].p?.mine !== true) throw new Error("owner cannot see own event");
+    await as("anon", null);
+    if ((await db.query("select event_page($1) p", [saved.id])).rows[0].p !== null) throw new Error("pending event is public");
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    const q = (await db.query("select id from moderation_queue where event_id = $1 and status = 'pending'", [saved.id])).rows[0].id;
+    await db.query("select moderation_decide($1, 'approved')", [q]);
+    await as("anon", null);
+    const list = (await db.query("select events_list(now(), now() + interval '30 days') l")).rows[0].l;
+    if (list.length < 4 || list.some((e) => e.id !== saved.id) || list[0].community.slug !== "beaumaris") throw new Error(`${list.length} dates`);
+    const gap = (new Date(list[1].occ_start) - new Date(list[0].occ_start)) / 86400000;
+    if (Math.round(gap) !== 7) throw new Error(`gap ${gap}`);
+    if ((await db.query("select events_list(now(), now() + interval '30 days', 'sport') l")).rows[0].l.length !== 0) throw new Error("category filter");
+    await expectError("select events_list(now(), now() + interval '400 days')", [], /shorter/);
+    const page = (await db.query("select event_page($1) p", [saved.id])).rows[0].p;
+    if (page.next.length !== 6 || page.submitted_by !== undefined || page.mine) throw new Error(JSON.stringify(page.next));
+    // Editing a published event sends it back to a moderator; featuring is for administrators.
+    await as("authenticated", member);
+    const again = (await db.query("select event_save($1, $2) r", [saved.id, ev({ title_en: "Beaumaris market" })])).rows[0].r;
+    if (again.moderation !== "awaiting_approval") throw new Error(JSON.stringify(again));
+    await expectError("select admin_set_event_featured($1, true)", [saved.id], /Administrator/);
+    const other = await createUser();
+    await as("authenticated", other);
+    await expectError("select event_save($1, $2)", [saved.id, ev()], /not found/);
+    await expectError("select event_withdraw($1)", [saved.id], /not found/);
+  });
+
+  await test("suspended members cannot list events, and removal by staff is recorded", async () => {
+    const member = await createUser();
+    await asOwner();
+    await db.query("update site_settings set value = jsonb_set(value, '{module_approval,event}', 'false') where key = 'moderation.policy'");
+    await as("authenticated", member);
+    const ev = JSON.stringify({ title_en: "Quiz night", starts_at: new Date(Date.now() + 86400000).toISOString() });
+    const r = (await db.query("select event_save(null, $1) r", [ev])).rows[0].r;
+    if (r.moderation !== "published") throw new Error(JSON.stringify(r));
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    await db.query("select moderation_remove_event($1, 'Not a real event')", [r.id]);
+    if (!(await db.query("select 1 from moderation_actions where action = 'remove_event' and event_id = $1", [r.id])).rowCount) throw new Error("not recorded");
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'suspended', reason = 'test' where user_id = $1", [member]);
+    await as("authenticated", member);
+    await expectError("select event_save(null, $1)", [ev], /cannot/);
+  });
+
+  await test("calendar feeds add events, mark cancellations, and keep repeating rules", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const src = (await db.query("insert into feed_sources (name, kind, url, content, publish_mode, default_category) values ('Test hall', 'ical', 'https://hall.example/cal.ics', 'events', 'auto', 'arts') returning id")).rows[0].id;
+    const start = new Date(Date.now() + 3 * 86400000).toISOString();
+    const result = (cancelled) => JSON.stringify({ status: "ok", items: [
+      { ref: "uid-1", title: "Film night", starts_at: start, recurrence: "monthly_weekday", recurrence_until: "2027-12-31", venue: "Village hall", cancelled },
+      { ref: "uid-2", title: "No start" },
+    ] });
+    let r = (await db.query("select feeds_ingest($1, $2) r", [src, result(false)])).rows[0].r;
+    if (r.added !== 1 || r.skipped !== 1) throw new Error(JSON.stringify(r));
+    r = (await db.query("select feeds_ingest($1, $2) r", [src, result(true)])).rows[0].r;
+    if (r.updated !== 1) throw new Error(JSON.stringify(r));
+    await as("anon", null);
+    const e = (await db.query("select category, status, recurrence, source_name, origin from events where source_ref = 'uid-1'")).rows[0];
+    if (e.category !== "arts" || e.status !== "cancelled" || e.recurrence !== "monthly_weekday" || e.source_name !== "Test hall" || e.origin !== "genuine") throw new Error(JSON.stringify(e));
+  });
+
   await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
     await asOwner();
     await db.query("select app.seed_demo_data()");

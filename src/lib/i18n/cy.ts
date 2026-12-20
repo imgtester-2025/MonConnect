@@ -1,4 +1,5 @@
 import { communityCy } from "./community-cy";
+import { newsCy } from "./news-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
 import { businessCy } from "./business-cy";
@@ -88,7 +89,7 @@ export const cy: Dictionary = {
     businesses: { title: "Busnesau", body: "Crefftau, gwasanaethau a siopau ar Ynys Môn ac yn gwasanaethu'r ynys." },
     communities: { title: "Cymunedau", body: "Eich meddygfa, fferyllfa, tîm heddlu, bysiau a chynghorwyr agosaf, ar gyfer pob cymuned ar yr ynys." },
     whatsOn: { title: "Beth Sydd Ymlaen", body: "Sioeau, gwyliau, cerddoriaeth, marchnadoedd, chwaraeon a digwyddiadau diwylliant Cymreig." },
-    updates: { title: "Newyddion yr Ynys", body: "Hysbysiadau lleol a chrynodebau tarfu wedi'u curadu gyda dolenni swyddogol." },
+    updates: { title: "Newyddion yr Ynys", body: "Hysbysiadau, rhybuddion tywydd swyddogol a phenawdau newyddion lleol, pob un gyda'i ffynhonnell." },
     help: { title: "Help", body: "Sut mae Môn Connect yn gweithio, cyfnewid yn ddiogel a chysylltu â ni." },
     advertise: { title: "Hysbysebu", body: "Cynlluniau busnes a hysbysebu i fusnesau Ynys Môn." },
   },
@@ -145,6 +146,7 @@ export const cy: Dictionary = {
   market: marketCy,
   business: businessCy,
   community: communityCy,
+  news: newsCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
     intro:

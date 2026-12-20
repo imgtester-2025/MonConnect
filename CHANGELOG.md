@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.0 — 2026-12-20 — Island Updates, What's On and the feed bots
+
+### Added
+- Island Updates (English and Welsh): island notices, official alerts and local news headlines. Each item shows its source, and news links go to the publisher's own article.
+- Feed bots: the `fetch-feeds` Edge Function reads RSS, Atom and iCalendar feeds. It stores only a headline, a short excerpt and a link, never the article text.
+  - Regional feeds can keep only items that mention a place on Anglesey.
+  - Items are tagged with a community when a place name matches.
+  - Repeat runs update items in place. Staff edits and hidden items are never overwritten.
+  - A feed that keeps failing pauses itself after `feeds.pause_after_failures` attempts.
+- Starting feeds: Met Office weather warnings for Wales (homepage alerts), BBC News North West Wales (Anglesey stories only) and North Wales Live's Anglesey feed.
+- Words in `feeds.review_terms` hold an item for a moderator, even when its feed publishes automatically.
+- Automatic updates: pg_cron calls the bot every 15 minutes once an administrator switches it on. The shared secret is generated at that moment and kept in a private table, so it's never in the repository.
+- What's On:
+  - Upcoming dates grouped by day, with type, community and free-only filters.
+  - Repeating events (weekly, fortnightly, monthly by date or weekday) show every date.
+  - Event pages include "Add to calendar".
+- Members can list events. Events go through the publication policy (moderator approval by default) and return for approval when edited.
+- Calendar feeds add events, and mark them cancelled when the organiser does.
+- The moderation approval queue now covers events and held feed items.
+- Admin "News and events": automatic updates switch, feeds (add, pause, review mode, Fetch now), run log, island notices with homepage alerts, hiding items, and featuring or removing events.
+- Homepage: live alerts panel and "What's on soon".
+
 ## 0.7.0 — 2026-12-20 — Communities
 
 ### Added
