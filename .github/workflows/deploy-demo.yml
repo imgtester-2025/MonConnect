@@ -1,0 +1,76 @@
+name: Deploy demo to IONOS
+
+# Builds the static site and uploads it to the demo folder on IONOS shared hosting over SFTP.
+# Runs after every merge to main (once the settings below exist) and from the Actions tab.
+#
+# Repository secrets (Settings → Secrets and variables → Actions → Secrets):
+#   IONOS_SFTP_HOST      e.g. access-5012345678.webspace-host.com
+#   IONOS_SFTP_USER      the SFTP user from IONOS → Hosting → SFTP & SSH
+#   IONOS_SFTP_PASSWORD  that user's password
+# Repository variables (same page → Variables):
+#   DEMO_SITE_URL             e.g. https://demo.example.co.uk
+#   IONOS_SFTP_DIR            the subdomain's folder, e.g. /moncon-demo (never the web root "/")
+#   SUPABASE_URL              https://<ref>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  the publishable (anon) key; never the service role key
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-demo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+      SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+      SFTP_DIR: ${{ vars.IONOS_SFTP_DIR }}
+    steps:
+      - name: Check settings
+        id: settings
+        run: |
+          missing=""
+          for v in SFTP_HOST SFTP_USER LFTP_PASSWORD SFTP_DIR; do [ -n "${!v}" ] || missing="$missing $v"; done
+          [ -n "${{ vars.DEMO_SITE_URL }}" ] || missing="$missing DEMO_SITE_URL"
+          [ -n "${{ vars.SUPABASE_URL }}" ] || missing="$missing SUPABASE_URL"
+          [ -n "${{ vars.SUPABASE_PUBLISHABLE_KEY }}" ] || missing="$missing SUPABASE_PUBLISHABLE_KEY"
+          if [ -n "$missing" ]; then
+            echo "::notice::Demo deploy skipped: not configured yet (missing:$missing)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          case "$SFTP_DIR" in
+            ""|"/"|"."|"./") echo "::error::IONOS_SFTP_DIR must be the demo subdomain's own folder, not the web root."; exit 1;;
+          esac
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.settings.outputs.ready == 'true'
+        run: npm ci
+      - name: Build
+        if: steps.settings.outputs.ready == 'true'
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_ENVIRONMENT: demo
+          NEXT_PUBLIC_SITE_URL: ${{ vars.DEMO_SITE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      - name: Upload to IONOS
+        if: steps.settings.outputs.ready == 'true'
+        run: |
+          test -f out/index.html && test -f out/.htaccess
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # Uploads new and changed files only. Nothing outside SFTP_DIR is touched, and old files
+          # are left in place (deleting is avoided in case the folder setting is ever wrong).
+          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; \
+            mkdir -p -f '$SFTP_DIR'; mirror --reverse --only-newer --parallel=4 --verbose=1 out/ '$SFTP_DIR'; bye" \
+            --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST"

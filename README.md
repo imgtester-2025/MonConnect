@@ -101,6 +101,11 @@ npm run build
 
 Then either:
 
+- **Automatic upload to IONOS shared hosting (recommended):** `.github/workflows/deploy-demo.yml`
+  builds the demo and uploads `out/` over SFTP after every merge to `main`. Add the secrets
+  `IONOS_SFTP_HOST`, `IONOS_SFTP_USER` and `IONOS_SFTP_PASSWORD`, and the variables `DEMO_SITE_URL`,
+  `IONOS_SFTP_DIR` (the subdomain's own folder), `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Until
+  they exist the workflow skips itself. Run it by hand from the Actions tab at any time.
 - **IONOS Deploy Now:** connect this GitHub repository, choose "static site", build
   command `npm run build`, output folder `out`, and add the four `NEXT_PUBLIC_*` values
   as repository secrets/variables. Deploy Now builds and publishes on every push.
