@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
+import Link from "next/link";
 import { isValidReason } from "@/lib/admin/access";
+import type { Locale } from "@/lib/i18n";
+import { href } from "@/lib/routes";
 
 type ReportReason = "spam" | "scam" | "offensive" | "prohibited_item" | "misleading" | "safety" | "other";
 type ReportStatus = "open" | "in_review" | "actioned" | "dismissed";
@@ -18,6 +21,8 @@ interface ReportRow {
   created_at: string;
   target_profile: { display_name: string } | null;
   target_org: { name: string } | null;
+  target_listing: { id: string; title: string; status: string } | null;
+  target_message: { body: string } | null;
 }
 
 interface QueueRow {
@@ -26,6 +31,7 @@ interface QueueRow {
   reasons: string[];
   created_at: string;
   organisation: { name: string } | null;
+  listing: { id: string; title: string; description: string; kind: string } | null;
 }
 
 export function AdminModeration() {
@@ -48,7 +54,8 @@ function Reports() {
     let q = supabase
       .from("reports")
       .select(
-        "id, reason, details, status, assigned_to, resolution_note, created_at, target_profile:profiles!reports_target_profile_id_fkey(display_name), target_org:organisations!reports_target_organisation_id_fkey(name)",
+        "id, reason, details, status, assigned_to, resolution_note, created_at, target_profile:profiles!reports_target_profile_id_fkey(display_name), target_org:organisations!reports_target_organisation_id_fkey(name), " +
+        "target_listing:marketplace_listings!reports_target_listing_id_fkey(id, title, status), target_message:messages!reports_target_message_id_fkey(body)",
       )
       .order("created_at", { ascending: true })
       .limit(100);
@@ -89,7 +96,8 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const feedback = useFeedback(t);
-  const target = report.target_profile?.display_name ?? report.target_org?.name ?? "—";
+  const target = report.target_profile?.display_name ?? report.target_org?.name ??
+    (report.target_listing ? `${mo.listing}: ${report.target_listing.title}` : report.target_message ? mo.message : "—");
   const open = report.status === "open" || report.status === "in_review";
 
   async function run(fn: string, args: Record<string, unknown>) {
@@ -110,6 +118,14 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
         <span className="font-medium">{mo.reason}:</span> {mo.reasons[report.reason]} ·{" "}
         <span className="font-medium">{mo.statusLabel}:</span> {mo.reportStatuses[report.status]}
       </p>
+      {report.target_message && (
+        <blockquote className="mt-2 whitespace-pre-wrap border-l-4 border-alert-700 bg-slate-50 p-2 text-sm">{report.target_message.body}</blockquote>
+      )}
+      {report.target_listing && (
+        <Link href={`${href(locale as Locale, "listing")}?id=${report.target_listing.id}`} className="mt-1 inline-block text-sm font-semibold text-teal-700 underline">
+          {mo.viewListing}
+        </Link>
+      )}
       {report.details && <p className="mt-2 whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{report.details}</p>}
       {report.resolution_note && <p className="mt-2 text-sm text-slate-600">{report.resolution_note}</p>}
       {open && (
@@ -129,6 +145,12 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
               onClick={() => run("moderation_resolve_report", { p_report: report.id, p_outcome: "dismissed", p_note: note })}>
               {mo.dismiss}
             </button>
+            {report.target_listing && report.target_listing.status !== "removed" && (
+              <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)}
+                onClick={() => run("moderation_remove_listing", { p_listing: report.target_listing!.id, p_reason: note })}>
+                {mo.removeListing}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -146,7 +168,7 @@ function Queue() {
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from("moderation_queue")
-      .select("id, content_kind, reasons, created_at, organisation:organisations(name)")
+      .select("id, content_kind, reasons, created_at, organisation:organisations(name), listing:marketplace_listings(id, title, description, kind)")
       .eq("status", "pending")
       .order("created_at", { ascending: true })
       .limit(100);
@@ -190,9 +212,10 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
   return (
     <li className={card}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-semibold">{item.organisation?.name ?? item.content_kind}</p>
+        <p className="font-semibold">{item.organisation?.name ?? (item.listing ? `${mo.listing}: ${item.listing.title}` : item.content_kind)}</p>
         <p className="text-xs text-slate-500">{mo.submitted} {formatDate(item.created_at, locale)}</p>
       </div>
+      {item.listing && <p className="mt-2 line-clamp-4 whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{item.listing.description}</p>}
       <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.join(", ") || "—"}</p>
       <div className="mt-3 space-y-2">
         <ReasonField t={t} id={`q-${item.id}`} value={note} onChange={setNote} />

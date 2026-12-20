@@ -1,3 +1,4 @@
+import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
 import type { Dictionary } from "./en";
 
@@ -67,7 +68,7 @@ export const cy: Dictionary = {
       "Bydd rhybuddion tywydd a rhybuddion ffyrdd a phontydd byw yn ymddangos yma unwaith y bydd ffrydiau swyddogol wedi'u cysylltu. Ni fyddwn yn dangos rhybuddion na allwn eu cyrchu.",
     quickAccess: "Archwilio",
     latestListings: "Am Ddim ac Ar Werth diweddaraf",
-    latestListingsEmpty: "Dim hysbysebion eto. Bydd y marchnadoedd yn agor ar ôl y cam arddangos.",
+    latestListingsEmpty: "Dim hysbysebion eto. Byddwch y cyntaf i roi un.",
     featuredEvents: "Beth sydd ymlaen cyn bo hir",
     featuredEventsEmpty: "Dim digwyddiadau eto.",
     registerInterestTitle: "Helpwch i adeiladu Môn Connect",
@@ -137,6 +138,7 @@ export const cy: Dictionary = {
     cta: "Cofrestrwch eich diddordeb",
   },
   admin: adminCy,
+  market: marketCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
     intro:

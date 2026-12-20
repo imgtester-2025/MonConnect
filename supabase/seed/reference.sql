@@ -119,5 +119,13 @@ insert into public.site_settings (key, value, is_public, description) values
   ('homepage.sections', '["alerts", "quick_access", "latest_listings", "events", "discovery"]', true, 'Homepage module order'),
   ('marketplace.max_images', '5', true, 'Maximum photos per listing'),
   ('marketplace.default_expiry_days', '30', true, 'Default listing expiry in days'),
+  ('marketplace.max_active_listings', '20', true, 'Live or pending listings allowed per member'),
+  ('marketplace.max_new_listings_per_day', '10', true, 'New listings a member can create per day'),
+  ('marketplace.max_saved_searches', '20', true, 'Saved searches per member'),
+  ('marketplace.max_messages_per_hour', '60', false, 'Messages a member can send per hour'),
+  ('marketplace.max_new_conversations_per_day', '20', false, 'Sellers a member can contact per day'),
+  ('marketplace.max_identical_messages', '3', false, 'Conversations that can receive the same text within an hour'),
+  ('marketplace.flagged_terms', '[]', false, 'Words that send a listing to a moderator (a flag is not proof of misconduct)'),
+  ('moderation.policy', '{"global_approval": false, "module_approval": {"listing": false}}', false, 'Approval required for everything, or per content kind'),
   ('legal.terms_version', '"2026-12-draft"', true, 'Current terms and privacy notice version')
 on conflict (key) do nothing;

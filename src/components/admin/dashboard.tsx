@@ -16,6 +16,9 @@ interface Counts {
   organisations_total: number;
   reports_open: number;
   queue_pending: number;
+  listings_live: number;
+  listings_awaiting: number;
+  exchanges_confirmed: number;
   interest_total: number | null;
   interest_verified: number | null;
 }
@@ -46,6 +49,9 @@ export function AdminDashboard() {
     [a.organisations, counts.organisations_total],
     [a.reportsOpen, counts.reports_open],
     [a.queuePending, counts.queue_pending],
+    [a.listingsLive, counts.listings_live],
+    [a.listingsAwaiting, counts.listings_awaiting],
+    [a.exchangesConfirmed, counts.exchanges_confirmed],
     [a.interestTotal, counts.interest_total],
     [a.interestVerified, counts.interest_verified],
   ];
@@ -67,7 +73,7 @@ export function AdminDashboard() {
           .map(([label, value]) => (
             <div key={label} className={card}>
               <dt className="text-sm text-slate-500">{label}</dt>
-              <dd className="mt-1 text-3xl font-bold text-sea-900">{Number(value).toLocaleString(locale === "cy" ? "cy-GB" : "en-GB")}</dd>
+              <dd className="mt-1 text-3xl font-bold text-sea-900">{Number(value).toLocaleString(locale === "cy" ? ["cy-GB", "en-GB"] : "en-GB")}</dd>
             </div>
           ))}
       </dl>

@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { MarketplacePage } from "@/components/marketplace/marketplace-page";
+import { getDictionary, isLocale, locales } from "@/lib/i18n";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = getDictionary(locale);
+  return {
+    title: t.modules.forSale.title,
+    description: t.market.intro.for_sale,
+    alternates: { languages: { en: "/en/for-sale/", cy: "/cy/for-sale/" } },
+  };
+}
+
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  return <MarketplacePage kind="for_sale" locale={locale} t={getDictionary(locale)} photo="rhosneigr" />;
+}

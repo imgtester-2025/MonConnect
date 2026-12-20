@@ -1,3 +1,4 @@
+import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 
 // English interface wording. Welsh lives in cy.ts and must define every key here
@@ -67,7 +68,7 @@ export const en = {
       "Live weather warnings and road and bridge alerts will appear here once official feeds are connected. We won't show alerts we can't source.",
     quickAccess: "Explore",
     latestListings: "Latest Freebay and For Sale",
-    latestListingsEmpty: "No listings yet. The marketplaces open after the demonstration stage.",
+    latestListingsEmpty: "No listings yet. Be the first to post one.",
     featuredEvents: "What's on soon",
     featuredEventsEmpty: "No events listed yet.",
     registerInterestTitle: "Help build Môn Connect",
@@ -137,6 +138,7 @@ export const en = {
     cta: "Register your interest",
   },
   admin: adminEn,
+  market: marketEn,
   interest: {
     title: "Register your interest",
     intro:

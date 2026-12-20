@@ -34,12 +34,21 @@
 | Interest sign-ups: tokens stored only as SHA-256 hashes, 48-hour expiry, single use | `register_interest_internal`, `verify_interest`, DB tests |
 | Sign-up rate limits per hashed IP and per email; honeypot field; uniform responses | Edge Function, DB tests, unit tests |
 | Demo seed/reset refuse to run on live; reset keeps genuine sign-ups and staff | `app.seed_demo_data`, `app.reset_demo_data`, DB tests |
+| Listings start as drafts; status, expiry and moderation fields can't be set by members; publication runs the policy server-side | `app.guard_listing_write`, `marketplace_submit_listing`, DB tests |
+| Freebay can't carry a price; categories must match the marketplace and accept listings | Table checks, `app.check_listing_category`, DB tests |
+| Posting limits: active listings, new listings per day, saved searches (all from `site_settings`) | Triggers and policy function, DB tests |
+| Private messages readable only by the two members; staff see a message only once it's reported | `messages_parties` policy, DB test |
+| Messages sent only through checked functions: blocks, hourly limit, daily new-contact limit, same-text-to-many detection | `app.send_message`, `marketplace_contact_seller`, DB tests |
+| One live hand-over per item; only the named receiver can confirm or dispute; confirmed hand-overs can't be cancelled | `exchanges_one_per_listing`, `marketplace_*_exchange`, DB tests |
+| Members can report only listings that aren't theirs and messages sent to them | `app.can_report`, DB test |
+| Photos stored under the owner's folder in storage, checked against the listing's owner, JPEG/PNG/WebP up to 5 MB | Storage policies, `app.check_listing_image`, bucket limits, DB test |
+| Collection shown by town or village only; no address field exists | Schema |
 
 ## Required before public launch (tracked in ROADMAP.md)
 
-- Rate limiting and bot protection on sign-up, messaging and posting (Supabase Auth
-  CAPTCHA + per-user triggers) — Phases 3–4.
-- Image upload validation, re-encoding and private buckets with signed URLs — Phase 4.
+- CAPTCHA on Supabase Auth sign-up (messaging and posting limits are in place) — before private beta.
+- Re-encode uploaded photos to strip EXIF data (including GPS location). Listing photos sit in a
+  public bucket under unguessable paths, because live listings are public — before private beta.
 - Stripe webhook signature verification and idempotency keys — Phase 5.
 - Backup/restore test, incident response playbook, UK GDPR review, CMA review-platform
   guidance review — Phase 9.
