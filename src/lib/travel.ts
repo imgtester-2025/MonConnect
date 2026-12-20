@@ -74,3 +74,47 @@ export function stationFor(stop: { mode: StopMode; name: string }, stations: Rai
   const key = (v: string) => v.toLowerCase().replace(/\brail station\b|\(.*?\)|[^a-z]/g, "");
   return stations.find((s) => key(s.name_en) === key(stop.name)) ?? null;
 }
+
+export interface LiveBus {
+  vehicle: string;
+  operator: string;
+  line: string;
+  direction: string | null;
+  destination: string | null;
+  lat: number;
+  lon: number;
+  bearing: number | null;
+  recorded_at: string;
+  age_seconds: number;
+}
+export interface BusFeed {
+  status: "live" | "unavailable";
+  generated_at: string | null;
+  vehicles: LiveBus[];
+  source: string;
+}
+
+/** How old a bus's own report is now, in seconds (the feed's age plus time since it was fetched). */
+export function busAge(bus: LiveBus, feed: BusFeed, now: number): number {
+  const since = feed.generated_at ? Math.max(0, (now - Date.parse(feed.generated_at)) / 1000) : 0;
+  return Math.round(bus.age_seconds + since);
+}
+
+/**
+ * Each bus is Live while its report is recent, then "last seen" until it is too old to show.
+ * Buses past the limit are dropped here too, so a page left open never shows old positions.
+ */
+export function busesToShow(feed: BusFeed | null, now: number, liveSeconds: number, maxSeconds: number) {
+  if (!feed || feed.status !== "live") return [];
+  return feed.vehicles
+    .map((b) => ({ bus: b, age: busAge(b, feed, now) }))
+    .filter((v) => v.age <= maxSeconds)
+    .map((v) => ({ ...v, live: v.age <= liveSeconds }));
+}
+
+/** "2 min ago" style ages, rounded down to whole minutes after the first minute. */
+export function ageParts(seconds: number): { unit: "now" | "s" | "min"; n: number } {
+  if (seconds < 15) return { unit: "now", n: 0 };
+  if (seconds < 60) return { unit: "s", n: Math.round(seconds) };
+  return { unit: "min", n: Math.floor(seconds / 60) };
+}

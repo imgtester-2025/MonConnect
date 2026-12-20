@@ -7,6 +7,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { formatDay, localName } from "@/components/marketplace/shared";
 import { UpdateCard } from "@/components/news/updates";
 import { OperatorList } from "@/components/reviews/pages";
+import { LiveBusMap } from "@/components/travel/bus-map";
 import type { UpdateItem } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsLink, distanceLabel } from "@/lib/places";
@@ -28,12 +29,13 @@ export function TravelHub({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <div className="space-y-6">
       <nav aria-label={t.travel.title} className="flex flex-wrap gap-2 text-sm font-semibold">
-        {(["alerts", "trains", "buses", "links"] as const).map((s) => (
+        {(["alerts", "trains", "live", "buses", "links"] as const).map((s) => (
           <a key={s} href={`#${s}`} className="rounded-full bg-white px-3 py-1.5 text-sea-900 ring-1 ring-slate-300 hover:ring-teal-600">{t.travel.sections[s]}</a>
         ))}
       </nav>
       <TravelAlerts locale={locale} t={t} />
       <TrainBoard locale={locale} t={t} />
+      <LiveBusMap locale={locale} t={t} />
       <StopFinder locale={locale} t={t} />
       <OperatorList locale={locale} t={t} />
       <TravelLinks locale={locale} t={t} />
@@ -187,7 +189,7 @@ function StopFinder({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <section id="buses" className={sectionCard} aria-labelledby="stops-heading">
       <h2 id="stops-heading" className="text-xl font-bold text-sea-900">{b.title}</h2>
-      <p className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-700" data-bus-live="unavailable">
+      <p className="mt-2 text-sm text-slate-600">
         <span className="mr-2 rounded bg-slate-700 px-1.5 py-0.5 text-xs font-semibold text-white">{t.travel.status.scheduled}</span>
         {b.liveNote}
       </p>
@@ -331,6 +333,7 @@ export function StopPage({ locale, t }: { locale: Locale; t: Dictionary }) {
               <a href="https://www.traveline.cymru/" target="_blank" rel="noopener noreferrer" className="inline-block rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800">
                 {sp.timetable}<span className="sr-only"> (opens in a new tab)</span>
               </a>
+              <Link href={`${href(locale, "travel")}#live`} className="ml-3 inline-block font-semibold text-teal-700 underline" data-live-link>{sp.liveMap}</Link>
               <p className="text-sm text-slate-600">{sp.noLive}</p>
             </>
           )}

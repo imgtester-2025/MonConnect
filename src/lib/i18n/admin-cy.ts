@@ -445,7 +445,7 @@ export const adminCy: Widen<typeof adminEn> = {
     done: "Wedi'i wneud.",
   },
   travel: {
-    intro: "Mae safleoedd a gorsafoedd yn dod o NaPTAN ar MapDataCymru. Mae byrddau trenau byw angen allwedd y Rail Data Marketplace wedi'i chadw fel y gyfrinach RAIL_DATA_KEY yn Supabase; hebddi mae'r bwrdd yn dweud nad yw amseroedd byw ar gael. Mae lleoliadau bysiau byw yn aros i ffwrdd nes bydd ffrwd gymeradwy yn cynnwys Ynys Môn.",
+    intro: "Mae safleoedd a gorsafoedd yn dod o NaPTAN ar MapDataCymru. Mae byrddau trenau byw angen allwedd y Rail Data Marketplace wedi'i chadw fel y gyfrinach RAIL_DATA_KEY yn Supabase; hebddi mae'r bwrdd yn dweud nad yw amseroedd byw ar gael. Mae'r map bysiau byw angen allwedd y Gwasanaeth Data Agored Bysiau wedi'i chadw fel y gyfrinach BODS_API_KEY; hebddi mae'r map yn dweud nad yw lleoliadau byw ar gael.",
     summaryTitle: "Safleoedd a gorsafoedd",
     modes: { bus: "Safleoedd bws", coach: "Safleoedd bysiau moethus", rail: "Gorsafoedd rheilffordd", ferry: "Terfynfeydd fferi", taxi: "Safleoedd tacsi" },
     inactive: "{count} ddim yn cael eu rhestru mwyach",

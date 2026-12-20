@@ -440,7 +440,7 @@ export const adminEn = {
     done: "Done.",
   },
   travel: {
-    intro: "Stops and stations come from NaPTAN on DataMapWales. Live train boards need a Rail Data Marketplace key saved as the RAIL_DATA_KEY secret in Supabase; without it the board says live times are unavailable. Live bus positions stay off until an approved feed covers Anglesey.",
+    intro: "Stops and stations come from NaPTAN on DataMapWales. Live train boards need a Rail Data Marketplace key saved as the RAIL_DATA_KEY secret in Supabase; without it the board says live times are unavailable. The live bus map needs a Bus Open Data Service key saved as the BODS_API_KEY secret; without it the map says live positions are unavailable.",
     summaryTitle: "Stops and stations",
     modes: { bus: "Bus stops", coach: "Coach stops", rail: "Railway stations", ferry: "Ferry terminals", taxi: "Taxi ranks" },
     inactive: "{count} no longer listed",

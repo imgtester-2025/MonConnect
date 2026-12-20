@@ -239,7 +239,7 @@ held / published / removed, `flags`, `visible_at`). One review per author per ta
 partial indexes). Public columns exclude the author, flags and moderator notes; pages read
 `reviews_list` and `review_summary` (null average when there are none). `review_criteria`
 (configurable points per set), `review_responses` (one public reply per review),
-`transport_operators`. Writes go through `review_submit`, `review_respond` and `review_report`.
+`transport_operators` (its `noc` column matches live bus data to an operator). Writes go through `review_submit`, `review_respond` and `review_report`.
 Staff use `moderation_decide`, `moderation_set_review`, `moderation_hide_response` and `admin_reviews`.
 `top_rated_places` ranks by a Bayesian average above `reviews.min_sample`.
 

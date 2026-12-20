@@ -46,3 +46,7 @@ verify_jwt = true
 # Public departure boards; the key stays in the RAIL_DATA_KEY secret.
 [functions.rail-board]
 verify_jwt = false
+
+# Public live bus positions; the key stays in the BODS_API_KEY secret.
+[functions.bus-positions]
+verify_jwt = false
