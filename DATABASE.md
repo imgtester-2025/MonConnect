@@ -193,6 +193,22 @@ offices, hospitals, bus routes; source, licence, `checked_at`, `active`).
 councillors and published businesses; everything is publicly readable, and only
 administrators write.
 
+### Island Updates and What's On
+
+`community_updates` (notices, news and alerts). Feed items carry the source name, the
+source reference and a link, and have no body. Statuses are pending_review, published,
+rejected and hidden. Items have a priority, a homepage flag and an end time.
+`events` (bilingual titles, category, start and end, all-day, recurrence and until date,
+venue, community, organiser, ticket link, price or free, access notes, status, moderation
+state, featured, source). `feed_sources` (administrators only: URL, format, content,
+publish mode, excerpt length, local-only filter, interval, last status and error,
+ETag) and `feed_runs` (a log of each run, kept for `feeds.run_log_days`). The private
+`app.feed_schedule` holds the pg_cron secret. Public reads go through `updates_list`,
+`homepage_alerts`, `events_list` (which expands repeating dates in UK time) and
+`event_page`. Members write through `event_save` and `event_withdraw`. The bot writes
+through `feeds_due` and `feeds_ingest`, which accept an administrator or the schedule
+secret. `moderation_queue` gains `event_id` and `update_id`.
+
 ### Travel (Phase 7)
 
 `transport_operators`, `routes`, `stops` (NaPTAN ATCO code unique), `trips`,

@@ -1,4 +1,5 @@
 import { communityEn } from "./community-en";
+import { newsEn } from "./news-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 import { businessEn } from "./business-en";
@@ -88,7 +89,7 @@ export const en = {
     businesses: { title: "Businesses", body: "Trades, services and shops on Anglesey and serving the island." },
     communities: { title: "Communities", body: "Your nearest surgery, pharmacy, police team, buses and councillors, for every community on the island." },
     whatsOn: { title: "What's On", body: "Shows, festivals, music, markets, sport and Welsh cultural events." },
-    updates: { title: "Island Updates", body: "Curated local notices and disruption summaries with official links." },
+    updates: { title: "Island Updates", body: "Notices, official weather warnings and local news headlines, each with its source." },
     help: { title: "Help", body: "How Môn Connect works, safe exchanges and getting in touch." },
     advertise: { title: "Advertise", body: "Business plans and advertising for Anglesey businesses." },
   },
@@ -145,6 +146,7 @@ export const en = {
   market: marketEn,
   business: businessEn,
   community: communityEn,
+  news: newsEn,
   interest: {
     title: "Register your interest",
     intro:

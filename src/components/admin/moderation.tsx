@@ -32,6 +32,8 @@ interface QueueRow {
   created_at: string;
   organisation: { name: string; slug: string; summary: string | null } | null;
   listing: { id: string; title: string; description: string; kind: string } | null;
+  event: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; description: string | null; starts_at: string; source_name: string | null } | null;
+  update: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; summary_cy: string | null; link_url: string | null; source_name: string | null } | null;
 }
 
 export function AdminModeration() {
@@ -168,7 +170,9 @@ function Queue() {
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from("moderation_queue")
-      .select("id, content_kind, reasons, created_at, organisation:organisations(name, slug, summary), listing:marketplace_listings(id, title, description, kind)")
+      .select("id, content_kind, reasons, created_at, organisation:organisations(name, slug, summary), listing:marketplace_listings(id, title, description, kind), " +
+        "event:events(id, title_en, title_cy, summary_en, description, starts_at, source_name), " +
+        "update:community_updates(id, title_en, title_cy, summary_en, summary_cy, link_url, source_name)")
       .eq("status", "pending")
       .order("created_at", { ascending: true })
       .limit(100);
@@ -212,7 +216,9 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
   return (
     <li className={card}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-semibold">{item.organisation?.name ?? (item.listing ? `${mo.listing}: ${item.listing.title}` : item.content_kind)}</p>
+        <p className="font-semibold">{item.organisation?.name ?? (item.listing ? `${mo.listing}: ${item.listing.title}`
+          : item.event ? `${mo.event}: ${item.event.title_en ?? item.event.title_cy}`
+          : item.update ? `${mo.update}: ${item.update.title_en ?? item.update.title_cy}` : item.content_kind)}</p>
         <p className="text-xs text-slate-500">{mo.submitted} {formatDate(item.created_at, locale)}</p>
       </div>
       {item.organisation && (
@@ -224,6 +230,20 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
         </>
       )}
       {item.listing && <p className="mt-2 line-clamp-4 whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{item.listing.description}</p>}
+      {item.event && (
+        <div className="mt-2 space-y-1 rounded bg-slate-50 p-2 text-sm">
+          <p>{formatDate(item.event.starts_at, locale)}{item.event.source_name && <> · {item.event.source_name}</>}</p>
+          {(item.event.summary_en || item.event.description) && <p className="line-clamp-4 whitespace-pre-wrap">{item.event.summary_en ?? item.event.description}</p>}
+          <Link href={`${href(locale as Locale, "event")}?id=${item.event.id}`} className="font-semibold text-teal-700 underline">{mo.viewEvent}</Link>
+        </div>
+      )}
+      {item.update && (
+        <div className="mt-2 space-y-1 rounded bg-slate-50 p-2 text-sm">
+          {item.update.source_name && <p className="font-medium">{item.update.source_name}</p>}
+          {(item.update.summary_en || item.update.summary_cy) && <p>{item.update.summary_en ?? item.update.summary_cy}</p>}
+          {item.update.link_url && <a href={item.update.link_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700 underline">{mo.readItem}</a>}
+        </div>
+      )}
       <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.join(", ") || "—"}</p>
       <div className="mt-3 space-y-2">
         <ReasonField t={t} id={`q-${item.id}`} value={note} onChange={setNote} />

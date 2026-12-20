@@ -129,6 +129,10 @@ so it can never be mistaken for, or mixed with, the live service.
   GP surgeries from DataMapWales (OGL); police teams from police.uk (OGL); other services
   and bus routes from OpenStreetMap (ODbL). Pages show the source on every item.
 
+- **Island Updates**: headlines and short summaries from each publisher's RSS feed, with a
+  link to the full article and the source named on every item. Met Office warnings
+  are from the Met Office RSS feed.
+
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented
 with licence and attribution as their adapters are added.
@@ -157,6 +161,18 @@ dentists, libraries, post offices, hospitals and bus routes. Run it after the fi
 deployment and then every month or so. County councillors are entered by hand with a
 "checked on" date, because names change at elections and by-elections. The next county
 council elections are due in May 2027.
+
+## Island Updates, What's On and the feed bots
+
+Feeds live in `feed_sources`, managed under Admin → News and events. **Fetch now** runs the
+`fetch-feeds` Edge Function with the administrator's own token. **Switch automatic
+updates on** schedules a pg_cron job that calls the same function every 15 minutes. The
+database generates the shared secret at that moment and keeps it in a private table, so
+there is nothing to configure beyond `ALLOWED_ORIGINS`. News feeds keep only a headline,
+a short excerpt and a link to the publisher. Add feeds only from publishers whose terms
+allow headline use. Feeds set to **Moderator reviews each item**, and items matching
+`feeds.review_terms`, wait in the moderation approval queue. Members' events need
+approval while `moderation.policy → module_approval.event` is true, which is the default.
 
 ## Business plans and Stripe (test mode only)
 
