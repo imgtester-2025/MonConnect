@@ -12,6 +12,7 @@ describe("admin access helpers", () => {
   it("moderators see moderation tools but not settings, launch or audit", () => {
     expect(visibleSections(["member", "moderator"])).toEqual(["dashboard", "members", "moderation"]);
     expect(visibleSections(["member", "admin"])).toContain("launch");
+    expect(visibleSections(["member", "moderator"])).not.toContain("interest");
     expect(visibleSections(["member", "business"])).toEqual([]);
   });
   it("only administrators can set trusted or banned", () => {

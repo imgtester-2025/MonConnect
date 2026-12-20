@@ -44,6 +44,27 @@ Without Supabase settings the site runs and shows honest "not connected" states.
 6. Make yourself an admin after signing up:
    `insert into user_roles (user_id, role) values ('<your auth user id>', 'admin');`
 
+## Interest sign-ups (Edge Function)
+
+The register-interest form posts to the `interest` Edge Function, which stores the
+sign-up and emails a confirmation link. Without an email provider it stores nothing and
+the form says sign-ups open soon.
+
+```bash
+supabase functions deploy interest --no-verify-jwt
+supabase secrets set SITE_URL=https://demo.example.co.uk \
+  ALLOWED_ORIGINS=https://demo.example.co.uk \
+  RESEND_API_KEY=re_... EMAIL_FROM="Môn Connect <hello@your-domain>" \
+  IP_HASH_SALT=$(openssl rand -hex 32)
+```
+
+## Demonstration data (demo project only)
+
+Run `supabase/seed/demo.sql` in the **demo** project to load fictional, Demo-labelled
+members, businesses, reports and a queue item. It refuses to run in a live database.
+Admins can reset it from Admin → Launch; with `pg_cron` enabled (Database → Extensions),
+it also resets nightly at 03:00. Genuine interest sign-ups and staff accounts are kept.
+
 ## Deploy to IONOS
 
 The build is plain static files in `out/` (including `.htaccess`).
