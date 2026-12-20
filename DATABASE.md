@@ -181,6 +181,18 @@ private link; `business_page(slug, preview)` shows a draft page to holders of a 
 link, and approving a claim marks the prospect claimed and ends the link.
 `business_services` gained `section` (menu headings) and `image_path` (product photos).
 
+### Communities
+
+`communities` (40 community council areas: ONS code, names, council contact details,
+simplified boundary and centre), `county_wards`, `community_wards` (with the part of a
+split community), `councillors` (administrator-maintained, `checked_at`),
+`community_services` (GP surgeries, pharmacies, dentists, police teams, libraries, post
+offices, hospitals, bus routes; source, licence, `checked_at`, `active`).
+`locations.community_id` files each town or village under its community.
+`community_page(slug)` gathers the nearest services, overlapping police teams, bus routes,
+councillors and published businesses; everything is publicly readable, and only
+administrators write.
+
 ### Travel (Phase 7)
 
 `transport_operators`, `routes`, `stops` (NaPTAN ATCO code unique), `trips`,

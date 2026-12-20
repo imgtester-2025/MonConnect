@@ -29,3 +29,6 @@ verify_jwt = true
 
 [functions.import-prospects]
 verify_jwt = true
+
+[functions.import-community-data]
+verify_jwt = true

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0 — 2026-12-20 — Communities
+
+### Added
+- Communities section (English and Welsh): all 40 community council areas on Anglesey, searchable by Welsh or English name or by a town or village inside them.
+- Each community page shows:
+  - its community council, with contact details added by administrators
+  - the county ward and councillors; split communities say which part is in which ward
+  - the nearest GP surgeries, pharmacies, dentists and hospitals, with distances and map links
+  - the police neighbourhood team, with links to police.uk
+  - bus routes through the community, with a link to Traveline Cymru
+  - libraries, post offices and local businesses
+- Every imported item shows its source, licence and when it was checked. Anything older than `communities.stale_days` is marked as possibly out of date.
+- Official reference data in a migration: community boundaries (DataMapWales, OGL), the 14 county wards, and which communities each ward covers (Electoral Arrangements Order 2021).
+- `import-community-data` Edge Function (administrators only):
+  - GP surgeries from DataMapWales
+  - police neighbourhood teams from police.uk
+  - pharmacies, dentists, libraries, post offices, hospitals and bus routes from OpenStreetMap
+  - Services that drop out of a feed are switched off rather than deleted.
+- Admin "Communities" section: refresh the data, record county councillors with a "checked on" date (none are seeded, because names change), and edit community council contacts.
+- "Communities" added to the main navigation.
+
+
 ## 0.6.1 — 2026-12-20 — Business prospects and niche page layouts
 
 ### Added
