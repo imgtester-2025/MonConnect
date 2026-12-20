@@ -402,6 +402,7 @@ export const businessEn = {
   preview: {
     banner: "Sample page prepared for {name}. Only people with this link can see it: it isn't listed on Môn Connect.",
     sampleNote: "Sections marked Example show what this page could include. The business adds its own content.",
+    bannerSample: "Your own banner photo goes here, with your logo beside your name.",
     aboutSample: "Example: a few lines about the business, its history and what makes it special.",
     photosSample: "Example: photos of the business, its work or its products.",
     claimTitle: "Is this your business? Claim this page",

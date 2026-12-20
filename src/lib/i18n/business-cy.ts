@@ -406,6 +406,7 @@ export const businessCy: Widen<typeof businessEn> = {
   preview: {
     banner: "Tudalen sampl wedi'i pharatoi ar gyfer {name}. Dim ond pobl sydd â'r ddolen hon sy'n gallu ei gweld: dydy hi ddim wedi'i rhestru ar Môn Connect.",
     sampleNote: "Mae'r adrannau sydd wedi'u marcio'n Enghraifft yn dangos beth allai'r dudalen ei gynnwys. Mae'r busnes yn ychwanegu ei gynnwys ei hun.",
+    bannerSample: "Mae eich llun baner eich hun yn mynd yma, gyda'ch logo wrth ymyl eich enw.",
     aboutSample: "Enghraifft: ychydig linellau am y busnes, ei hanes a beth sy'n ei wneud yn arbennig.",
     photosSample: "Enghraifft: lluniau o'r busnes, ei waith neu ei gynhyrchion.",
     claimTitle: "Ai eich busnes chi yw hwn? Hawliwch y dudalen hon",

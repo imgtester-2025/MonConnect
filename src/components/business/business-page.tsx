@@ -155,6 +155,11 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           // eslint-disable-next-line @next/next/no-img-element -- business cover from storage
           <img src={businessImageUrl(supabase, page.cover_path)} alt="" className="aspect-[3/1] w-full object-cover" />
         )}
+        {!page.cover_path && showSamples && (
+          <div data-sample="banner" className="flex aspect-[4/1] w-full items-center justify-center gap-2 border-b-2 border-dashed border-amber-300 bg-slate-100 px-4 text-center text-sm text-slate-600">
+            <ExampleBadge t={t} /> {t.business.preview.bannerSample}
+          </div>
+        )}
         <div className="flex flex-wrap items-start gap-4 p-5">
           {page.logo_path && (
             // eslint-disable-next-line @next/next/no-img-element -- business logo from storage
