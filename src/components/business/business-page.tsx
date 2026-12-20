@@ -11,6 +11,7 @@ import { errorText } from "@/lib/admin/access";
 import { asLayout, groupItems, layoutConfig, type PageItem, type PageLayout } from "@/lib/business/layouts";
 import { claimSchema, enquirySchema, socialNetworks, type DirectoryStatus } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { Reviews } from "@/components/reviews/reviews";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -272,6 +273,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           {page.preview && !role && previewToken && <Claim preview={{ slug: page.slug, token: previewToken }} uid={uid ?? null} locale={locale} t={t} />}
         </aside>
       </div>
+      {page.status === "published" && !page.preview && <div className="mt-6"><Reviews target="organisation" id={page.id} locale={locale} t={t} /></div>}
     </article>
   );
 }

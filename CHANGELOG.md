@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.11.0 — 2026-12-20 — Ratings, reviews and reputation
+
+### Added
+- One review system for places to eat and visit, business pages, transport operators, and Freebay / For Sale members.
+  - Every review has a 1 to 5 star rating, optional scores for set points (food, service, punctuality and so on), text, and the date of the visit or journey.
+  - The scoring points come from the specification's table and can be changed in `review_criteria`.
+- Summaries show the count, average, star distribution and averages for each point. With no reviews they say "No reviews yet", never zero stars.
+- Rules the database enforces:
+  - Only members with a confirmed email can review, and suspended members can't.
+  - Nobody can review a business they belong to, or review themselves.
+  - Each member has one review per target (they can edit it) and a daily limit on new reviews.
+- Reviews are held for a moderator when the text repeats another review, when one place gets a burst of reviews, when they contain words in `reviews.flag_terms`, when the member needs approval, or when `moderation.policy.module_approval.review` is on.
+- Member reviews: one per party per confirmed exchange. They stay hidden until both have reviewed, or until `reviews.exchange_window_days` (14) have passed. The account page lists exchanges still to review.
+- Businesses (and reviewed members) can reply in public. Members can report a review.
+- Staff:
+  - Held reviews appear in the approval queue, and reported reviews show in reports with a remove action.
+  - The new Admin "Reviews" page removes and restores reviews (for appeals) and hides responses, always with a reason in the audit trail.
+- "Best rated" on Eat & Drink and Places to Visit: a Bayesian average, with no ranking until a place has `reviews.min_sample` reviews.
+- "Rate your journey" on Travel, with a page for each operator.
+- Nothing in the review system reads plans, subscriptions or adverts.
+
 ## 0.10.0 — 2026-12-20 — Travel centre (first part)
 
 ### Added

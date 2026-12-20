@@ -23,6 +23,7 @@ interface ReportRow {
   target_org: { name: string } | null;
   target_listing: { id: string; title: string; status: string } | null;
   target_message: { body: string } | null;
+  target_review: { id: string; rating: number; title: string | null; body: string | null; status: string } | null;
 }
 
 interface QueueRow {
@@ -34,6 +35,7 @@ interface QueueRow {
   listing: { id: string; title: string; description: string; kind: string } | null;
   event: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; description: string | null; starts_at: string; source_name: string | null } | null;
   update: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; summary_cy: string | null; link_url: string | null; source_name: string | null } | null;
+  review: { id: string; target: string; rating: number; title: string | null; body: string | null } | null;
 }
 
 export function AdminModeration() {
@@ -57,7 +59,8 @@ function Reports() {
       .from("reports")
       .select(
         "id, reason, details, status, assigned_to, resolution_note, created_at, target_profile:profiles!reports_target_profile_id_fkey(display_name), target_org:organisations!reports_target_organisation_id_fkey(name), " +
-        "target_listing:marketplace_listings!reports_target_listing_id_fkey(id, title, status), target_message:messages!reports_target_message_id_fkey(body)",
+        "target_listing:marketplace_listings!reports_target_listing_id_fkey(id, title, status), target_message:messages!reports_target_message_id_fkey(body), " +
+        "target_review:reviews!reports_target_review_id_fkey(id, rating, title, body, status)",
       )
       .order("created_at", { ascending: true })
       .limit(100);
@@ -99,7 +102,8 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
   const [busy, setBusy] = useState(false);
   const feedback = useFeedback(t);
   const target = report.target_profile?.display_name ?? report.target_org?.name ??
-    (report.target_listing ? `${mo.listing}: ${report.target_listing.title}` : report.target_message ? mo.message : "—");
+    (report.target_listing ? `${mo.listing}: ${report.target_listing.title}` : report.target_message ? mo.message
+      : report.target_review ? `${mo.review}: ${report.target_review.rating}/5` : "—");
   const open = report.status === "open" || report.status === "in_review";
 
   async function run(fn: string, args: Record<string, unknown>) {
@@ -122,6 +126,11 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
       </p>
       {report.target_message && (
         <blockquote className="mt-2 whitespace-pre-wrap border-l-4 border-alert-700 bg-slate-50 p-2 text-sm">{report.target_message.body}</blockquote>
+      )}
+      {report.target_review && (
+        <blockquote className="mt-2 whitespace-pre-wrap border-l-4 border-alert-700 bg-slate-50 p-2 text-sm">
+          {[report.target_review.title, report.target_review.body].filter(Boolean).join("\n")}
+        </blockquote>
       )}
       {report.target_listing && (
         <Link href={`${href(locale as Locale, "listing")}?id=${report.target_listing.id}`} className="mt-1 inline-block text-sm font-semibold text-teal-700 underline">
@@ -153,6 +162,12 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
                 {mo.removeListing}
               </button>
             )}
+            {report.target_review && report.target_review.status !== "removed" && (
+              <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)}
+                onClick={() => run("moderation_set_review", { p_review: report.target_review!.id, p_remove: true, p_reason: note })}>
+                {mo.removeReview}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -172,7 +187,8 @@ function Queue() {
       .from("moderation_queue")
       .select("id, content_kind, reasons, created_at, organisation:organisations(name, slug, summary), listing:marketplace_listings(id, title, description, kind), " +
         "event:events(id, title_en, title_cy, summary_en, description, starts_at, source_name), " +
-        "update:community_updates(id, title_en, title_cy, summary_en, summary_cy, link_url, source_name)")
+        "update:community_updates(id, title_en, title_cy, summary_en, summary_cy, link_url, source_name), " +
+        "review:reviews(id, target, rating, title, body)")
       .eq("status", "pending")
       .order("created_at", { ascending: true })
       .limit(100);
@@ -218,7 +234,8 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-semibold">{item.organisation?.name ?? (item.listing ? `${mo.listing}: ${item.listing.title}`
           : item.event ? `${mo.event}: ${item.event.title_en ?? item.event.title_cy}`
-          : item.update ? `${mo.update}: ${item.update.title_en ?? item.update.title_cy}` : item.content_kind)}</p>
+          : item.update ? `${mo.update}: ${item.update.title_en ?? item.update.title_cy}`
+          : item.review ? `${mo.review}: ${item.review.rating}/5` : item.content_kind)}</p>
         <p className="text-xs text-slate-500">{mo.submitted} {formatDate(item.created_at, locale)}</p>
       </div>
       {item.organisation && (
@@ -242,6 +259,12 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
           {item.update.source_name && <p className="font-medium">{item.update.source_name}</p>}
           {(item.update.summary_en || item.update.summary_cy) && <p>{item.update.summary_en ?? item.update.summary_cy}</p>}
           {item.update.link_url && <a href={item.update.link_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700 underline">{mo.readItem}</a>}
+        </div>
+      )}
+      {item.review && (
+        <div className="mt-2 rounded bg-slate-50 p-2 text-sm">
+          {item.review.title && <p className="font-medium">{item.review.title}</p>}
+          {item.review.body && <p className="line-clamp-6 whitespace-pre-wrap">{item.review.body}</p>}
         </div>
       )}
       <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.join(", ") || "—"}</p>

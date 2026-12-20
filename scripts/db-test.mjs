@@ -1687,6 +1687,137 @@ try {
     await expectError("select admin_travel_summary()", [], /permission denied/);
   });
 
+  await test("reviews: verified members only, no self-review, criteria checked, one per target, summaries never zero stars", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_import_places('fsa', $1)", [JSON.stringify([{ source_ref: "9301", type: "restaurant", name: "Review Test Bistro", lat: 53.2567, lon: -4.3109 }])]);
+    const place = (await db.query("select id from places where fsa_ref = '9301'")).rows[0].id;
+    await as("anon", null);
+    const empty = (await db.query("select review_summary('place', $1) s", [place])).rows[0].s;
+    if (empty.count !== 0 || empty.average !== null) throw new Error(JSON.stringify(empty));
+    await expectError("select review_submit('place', $1, 5)", [place], /permission denied/);
+    const alice = await createUser({ display_name: "Alice" });
+    await asOwner();
+    await db.query("update auth.users set email_confirmed_at = null where id = $1", [alice]);
+    await as("authenticated", alice);
+    await expectError("select review_submit('place', $1, 5)", [place], /confirm your email/);
+    await asOwner();
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [alice]);
+    await as("authenticated", alice);
+    await expectError("select review_submit('place', $1, 6)", [place], /1 to 5/);
+    await expectError("select review_submit('place', $1, 4, '{\"drinks\": 5}')", [place], /Scores must be/);
+    await expectError("select review_submit('place', $1, 4, '{}', null, null, current_date + 3)", [place], /not in the future/);
+    let r = (await db.query("select review_submit('place', $1, 4, '{\"food\": 5, \"value\": 3}', 'Lovely chowder', 'Friendly staff and a great view of the harbour.') r", [place])).rows[0].r;
+    if (r.status !== "published") throw new Error(JSON.stringify(r));
+    r = (await db.query("select review_submit('place', $1, 2, '{}', 'Changed my mind', 'Cold food on the second visit.') r", [place])).rows[0].r;
+    if ((await db.query("select count(*)::int n from reviews where place_id = $1", [place])).rows[0].n !== 1) throw new Error("second review created");
+    const bob = await createUser({ display_name: "Bob" });
+    await as("authenticated", bob);
+    await db.query("select review_submit('place', $1, 5)", [place]);
+    await as("anon", null);
+    const sum = (await db.query("select review_summary('place', $1) s", [place])).rows[0].s;
+    if (sum.count !== 2 || Number(sum.average) !== 3.5 || sum.distribution["2"] !== 1 || sum.distribution["5"] !== 1) throw new Error(JSON.stringify(sum));
+    const list = (await db.query("select reviews_list('place', $1) l", [place])).rows[0].l;
+    if (list.length !== 2 || !list.some((x) => x.author === "Alice" && x.title === "Changed my mind")) throw new Error(JSON.stringify(list));
+    // A business owner cannot review their own place, and can respond to reviews of it.
+    const owner = await createUser();
+    await asOwner();
+    const org = (await db.query("insert into organisations (name, created_by) values ('Review Test Bistro Ltd', $1) returning id", [owner])).rows[0].id;
+    await db.query("insert into organisation_members (organisation_id, user_id, member_role) values ($1, $2, 'owner') on conflict do nothing", [org, owner]);
+    await db.query("update places set organisation_id = $1 where id = $2", [org, place]);
+    await as("authenticated", owner);
+    await expectError("select review_submit('place', $1, 5)", [place], /business you belong to/);
+    await expectError("select author_id from reviews where place_id = $1", [place], /permission denied/);
+    const rid = (await db.query("select (reviews_list('place', $1) -> 0 ->> 'id')::uuid id", [place])).rows[0].id;
+    await db.query("select review_respond($1, 'Sorry to hear that, please come back and ask for Gwen.')", [rid]);
+    await as("authenticated", bob);
+    await expectError("select review_respond($1, 'I am the owner really')", [rid], /Only the business/);
+    await as("anon", null);
+    const withResponse = (await db.query("select reviews_list('place', $1) l", [place])).rows[0].l;
+    if (!withResponse.some((x) => x.response?.body?.includes("ask for Gwen"))) throw new Error("response missing");
+  });
+
+  await test("reviews: limits, flagged words and bursts hold reviews; moderators decide, remove and restore", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await db.query("update site_settings set value = '[\"scam\"]' where key = 'reviews.flag_terms'");
+    await db.query("update site_settings set value = '2' where key = 'reviews.daily_limit'");
+    const ops = (await db.query("select id from transport_operators order by name limit 3")).rows.map((x) => x.id);
+    const carol = await createUser({ display_name: "Carol" });
+    await as("authenticated", carol);
+    let r = (await db.query("select review_submit('operator', $1, 1, '{\"punctuality\": 1}', 'Total scam', 'Never turned up.') r", [ops[0]])).rows[0].r;
+    if (r.status !== "held") throw new Error(JSON.stringify(r));
+    await db.query("select review_submit('operator', $1, 4)", [ops[1]]);
+    await expectError("select review_submit('operator', $1, 4)", [ops[2]], /today's limit/);
+    await as("anon", null);
+    if ((await db.query("select review_summary('operator', $1) s", [ops[0]])).rows[0].s.count !== 0) throw new Error("held review counted");
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    const item = (await db.query("select id, reasons from moderation_queue where review_id = $1 and status = 'pending'", [r.id])).rows[0];
+    if (!item || !item.reasons.includes("flagged_words")) throw new Error(JSON.stringify(item));
+    await db.query("select moderation_decide($1, 'approved')", [item.id]);
+    await as("anon", null);
+    if ((await db.query("select review_summary('operator', $1) s", [ops[0]])).rows[0].s.count !== 1) throw new Error("approved review not counted");
+    await as("authenticated", mod, "aal2");
+    await expectError("select moderation_set_review($1, true, '')", [r.id], /reason/i);
+    await db.query("select moderation_set_review($1, true, 'Personal details in the text')", [r.id]);
+    await as("authenticated", carol);
+    await expectError("select review_submit('operator', $1, 3)", [ops[0]], /removed by a moderator/);
+    await as("authenticated", mod, "aal2");
+    await db.query("select moderation_set_review($1, false, 'Restored after appeal')", [r.id]);
+    if ((await db.query("select count(*)::int n from moderation_actions where review_id = $1", [r.id])).rows[0].n !== 3) throw new Error("actions not recorded");
+    // Reports go to staff; authors cannot report their own review.
+    const dan = await createUser();
+    await as("authenticated", dan);
+    await db.query("select review_report($1, 'misleading', 'Not my experience')", [r.id]);
+    await as("authenticated", carol);
+    await expectError("select review_report($1, 'spam')", [r.id], /not found/);
+    // Burst: many reviews of one target in an hour are held.
+    await as("authenticated", admin, "aal2");
+    await db.query("update site_settings set value = '2' where key = 'reviews.burst_per_hour'");
+    await db.query("update site_settings set value = '5' where key = 'reviews.daily_limit'");
+    let last;
+    for (let i = 0; i < 3; i++) {
+      const u = await createUser();
+      await as("authenticated", u);
+      last = (await db.query("select review_submit('operator', $1, 5) r", [ops[2]])).rows[0].r;
+    }
+    if (last.status !== "held") throw new Error(JSON.stringify(last));
+  });
+
+  await test("member reviews: parties only, hidden until both submit, then published together", async () => {
+    const seller = await createUser({ display_name: "Seller" });
+    const buyer = await createUser({ display_name: "Buyer" });
+    const stranger = await createUser();
+    const listing = await published(seller, { kind: "freebay" });
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Could I collect it?')", [listing]);
+    await as("authenticated", seller);
+    const ex = (await db.query("select marketplace_record_exchange($1, $2) e", [listing, buyer])).rows[0].e;
+    await expectError("select review_submit('member', $1, 5)", [ex], /confirmed exchange/);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_respond_exchange($1, true)", [ex]);
+    const pending = (await db.query("select reviews_pending_exchanges() p")).rows[0].p;
+    if (pending.length !== 1) throw new Error(JSON.stringify(pending));
+    await as("authenticated", stranger);
+    await expectError("select review_submit('member', $1, 5)", [ex], /took part in/);
+    await as("authenticated", seller);
+    const first = (await db.query("select review_submit('member', $1, 5, '{\"communication\": 5}', null, 'Collected on time.') r", [ex])).rows[0].r;
+    if (first.status !== "awaiting_other") throw new Error(JSON.stringify(first));
+    await as("anon", null);
+    if ((await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count !== 0) throw new Error("visible before both submitted");
+    await as("authenticated", buyer);
+    await db.query("select review_submit('member', $1, 4, '{\"accuracy\": 4}', null, 'Exactly as described.')", [ex]);
+    await as("anon", null);
+    const both = [(await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count, (await db.query("select review_summary('member', $1) s", [seller])).rows[0].s.count];
+    if (both[0] !== 1 || both[1] !== 1) throw new Error(JSON.stringify(both));
+    // A window that closes without the other party publishes the lone review.
+    await asOwner();
+    await db.query("update reviews set status = 'awaiting_other', visible_at = now() - interval '1 minute' where exchange_id = $1 and author_id = $2", [ex, seller]);
+    await as("anon", null);
+    if ((await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count !== 1) throw new Error("window close not honoured");
+  });
+
   await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
     await asOwner();
     await db.query("select app.seed_demo_data()");

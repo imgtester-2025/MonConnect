@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { formatDay, localName } from "@/components/marketplace/shared";
 import { UpdateCard } from "@/components/news/updates";
+import { OperatorList } from "@/components/reviews/pages";
 import type { UpdateItem } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsLink, distanceLabel } from "@/lib/places";
@@ -34,6 +35,7 @@ export function TravelHub({ locale, t }: { locale: Locale; t: Dictionary }) {
       <TravelAlerts locale={locale} t={t} />
       <TrainBoard locale={locale} t={t} />
       <StopFinder locale={locale} t={t} />
+      <OperatorList locale={locale} t={t} />
       <TravelLinks locale={locale} t={t} />
     </div>
   );
