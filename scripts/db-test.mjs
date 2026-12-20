@@ -1653,6 +1653,40 @@ try {
     if ((await db.query("update places set name = 'Mine now' where id = $1", [id]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Error("member edited a place");
   });
 
+  await test("stops import is admin-only and keeps stops near the island; travel links and stations are admin-edited", async () => {
+    const member = await createUser();
+    await as("authenticated", member);
+    await expectError("select admin_import_stops('[]')", [], /Administrator/);
+    await expectError("insert into travel_links (category, title_en, url) values ('roads', 'Mine', 'https://example.org')", [], /row-level security/);
+    if ((await db.query("update rail_stations set active = false where crs = 'HHD'")).rowCount) throw new Error("member changed a station");
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const rows = JSON.stringify([
+      { atco_code: "541000123", name: "Bulkeley Square", indicator: "opposite", stop_type: "BCT", mode: "bus", lat: 53.2565, lon: -4.3105, bearing: "SE" },
+      { atco_code: "9100BANGOR", name: "Bangor (Gwynedd) Rail Station", stop_type: "RLY", mode: "rail", lat: 53.2224, lon: -4.1358 },
+      { atco_code: "541000999", name: "Far away", stop_type: "BCT", mode: "bus", lat: 52.4, lon: -4.08 },
+      { atco_code: "541000998", name: "Bad mode", stop_type: "BCT", mode: "tram", lat: 53.25, lon: -4.31 },
+    ]);
+    let r = (await db.query("select admin_import_stops($1) r", [rows])).rows[0].r;
+    if (r.added !== 2 || r.skipped !== 2) throw new Error(JSON.stringify(r));
+    r = (await db.query("select admin_import_stops($1, array['541000123']) r", [rows])).rows[0].r;
+    if (r.updated !== 2 || r.added !== 0 || r.retired !== 1) throw new Error(JSON.stringify(r));
+    const s = (await db.query("select community_id, active from transport_stops where atco_code = '541000123'")).rows[0];
+    if (!s.community_id || !s.active) throw new Error(JSON.stringify(s));
+    await db.query("insert into travel_links (category, title_en, url) values ('parking', 'Car parks', 'https://example.org/parking')");
+    await expectError("insert into travel_links (category, title_en, url) values ('parking', 'Bad', 'http://example.org')", [], /check/);
+    await db.query("update rail_stations set active = false where crs = 'BOR'");
+    await as("anon", null);
+    const found = (await db.query("select stops_search('bulkeley') r")).rows[0].r;
+    if (found.total !== 1 || found.rows[0].indicator !== "opposite") throw new Error(JSON.stringify(found));
+    if ((await db.query("select stops_search('bangor') r")).rows[0].r.total !== 0) throw new Error("retired stop listed");
+    const page = (await db.query("select stop_page(id) r from transport_stops where atco_code = '541000123'")).rows[0].r;
+    if (!page || page.bearing !== "SE") throw new Error(JSON.stringify(page));
+    if ((await db.query("select 1 from rail_stations where crs = 'BOR'")).rowCount) throw new Error("hidden station listed");
+    if ((await db.query("select 1 from rail_stations")).rowCount !== 6) throw new Error("stations missing");
+    await expectError("select admin_travel_summary()", [], /permission denied/);
+  });
+
   await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
     await asOwner();
     await db.query("select app.seed_demo_data()");

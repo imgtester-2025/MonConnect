@@ -1,6 +1,6 @@
 import type { MemberStatus, Role } from "@/lib/auth/permissions";
 
-export const adminSections = ["dashboard", "members", "moderation", "commercial", "prospects", "communities", "news", "places", "interest", "settings", "launch", "audit"] as const;
+export const adminSections = ["dashboard", "members", "moderation", "commercial", "prospects", "communities", "news", "places", "travel", "interest", "settings", "launch", "audit"] as const;
 export type AdminSection = (typeof adminSections)[number];
 
 /** Sections visible to a staff member. The database enforces the same split. */

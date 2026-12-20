@@ -220,13 +220,15 @@ ETag) and `feed_runs` (a log of each run, kept for `feeds.run_log_days`). The pr
 through `feeds_due` and `feeds_ingest`, which accept an administrator or the schedule
 secret. `moderation_queue` gains `event_id` and `update_id`.
 
-### Travel (Phase 7)
+### Travel (Phase 7, first part built)
 
-`transport_operators`, `routes`, `stops` (NaPTAN ATCO code unique), `trips`,
-`departures` (scheduled and predicted times, platform, status), `vehicle_positions`
-(position status `live` | `estimated`, reported_at, source; **retained 24 hours**),
-`transport_alerts` (official vs community), `favourite_routes`, `transport_feed_status`
-(last success, freshness threshold, circuit-breaker state).
+`transport_stops` (NaPTAN: ATCO code, name, indicator, street, landmark, bearing, stop type,
+`mode`, `point`, `community_id` set by trigger, `active`). Imported through
+`admin_import_stops`; stops a complete import no longer lists are switched off. Public reads
+go through `stops_search` and `stop_page`. `rail_stations` (CRS code, names, sort, active) decides
+which stations get a departure board. `travel_links` holds official links by category. Live
+boards are not stored: the `rail-board` Edge Function fetches and caches them. Live bus
+positions, journey planning and travel alerts by subscription come later.
 
 ### Reputation (Phase 8)
 

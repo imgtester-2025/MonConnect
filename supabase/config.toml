@@ -39,3 +39,10 @@ verify_jwt = false
 
 [functions.import-places]
 verify_jwt = true
+
+[functions.import-transport]
+verify_jwt = true
+
+# Public departure boards; the key stays in the RAIL_DATA_KEY secret.
+[functions.rail-board]
+verify_jwt = false

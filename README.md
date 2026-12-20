@@ -139,6 +139,11 @@ so it can never be mistaken for, or mixed with, the live service.
   Resources Wales and Cadw data); other details from OpenStreetMap (ODbL). Every place
   page names its sources and the date they were checked.
 
+- **Travel**: stops and stations from NaPTAN as published on DataMapWales (OGL v3.0).
+  Live departure boards from National Rail Enquiries' Live Departure Board service via the
+  Rail Data Marketplace (needs a free key in the `RAIL_DATA_KEY` Supabase secret). Each
+  board names National Rail Enquiries and the time it was generated.
+
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented
 with licence and attribution as their adapters are added.
