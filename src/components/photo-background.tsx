@@ -1,3 +1,4 @@
+import { Wave } from "@/components/wave";
 import type { Locale } from "@/lib/i18n";
 import { photos, photoSrc, type PhotoKey } from "@/lib/photos";
 
@@ -13,6 +14,7 @@ export function PhotoBackground({
   overlay = "strong",
   children,
   className = "",
+  wave = false,
 }: {
   photo: PhotoKey;
   locale: Locale;
@@ -20,6 +22,8 @@ export function PhotoBackground({
   overlay?: "strong" | "soft";
   children: React.ReactNode;
   className?: string;
+  /** Finish the section with the wave edge (the page colour below). */
+  wave?: boolean;
 }) {
   const p = photos[photo];
   return (
@@ -45,16 +49,17 @@ export function PhotoBackground({
         }`}
       />
       {children}
-      <PhotoCredit photo={photo} locale={locale} />
+      <PhotoCredit photo={photo} locale={locale} top={wave} />
+      {wave && <Wave className="absolute inset-x-0 -bottom-px z-0" />}
     </section>
   );
 }
 
-export function PhotoCredit({ photo, locale }: { photo: PhotoKey; locale: Locale }) {
+export function PhotoCredit({ photo, locale, top = false }: { photo: PhotoKey; locale: Locale; top?: boolean }) {
   const p = photos[photo];
   const label = locale === "cy" ? "Llun" : "Photo";
   return (
-    <p className="absolute bottom-1.5 right-2 z-10 max-w-[90%] truncate rounded bg-sea-950/60 px-2 py-0.5 text-[11px] text-white/90">
+    <p className={`absolute ${top ? "top-2" : "bottom-1.5"} right-2 z-10 max-w-[90%] truncate rounded bg-sea-950/60 px-2 py-0.5 text-[11px] text-white/90`}>
       {label}: {p.place[locale]} ·{" "}
       <a className="underline hover:text-white" href={p.sourceUrl} rel="noopener" target="_blank">
         {p.author}

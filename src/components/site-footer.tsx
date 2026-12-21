@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { Wave } from "@/components/wave";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, moduleRoutes } from "@/lib/routes";
 
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
-    <footer className="bg-sea-950 text-sea-100">
+    <footer className="mt-10 text-sea-100">
+      <Wave fill="var(--color-sea-950)" />
+      <div className="bg-sea-950">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <p className="text-lg font-bold text-white">{t.meta.siteName}</p>
+          <p className="font-display text-2xl font-semibold text-white">{t.meta.siteName}</p>
           <p className="mt-2 text-sm">{t.footer.about}</p>
           {locale === "cy" && <p className="mt-2 text-xs text-sea-100/80">{t.footer.translationNote}</p>}
         </div>
@@ -27,6 +30,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <li><Link className="hover:underline" href={href(locale, "transparency")}>{t.business.transparency.title}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "help")}>{t.footer.contact}</Link></li>
         </ul>
+      </div>
       </div>
     </footer>
   );

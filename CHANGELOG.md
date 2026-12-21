@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 — 2026-12-21 — A friendlier seaside look
+
+### Changed
+- New palette: deep sea ink, sea-glass teal, beach-hut sunshine, buoy coral and mint (AA contrast kept).
+- Fredoka for headings and Nunito for text, self-hosted at build time with Welsh characters (ŵ, ŷ).
+- Rolling sunshine-and-mint waves finish every page banner and start the footer.
+- Rounder corners and pill-shaped buttons and navigation; the current page and main actions are sunshine yellow.
+- Home page: bigger headline, colourful labels on the Explore tiles (3 across), coloured edges on the home sections.
+
 ## 0.12.2 — 2026-12-21 — More demo content
 
 ### Added

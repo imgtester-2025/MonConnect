@@ -20,7 +20,7 @@ export function AccountLink({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <Link
       href={href(locale, signedIn ? "account" : "account/sign-in")}
-      className="rounded border border-sea-700 px-3 py-1.5 hover:bg-sea-800"
+      className="rounded-full border border-sea-700 px-3 py-1.5 hover:bg-sea-800"
     >
       {signedIn ? t.nav.account : t.nav.signIn}
     </Link>

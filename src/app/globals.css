@@ -1,20 +1,40 @@
 @import "tailwindcss";
 
-/* Coastal palette: deep sea blue, slate and teal, with AA-contrast text pairs. */
+/* Seaside palette: deep sea ink, sea-glass teal, beach-hut sunshine, buoy coral and mint.
+   Text pairs keep WCAG AA contrast (ink and teal-700 on white/sea-50; ink on sun). */
 @theme {
-  --color-sea-950: #061f33;
-  --color-sea-900: #0a2e4a;
-  --color-sea-800: #0d3d61;
-  --color-sea-700: #12507d;
-  --color-sea-100: #e3eef6;
-  --color-sea-50: #f2f7fb;
-  --color-teal-700: #0b6e70;
-  --color-teal-600: #0f8486;
-  --color-teal-100: #d7f0ef;
-  --color-sand-100: #f6f1e7;
+  --color-sea-950: #082a40;
+  --color-sea-900: #0b3954;
+  --color-sea-800: #124a6b;
+  --color-sea-700: #17608a;
+  --color-sea-100: #dcf0f7;
+  --color-sea-50: #f1f9fc;
+  --color-teal-700: #00706d;
+  --color-teal-600: #00837f;
+  --color-teal-100: #d3f1ec;
+  --color-sand-100: #fbf3df;
+  --color-sun-400: #ffc93c;
+  --color-sun-300: #ffd96b;
+  --color-coral-500: #ff6b5b;
+  --color-mint-300: #8fd5c3;
+  --color-mint-100: #e3f6f0;
   --color-alert-700: #9a3412;
   --color-alert-100: #ffedd5;
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-body), "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-body), system-ui, sans-serif;
+  /* Softer, friendlier corners everywhere. */
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+}
+
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 }
 
 html {
