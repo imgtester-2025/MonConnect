@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.2 — 2026-12-21 — More demo content
+
+### Added
+- The demo reset now also loads fictional, Demo-labelled examples for business prospects, Island Updates, What's On, Eat & Drink, Places to Visit and reviews (only of demo places and the demo shop, with one business reply).
+- `business_prospects.origin`, guarded like other tables, so a live database refuses demo prospects.
+
+### Fixed
+- Deleting a member who had reviewed a place, business or operator failed on the `review_not_self` check.
+
 ## 0.12.1 — 2026-12-20 — Demo hosting
 
 ### Added

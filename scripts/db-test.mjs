@@ -1834,6 +1834,42 @@ try {
     if ((await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count !== 1) throw new Error("window close not honoured");
   });
 
+  await test("demo content fills every section, is labelled, re-seeds cleanly and never touches real records", async () => {
+    await asOwner();
+    await db.query("select app.reset_demo_data()");
+    await db.query("select app.reset_demo_data()");
+    const counts = (await db.query(`select
+      (select count(*) from business_prospects where origin = 'demo')::int prospects,
+      (select count(*) from community_updates where origin = 'demo')::int updates,
+      (select count(*) from events where origin = 'demo')::int events,
+      (select count(*) from places where origin = 'demo')::int places,
+      (select count(*) from reviews where origin = 'demo')::int reviews`)).rows[0];
+    if (!counts.prospects || !counts.updates || !counts.events || !counts.places || !counts.reviews) throw new Error(JSON.stringify(counts));
+    const unlabelled = await db.query(`select name from business_prospects where origin = 'demo' and name not like 'Demo:%'
+      union all select name from places where origin = 'demo' and name not like 'Demo:%'
+      union all select title_en from events where origin = 'demo' and title_en not like 'Demo:%'
+      union all select coalesce(title_en, '') from community_updates where origin = 'demo' and title_en not like 'Demo:%'`);
+    if (unlabelled.rowCount) throw new Error(JSON.stringify(unlabelled.rows));
+    const onReal = await db.query(`select 1 from reviews r left join places p on p.id = r.place_id left join organisations o on o.id = r.organisation_id
+      where r.origin = 'demo' and (r.operator_id is not null or coalesce(p.origin, o.origin) <> 'demo')`);
+    if (onReal.rowCount) throw new Error("demo review on a real record");
+    const unregistered = await db.query(`select 1 from reviews r where origin = 'demo' and not exists
+      (select 1 from demo_data_registry d where d.table_name = 'reviews' and d.record_id = r.id::text)`);
+    if (unregistered.rowCount) throw new Error("demo review not registered");
+    await as("anon");
+    if (!(await db.query("select places_list('eat_drink') r")).rows[0].r.total) throw new Error("no demo places listed");
+  });
+
+  await test("a member who reviewed a place can still delete their account", async () => {
+    await asOwner();
+    await db.query("select app.seed_demo_content()");
+    const place = (await db.query("select id from places where origin = 'demo' limit 1")).rows[0].id;
+    const m = await createUser();
+    await asOwner();
+    await db.query("insert into reviews (author_id, target, place_id, criteria_set, rating, status, visible_at, origin) values ($1, 'place', $2, 'restaurant', 4, 'published', now(), 'demo')", [m, place]);
+    await db.query("delete from auth.users where id = $1", [m]);
+  });
+
   await test("demo businesses and adverts are seeded, labelled and refused by a live database", async () => {
     await asOwner();
     await db.query("select app.seed_demo_data()");
