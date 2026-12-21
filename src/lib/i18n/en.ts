@@ -4,6 +4,7 @@ import { travelEn } from "./travel-en";
 import { reviewsEn } from "./reviews-en";
 import { appEn } from "./app-en";
 import { passEn } from "./pass-en";
+import { photosEn } from "./photos-en";
 import { placesEn } from "./places-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
@@ -156,6 +157,7 @@ export const en = {
   reviews: reviewsEn,
   pass: passEn,
   app: appEn,
+  photos: photosEn,
   places: placesEn,
   interest: {
     title: "Register your interest",

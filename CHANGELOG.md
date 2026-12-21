@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0 — 2026-12-21 — Photos of real places
+
+### Added
+- Freely licensed Wikimedia Commons photos for all 49 Places to Visit, all 40 communities and 64 pubs, hotels and cafés, on both the lists and the pages. Each shows its photographer and licence.
+- Places with no photo show a plain tile with a symbol in lists. Their own page shows a photo of the community, captioned as the area.
+- A photo credits page in English and Welsh, linked from the footer.
+- `place_card` returns `refs` (the place's official references), which match places to `src/lib/content-photos.json`.
+
 ## 0.13.0 — 2026-12-21 — A friendlier seaside look
 
 ### Changed

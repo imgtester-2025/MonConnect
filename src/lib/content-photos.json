@@ -1,0 +1,1946 @@
+{
+ "photos": {
+  "aberffraw": {
+   "title": "View towards Aberffraw Sands",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_towards_Aberffraw_Sands_-_geograph.org.uk_-_3556509.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "barclodiad-y-gawres-burial-chamber": {
+   "title": "Barclodiad y Gawres Burial Chamber, Anglesey",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Barclodiad_y_Gawres_Burial_Chamber,_Anglesey_-_geograph.org.uk_-_4680280.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "beaumaris-castle": {
+   "title": "Beaumaris Castle",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beaumaris_Castle_-_geograph.org.uk_-_1525943.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "benllech": {
+   "title": "Benllech Beach Anglesey",
+   "author": "NorthernNez",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Benllech_Beach_Anglesey.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "bodowyr-burial-chamber": {
+   "title": "Bodowyr burial chamber",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bodowyr_burial_chamber_-_geograph.org.uk_-_2646701.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "borth-wen": {
+   "title": "Borthwen",
+   "author": "Chris McAuley",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Borthwen_-_geograph.org.uk_-_3665688.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "breakwater-quarry": {
+   "title": "Llyn Llwynog at the Holyhead Breakwater Country Park",
+   "author": "Mat Fascione",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Llyn_Llwynog_at_the_Holyhead_Breakwater_Country_Park_-_geograph.org.uk_-_7158418.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.33
+  },
+  "bryn-celli-ddu-burial-chamber": {
+   "title": "Bryn Celli Ddu Burial Chamber (3000 BC), Nr. Llanddaniel Fab, Holy Island",
+   "author": "Robert Linsdell from St. Andrews, Canada",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bryn_Celli_Ddu_Burial_Chamber_(3000_BC),_Nr._Llanddaniel_Fab,_Holy_Island_(507302)_(32346686793).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "caer-gybi": {
+   "title": "The north wall of Caer Gybi (Roman Fort)",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_north_wall_of_Caer_Gybi_(Roman_Fort)_-_geograph.org.uk_-_5165605.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "caer-leb": {
+   "title": "Caer Lêb Roman Fortlet",
+   "author": "CwmCiprwth",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caer_L%C3%AAb_Roman_Fortlet.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "caer-y-twr": {
+   "title": "Trig Point on Holyhead Mountain",
+   "author": "Colin Park",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trig_Point_on_Holyhead_Mountain_-_geograph.org.uk_-_7375757.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "capel-lligwy": {
+   "title": "Lligwy Chapel, Rhôs Lligwy",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lligwy_Chapel,_Rh%C3%B4s_Lligwy_-_geograph.org.uk_-_2374444.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "castell-bryn-gwyn": {
+   "title": "Castell Bryngwyn",
+   "author": "CwmCiprwth",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Castell_Bryngwyn.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "cemaes": {
+   "title": "Beautiful Cemaes Bay, Anglesey",
+   "author": "Mick Lobb",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beautiful_Cemaes_Bay,_Anglesey_-_geograph.org.uk_-_5524973.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "church-bay": {
+   "title": "Porth Swtan (Church Bay), Anglesey",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porth_Swtan_(Church_Bay),_Anglesey_-_geograph.org.uk_-_6196011.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "coed-cyrnol": {
+   "title": "The Coed Cyrnol Walk",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Coed_Cyrnol_Walk_-_geograph.org.uk_-_381708.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "cors-bodeilio": {
+   "title": "Cors Bodeilio",
+   "author": "Gordon Hatton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cors_Bodeilio_-_geograph.org.uk_-_6620771.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.51
+  },
+  "cors-erddreiniog": {
+   "title": "A view across Cors Erddreniog, Anglesey, Wales",
+   "author": "Warrenkovach",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_view_across_Cors_Erddreniog,_Anglesey,_Wales.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "cors-goch": {
+   "title": "Cors Goch",
+   "author": "Keith Williamson",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cors_Goch_-_geograph.org.uk_-_1402.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "cross-in-penmon-priory": {
+   "title": "Penmon Crosses (2)",
+   "author": "David Dixon",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Penmon_Crosses_(2)_-_geograph.org.uk_-_8014819.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 0.75,
+   "position": "center 18%"
+  },
+  "cytir-mawr": {
+   "title": "Road crossing Cytir Llandegfan Common",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Road_crossing_Cytir_Llandegfan_Common_-_geograph.org.uk_-_956496.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "din-dryfol-burial-chamber": {
+   "title": "Din Dryfol Burial Chambers.",
+   "author": "Ray West",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Din_Dryfol_Burial_Chambers._-_geograph.org.uk_-_1276892.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.5
+  },
+  "din-lligwy-ancient-village": {
+   "title": "Din Lligwy Ancient Site in 1995",
+   "author": "Kevin Waterhouse",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Din_Lligwy_Ancient_Site_in_1995_-_geograph.org.uk_-_7143773.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "hafoty-old-farm-house": {
+   "title": "Hafoty Hall House, Llansadwrn",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hafoty_Hall_House,_Llansadwrn_-_geograph.org.uk_-_5560757.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "holyhead-mountain-hut-circles": {
+   "title": "Hut Group on Holyhead Mountain",
+   "author": "Chris Heaton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hut_Group_on_Holyhead_Mountain_-_geograph.org.uk_-_3918846.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llanddona": {
+   "title": "The eastern end of Red Wharf Bay",
+   "author": "Mat Fascione",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_eastern_end_of_Red_Wharf_Bay_-_geograph.org.uk_-_2529331.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.45
+  },
+  "llanddona-and-llaniestyn-commons": {
+   "title": "Llaniestyn Common",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Llaniestyn_Common_-_geograph.org.uk_-_948134.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "llanddwyn": {
+   "title": "Llanddwyn Bay, Newborough",
+   "author": "Alan White",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Llanddwyn_Bay,_Newborough_-_geograph.org.uk_-_4121041.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llangoed-commons-and-aberlleiniog": {
+   "title": "Woodland path, Lleiniog to Llangoed, Anglesey",
+   "author": "Peter Barr",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Woodland_path,_Lleiniog_to_Llangoed,_Anglesey_-_geograph.org.uk_-_2398144.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "lligwy-burial-chamber": {
+   "title": "Lligwy Burial Chamber with fence",
+   "author": "Beep boop beep",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lligwy_Burial_Chamber_with_fence.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "llys-rhosyr": {
+   "title": "Llys Rhosyr",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Llys_Rhosyr_(geograph_5222298).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "nant-y-pandy-the-dingle": {
+   "title": "Boardwalk, The Dingle",
+   "author": "Christopher Hall",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boardwalk,_The_Dingle_-_geograph.org.uk_-_3941264.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "newborough-warren-and-ynys-llanddwyn": {
+   "title": "Twr Mawr Lighthouse",
+   "author": "Rude Health",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Twr_Mawr_Lighthouse_-_geograph.org.uk_-_4617020.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.75
+  },
+  "penmon-dovecot": {
+   "title": "Dovecot, Penmon",
+   "author": "Bill Harrison",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dovecot,_Penmon_-_geograph.org.uk_-_7327699.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.41
+  },
+  "penmon-priory": {
+   "title": "Church of St. Seiriol, Penmon",
+   "author": "Chris Heaton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Church_of_St._Seiriol,_Penmon_-_geograph.org.uk_-_3919786.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.26
+  },
+  "penrhos-feilw-standing-stones": {
+   "title": "Penrhos Feilw standing Stones, Penrhosfeilw",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Penrhos_Feilw_standing_Stones,_Penrhosfeilw_-_geograph.org.uk_-_2917822.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "porth-dafarch": {
+   "title": "Porth Dafarch",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porth_Dafarch_-_geograph.org.uk_-_5170606.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "presaddfed-burial-chamber": {
+   "title": "Better preserved Presaddfed chamber with the other chamber to the right",
+   "author": "Beep boop beep",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Better_preserved_Presaddfed_chamber_with_the_other_chamber_to_the_right.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "rhosneigr": {
+   "title": "Rhosneigr from Traeth Crigyll",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rhosneigr_from_Traeth_Crigyll_-_geograph.org.uk_-_4970135.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "silver-bay-rhoscolyn": {
+   "title": "Silver Bay",
+   "author": "Gordon Hatton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Silver_Bay_-_geograph.org.uk_-_5457332.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "st-davids-benllech": {
+   "title": "St David’s Beach, Benllech Sands",
+   "author": "David Dixon",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_David%E2%80%99s_Beach,_Benllech_Sands_-_geograph.org.uk_-_8007306.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "st-seiriol-s-well-penmon": {
+   "title": "St Seiriol's Well, Penmon",
+   "author": "Chris Gunns",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Seiriol%27s_Well,_Penmon_-_geograph.org.uk_-_6125026.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "traeth-lligwy": {
+   "title": "Kite surfing class at Lligwy Bay",
+   "author": "Peter Barr",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kite_surfing_class_at_Lligwy_Bay_-_geograph.org.uk_-_2403023.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "trearddur-bay": {
+   "title": "Trearddur Bay",
+   "author": "Peter Barr",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trearddur_Bay_-_geograph.org.uk_-_2401265.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "trefignath-burial-chamber": {
+   "title": "Trefignath burial chamber",
+   "author": "Beep boop beep",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trefignath_burial_chamber.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "tregwehelydd-standing-stone": {
+   "title": "Tregwehelydd Standing Stone",
+   "author": "RobinLeicester",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tregwehelydd_Standing_Stone.JPG",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "trwyn-yr-wylfa-wylfa-head": {
+   "title": "Cliffs on the western side of Wylfa Head",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cliffs_on_the_western_side_of_Wylfa_Head_-_geograph.org.uk_-_1192911.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "ty-mawr-standing-stone": {
+   "title": "Ty Mawr Stone",
+   "author": "Alan Simkins",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ty_Mawr_Stone_-_geograph.org.uk_-_1046.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "ty-newydd-burial-chamber": {
+   "title": "Ty Newydd burial chamber",
+   "author": "Gordon Hatton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ty_Newydd_burial_chamber_-_geograph.org.uk_-_6621334.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "aberffraw-2": {
+   "title": "Aberffraw Old Bridge",
+   "author": "Colin Park",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aberffraw_Old_Bridge_-_geograph.org.uk_-_7375780.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "amlwch": {
+   "title": "Amlwch Port harbour",
+   "author": "Caroline Martin",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amlwch_Port_harbour_-_geograph.org.uk_-_8336381.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.33
+  },
+  "beaumaris": {
+   "title": "A545 Beaumaris",
+   "author": "Chris Gunns",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:A545_Beaumaris_-_geograph.org.uk_-_6124969.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.38
+  },
+  "bodedern": {
+   "title": "Bodedern Parish Church",
+   "author": "Arthur C Harris",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bodedern_Parish_Church_-_geograph.org.uk_-_4960904.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.48
+  },
+  "bodffordd": {
+   "title": "Cottages at Bodffordd",
+   "author": "David Medcalf",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cottages_at_Bodffordd_-_geograph.org.uk_-_5212905.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "bodorgan": {
+   "title": "Afon Cefni and Malltraeth Sands",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Afon_Cefni_and_Malltraeth_Sands_-_geograph.org.uk_-_5396895.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "bryngwran": {
+   "title": "St Peulan's Church, Llanbeulan",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Peulan%27s_Church,_Llanbeulan_-_geograph.org.uk_-_7528565.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "cwm-cadnant": {
+   "title": "A view towards Pont Cadnant",
+   "author": "Richard Hoare",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_view_towards_Pont_Cadnant_-_geograph.org.uk_-_8247369.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.5
+  },
+  "cylch-y-garn": {
+   "title": "Beach near Ynys y Fydlyn",
+   "author": "Bryan Pready",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beach_near_Ynys_y_Fydlyn_-_geograph.org.uk_-_5700941.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "holyhead": {
+   "title": "Breakwater, Holyhead",
+   "author": "David P Howard",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Breakwater,_Holyhead_-_geograph.org.uk_-_5138349.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "llanbadrig": {
+   "title": "Cemaes Bay",
+   "author": "Ian Greig",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cemaes_Bay_-_geograph.org.uk_-_3485481.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "llanddaniel-fab": {
+   "title": "Dairy Wood at Plas Newydd",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dairy_Wood_at_Plas_Newydd_-_geograph.org.uk_-_4518483.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "llanddona-2": {
+   "title": "A View of Godreddi Mawr",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_View_of_Godreddi_Mawr_-_geograph.org.uk_-_6797618.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llanddyfnan": {
+   "title": "Eglwys Llanddyfnan",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eglwys_Llanddyfnan_-_geograph.org.uk_-_5091804.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llaneilian": {
+   "title": "Coastline at Porthryrchen",
+   "author": "Caroline Martin",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coastline_at_Porthryrchen_-_geograph.org.uk_-_8336360.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.33
+  },
+  "llaneugrad": {
+   "title": "Slipway onto the beach, Traeth Bychan, Moelfre",
+   "author": "Humphrey Bolton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Slipway_onto_the_beach,_Traeth_Bychan,_Moelfre_-_geograph.org.uk_-_6676520.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "llanfachraeth": {
+   "title": "Footbridge over the Afon Alaw (Anglesey Coastal Path)",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Footbridge_over_the_Afon_Alaw_(Anglesey_Coastal_Path)_-_geograph.org.uk_-_5934184.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "llanfaelog": {
+   "title": "Beach at Rhosneigr",
+   "author": "Colin Park",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beach_at_Rhosneigr_-_geograph.org.uk_-_7375885.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "llanfaethlu": {
+   "title": "A View of Penial Dowyn",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_View_of_Penial_Dowyn_-_geograph.org.uk_-_6858748.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llanfair-pwllgwyngyll": {
+   "title": "Britannia Bridge",
+   "author": "Christine Courtney",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Britannia_Bridge_-_geograph.org.uk_-_3177381.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llanfair-mathafarn-eithaf": {
+   "title": "Bay Cafe, Benllech",
+   "author": "Stephen McKay",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bay_Cafe,_Benllech_-_geograph.org.uk_-_3395754.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.49
+  },
+  "llanfair-yn-neubwll": {
+   "title": "Afon Crigyll",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Afon_Crigyll_-_geograph.org.uk_-_4441612.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llanfihangel-ysgeifiog": {
+   "title": "Afon Cefni, seen from a footbridge",
+   "author": "David Medcalf",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Afon_Cefni,_seen_from_a_footbridge_-_geograph.org.uk_-_8224901.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "llangefni": {
+   "title": "Market day, Llangefni",
+   "author": "Robin Drayton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Market_day,_Llangefni_-_geograph.org.uk_-_863761.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "llangoed": {
+   "title": "Coastal View from Black Point",
+   "author": "Chris Heaton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coastal_View_from_Black_Point_-_geograph.org.uk_-_3920774.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llangristiolus": {
+   "title": "Church of St Cristiolus",
+   "author": "Gordon Hatton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Church_of_St_Cristiolus_-_geograph.org.uk_-_7629532.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llanidan": {
+   "title": "Coastline Near Llanidan",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coastline_Near_Llanidan_-_geograph.org.uk_-_6858626.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "llannerch-y-medd": {
+   "title": "Beach on Llyn Alaw",
+   "author": "Andy Waddington",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beach_on_Llyn_Alaw_-_geograph.org.uk_-_7003855.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "mechell": {
+   "title": "Baron Hill Maen Hir - Llanfechell",
+   "author": "Neil Theasby",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Baron_Hill_Maen_Hir_-_Llanfechell_-_geograph.org.uk_-_5347662.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "menai-bridge": {
+   "title": "Belgian Promenade, House, & Menai Suspension Bridge",
+   "author": "Christine Courtney",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Belgian_Promenade,_House,_%5E_Menai_Suspension_Bridge_-_geograph.org.uk_-_3177399.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "moelfre": {
+   "title": "Boat at Moelfre",
+   "author": "Stephen McKay",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boat_at_Moelfre_-_geograph.org.uk_-_3397523.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "penmynydd": {
+   "title": "St Gredifael's Church, Penmyndd",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Gredifael%27s_Church,_Penmyndd_-_geograph.org.uk_-_7117373.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "pentraeth": {
+   "title": "Bridge across the Afon Nodwydd",
+   "author": "Mat Fascione",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bridge_across_the_Afon_Nodwydd_-_geograph.org.uk_-_2533222.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.59
+  },
+  "rhoscolyn": {
+   "title": "Boats at Pont Rhydbont - Four Mile Bridge",
+   "author": "Mat Fascione",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boats_at_Pont_Rhydbont_-_Four_Mile_Bridge_-_geograph.org.uk_-_2627840.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.42
+  },
+  "rhosybol": {
+   "title": "Carreg Leidr",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carreg_Leidr_-_geograph.org.uk_-_4470990.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "rhosyr": {
+   "title": "Beach on SE coast of Ynys Llanddwyn",
+   "author": "David Medcalf",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beach_on_SE_coast_of_Ynys_Llanddwyn_-_geograph.org.uk_-_3341805.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "trearddur": {
+   "title": "A good site for a windmill",
+   "author": "Ian Greig",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_good_site_for_a_windmill_(geograph_3482177).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.42
+  },
+  "tref-alaw": {
+   "title": "Bridge over the Afon Alaw",
+   "author": "Oliver Dixon",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bridge_over_the_Afon_Alaw_-_geograph.org.uk_-_4658145.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "trewalchmai": {
+   "title": "Melin Gwalchmai",
+   "author": "Chris Andrews",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Melin_Gwalchmai_-_geograph.org.uk_-_6211616.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "valley": {
+   "title": "Approaching Valley Station",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Approaching_Valley_Station_-_geograph.org.uk_-_2076447.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.72
+  },
+  "pilot-boat": {
+   "title": "Pilot Boat near Dulas, Anglesey",
+   "author": "ray blow",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pilot_Boat_near_Dulas,_Anglesey_-_geograph.org.uk_-_588913.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "the-benllech": {
+   "title": "The Benllech Hotel",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Benllech_Hotel_-_geograph.org.uk_-_1340484.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "adelphi-vaults": {
+   "title": "Amlwch, the Adelphi Vaults",
+   "author": "Steve F",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:AmlwchThe_Adelphi_Vaults.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "holland-hotel": {
+   "title": "The Dublin Packet and The Holland Inn, Victoria Road, Holyhead",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Dublin_Packet_and_The_Holland_Inn,_Victoria_Road,_Holyhead_-_geograph.org.uk_-_876232.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.45
+  },
+  "the-albert-vaults": {
+   "title": "The Albert Vaults",
+   "author": "Arthur C Harris",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Albert_Vaults_-_geograph.org.uk_-_6271959.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 0.71
+  },
+  "george-hotel": {
+   "title": "George Hotel, Market Square, Holyhead",
+   "author": "Terry Robinson",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:George_Hotel,_Market_Square,_Holyhead_-_geograph.org.uk_-_3741644.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "the-britannia-inn": {
+   "title": "The Britannia Inn from Edmund Street",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Britannia_Inn_from_Edmund_Street_-_geograph.org.uk_-_1414259.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "edinburgh-castle": {
+   "title": "The Edinburgh Castle, Holyhead",
+   "author": "Arthur C Harris",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Edinburgh_Castle,_Holyhead_-_geograph.org.uk_-_5911055.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.18
+  },
+  "white-eagle-inn": {
+   "title": "The White Eagle, Rhoscolyn",
+   "author": "Eirian Evans",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_White_Eagle,_Rhoscolyn_(geograph_4585268).jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "trearddur-bay-hotel": {
+   "title": "The Trearddur Bay Hotel",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Trearddur_Bay_Hotel_-_geograph.org.uk_-_820607.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "the-crown-bodedern": {
+   "title": "Gwesty'r Goron, Bodedern – Crown Hotel, Bodedern",
+   "author": "Arthur C Harris",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gwesty%27r_Goron,_Bodedern_%E2%80%93_Crown_Hotel,_Bodedern.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.51
+  },
+  "ye-olde-vigour-hotel": {
+   "title": "Ye Olde Vigour",
+   "author": "Phil Williams",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ye_Olde_Vigour_-_geograph.org.uk_-_386307.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "iorwerth-arms": {
+   "title": "Iorwerth Arms, Bryngwran",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Iorwerth_Arms,_Bryngwran_-_geograph.org.uk_-_1000899.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "tafarn-y-rhos": {
+   "title": "Tafarn-y-Rhos public House",
+   "author": "John Firth",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tafarn-y-Rhos_public_House_-_geograph.org.uk_-_2110292.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "the-railway-inn": {
+   "title": "The Railway on the High Street, Llangefni",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Railway_on_the_High_Street,_Llangefni_-_geograph.org.uk_-_2702026.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "the-market-hotel": {
+   "title": "The Market, Llangefni",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Market,_Llangefni_-_geograph.org.uk_-_2715085.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 0.75
+  },
+  "y-goron": {
+   "title": "Y Goron pub, Aberffraw",
+   "author": "Gordon Hatton",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Y_Goron_pub,_Aberffraw_-_geograph.org.uk_-_5461662.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "bold-arms": {
+   "title": "Bold Arms, Beaumaris",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bold_Arms,_Beaumaris_-_geograph.org.uk_-_2627696.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "bulkeley-hotel": {
+   "title": "The Bulkeley Hotel, Beaumaris",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Bulkeley_Hotel,_Beaumaris_-_geograph.org.uk_-_2627653.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "george-dragon": {
+   "title": "George and Dragon Hotel, Church Street Beaumaris",
+   "author": "Tilman2007",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:5617_George_and_Dragon_Hotel,_Church_Street_Beaumaris_20240530_0235.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "tafarn-y-bont": {
+   "title": "Tafarn y Bont (The Bridge Inn)",
+   "author": "Huwpritchard",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tafarn_y_Bont_(The_Bridge_Inn).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "anglesey-arms-hotel": {
+   "title": "The Anglesey Arms",
+   "author": "Eirian Evans",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Anglesey_Arms_-_geograph.org.uk_-_667772.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "bulkeley-arms": {
+   "title": "Barclays' Bank and Bulkeley Arms, High Street",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Barclays%27_Bank_and_Bulkeley_Arms,_High_Street_-_geograph.org.uk_-_380625.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.53
+  },
+  "tafarn-penrhos-ltd": {
+   "title": "The Penrhos Arms on Holyhead Road, Llanfairpwllgwyngyll",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Penrhos_Arms_on_Holyhead_Road,_Llanfairpwllgwyngyll_-_geograph.org.uk_-_2848857.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "y-groeslon": {
+   "title": "Y Groeslon Public House, Brynsiencyn",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Y_Groeslon_Public_House,_Brynsiencyn_-_geograph.org.uk_-_522538.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.71
+  },
+  "fourcrosses-inn": {
+   "title": "The Four Crosses PH, Menai Bridge",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Four_Crosses_PH,_Menai_Bridge_-_geograph.org.uk_-_1351186.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "bull-inn": {
+   "title": "The Bull Inn, Pentraeth",
+   "author": "Mat Fascione",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Bull_Inn,_Pentraeth_-_geograph.org.uk_-_2533191.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.42
+  },
+  "the-bull-inn": {
+   "title": "The Bull Inn - Tafarn y Tarw",
+   "author": "John M",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Bull_Inn_-_Tafarn_y_Tarw_-_geograph.org.uk_-_3550724.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "the-chester": {
+   "title": "The Chester Inn, Mill Bank",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Chester_Inn,_Mill_Bank_-_geograph.org.uk_-_876272.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "joiners-arms": {
+   "title": "The Joiners Arms, Malltraeth",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Joiners_Arms,_Malltraeth_(geograph_5396829).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "the-liverpool-arms": {
+   "title": "The Liverpool Arms",
+   "author": "Reading Tom from Reading, UK",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Liverpool_Arms_(35259080371).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "owain-glyndwr": {
+   "title": "Owain Glyndwr, Llanddona in 2006",
+   "author": "Nigel Williams",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Owain_Glyndwr,_Llanddona_in_2006.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "california-hotel-ltd": {
+   "title": "The California, Brynteg",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_California,_Brynteg_516324.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.55
+  },
+  "the-stanley-arms": {
+   "title": "\"The Stanley Arms\", Holyhead",
+   "author": "Neil Theasby",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:%22The_Stanley_Arms%22,_Holyhead_-_geograph.org.uk_-_5350514.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "auckland-arms": {
+   "title": "The Auckland Arms Hotel in Water Street",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Auckland_Arms_Hotel_in_Water_Street_-_geograph.org.uk_-_369251.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "the-oyster-catcher": {
+   "title": "The Oyster Catcher, Rhosneigr",
+   "author": "Eirian Evans",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Oyster_Catcher,_Rhosneigr_-_geograph.org.uk_-_6580769.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "cefn-glas-hotel": {
+   "title": "The 'Cefyn Glas', Llanfechell",
+   "author": "Roger Cornfoot",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_%27Cefyn_Glas%27,_Llanfechell_-_geograph.org.uk_-_8335032.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.36
+  },
+  "chateau-rhianfa": {
+   "title": "Chateau Rhianfa, Menai Bridge",
+   "author": "Oliver Mills",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chateau_Rhianfa,_Menai_Bridge_-_geograph.org.uk_-_6962507.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "the-old-foundry-vaults": {
+   "title": "The Old Foundry Vaults on the High Street, Llangefni",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Old_Foundry_Vaults_on_the_High_Street,_Llangefni_-_geograph.org.uk_-_2709551.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "standing-stones": {
+   "title": "The Standing Stones, Penrhos Industrial Estate, Holyhead",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Standing_Stones,_Penrhos_Industrial_Estate,_Holyhead_-_geograph.org.uk_-_5457197.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "church-bay-hotel": {
+   "title": "The Church Bay Inn, Porth Swtan, Rhydwyn",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Church_Bay_Inn,_Porth_Swtan,_Rhydwyn_-_geograph.org.uk_-_1267973.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.69
+  },
+  "liverpool-arms": {
+   "title": "Liverpool Arms, Amlwch Port",
+   "author": "Richard Hoare",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liverpool_Arms,_Amlwch_Port_-_geograph.org.uk_-_5024515.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.5
+  },
+  "cambria-inn": {
+   "title": "Cambria Inn",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cambria_Inn_-_geograph.org.uk_-_1412621.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "the-angel": {
+   "title": "The Angel Public House, Holyhead",
+   "author": "Cod",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Angel_Public_House,_Holyhead_-_geograph.org.uk_-_62831.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "premier-inn": {
+   "title": "The Premier Inn, Parc Cybi",
+   "author": "Ian Hawfinch",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Premier_Inn,_Parc_Cybi_-_geograph.org.uk_-_7210331.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.78
+  },
+  "kinmel-arms-hotel": {
+   "title": "Kinmel Arms, Moelfre",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kinmel_Arms,_Moelfre_-_geograph.org.uk_-_2696626.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "the-ship-inn": {
+   "title": "The Ship Inn, Red Wharf Bay",
+   "author": "Christine Courtney",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Ship_Inn,_Red_Wharf_Bay_-_geograph.org.uk_-_3178272.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.48
+  },
+  "rspb-southstack-cafe": {
+   "title": "RSPB South Stack Visitor Centre",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:RSPB_South_Stack_Visitor_Centre_-_geograph.org.uk_-_5455333.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "the-bull-hotel": {
+   "title": "The Bull Hotel on the A5 at Valley",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Bull_Hotel_on_the_A5_at_Valley_-_geograph.org.uk_-_1285117.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.44
+  },
+  "panton-arms": {
+   "title": "Panton Arms, Pentraeth",
+   "author": "Meirion",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panton_Arms,_Pentraeth.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "the-bull": {
+   "title": "Ye Olde Bull's Head Inn, Beaumaris",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ye_Olde_Bull%27s_Head_Inn,_Beaumaris_-_geograph.org.uk_-_4683001.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "tafarn-pen-y-cefn": {
+   "title": "Pen y Cefn Inn, Llandegfan",
+   "author": "Eirian Evans",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pen_y_Cefn_Inn,_Llandegfan_-_geograph.org.uk_-_787772.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.46
+  },
+  "victoria-hotel": {
+   "title": "The Victoria Hotel, Telford Road",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Victoria_Hotel,_Telford_Road_-_geograph.org.uk_-_369044.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.33
+  },
+  "plas-newydd-national-trust": {
+   "title": "Plas Newydd, Anglesey",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plas_Newydd,_Anglesey_-_geograph.org.uk_-_4511022.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "anglesey-sea-zoo-marine-resource-centre-ltd": {
+   "title": "Anglesey Sea Zoo",
+   "author": "Richard Hoare",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anglesey_Sea_Zoo_-_geograph.org.uk_-_3091240.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "the-ring-hotel": {
+   "title": "The Ring at Rhosgoch",
+   "author": "Richard Hoare",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Ring_at_Rhosgoch_-_geograph.org.uk_-_6092705.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.5
+  },
+  "dinorben-arms-hotel": {
+   "title": "'Dinorben Arms', Amlwch",
+   "author": "Roger Cornfoot",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:%27Dinorben_Arms%27,_Amlwch_-_geograph.org.uk_-_8334087.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.21
+  },
+  "gwesty-carreg-bran-hotel": {
+   "title": "Gwesty Carreg Bran Hotel",
+   "author": "Eric Jones",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gwesty_Carreg_Bran_Hotel_-_geograph.org.uk_-_388467.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.38
+  },
+  "liverpool-arms-hotel": {
+   "title": "Liverpool Arms Hotel, 56 Castle Street Beaumaris",
+   "author": "Tilman2007",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:5612_Liverpool_Arms_Hotel,_56_Castle_Street_Beaumaris_20240530_0281.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  },
+  "gwalchmai-hotel": {
+   "title": "Gwalchmai Hotel",
+   "author": "Arthur C Harris",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gwalchmai_Hotel_-_geograph.org.uk_-_6166880.jpg",
+   "widths": [
+    640,
+    1024
+   ],
+   "ratio": 1.5
+  },
+  "the-valley-hotel": {
+   "title": "Valley Hotel",
+   "author": "Gerald England",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Valley_Hotel_-_geograph.org.uk_-_6099367.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.32
+  },
+  "plas-cadnant-tea-room": {
+   "title": "Plas Cadnant",
+   "author": "Anthony Parkes",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plas_Cadnant_-_geograph.org.uk_-_5461232.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.33
+  },
+  "bishops-gate-hotel": {
+   "title": "Bishopsgate Hotel & Restaurant, 54 Castle Street Beaumaris",
+   "author": "Tilman2007",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:5611_Bishopsgate_Hotel_%26_Restaurant,_54_Castle_Street_Beaumaris_20240530_0283.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.5
+  }
+ },
+ "places": {
+  "57872": "kinmel-arms-hotel",
+  "60698": "pilot-boat",
+  "64367": "the-ship-inn",
+  "64959": "the-benllech",
+  "73721": "adelphi-vaults",
+  "78314": "holland-hotel",
+  "78685": "the-albert-vaults",
+  "79702": "george-hotel",
+  "81017": "the-britannia-inn",
+  "82531": "edinburgh-castle",
+  "88367": "rspb-southstack-cafe",
+  "90193": "white-eagle-inn",
+  "90250": "trearddur-bay-hotel",
+  "92157": "the-bull-hotel",
+  "92957": "the-crown-bodedern",
+  "95110": "ye-olde-vigour-hotel",
+  "95346": "iorwerth-arms",
+  "101557": "tafarn-y-rhos",
+  "101761": "the-railway-inn",
+  "102828": "the-market-hotel",
+  "111455": "y-goron",
+  "114182": "panton-arms",
+  "116437": "bold-arms",
+  "116442": "bulkeley-hotel",
+  "116472": "the-bull",
+  "116501": "george-dragon",
+  "118403": "tafarn-pen-y-cefn",
+  "118654": "tafarn-y-bont",
+  "118758": "anglesey-arms-hotel",
+  "118851": "bulkeley-arms",
+  "118865": "victoria-hotel",
+  "122357": "tafarn-penrhos-ltd",
+  "123310": "plas-newydd-national-trust",
+  "125965": "y-groeslon",
+  "126024": "anglesey-sea-zoo-marine-resource-centre-ltd",
+  "139585": "the-ring-hotel",
+  "188347": "dinorben-arms-hotel",
+  "188348": "gwesty-carreg-bran-hotel",
+  "188350": "liverpool-arms-hotel",
+  "208898": "fourcrosses-inn",
+  "208904": "bull-inn",
+  "208933": "llanfair-mathafarn-eithaf",
+  "208946": "the-bull-inn",
+  "315794": "the-chester",
+  "315801": "gwalchmai-hotel",
+  "315812": "joiners-arms",
+  "315824": "bishops-gate-hotel",
+  "315826": "the-liverpool-arms",
+  "356573": "owain-glyndwr",
+  "405714": "california-hotel-ltd",
+  "409686": "the-stanley-arms",
+  "433239": "auckland-arms",
+  "457362": "the-valley-hotel",
+  "457364": "plas-cadnant-tea-room",
+  "457366": "the-oyster-catcher",
+  "466178": "cefn-glas-hotel",
+  "466187": "chateau-rhianfa",
+  "507948": "the-old-foundry-vaults",
+  "528823": "standing-stones",
+  "590751": "church-bay-hotel",
+  "624814": "liverpool-arms",
+  "767380": "cambria-inn",
+  "776569": "the-angel",
+  "1138690": "premier-inn",
+  "bathing/39985": "aberffraw",
+  "cadw/AN032": "barclodiad-y-gawres-burial-chamber",
+  "cadw/AN001": "beaumaris-castle",
+  "bathing/40100": "benllech",
+  "cadw/AN007": "bodowyr-burial-chamber",
+  "bathing/39995": "borth-wen",
+  "country_park/Breakwater Quarry": "breakwater-quarry",
+  "cadw/AN002": "bryn-celli-ddu-burial-chamber",
+  "cadw/AN031": "caer-gybi",
+  "cadw/AN014": "caer-leb",
+  "cadw/AN019": "caer-y-twr",
+  "cadw/AN056": "capel-lligwy",
+  "cadw/AN015": "castell-bryn-gwyn",
+  "bathing/40050": "cemaes",
+  "bathing/40030": "church-bay",
+  "lnr/COED CYRNOL": "coed-cyrnol",
+  "nnr/00002": "cors-bodeilio",
+  "nnr/00012": "cors-erddreiniog",
+  "nnr/00010": "cors-goch",
+  "cadw/AN063": "cross-in-penmon-priory",
+  "lnr/CYTIR MAWR": "cytir-mawr",
+  "cadw/AN008": "din-dryfol-burial-chamber",
+  "cadw/AN023": "din-lligwy-ancient-village",
+  "cadw/AN097": "hafoty-old-farm-house",
+  "cadw/AN016": "holyhead-mountain-hut-circles",
+  "bathing/40140": "llanddona",
+  "lnr/LLANDDONA AND LLANIESTYN COMMONS": "llanddona-and-llaniestyn-commons",
+  "bathing/39980": "llanddwyn",
+  "lnr/LLANGOED COMMONS AND ABERLLEINIOG": "llangoed-commons-and-aberlleiniog",
+  "cadw/AN009": "lligwy-burial-chamber",
+  "cadw/AN129": "llys-rhosyr",
+  "lnr/NANT Y PANDY (THE DINGLE)": "nant-y-pandy-the-dingle",
+  "nnr/00011": "newborough-warren-and-ynys-llanddwyn",
+  "cadw/AN061": "penmon-dovecot",
+  "cadw/AN027": "penmon-priory",
+  "cadw/AN017": "penrhos-feilw-standing-stones",
+  "bathing/40010": "porth-dafarch",
+  "cadw/AN010": "presaddfed-burial-chamber",
+  "bathing/39990": "rhosneigr",
+  "bathing/39993": "silver-bay-rhoscolyn",
+  "bathing/40105": "st-davids-benllech",
+  "cadw/AN062": "st-seiriol-s-well-penmon",
+  "bathing/40085": "traeth-lligwy",
+  "bathing/40000": "trearddur-bay",
+  "cadw/AN011": "trefignath-burial-chamber",
+  "cadw/AN018": "tregwehelydd-standing-stone",
+  "lnr/TRWYN YR WYLFA / WYLFA HEAD": "trwyn-yr-wylfa-wylfa-head",
+  "cadw/AN012": "ty-mawr-standing-stone",
+  "cadw/AN013": "ty-newydd-burial-chamber"
+ },
+ "communities": {
+  "aberffraw": "aberffraw-2",
+  "amlwch": "amlwch",
+  "beaumaris": "beaumaris",
+  "bodedern": "bodedern",
+  "bodffordd": "bodffordd",
+  "bodorgan": "bodorgan",
+  "bryngwran": "bryngwran",
+  "cwm-cadnant": "cwm-cadnant",
+  "cylch-y-garn": "cylch-y-garn",
+  "holyhead": "holyhead",
+  "llanbadrig": "llanbadrig",
+  "llanddaniel-fab": "llanddaniel-fab",
+  "llanddona": "llanddona-2",
+  "llanddyfnan": "llanddyfnan",
+  "llaneilian": "llaneilian",
+  "llaneugrad": "llaneugrad",
+  "llanfachraeth": "llanfachraeth",
+  "llanfaelog": "llanfaelog",
+  "llanfaethlu": "llanfaethlu",
+  "llanfair-pwllgwyngyll": "llanfair-pwllgwyngyll",
+  "llanfair-mathafarn-eithaf": "llanfair-mathafarn-eithaf",
+  "llanfair-yn-neubwll": "llanfair-yn-neubwll",
+  "llanfihangel-ysgeifiog": "llanfihangel-ysgeifiog",
+  "llangefni": "llangefni",
+  "llangoed": "llangoed",
+  "llangristiolus": "llangristiolus",
+  "llanidan": "llanidan",
+  "llannerch-y-medd": "llannerch-y-medd",
+  "mechell": "mechell",
+  "menai-bridge": "menai-bridge",
+  "moelfre": "moelfre",
+  "penmynydd": "penmynydd",
+  "pentraeth": "pentraeth",
+  "rhoscolyn": "rhoscolyn",
+  "rhosybol": "rhosybol",
+  "rhosyr": "rhosyr",
+  "trearddur": "trearddur",
+  "tref-alaw": "tref-alaw",
+  "trewalchmai": "trewalchmai",
+  "valley": "valley"
+ }
+}

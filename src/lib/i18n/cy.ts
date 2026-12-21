@@ -4,6 +4,7 @@ import { travelCy } from "./travel-cy";
 import { reviewsCy } from "./reviews-cy";
 import { appCy } from "./app-cy";
 import { passCy } from "./pass-cy";
+import { photosCy } from "./photos-cy";
 import { placesCy } from "./places-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
@@ -156,6 +157,7 @@ export const cy: Dictionary = {
   reviews: reviewsCy,
   pass: passCy,
   app: appCy,
+  photos: photosCy,
   places: placesCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
