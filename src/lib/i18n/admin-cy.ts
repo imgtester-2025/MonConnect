@@ -20,6 +20,7 @@ export const adminCy: Widen<typeof adminEn> = {
     places: "Bwyta, yfed ac ymweld",
     travel: "Teithio",
     reviews: "Adolygiadau",
+    pass: "Pâs Pâl",
   },
   access: {
     checking: "Yn gwirio eich mynediad…",

@@ -90,3 +90,15 @@ export function promoRedemptions(session: { discounts?: { promotion_code?: strin
     .map((d) => (typeof d.promotion_code === "string" ? d.promotion_code : d.promotion_code?.id ?? null))
     .filter((id): id is string => Boolean(id));
 }
+
+/** Stripe coupon for the Puffin Pass partner discount. The id is fixed per percentage and length, so it is created once. */
+export function partnerCouponParams(percent: number, months: number) {
+  return {
+    id: `puffin-pass-partner-${percent}-${months}`,
+    percent_off: percent,
+    duration: "repeating" as const,
+    duration_in_months: months,
+    name: `Puffin Pass partner ${percent}%`,
+    metadata: { mon_connect_discount: "puffin_pass_partner" },
+  };
+}

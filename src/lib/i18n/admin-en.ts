@@ -15,6 +15,7 @@ export const adminEn = {
     places: "Eat, drink and visit",
     travel: "Travel",
     reviews: "Reviews",
+    pass: "Puffin Pass",
   },
   access: {
     checking: "Checking your access…",

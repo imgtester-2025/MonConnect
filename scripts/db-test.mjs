@@ -1887,6 +1887,161 @@ try {
     await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
     await expectError("insert into organisations (name, origin) values ('Demo: shop', 'demo')", [], /cannot be stored in the live environment/);
   });
+
+  await test("puffin pass: members order, demo cards are issued, and the check page shows no personal details", async () => {
+    const m = await createUser({ display_name: "Pass Member" });
+    const other = await createUser();
+    await as("anon");
+    const cat = (await db.query("select pass_catalogue() c")).rows[0].c;
+    if (cat.options.length !== 4 || cat.designs.length !== 6 || cat.ordering !== "demo") throw new Error(JSON.stringify(cat).slice(0, 300));
+    if (cat.options.some((o) => o.amount_pence !== null)) throw new Error("prices must start unset");
+    await expectError("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /permission denied/);
+    await as("authenticated", m);
+    await expectError("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'nope')", [], /postcode/);
+    await expectError("select pass_create_order('drinks', 'nope', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /design/);
+    const order = (await db.query("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'll777aa') id")).rows[0].id;
+    const pc = (await db.query("select postcode, status from pass_orders where id = $1", [order])).rows[0];
+    if (pc.postcode !== "LL77 7AA" || pc.status !== "awaiting_payment") throw new Error(JSON.stringify(pc));
+    await db.query("select pass_demo_complete($1)", [order]);
+    await expectError("select pass_demo_complete($1)", [order], /already been completed/);
+    const pass = (await db.query("select card_number, verify_token, categories, valid_until - valid_from days from passes where order_id = $1", [order])).rows[0];
+    if (!/^PP \d{4} \d{4}$/.test(pass.card_number) || pass.categories.join() !== "drinks" || pass.days < 364) throw new Error(JSON.stringify(pass));
+    await expectError("insert into passes (user_id, order_id, card_number, verify_token, categories, design_code, name_on_card, valid_from, valid_until) values ($1, $2, 'PP 0000 0000', repeat('a', 32), '{drinks}', 'clifftop', 'x', current_date, current_date + 1)", [m, order], /permission denied/);
+    await expectError("update pass_orders set status = 'posted' where id = $1", [order], /permission denied/);
+    await expectError("select pass_mark_paid($1, 'cs_test', 100)", [order], /permission denied/);
+    await as("authenticated", other);
+    if ((await db.query("select 1 from pass_orders union all select 1 from passes")).rowCount) throw new Error("another member saw the order");
+    await as("anon");
+    const v = (await db.query("select pass_verify($1) v", [pass.verify_token])).rows[0].v;
+    if (!v.valid || v.name !== "Ann J." || v.card_end !== pass.card_number.slice(-4) || JSON.stringify(v).includes("High St")) throw new Error(JSON.stringify(v));
+    if ((await db.query("select pass_verify('0000') v")).rows[0].v.found) throw new Error("unknown token found");
+    await as("authenticated", m);
+    if ((await db.query("select pass_request_cancel($1) s", [order])).rows[0].s !== "cancelled") throw new Error("free demo order should cancel outright");
+    await as("anon");
+    if ((await db.query("select pass_verify($1) v", [pass.verify_token])).rows[0].v.valid) throw new Error("cancelled card still valid");
+  });
+
+  await test("puffin pass: no orders without payment on a live site, prices needed, and admin changes are audited", async () => {
+    const m = await createUser();
+    const adminId = await makeStaff("admin");
+    await as("authenticated", adminId, "aal1");
+    await expectError("select admin_pass_set_option('drinks', 1500, true, 'Launch price')", [], /Administrator/);
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_pass_set_option('everything', 3000, true, 'Launch price')");
+    await expectError("select admin_pass_set_design('clifftop', false, 'x')", [], /reason/);
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where action = 'pass_option' and entity_id = 'everything'")).rowCount) throw new Error("not audited");
+    await db.query("update feature_flags set enabled = true where key = 'billing.enabled'");
+    await as("authenticated", m);
+    await expectError("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /no price yet/);
+    const order = (await db.query("select pass_create_order('everything', 'cymraeg', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA') id")).rows[0].id;
+    await expectError("select pass_demo_complete($1)", [order], /demonstration site/);
+    await asOwner();
+    await db.query("select pass_mark_paid($1, 'cs_test_1', 3000)", [order]);
+    await db.query("select pass_mark_paid($1, 'cs_test_1', 3000)", [order]);
+    const counts = (await db.query("select (select count(*) from passes where order_id = $1)::int passes, (select count(*) from payments where stripe_invoice_id = 'cs_test_1')::int payments, (select amount_pence from pass_orders where id = $1) amount", [order])).rows[0];
+    if (counts.passes !== 1 || counts.payments !== 1 || counts.amount !== 3000) throw new Error(JSON.stringify(counts));
+    await as("authenticated", m);
+    if ((await db.query("select pass_request_cancel($1, 'Changed my mind') s", [order])).rows[0].s !== "cancel_requested") throw new Error("paid order should need a refund");
+    await as("authenticated", adminId, "aal2");
+    await expectError("select admin_pass_set_status($1, 'posted', 'Posted today')", [order], /not allowed/);
+    await db.query("select admin_pass_set_status($1, 'refunded', 'Refunded in Stripe')", [order]);
+    const listed = (await db.query("select admin_pass_orders('refunded') r")).rows[0].r;
+    if (listed.length !== 1 || listed[0].pass_status !== "cancelled") throw new Error(JSON.stringify(listed));
+    await asOwner();
+    await db.query("update feature_flags set enabled = false where key = 'billing.enabled'");
+    await db.query("delete from pass_orders where true");
+    await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
+    await as("authenticated", m);
+    await expectError("select pass_create_order('everything', 'cymraeg', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /not open yet/);
+  });
+
+  await test("puffin pass: businesses manage their own card offers, shown only when published", async () => {
+    const owner = await createUser();
+    const outsider = await createUser();
+    await asOwner();
+    const org = (await db.query("insert into organisations (name, created_by) values ('Pass Café', $1) returning id", [owner])).rows[0].id;
+    await db.query("insert into organisation_members values ($1, $2, 'owner') on conflict do nothing", [org, owner]);
+    await as("authenticated", outsider);
+    await expectError("insert into pass_offers (organisation_id, category_code, title) values ($1, 'drinks', 'Free coffee')", [org], /row-level security/);
+    await as("authenticated", owner);
+    await db.query("insert into pass_offers (organisation_id, category_code, title) values ($1, 'drinks', 'Free coffee')", [org]);
+    await expectError("insert into pass_offers (organisation_id, category_code, title) values ($1, 'nope', 'Free coffee')", [org], /foreign key|not available/);
+    await as("anon");
+    if ((await db.query("select pass_offers_list() l")).rows[0].l.some((o) => o.business === "Pass Café")) throw new Error("draft business offer shown");
+    await asOwner();
+    await db.query("update organisations set directory_status = 'published' where id = $1", [org]);
+    await as("anon");
+    if (!(await db.query("select pass_offers_list() l")).rows[0].l.some((o) => o.business === "Pass Café")) throw new Error("published offer missing");
+    await asOwner();
+    for (let i = 0; i < 5; i += 1) await db.query("insert into pass_offers (organisation_id, category_code, title) values ($1, 'drinks', $2)", [org, `Offer ${i}`]);
+    await expectError("insert into pass_offers (organisation_id, category_code, title) values ($1, 'drinks', 'One too many')", [org], /most card offers/);
+    // Partner discount: off until an admin sets a percentage, only for businesses with a live offer, private to the team.
+    await as("authenticated", owner);
+    if ((await db.query("select pass_partner_discount($1) d", [org])).rows[0].d.eligible) throw new Error("discount on while 0%");
+    await asOwner();
+    await db.query("update site_settings set value = '20' where key = 'pass.partner_discount_percent'");
+    await as("authenticated", owner);
+    const d = (await db.query("select pass_partner_discount($1) d", [org])).rows[0].d;
+    if (!d.eligible || d.percent !== 20 || d.months !== 12) throw new Error(JSON.stringify(d));
+    await as("authenticated", outsider);
+    if ((await db.query("select pass_partner_discount($1) d", [org])).rows[0].d !== null) throw new Error("outsider saw the discount");
+    await as("authenticated", owner);
+    await db.query("update pass_offers set active = false where organisation_id = $1", [org]);
+    if ((await db.query("select pass_partner_discount($1) d", [org])).rows[0].d.eligible) throw new Error("paused offers still earn the discount");
+  });
+
+  await test("puffin pass demo: sample card and offers are labelled, registered and cleared on reset", async () => {
+    await asOwner();
+    await db.query("select app.reset_demo_data()");
+    await db.query("select app.reset_demo_data()");
+    const r = (await db.query(`select (select count(*) from passes where origin = 'demo')::int passes,
+      (select count(*) from pass_offers where origin = 'demo' and title like 'Demo:%')::int offers,
+      (select count(*) from pass_offers where origin = 'demo')::int all_offers,
+      (select count(*) from pass_orders o where origin = 'demo' and not exists (select 1 from demo_data_registry d where d.table_name = 'pass_orders' and d.record_id = o.id::text))::int unregistered`)).rows[0];
+    if (r.passes !== 1 || r.offers < 3 || r.offers !== r.all_offers || r.unregistered) throw new Error(JSON.stringify(r));
+    if ((await db.query("select count(*)::int n from pass_visits where origin = 'demo'")).rows[0].n !== 4) throw new Error("demo visits missing");
+  });
+
+  await test("puffin pass scanner: a business link shows its own offer, records visits once a day, and stays private", async () => {
+    const owner = await createUser();
+    const editor = await createUser();
+    const member = await createUser();
+    await asOwner();
+    const org = (await db.query("insert into organisations (name, created_by, directory_status) values ('Scan Café', $1, 'published') returning id", [owner])).rows[0].id;
+    await db.query("insert into organisation_members values ($1, $2, 'owner'), ($1, $3, 'editor') on conflict do nothing", [org, owner, editor]);
+    const drinks = (await db.query("insert into pass_offers (organisation_id, category_code, title) values ($1, 'drinks', 'Free coffee') returning id", [org])).rows[0].id;
+    const food = (await db.query("insert into pass_offers (organisation_id, category_code, title) values ($1, 'shopping_dining', '10% off food') returning id", [org])).rows[0].id;
+    await as("authenticated", editor);
+    await expectError("select business_pass_scanner($1)", [org], /owner or a manager/);
+    await as("authenticated", owner);
+    const scanner = (await db.query("select business_pass_scanner($1) s", [org])).rows[0].s;
+    if ((await db.query("select business_pass_scanner($1) s", [org])).rows[0].s !== scanner) throw new Error("link should stay the same");
+    await as("authenticated", member);
+    const order = (await db.query("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA') id")).rows[0].id;
+    await db.query("select pass_demo_complete($1)", [order]);
+    const card = (await db.query("select verify_token from passes where order_id = $1", [order])).rows[0].verify_token;
+    await as("anon");
+    if ((await db.query("select pass_scan('0', $1) r", [card])).rows[0].r.scanner) throw new Error("bad link accepted");
+    const scan = (await db.query("select pass_scan($1, $2) r", [scanner, card])).rows[0].r;
+    if (!scan.valid || scan.business !== "Scan Café" || scan.name !== "Ann J." || scan.offers.length !== 2 || !scan.offers[0].covered || scan.offers[1].covered) throw new Error(JSON.stringify(scan));
+    await expectError("select pass_record_visit($1, $2, $3)", [scanner, card, food], /does not cover/);
+    const rec = (await db.query("select pass_record_visit($1, $2, $3) r", [scanner, card, drinks])).rows[0].r;
+    if (rec.this_month !== 1) throw new Error(JSON.stringify(rec));
+    await expectError("select pass_record_visit($1, $2, $3)", [scanner, card, drinks], /already been used here today/);
+    if (!(await db.query("select pass_scan($1, $2) r", [scanner, card])).rows[0].r.limit_reached) throw new Error("limit not shown");
+    await expectError("select * from pass_visits", [], /permission denied/);
+    await expectError("select * from pass_scanners", [], /permission denied/);
+    await as("authenticated", member);
+    if ((await db.query("select 1 from pass_visits")).rowCount) throw new Error("member saw business visits");
+    await as("authenticated", editor);
+    const stats = (await db.query("select business_pass_stats($1) s", [org])).rows[0].s;
+    if (stats.this_month !== 1 || stats.by_offer[0].title !== "Free coffee") throw new Error(JSON.stringify(stats));
+    await as("authenticated", owner);
+    await db.query("select business_pass_scanner($1, true)", [org]);
+    await as("anon");
+    if ((await db.query("select pass_scan($1, $2) r", [scanner, card])).rows[0].r.scanner) throw new Error("old link still works after reset");
+  });
 } catch (err) {
   failures += 1;
   results.push(`  ✗ setup failed: ${err.message}`);

@@ -5,7 +5,8 @@ import { HomeEvents } from "@/components/news/whats-on";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PhotoBackground } from "@/components/photo-background";
-import { getDictionary, isLocale } from "@/lib/i18n";
+import { PassCard } from "@/components/pass/pass-card";
+import { format, getDictionary, isLocale } from "@/lib/i18n";
 import { photos, photoSrc } from "@/lib/photos";
 import { href, moduleRoutes } from "@/lib/routes";
 
@@ -77,6 +78,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </li>
             ))}
           </ul>
+        </section>
+
+        <section aria-labelledby="pass-heading" className="grid items-center gap-8 overflow-hidden rounded-3xl bg-sun-400 p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_24rem]">
+          <div>
+            <h2 id="pass-heading" className="text-3xl text-sea-900 sm:text-4xl">{t.pass.home.title}</h2>
+            <p className="mt-1 font-display text-xl font-semibold text-sea-900/80">{t.pass.otherName}</p>
+            <p className="mt-3 max-w-xl text-lg text-sea-900">{t.pass.home.body}</p>
+            <Link href={href(locale, "puffin-pass")} className="mt-5 inline-block rounded-full bg-sea-900 px-6 py-3 text-lg font-bold text-white shadow hover:bg-teal-700">
+              {t.pass.home.cta}
+            </Link>
+          </div>
+          <PassCard design="clifftop" name={t.pass.sampleName} detail={format(t.pass.validTo, { date: "…" })} chip={t.pass.sampleChip}
+            label={format(t.pass.cardLabel, { design: locale === "cy" ? "Pen y clogwyn" : "Clifftop", name: t.pass.sampleName })}
+            className="w-full rotate-[-4deg] drop-shadow-2xl" />
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">

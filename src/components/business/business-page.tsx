@@ -48,6 +48,7 @@ interface Section {
   images: { id: string; storage_path: string; alt_text: string | null }[];
   services: PageItem[];
   offers: { id: string; title: string; details: string | null; valid_until: string | null }[];
+  passOffers: { id: string; title: string; details: string | null }[];
 }
 
 /** Sample rows from the dictionaries; empty fields are left out. */
@@ -64,7 +65,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const previewToken = params.get("preview");
   const uid = useMemberId(supabase);
   const [page, setPage] = useState<PageData | null | undefined>(undefined);
-  const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [] });
+  const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
   const p = t.business.page;
 
@@ -78,18 +79,20 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       setPage(found);
       if (!found) return;
       // Sections are only returned while the business's plan includes them (row-level security).
-      const [images, services, offers, member] = await Promise.all([
+      const [images, services, offers, member, passOffers] = await Promise.all([
         supabase.from("business_images").select("id, storage_path, alt_text").eq("organisation_id", found.id).order("position"),
         supabase.from("business_services").select("id, name, description, price_text, section, image_path").eq("organisation_id", found.id).order("position").order("created_at"),
         supabase.from("business_offers").select("id, title, details, valid_until").eq("organisation_id", found.id).order("created_at"),
         uid ? supabase.from("organisation_members").select("member_role").eq("organisation_id", found.id).eq("user_id", uid).maybeSingle()
           : Promise.resolve({ data: null }),
+        supabase.from("pass_offers").select("id, title, details").eq("organisation_id", found.id).eq("active", true).order("created_at"),
       ]);
       if (!active) return;
       setSections({
         images: (images.data ?? []) as Section["images"],
         services: (services.data ?? []) as Section["services"],
         offers: (offers.data ?? []) as Section["offers"],
+        passOffers: (passOffers.data ?? []) as Section["passOffers"],
       });
       setRole((member.data as { member_role: string } | null)?.member_role ?? null);
     })();
@@ -195,6 +198,21 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                     <p className="font-semibold">{o.title}</p>
                     {o.details && <p className="text-sm text-slate-700">{o.details}</p>}
                     {o.valid_until && <p className="text-xs text-slate-600">{format(p.validUntil, { date: formatDay(o.valid_until, locale) })}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {sections.passOffers.length > 0 && (
+            <section className="rounded-xl bg-white p-5 shadow-sm ring-2 ring-sun-400" data-pass-offers>
+              <h2 className="text-xl font-bold text-sea-900">
+                <Link className="underline decoration-sun-400 decoration-4 underline-offset-4" href={href(locale, "puffin-pass")}>{t.pass.business.badge}</Link>
+              </h2>
+              <ul className="mt-2 space-y-2">
+                {sections.passOffers.map((o) => (
+                  <li key={o.id} className="rounded-lg bg-mint-100 p-3">
+                    <p className="font-semibold">{o.title}</p>
+                    {o.details && <p className="text-sm text-slate-700">{o.details}</p>}
                   </li>
                 ))}
               </ul>
