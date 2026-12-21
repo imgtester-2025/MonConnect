@@ -2,6 +2,7 @@ import { communityEn } from "./community-en";
 import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
 import { reviewsEn } from "./reviews-en";
+import { appEn } from "./app-en";
 import { passEn } from "./pass-en";
 import { placesEn } from "./places-en";
 import { marketEn } from "./market-en";
@@ -154,6 +155,7 @@ export const en = {
   travel: travelEn,
   reviews: reviewsEn,
   pass: passEn,
+  app: appEn,
   places: placesEn,
   interest: {
     title: "Register your interest",

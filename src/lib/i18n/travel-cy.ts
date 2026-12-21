@@ -10,6 +10,7 @@ export const travelCy: Widen<typeof travelEn> = {
   loading: "Wrthi'n llwytho…",
   sections: { alerts: "Rhybuddion", trains: "Trenau", live: "Bysiau byw", buses: "Safleoedd bws", links: "Fferïau, ffyrdd a mwy" },
   alertsNone: "Does dim rhybuddion teithio ar hyn o bryd.",
+  alertsFailed: "Doedd dim modd llwytho rhybuddion ar hyn o bryd, felly allwn ni ddim dweud a oes rhai. Gwiriwch eich cysylltiad, neu Traffig Cymru a Trafnidiaeth Cymru.",
   alertsSource: "Rhybuddion swyddogol a hysbysiadau'r ynys. Dydy adroddiadau cymunedol byth yn cael eu dangos yma.",
   trains: {
     title: "Trenau'n gadael",

@@ -5,6 +5,7 @@ export const travelEn = {
   loading: "Loading…",
   sections: { alerts: "Alerts", trains: "Trains", live: "Live buses", buses: "Bus stops", links: "Ferries, roads and more" },
   alertsNone: "No travel alerts at the moment.",
+  alertsFailed: "We couldn't load alerts just now, so we can't say whether there are any. Check your connection, or Traffic Wales and Transport for Wales.",
   alertsSource: "Official alerts and island notices. Community reports are never shown here.",
   trains: {
     title: "Train departures",

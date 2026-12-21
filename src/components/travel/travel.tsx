@@ -46,14 +46,21 @@ export function TravelHub({ locale, t }: { locale: Locale; t: Dictionary }) {
 function TravelAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase()!;
   const [items, setItems] = useState<UpdateItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    void supabase.rpc("updates_list", { p_kind: "alert", p_limit: 10 }).then(({ data }) => setItems((data ?? []) as UpdateItem[]));
+    // A failed load must never read as "no alerts" (for example when offline).
+    void supabase.rpc("updates_list", { p_kind: "alert", p_limit: 10 }).then(({ data, error }) => {
+      setFailed(Boolean(error));
+      setItems((data ?? []) as UpdateItem[]);
+    });
   }, [supabase]);
   return (
     <section id="alerts" className={sectionCard} aria-labelledby="travel-alerts-heading">
       <h2 id="travel-alerts-heading" className="text-xl font-bold text-sea-900">{t.travel.sections.alerts}</h2>
       <p className="mt-1 text-sm text-slate-600">{t.travel.alertsSource}</p>
-      {items === null ? <p className="mt-3 text-slate-600">{t.travel.loading}</p> : items.length === 0 ? (
+      {items === null ? <p className="mt-3 text-slate-600">{t.travel.loading}</p> : failed ? (
+        <p className="mt-3 font-semibold text-alert-700" data-travel-alerts="failed">{t.travel.alertsFailed}</p>
+      ) : items.length === 0 ? (
         <p className="mt-3 text-slate-700" data-travel-alerts="none">{t.travel.alertsNone}</p>
       ) : (
         <ul className="mt-3 space-y-3">{items.map((i) => <UpdateCard key={i.id} item={i} t={t} locale={locale} />)}</ul>
