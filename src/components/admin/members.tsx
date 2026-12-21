@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageMember } from "@/components/admin/messages";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
@@ -176,6 +177,8 @@ function MemberPanel({
           <p className="text-sm text-slate-600">{t.admin.common.expires}: {formatDate(member.status_expires_at, locale)}</p>
         )}
       </div>
+
+      {!isSelf && <MessageMember key={member.id} memberId={member.id} />}
 
       {!isSelf && (
         <form onSubmit={saveStatus} className="space-y-3">
