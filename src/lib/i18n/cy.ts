@@ -3,6 +3,7 @@ import { newsCy } from "./news-cy";
 import { travelCy } from "./travel-cy";
 import { reviewsCy } from "./reviews-cy";
 import { appCy } from "./app-cy";
+import { supportCy } from "./support-cy";
 import { passCy } from "./pass-cy";
 import { photosCy } from "./photos-cy";
 import { placesCy } from "./places-cy";
@@ -158,6 +159,7 @@ export const cy: Dictionary = {
   pass: passCy,
   app: appCy,
   photos: photosCy,
+  support: supportCy,
   places: placesCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",

@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
+import { announceMessagesChanged } from "@/components/messages/use-unread";
 import { DemoBadge, formatDay, listingHref, useMemberId } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import type { ListingStatus } from "@/lib/marketplace/model";
@@ -124,6 +125,7 @@ function Thread({ conversation, uid, otherName, t, locale, onActivity }: {
     setMessages(list);
     if (list.some((m) => m.sender_id !== uid && !m.read_at)) {
       await supabase.rpc("marketplace_mark_read", { p_conversation: conversation.id });
+      announceMessagesChanged();
       onActivity();
     }
   }, [supabase, conversation.id, uid, onActivity]);

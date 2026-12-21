@@ -3,6 +3,7 @@ import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
 import { reviewsEn } from "./reviews-en";
 import { appEn } from "./app-en";
+import { supportEn } from "./support-en";
 import { passEn } from "./pass-en";
 import { photosEn } from "./photos-en";
 import { placesEn } from "./places-en";
@@ -158,6 +159,7 @@ export const en = {
   pass: passEn,
   app: appEn,
   photos: photosEn,
+  support: supportEn,
   places: placesEn,
   interest: {
     title: "Register your interest",
