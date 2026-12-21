@@ -45,11 +45,11 @@ describe("install prompt rules", () => {
     expect(shouldOfferInstall({ views: 10, dismissedAt: now - (INSTALL_SNOOZE_DAYS + 1) * DAY, now })).toBe(true);
   });
   it("never shows on account, admin, scanner or the app page", () => {
-    for (const p of ["/en/account/", "/cy/admin/pass/", "/en/pass/scan/", "/en/app/", "/crm/MonConnect/en/account/puffin-pass/"]) {
+    for (const p of ["/en/account/", "/cy/admin/pass/", "/en/pass/scan/", "/en/app/", "/crm/MonConnect/en/account/puffin-card/"]) {
       expect(promptSuppressedOn(p), p).toBe(true);
     }
     expect(promptSuppressedOn("/en/travel/")).toBe(false);
-    expect(promptSuppressedOn("/en/puffin-pass/")).toBe(false);
+    expect(promptSuppressedOn("/en/puffin-card/")).toBe(false);
   });
   it("recognises Safari on iPhone and iPad, not other iOS browsers", () => {
     expect(isIosSafari(iphoneSafari)).toBe(true);

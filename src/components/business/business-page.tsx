@@ -206,7 +206,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           {sections.passOffers.length > 0 && (
             <section className="rounded-xl bg-white p-5 shadow-sm ring-2 ring-sun-400" data-pass-offers>
               <h2 className="text-xl font-bold text-sea-900">
-                <Link className="underline decoration-sun-400 decoration-4 underline-offset-4" href={href(locale, "puffin-pass")}>{t.pass.business.badge}</Link>
+                <Link className="underline decoration-sun-400 decoration-4 underline-offset-4" href={href(locale, "puffin-card")}>{t.pass.business.badge}</Link>
               </h2>
               <ul className="mt-2 space-y-2">
                 {sections.passOffers.map((o) => (

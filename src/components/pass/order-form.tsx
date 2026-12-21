@@ -76,7 +76,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
         setBusy(false);
         return setError(format(o.failed, { message: errorText(demoErr) }));
       }
-      router.push(`${href(locale, "account/puffin-pass")}?order=${orderId}`);
+      router.push(`${href(locale, "account/puffin-card")}?order=${orderId}`);
       return;
     }
     const { data, error: payErr } = await supabase.functions.invoke("pass-checkout", { body: { orderId, locale } });
@@ -115,7 +115,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
             {catalogue.designs.map((d) => (
               <label key={d.code} className={`cursor-pointer rounded-2xl border-2 bg-white p-2 ${design === d.code ? "border-teal-600" : "border-transparent"}`}>
                 <input type="radio" name="design" value={d.code} checked={design === d.code} onChange={() => setDesign(d.code)} className="sr-only" />
-                <PassCard design={d.code} name="" detail="" chip="PP" label="" className="w-full" />
+                <PassCard design={d.code} name="" detail="" chip="PC" label="" className="w-full" />
                 <span className="mt-1 block text-center text-sm font-semibold text-sea-900">{localName(d, locale)}</span>
               </label>
             ))}

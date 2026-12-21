@@ -85,7 +85,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <h2 id="pass-heading" className="text-3xl text-sea-900 sm:text-4xl">{t.pass.home.title}</h2>
             <p className="mt-1 font-display text-xl font-semibold text-sea-900/80">{t.pass.otherName}</p>
             <p className="mt-3 max-w-xl text-lg text-sea-900">{t.pass.home.body}</p>
-            <Link href={href(locale, "puffin-pass")} className="mt-5 inline-block rounded-full bg-sea-900 px-6 py-3 text-lg font-bold text-white shadow hover:bg-teal-700">
+            <Link href={href(locale, "puffin-card")} className="mt-5 inline-block rounded-full bg-sea-900 px-6 py-3 text-lg font-bold text-white shadow hover:bg-teal-700">
               {t.pass.home.cta}
             </Link>
           </div>

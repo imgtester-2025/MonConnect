@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Businesses with a live Puffin Pass offer get the partner discount, unless they entered a code.
+  // Businesses with a live Puffin Card offer get the partner discount, unless they entered a code.
   let partnerCoupon: string | null = null;
   if (!promotionCode) {
     const { data: partner } = await admin.rpc("pass_partner_discount", { p_org: org });

@@ -13,7 +13,7 @@ import { getSupabase } from "@/lib/supabase/client";
 
 export const pillPrimary = "inline-flex items-center justify-center rounded-full bg-sun-400 px-6 py-3 font-display text-lg font-semibold text-sea-900 shadow-sm hover:bg-sun-300 focus-visible:outline-offset-2";
 
-/** Public Puffin Pass page: what it covers and costs, the designs, and where it can be used. */
+/** Public Puffin Card page: what it covers and costs, the designs, and where it can be used. */
 export function PassLanding({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const catalogue = usePassCatalogue(supabase);
@@ -124,7 +124,7 @@ function OrderCta({ locale, t, mode }: { locale: Locale; t: Dictionary; mode: st
   }
   return (
     <div className="space-y-3">
-      <Link className={pillPrimary} href={href(locale, "account/puffin-pass/order")} data-pass-order-link>{p.order}</Link>
+      <Link className={pillPrimary} href={href(locale, "account/puffin-card/order")} data-pass-order-link>{p.order}</Link>
       {mode === "demo" && <p className="text-sm text-slate-600">{p.demoNote}</p>}
     </div>
   );

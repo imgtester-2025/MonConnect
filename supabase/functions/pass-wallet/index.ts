@@ -1,4 +1,4 @@
-// Supabase Edge Function: adds a Puffin Pass to Google Wallet or Apple Wallet.
+// Supabase Edge Function: adds a Puffin Card to Google Wallet or Apple Wallet.
 // The card is found by its QR token (the same token anyone holding the card can scan), and only
 // active, in-date cards are served. Each wallet is off until its feature flag is on and its secrets are set.
 //   Google: POST {type:"google", token} -> {url} (a signed "Save to Google Wallet" link)
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
         headers: {
           ...headers,
           "Content-Type": "application/vnd.apple.pkpass",
-          "Content-Disposition": `attachment; filename="puffin-pass.pkpass"`,
+          "Content-Disposition": `attachment; filename="puffin-card.pkpass"`,
           "Cache-Control": "no-store",
         },
       });

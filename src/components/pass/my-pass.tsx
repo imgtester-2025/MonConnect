@@ -80,7 +80,7 @@ export function MyPass({ locale, t }: { locale: Locale; t: Dictionary }) {
       {current.length === 0 && (
         <div className="space-y-4">
           <p className="text-slate-700">{m.none}</p>
-          <Link className={pillPrimary} href={href(locale, "account/puffin-pass/order")}>{m.orderAnother}</Link>
+          <Link className={pillPrimary} href={href(locale, "account/puffin-card/order")}>{m.orderAnother}</Link>
         </div>
       )}
       {current.map((p) => <LiveCard key={p.id} pass={p} catalogue={catalogue} locale={locale} t={t} />)}
@@ -92,7 +92,7 @@ export function MyPass({ locale, t }: { locale: Locale; t: Dictionary }) {
             {orders.map((o) => <OrderItem key={o.id} order={o} catalogue={catalogue} locale={locale} t={t} onChanged={load} />)}
           </ul>
           {current.length > 0 && (
-            <p className="mt-4"><Link className="font-semibold text-teal-700 underline" href={href(locale, "account/puffin-pass/order")}>{m.renew}</Link></p>
+            <p className="mt-4"><Link className="font-semibold text-teal-700 underline" href={href(locale, "account/puffin-card/order")}>{m.renew}</Link></p>
           )}
         </section>
       )}
