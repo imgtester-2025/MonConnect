@@ -5,7 +5,8 @@ import { Notice } from "@/components/auth/field";
 import { PassCard } from "@/components/pass/pass-card";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
-import { categoryList, longDate } from "@/lib/pass";
+import { categoryList, isPassToken, longDate, SCANNER_STORAGE_KEY } from "@/lib/pass";
+import { ScanResult, type ScanResultData } from "@/components/pass/scan-result";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Result {
@@ -19,6 +20,7 @@ export function PassVerify({ locale, t }: { locale: Locale; t: Dictionary }) {
   const catalogue = usePassCatalogue(supabase);
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [result, setResult] = useState<Result | null>(null);
+  const [scan, setScan] = useState<{ scanner: string; data: ScanResultData } | null>(null);
   const v = t.pass.verify;
 
   useEffect(() => {
@@ -26,11 +28,31 @@ export function PassVerify({ locale, t }: { locale: Locale; t: Dictionary }) {
   }, []);
   useEffect(() => {
     if (!supabase || !token) return;
-    supabase.rpc("pass_verify", { p_token: token.slice(0, 64) }).then(({ data }) => setResult((data ?? { found: false }) as Result));
+    void (async () => {
+      // A device set up as a business's scanner sees that business's offer and can record the visit.
+      const saved = window.localStorage.getItem(SCANNER_STORAGE_KEY);
+      if (isPassToken(saved)) {
+        const { data } = await supabase.rpc("pass_scan", { p_scanner: saved, p_token: token.slice(0, 64) });
+        if ((data as ScanResultData | null)?.scanner) {
+          setScan({ scanner: saved, data: data as ScanResultData });
+          return;
+        }
+      }
+      const { data } = await supabase.rpc("pass_verify", { p_token: token.slice(0, 64) });
+      setResult((data ?? { found: false }) as Result);
+    })();
   }, [supabase, token]);
 
   if (!supabase || catalogue === "error") return <Notice tone="info">{t.market.unavailable}</Notice>;
   if (token === null) return <Notice tone="info">{v.missing}</Notice>;
+  if (scan && token) {
+    return (
+      <div>
+        <p className="mt-2 font-semibold text-teal-700">{format(t.pass.scan.business, { business: scan.data.business ?? "" })}</p>
+        <ScanResult supabase={supabase} scanner={scan.scanner} token={token} result={scan.data} locale={locale} t={t} />
+      </div>
+    );
+  }
   if (!result || !catalogue) return <p className="mt-4 text-slate-600">{t.admin.common.loading}</p>;
   if (!result.found) return <Notice tone="error">{v.notFound}</Notice>;
 

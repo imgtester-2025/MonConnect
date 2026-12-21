@@ -7,7 +7,9 @@ import type { OrgContext } from "@/components/business/dashboard";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
 import { errorText } from "@/lib/admin/access";
 import { format } from "@/lib/i18n";
-import { localName } from "@/lib/pass";
+import { localName, scannerUrl } from "@/lib/pass";
+import { publicEnv } from "@/lib/env";
+import { QrCode } from "@/components/pass/qr";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface OfferRow { id: string; category_code: string; title: string; details: string | null; active: boolean }
@@ -108,6 +110,70 @@ export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
         </label>
         <div><button type="submit" className={buttonPrimary} disabled={title.trim().length < 3}>{b.add}</button></div>
       </form>
+      <ScannerAndStats ctx={ctx} />
     </section>
+  );
+}
+
+function ScannerAndStats({ ctx }: { ctx: OrgContext }) {
+  const supabase = getSupabase()!;
+  const b = ctx.t.pass.business;
+  const canManage = ctx.role !== "editor";
+  const [scanner, setScanner] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [stats, setStats] = useState<{ this_month: number; last_month: number; total: number; by_offer: { title: string; count: number }[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadScanner = useCallback(async (reset = false) => {
+    if (!canManage) return;
+    const { data, error: err } = await supabase.rpc("business_pass_scanner", { p_org: ctx.org.id, p_reset: reset });
+    if (err) return setError(errorText(err));
+    setScanner(data as string);
+  }, [supabase, ctx.org.id, canManage]);
+  useEffect(() => {
+    void loadScanner();
+    supabase.rpc("business_pass_stats", { p_org: ctx.org.id }).then(({ data }) => setStats(data as typeof stats));
+  }, [loadScanner, supabase, ctx.org.id]);
+
+  const link = scanner ? scannerUrl(publicEnv.NEXT_PUBLIC_SITE_URL, ctx.locale, scanner) : "";
+  return (
+    <div className="mt-6 grid gap-6 border-t border-slate-100 pt-5 md:grid-cols-2">
+      <div data-pass-scanner-link>
+        <h3 className="font-bold text-sea-900">{b.scannerTitle}</h3>
+        {!canManage ? <p className="mt-1 text-sm text-slate-600">{b.managerOnly}</p> : (
+          <>
+            <p className="mt-1 text-sm text-slate-600">{b.scannerIntro}</p>
+            {link && (
+              <>
+                <QrCode value={link} label={b.scannerQr} className="mt-3 h-40 w-40" />
+                <p className="text-xs text-slate-500">{b.scannerQr}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" className={buttonSecondary} onClick={() => {
+                    void navigator.clipboard?.writeText(link).then(() => setCopied(true));
+                  }}>{copied ? b.copied : b.copy}</button>
+                  <button type="button" className={buttonSecondary} onClick={() => {
+                    setCopied(false);
+                    void loadScanner(true);
+                  }}>{b.reset}</button>
+                </div>
+              </>
+            )}
+            {error && <p role="alert" className="mt-2 text-sm text-alert-700">{error}</p>}
+          </>
+        )}
+      </div>
+      <div data-pass-stats>
+        <h3 className="font-bold text-sea-900">{b.statsTitle}</h3>
+        {stats && (
+          <>
+            <p className="mt-1 font-display text-3xl font-semibold text-teal-700">{format(b.thisMonth, { count: stats.this_month })}</p>
+            <p className="text-sm text-slate-700">{format(b.lastMonth, { count: stats.last_month })} · {format(b.total, { count: stats.total })}</p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {stats.by_offer.map((o) => <li key={o.title}>{o.title}: <span className="font-semibold">{o.count}</span></li>)}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

@@ -53,3 +53,19 @@ describe("pass helpers", () => {
     expect(verifyUrl("https://x.test/sub/", "ab", "cy")).toBe("https://x.test/sub/cy/pass/?t=ab");
   });
 });
+
+import { scannerUrl, tokenFromQr } from "@/lib/pass";
+
+describe("scanner helpers", () => {
+  const t = "ab".repeat(16);
+  it("reads the card token from a scanned check-page address only", () => {
+    expect(tokenFromQr(`https://x.test/sub/cy/pass/?t=${t}`)).toBe(t);
+    expect(tokenFromQr(`https://x.test/en/pass/?t=${t.toUpperCase()}`)).toBe(t);
+    expect(tokenFromQr(`https://x.test/en/other/?t=${t}`)).toBeNull();
+    expect(tokenFromQr("hello")).toBeNull();
+    expect(tokenFromQr(`https://x.test/en/pass/?t=nothex`)).toBeNull();
+  });
+  it("builds the scanner link", () => {
+    expect(scannerUrl("https://x.test/sub/", "en", t)).toBe(`https://x.test/sub/en/pass/scan/?s=${t}`);
+  });
+});

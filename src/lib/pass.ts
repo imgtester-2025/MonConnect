@@ -99,3 +99,26 @@ export function printCsv(rows: PrintRow[], siteUrl: string): string {
   ].map(csvCell).join(","));
   return [header.join(","), ...lines].join("\r\n") + "\r\n";
 }
+
+/** Where a device keeps its business scanner link, so the check page can show that business's offer. */
+export const SCANNER_STORAGE_KEY = "mc-pass-scanner";
+
+const hex32 = /^[a-f0-9]{32}$/;
+export function isPassToken(value: string | null | undefined): value is string {
+  return !!value && hex32.test(value);
+}
+
+/** The card token from a scanned QR code (a check-page address), or null if it isn't a Puffin Pass. */
+export function tokenFromQr(text: string): string | null {
+  try {
+    const url = new URL(text.trim());
+    const t = (url.searchParams.get("t") ?? "").toLowerCase();
+    return /\/pass\/?$/.test(url.pathname) && isPassToken(t) ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+export function scannerUrl(siteUrl: string, locale: Locale, scanner: string): string {
+  return `${siteUrl.replace(/\/+$/, "")}/${locale}/pass/scan/?s=${encodeURIComponent(scanner)}`;
+}

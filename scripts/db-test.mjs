@@ -2000,6 +2000,47 @@ try {
       (select count(*) from pass_offers where origin = 'demo')::int all_offers,
       (select count(*) from pass_orders o where origin = 'demo' and not exists (select 1 from demo_data_registry d where d.table_name = 'pass_orders' and d.record_id = o.id::text))::int unregistered`)).rows[0];
     if (r.passes !== 1 || r.offers < 3 || r.offers !== r.all_offers || r.unregistered) throw new Error(JSON.stringify(r));
+    if ((await db.query("select count(*)::int n from pass_visits where origin = 'demo'")).rows[0].n !== 4) throw new Error("demo visits missing");
+  });
+
+  await test("puffin pass scanner: a business link shows its own offer, records visits once a day, and stays private", async () => {
+    const owner = await createUser();
+    const editor = await createUser();
+    const member = await createUser();
+    await asOwner();
+    const org = (await db.query("insert into organisations (name, created_by, directory_status) values ('Scan Café', $1, 'published') returning id", [owner])).rows[0].id;
+    await db.query("insert into organisation_members values ($1, $2, 'owner'), ($1, $3, 'editor') on conflict do nothing", [org, owner, editor]);
+    const drinks = (await db.query("insert into pass_offers (organisation_id, category_code, title) values ($1, 'drinks', 'Free coffee') returning id", [org])).rows[0].id;
+    const food = (await db.query("insert into pass_offers (organisation_id, category_code, title) values ($1, 'shopping_dining', '10% off food') returning id", [org])).rows[0].id;
+    await as("authenticated", editor);
+    await expectError("select business_pass_scanner($1)", [org], /owner or a manager/);
+    await as("authenticated", owner);
+    const scanner = (await db.query("select business_pass_scanner($1) s", [org])).rows[0].s;
+    if ((await db.query("select business_pass_scanner($1) s", [org])).rows[0].s !== scanner) throw new Error("link should stay the same");
+    await as("authenticated", member);
+    const order = (await db.query("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA') id")).rows[0].id;
+    await db.query("select pass_demo_complete($1)", [order]);
+    const card = (await db.query("select verify_token from passes where order_id = $1", [order])).rows[0].verify_token;
+    await as("anon");
+    if ((await db.query("select pass_scan('0', $1) r", [card])).rows[0].r.scanner) throw new Error("bad link accepted");
+    const scan = (await db.query("select pass_scan($1, $2) r", [scanner, card])).rows[0].r;
+    if (!scan.valid || scan.business !== "Scan Café" || scan.name !== "Ann J." || scan.offers.length !== 2 || !scan.offers[0].covered || scan.offers[1].covered) throw new Error(JSON.stringify(scan));
+    await expectError("select pass_record_visit($1, $2, $3)", [scanner, card, food], /does not cover/);
+    const rec = (await db.query("select pass_record_visit($1, $2, $3) r", [scanner, card, drinks])).rows[0].r;
+    if (rec.this_month !== 1) throw new Error(JSON.stringify(rec));
+    await expectError("select pass_record_visit($1, $2, $3)", [scanner, card, drinks], /already been used here today/);
+    if (!(await db.query("select pass_scan($1, $2) r", [scanner, card])).rows[0].r.limit_reached) throw new Error("limit not shown");
+    await expectError("select * from pass_visits", [], /permission denied/);
+    await expectError("select * from pass_scanners", [], /permission denied/);
+    await as("authenticated", member);
+    if ((await db.query("select 1 from pass_visits")).rowCount) throw new Error("member saw business visits");
+    await as("authenticated", editor);
+    const stats = (await db.query("select business_pass_stats($1) s", [org])).rows[0].s;
+    if (stats.this_month !== 1 || stats.by_offer[0].title !== "Free coffee") throw new Error(JSON.stringify(stats));
+    await as("authenticated", owner);
+    await db.query("select business_pass_scanner($1, true)", [org]);
+    await as("anon");
+    if ((await db.query("select pass_scan($1, $2) r", [scanner, card])).rows[0].r.scanner) throw new Error("old link still works after reset");
   });
 } catch (err) {
   failures += 1;

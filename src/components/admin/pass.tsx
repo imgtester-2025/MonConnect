@@ -89,6 +89,8 @@ export function AdminPass() {
         </ul>
       </section>
 
+      <VisitStats />
+
       <PartnerDiscount />
 
       <section className={card} aria-labelledby="pp-a-designs">
@@ -337,6 +339,27 @@ function PartnerDiscount() {
           }}>{t.admin.common.save}</button>
       </div>
       {feedback.node}
+    </section>
+  );
+}
+
+function VisitStats() {
+  const { supabase, t } = useAdmin();
+  const a = t.pass.admin;
+  const [stats, setStats] = useState<{ last_30_days: number; total: number; businesses: { business: string; visits: number }[] } | null>(null);
+  useEffect(() => {
+    supabase.rpc("admin_pass_visit_stats").then(({ data }) => setStats(data as typeof stats));
+  }, [supabase]);
+  if (!stats) return null;
+  return (
+    <section className={card} aria-labelledby="pp-a-visits" data-admin-pass-visits>
+      <h2 id="pp-a-visits" className="text-lg font-bold text-sea-900">{a.visitsTitle}</h2>
+      <p className="mt-1">{format(a.visits30, { count: stats.last_30_days })} · {format(a.visitsTotal, { count: stats.total })}</p>
+      {stats.businesses.length === 0 ? <p className="mt-1 text-slate-600">{a.visitsNone}</p> : (
+        <ul className="mt-2 space-y-1 text-sm">
+          {stats.businesses.map((b) => <li key={b.business}>{b.business}: <span className="font-semibold">{b.visits}</span></li>)}
+        </ul>
+      )}
     </section>
   );
 }
