@@ -1,0 +1,113 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { inputClass } from "@/components/auth/field";
+import { buttonPrimary, buttonSecondary, card } from "@/components/admin/ui";
+import type { OrgContext } from "@/components/business/dashboard";
+import { usePassCatalogue } from "@/components/pass/use-catalogue";
+import { errorText } from "@/lib/admin/access";
+import { format } from "@/lib/i18n";
+import { localName } from "@/lib/pass";
+import { getSupabase } from "@/lib/supabase/client";
+
+interface OfferRow { id: string; category_code: string; title: string; details: string | null; active: boolean }
+
+/** A business's own Puffin Pass offers. Free for every listed business; RLS limits edits to its team. */
+export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
+  const supabase = getSupabase()!;
+  const catalogue = usePassCatalogue(supabase);
+  const b = ctx.t.pass.business;
+  const [rows, setRows] = useState<OfferRow[] | null>(null);
+  const [category, setCategory] = useState("");
+  const [title, setTitle] = useState("");
+  const [details, setDetails] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [discount, setDiscount] = useState<{ percent: number; months: number; eligible: boolean } | null>(null);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("pass_offers").select("id, category_code, title, details, active")
+      .eq("organisation_id", ctx.org.id).order("created_at");
+    setRows((data ?? []) as OfferRow[]);
+    const { data: d } = await supabase.rpc("pass_partner_discount", { p_org: ctx.org.id });
+    setDiscount(d as typeof discount);
+  }, [supabase, ctx.org.id]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useEffect(() => {
+    if (catalogue && catalogue !== "error") setCategory((c) => c || catalogue.categories[0]?.code || "");
+  }, [catalogue]);
+
+  if (!rows || !catalogue || catalogue === "error") return null;
+
+  async function run(op: PromiseLike<{ error: unknown }>) {
+    setError(null);
+    const { error: err } = await op;
+    if (err) setError(errorText(err));
+    await load();
+    return !err;
+  }
+  const catName = (code: string) => {
+    const c = catalogue.categories.find((x) => x.code === code);
+    return c ? localName(c, ctx.locale) : code;
+  };
+
+  return (
+    <section className={`${card} mt-6`} aria-labelledby="pp-biz" data-pass-business-offers>
+      <h2 id="pp-biz" className="text-lg font-bold text-sea-900">{b.title}</h2>
+      <p className="text-sm text-slate-600">{b.intro}</p>
+      {discount && discount.percent > 0 && (
+        <p className="mt-2 rounded-lg bg-sun-300/60 p-3 text-sm font-semibold text-sea-900" data-pass-partner={discount.eligible ? "yes" : "no"}>
+          {format(discount.eligible ? b.partnerOn : b.partnerHint, { percent: discount.percent, months: discount.months })}
+        </p>
+      )}
+      {error && <p role="alert" className="mt-2 rounded-md bg-alert-100 p-2 text-sm text-alert-700">{error}</p>}
+      {rows.length === 0 ? <p className="mt-3 text-slate-600">{b.none}</p> : (
+        <ul className="mt-3 divide-y divide-slate-100">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-slate-600">{catName(r.category_code)}{!r.active && ` · ${b.paused}`}</p>
+                <p className="font-semibold">{r.title}</p>
+                {r.details && <p className="text-sm text-slate-600">{r.details}</p>}
+              </div>
+              <div className="flex gap-2">
+                <button type="button" className={buttonSecondary} onClick={() => void run(supabase.from("pass_offers").update({ active: !r.active }).eq("id", r.id))}>
+                  {r.active ? b.pause : b.resume}
+                </button>
+                <button type="button" className={buttonSecondary} onClick={() => void run(supabase.from("pass_offers").delete().eq("id", r.id))}>{b.delete}</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="mt-4 grid gap-3 sm:grid-cols-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const ok = await run(supabase.from("pass_offers").insert({
+            organisation_id: ctx.org.id, category_code: category, title: title.trim(), details: details.trim() || null,
+          }));
+          if (ok) {
+            setTitle("");
+            setDetails("");
+          }
+        }}
+      >
+        <label className="block text-sm font-medium">{b.category}
+          <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {catalogue.categories.map((c) => <option key={c.code} value={c.code}>{localName(c, ctx.locale)}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-medium">{b.offerTitle}
+          <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} minLength={3} maxLength={80} required aria-describedby="pp-offer-hint" />
+          <span id="pp-offer-hint" className="mt-0.5 block text-xs text-slate-500">{b.offerTitleHint}</span>
+        </label>
+        <label className="block text-sm font-medium sm:col-span-2">{b.details}
+          <input className={inputClass} value={details} onChange={(e) => setDetails(e.target.value)} maxLength={300} />
+        </label>
+        <div><button type="submit" className={buttonPrimary} disabled={title.trim().length < 3}>{b.add}</button></div>
+      </form>
+    </section>
+  );
+}

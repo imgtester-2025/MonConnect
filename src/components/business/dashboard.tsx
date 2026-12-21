@@ -1,5 +1,6 @@
 "use client";
 
+import { PassOffersPanel } from "@/components/pass/business-offers";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -162,7 +163,12 @@ function ManageOrg({ orgId, uid, locale, t }: { orgId: string; uid: string; loca
         </p>
       )}
       {tab === "details" && <BusinessEditor locale={locale} t={t} ctx={full} />}
-      {tab === "content" && <ContentPanel ctx={full} />}
+      {tab === "content" && (
+        <>
+          <ContentPanel ctx={full} />
+          <PassOffersPanel ctx={full} />
+        </>
+      )}
       {tab === "plan" && <PlanPanel ctx={full} />}
       {tab === "enquiries" && <EnquiriesPanel ctx={full} />}
       {tab === "adverts" && <CampaignsPanel ctx={full} />}

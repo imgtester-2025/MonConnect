@@ -6,6 +6,7 @@ import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { invoiceStatus, promoRedemptions, stripeKeyProblem, subscriptionArgs, type StripeSubscriptionLike } from "../_shared/billing.ts";
 import { env, json } from "../_shared/http.ts";
+import { paidPassOrder } from "../_shared/pass.ts";
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
@@ -40,6 +41,14 @@ Deno.serve(async (req) => {
     switch (event.type) {
       case "checkout.session.completed": {
         const s = event.data.object as Stripe.Checkout.Session;
+        // A Puffin Pass payment issues the card; everything else is a business plan.
+        const passOrder = paidPassOrder(s);
+        if (passOrder) {
+          const { error } = await db.rpc("pass_mark_paid", { p_order: passOrder, p_session: s.id, p_amount: s.amount_total ?? 0 });
+          if (error) throw new Error(error.message);
+          break;
+        }
+        if (s.mode === "payment") break;
         if (s.client_reference_id && typeof s.customer === "string") {
           await db.rpc("billing_set_customer", { p_org: s.client_reference_id, p_customer: s.customer });
         }

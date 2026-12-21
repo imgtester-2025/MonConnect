@@ -4,7 +4,7 @@
 // Secrets: STRIPE_SECRET_KEY (sk_test_…), SITE_URL, ALLOWED_ORIGINS
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { promoStripeParams, returnUrl, stripeKeyProblem, type PromoForCheckout } from "../_shared/billing.ts";
+import { partnerCouponParams, promoStripeParams, returnUrl, stripeKeyProblem, type PromoForCheckout } from "../_shared/billing.ts";
 import { cors, env, json } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
@@ -64,13 +64,28 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Businesses with a live Puffin Pass offer get the partner discount, unless they entered a code.
+  let partnerCoupon: string | null = null;
+  if (!promotionCode) {
+    const { data: partner } = await admin.rpc("pass_partner_discount", { p_org: org });
+    if (partner?.eligible) {
+      const params = partnerCouponParams(partner.percent, partner.months);
+      try {
+        partnerCoupon = (await stripe.coupons.retrieve(params.id)).id;
+      } catch {
+        partnerCoupon = (await stripe.coupons.create(params)).id;
+      }
+    }
+  }
+
   // The redirect back proves nothing: entitlements change only when the signed webhook arrives.
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     customer,
     client_reference_id: org,
     line_items: [{ price: price.stripe_price_id, quantity: 1 }],
-    ...(promotionCode ? { discounts: [{ promotion_code: promotionCode }] } : { allow_promotion_codes: true }),
+    ...(promotionCode ? { discounts: [{ promotion_code: promotionCode }] }
+      : partnerCoupon ? { discounts: [{ coupon: partnerCoupon }] } : { allow_promotion_codes: true }),
     subscription_data: {
       metadata: { organisation_id: org },
       ...(price.trial_days > 0 ? { trial_period_days: price.trial_days } : {}),

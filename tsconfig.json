@@ -37,6 +37,7 @@
   "exclude": [
     "node_modules",
     "supabase/functions/**/index.ts",
-    "supabase/functions/_shared/http.ts"
+    "supabase/functions/_shared/http.ts",
+    "supabase/functions/_shared/apple-pass.ts"
   ]
 }

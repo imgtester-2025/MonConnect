@@ -73,3 +73,30 @@ body {
 }
 .bus-live { background: #0f766e; }
 .bus-seen { background: #64748b; }
+
+/* Puffin Pass print sheet: only the sheet prints, cards at real size (ISO/IEC 7810 ID-1). */
+.pass-print-card {
+  width: 85.6mm;
+  height: 53.98mm;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  body:has(.pass-print-sheet) * {
+    visibility: hidden;
+  }
+  .pass-print-sheet,
+  .pass-print-sheet * {
+    visibility: visible;
+  }
+  .pass-print-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .pass-print-page {
+    break-after: page;
+  }
+}

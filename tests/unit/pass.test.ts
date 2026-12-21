@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { paidPassOrder, passCheckoutParams, passReturnUrl } from "../../supabase/functions/_shared/pass";
+
+const id = "0b6f8c3e-1d2a-4b5c-9e8f-123456789abc";
+
+describe("pass checkout", () => {
+  it("is a one-off payment in pounds with the order in the metadata", () => {
+    const p = passCheckoutParams({ id, amount_pence: 2500, name_en: "Drinks", name_cy: "Diodydd" }, "cy", "https://example.org/sub/");
+    expect(p.mode).toBe("payment");
+    expect(p.line_items[0].price_data).toEqual({ currency: "gbp", unit_amount: 2500, product_data: { name: "Pâs Pâl: Diodydd" } });
+    expect(p.metadata.pass_order_id).toBe(id);
+    expect(p.success_url).toBe(`https://example.org/sub/cy/account/puffin-pass/?order=${id}&checkout=success`);
+  });
+  it("falls back to English for unknown locales", () => {
+    expect(passReturnUrl("https://x.test", "fr", id, "cancelled")).toContain("/en/account/puffin-pass/");
+  });
+  it("only treats paid card sessions as card payments", () => {
+    expect(paidPassOrder({ mode: "payment", payment_status: "paid", metadata: { pass_order_id: id } })).toBe(id);
+    expect(paidPassOrder({ mode: "payment", payment_status: "unpaid", metadata: { pass_order_id: id } })).toBeNull();
+    expect(paidPassOrder({ mode: "subscription", payment_status: "paid", metadata: { pass_order_id: id } })).toBeNull();
+    expect(paidPassOrder({ mode: "payment", payment_status: "paid", metadata: { pass_order_id: "x" } })).toBeNull();
+    expect(paidPassOrder({ mode: "payment", payment_status: "paid", metadata: null })).toBeNull();
+  });
+});
+
+import { isCardName, isUkPostcode, normalisePostcode, passState, printCsv, verifyUrl } from "@/lib/pass";
+
+describe("pass helpers", () => {
+  it("normalises and checks UK postcodes like the database", () => {
+    expect(normalisePostcode(" ll777aa ")).toBe("LL77 7AA");
+    expect(isUkPostcode("LL65 1AB")).toBe(true);
+    expect(isUkPostcode("SW1A1AA")).toBe(true);
+    expect(isUkPostcode("12345")).toBe(false);
+  });
+  it("limits the printed name", () => {
+    expect(isCardName("A")).toBe(false);
+    expect(isCardName("Ann Jones")).toBe(true);
+    expect(isCardName("x".repeat(27))).toBe(false);
+  });
+  it("works out whether a card can be used today", () => {
+    const p = { status: "active", valid_from: "2026-12-21", valid_until: "2027-12-21" };
+    expect(passState(p, "2027-12-21")).toBe("active");
+    expect(passState(p, "2027-12-22")).toBe("expired");
+    expect(passState({ ...p, status: "cancelled" }, "2027-01-01")).toBe("cancelled");
+  });
+  it("builds a print CSV that spreadsheets can't run as formulas", () => {
+    const csv = printCsv([{ card_number: "PP 1234 5678", name_on_card: "=HYPERLINK(\"x\")", design_code: "clifftop", valid_until: "2027-12-21",
+      verify_token: "ab", address_line1: "1 High St, Flat 2", address_line2: null, town: "Llangefni", postcode: "LL77 7AA" }], "https://x.test/sub/");
+    const line = csv.split("\r\n")[1];
+    expect(line).toContain(`"'=HYPERLINK(""x"")"`);
+    expect(line).toContain('"1 High St, Flat 2"');
+    expect(line).toContain(verifyUrl("https://x.test/sub", "ab"));
+    expect(verifyUrl("https://x.test/sub/", "ab", "cy")).toBe("https://x.test/sub/cy/pass/?t=ab");
+  });
+});

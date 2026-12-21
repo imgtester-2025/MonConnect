@@ -64,6 +64,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<PromoRow[]>([]);
   const [promo, setPromo] = useState("");
+  const [partner, setPartner] = useState<{ percent: number; months: number; eligible: boolean } | null>(null);
   const p = ctx.t.business.plan;
   const name = (plan: { name_en: string; name_cy: string }) => (ctx.locale === "cy" ? plan.name_cy : plan.name_en);
   const canManage = ctx.role !== "editor";
@@ -76,7 +77,9 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
       // Only codes given to this business are visible here (row-level security).
       supabase.from("promo_codes").select("code, percent_off, applies_to, duration, duration_months, max_redemptions, times_redeemed, expires_at")
         .eq("organisation_id", ctx.org.id).eq("active", true),
-    ]).then(([s, f, k]) => {
+      supabase.rpc("pass_partner_discount", { p_org: ctx.org.id }),
+    ]).then(([s, f, k, d]) => {
+      setPartner((d.data ?? null) as typeof partner);
       const now = Date.now();
       setCodes(((k.data ?? []) as PromoRow[]).filter((c) =>
         (!c.expires_at || Date.parse(c.expires_at) > now) && (c.max_redemptions === null || c.times_redeemed < c.max_redemptions)));
@@ -120,6 +123,11 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
     <div className="space-y-6">
       {checkout === "success" && <Notice tone="info">{p.checkoutSuccess}</Notice>}
       {checkout === "cancelled" && <Notice tone="info">{p.checkoutCancelled}</Notice>}
+      {partner && partner.percent > 0 && (
+        <p className="rounded-xl bg-sun-300/60 p-4 text-sm font-semibold text-sea-900" data-pass-partner={partner.eligible ? "yes" : "no"}>
+          {format(partner.eligible ? ctx.t.pass.business.partnerOn : ctx.t.pass.business.partnerHint, { percent: partner.percent, months: partner.months })}
+        </p>
+      )}
 
       <section className="rounded-xl bg-white p-5 shadow-sm">
         <h3 className="text-lg font-bold text-sea-900">{p.current}</h3>

@@ -81,3 +81,12 @@ describe("discount codes for Stripe", () => {
     expect(promoRedemptions({})).toEqual([]);
   });
 });
+
+import { partnerCouponParams } from "../../supabase/functions/_shared/billing";
+
+describe("partnerCouponParams", () => {
+  it("makes one repeating coupon per percentage and length", () => {
+    const c = partnerCouponParams(20, 12);
+    expect(c).toMatchObject({ id: "puffin-pass-partner-20-12", percent_off: 20, duration: "repeating", duration_in_months: 12 });
+  });
+});
