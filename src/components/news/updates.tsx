@@ -109,9 +109,14 @@ export function UpdatesList({ locale, t }: { locale: Locale; t: Dictionary }) {
 export function HomeAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const [items, setItems] = useState<UpdateItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!supabase) return;
-    void supabase.rpc("homepage_alerts").then(({ data }) => setItems((data ?? []) as UpdateItem[]));
+    // A failed load must never read as "no alerts" (for example when offline).
+    void supabase.rpc("homepage_alerts").then(({ data, error }) => {
+      setFailed(Boolean(error));
+      setItems((data ?? []) as UpdateItem[]);
+    });
   }, [supabase]);
 
   if (!supabase) {
@@ -123,6 +128,7 @@ export function HomeAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
     );
   }
   if (items === null) return <p className="mt-2 text-slate-600">{t.news.loading}</p>;
+  if (failed) return <p className="mt-2 font-semibold text-alert-700">{t.travel.alertsFailed}</p>;
   return (
     <>
       {items.length === 0 ? (

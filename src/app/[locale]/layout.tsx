@@ -3,6 +3,8 @@ import { Fredoka, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { DemoBanner } from "@/components/demo-banner";
+import { InstallPrompt } from "@/components/app/install-prompt";
+import { OfflineNotice } from "@/components/app/offline-notice";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -30,6 +32,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t.meta.description,
     applicationName: t.meta.siteName,
     manifest: withBase("/manifest.webmanifest"),
+    icons: {
+      apple: [{ url: withBase("/icons/apple-touch-icon.png"), sizes: "180x180" }],
+    },
+    // Opens full screen when added to an iPhone or iPad home screen.
+    appleWebApp: { capable: true, title: t.meta.siteName, statusBarStyle: "default" },
     // The demonstration site must not be indexed as if it were the live service.
     robots: isDemoEnvironment ? { index: false, follow: false } : undefined,
     alternates: { languages: { en: "/en/", cy: "/cy/", "x-default": "/en/" } },
@@ -61,11 +68,13 @@ export default async function LocaleLayout({
         </a>
         {isDemoEnvironment && <DemoBanner locale={locale} t={t} />}
         <SiteHeader locale={locale} t={t} />
+        <OfflineNotice t={t.app} />
         <main id="main" className="flex-1">
           {children}
         </main>
         <SiteFooter locale={locale} t={t} />
         <ServiceWorkerRegistration />
+        <InstallPrompt locale={locale} t={t.app} />
       </body>
     </html>
   );
