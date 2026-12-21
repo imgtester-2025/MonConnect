@@ -23,7 +23,7 @@ interface OrderRow {
   card_number: string | null; verify_token: string | null; valid_until: string | null; pass_status: string | null;
 }
 
-/** Admin: prices, designs, the order queue and the print sheet for Puffin Pass cards. */
+/** Admin: prices, designs, the order queue and the print sheet for Puffin Cards. */
 export function AdminPass() {
   const { supabase, t } = useAdmin();
   const a = t.pass.admin;
@@ -71,7 +71,7 @@ export function AdminPass() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `puffin-pass-print-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `puffin-card-print-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -175,7 +175,7 @@ function DesignEditor({ designs, onSaved }: { designs: DesignRow[]; onSaved: () 
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {designs.map((d) => (
           <li key={d.code} className={d.active ? "" : "opacity-50"}>
-            <PassCard design={d.code} name="" detail="" chip="PP" label={localName(d, locale)} className="w-full" />
+            <PassCard design={d.code} name="" detail="" chip="PC" label={localName(d, locale)} className="w-full" />
             <label className="mt-1 flex items-center gap-2 text-sm font-medium">
               <input type="checkbox" checked={d.active} disabled={!isValidReason(reason)} className="h-4 w-4"
                 onChange={async (e) => {
@@ -282,7 +282,7 @@ function PrintSheet({ rows, onClose }: { rows: OrderRow[]; onClose: () => void }
                   <div key={`b${r.id}`} className="pass-print-card flex items-center gap-[4mm] rounded-[3mm] border border-slate-300 p-[4mm]">
                     {r.verify_token && <QrCode value={verifyUrl(site, r.verify_token, printLocale(r.design_code))} label={a.backText} className="h-[38mm] w-[38mm] flex-none" />}
                     <div className="text-[8pt] leading-snug text-sea-900">
-                      <p className="font-display text-[11pt] font-semibold">Puffin Pass · Pâs Pâl</p>
+                      <p className="font-display text-[11pt] font-semibold">Puffin Card · Cerdyn Pâl</p>
                       <p className="mt-[1mm]">{getDictionary("en").pass.admin.backText}</p>
                       <p>{getDictionary("cy").pass.admin.backText}</p>
                       <p className="mt-[1mm] tabular-nums">{r.card_number}</p>

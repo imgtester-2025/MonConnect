@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { appleManifest, applePassJson, googleWalletClaims, walletVerifyUrl } from "../../supabase/functions/_shared/wallet";
 
 const pass = {
-  id: "8c1e0c2a-1111-4222-8333-944455556666", card_number: "PP 1234 5678", verify_token: "a".repeat(32), name_on_card: "Ann Jones",
+  id: "8c1e0c2a-1111-4222-8333-944455556666", card_number: "PC 1234 5678", verify_token: "a".repeat(32), name_on_card: "Ann Jones",
   design: "cymraeg", valid_until: "2027-12-21", demo: true, categories_en: "Drinks", categories_cy: "Diodydd",
 };
 

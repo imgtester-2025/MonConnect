@@ -14,7 +14,7 @@ import { getSupabase } from "@/lib/supabase/client";
 
 interface OfferRow { id: string; category_code: string; title: string; details: string | null; active: boolean }
 
-/** A business's own Puffin Pass offers. Free for every listed business; RLS limits edits to its team. */
+/** A business's own Puffin Card offers. Free for every listed business; RLS limits edits to its team. */
 export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
   const supabase = getSupabase()!;
   const catalogue = usePassCatalogue(supabase);

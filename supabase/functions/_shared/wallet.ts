@@ -41,7 +41,7 @@ function ukDate(date: string): string {
 /** The claims of a "Save to Google Wallet" JWT: a generic pass class and the member's object. */
 export function googleWalletClaims(pass: WalletPass, opts: { issuerId: string; serviceAccountEmail: string; siteUrl: string }) {
   const classId = `${opts.issuerId}.puffin_pass`;
-  const title = pass.demo ? "Puffin Pass (Demo)" : "Puffin Pass";
+  const title = pass.demo ? "Puffin Card (Demo)" : "Puffin Card";
   return {
     iss: opts.serviceAccountEmail,
     aud: "google",
@@ -53,7 +53,7 @@ export function googleWalletClaims(pass: WalletPass, opts: { issuerId: string; s
         id: `${opts.issuerId}.pass_${pass.id.replace(/-/g, "")}`,
         classId,
         state: "ACTIVE",
-        cardTitle: { defaultValue: { language: "en-GB", value: title }, translatedValues: [{ language: "cy", value: pass.demo ? "Pâs Pâl (Demo)" : "Pâs Pâl" }] },
+        cardTitle: { defaultValue: { language: "en-GB", value: title }, translatedValues: [{ language: "cy", value: pass.demo ? "Cerdyn Pâl (Demo)" : "Cerdyn Pâl" }] },
         header: { defaultValue: { language: "en-GB", value: pass.name_on_card } },
         subheader: { defaultValue: { language: "en-GB", value: pass.card_number } },
         hexBackgroundColor: colours(pass.design).bg,
@@ -78,8 +78,8 @@ export function applePassJson(pass: WalletPass, opts: { passTypeId: string; team
     teamIdentifier: opts.teamId,
     serialNumber: pass.id,
     organizationName: "Môn Connect",
-    description: pass.demo ? "Puffin Pass (Demo)" : "Puffin Pass",
-    logoText: pass.demo ? "Puffin Pass · Demo" : "Puffin Pass",
+    description: pass.demo ? "Puffin Card (Demo)" : "Puffin Card",
+    logoText: pass.demo ? "Puffin Card · Demo" : "Puffin Card",
     backgroundColor: rgb(c.bg),
     foregroundColor: rgb(c.fg),
     labelColor: rgb(c.label),

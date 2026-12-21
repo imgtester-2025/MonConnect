@@ -1,4 +1,4 @@
-// Supabase Edge Function: starts a one-off Stripe Checkout payment for a Puffin Pass order.
+// Supabase Edge Function: starts a one-off Stripe Checkout payment for a Puffin Card order.
 // Test mode only: live keys are refused until the owner approves production billing.
 // The card is issued only when the signed stripe-webhook event arrives, never on the redirect.
 // Secrets: STRIPE_SECRET_KEY (sk_test_…), SITE_URL, ALLOWED_ORIGINS

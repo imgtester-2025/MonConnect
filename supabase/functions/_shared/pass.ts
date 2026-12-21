@@ -1,4 +1,4 @@
-// Pure helpers for the Puffin Pass Edge Functions, unit tested in tests/unit/pass.test.ts.
+// Pure helpers for the Puffin Card Edge Functions, unit tested in tests/unit/pass.test.ts.
 
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -14,7 +14,7 @@ export function passCheckoutParams(
   locale: string,
   siteUrl: string,
 ) {
-  const name = locale === "cy" ? `Pâs Pâl: ${order.name_cy}` : `Puffin Pass: ${order.name_en}`;
+  const name = locale === "cy" ? `Cerdyn Pâl: ${order.name_cy}` : `Puffin Card: ${order.name_en}`;
   return {
     mode: "payment" as const,
     client_reference_id: order.id,

@@ -15,7 +15,7 @@ export const adminEn = {
     places: "Eat, drink and visit",
     travel: "Travel",
     reviews: "Reviews",
-    pass: "Puffin Pass",
+    pass: "Puffin Card",
     messages: "Messages",
   },
   access: {

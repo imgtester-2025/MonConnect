@@ -108,7 +108,7 @@ export function isPassToken(value: string | null | undefined): value is string {
   return !!value && hex32.test(value);
 }
 
-/** The card token from a scanned QR code (a check-page address), or null if it isn't a Puffin Pass. */
+/** The card token from a scanned QR code (a check-page address), or null if it isn't a Puffin Card. */
 export function tokenFromQr(text: string): string | null {
   try {
     const url = new URL(text.trim());

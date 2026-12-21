@@ -158,13 +158,13 @@ export interface PassCardProps {
   className?: string;
 }
 
-/** One Puffin Pass card face, drawn as a single SVG so it scales cleanly to print size. */
+/** One Puffin Card face, drawn as a single SVG so it scales cleanly to print size. */
 export function PassCard({ design, name, detail, chip, label, demo = false, className }: PassCardProps) {
   const d: PassDesign = isPassDesign(design) ? design : "puffin_island";
   const theme = themes[d];
   const gid = useId().replace(/:/g, "");
-  const first = theme.welshFirst ? "Pâs Pâl" : "Puffin Pass";
-  const second = theme.welshFirst ? "Puffin Pass" : "Pâs Pâl";
+  const first = theme.welshFirst ? "Cerdyn Pâl" : "Puffin Card";
+  const second = theme.welshFirst ? "Puffin Card" : "Cerdyn Pâl";
   const chipWidth = Math.max(90, chip.length * 9.4 + 28);
   return (
     <svg viewBox="0 0 420 265" role="img" aria-label={label} className={className} data-pass-design={d}>
