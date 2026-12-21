@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.pass.landing.title, description: t.pass.landing.intro, alternates: { languages: { en: "/en/puffin-pass/", cy: "/cy/puffin-pass/" } } };
+  return { title: t.pass.landing.title, description: t.pass.landing.intro, alternates: { languages: { en: "/en/puffin-card/", cy: "/cy/puffin-card/" } } };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

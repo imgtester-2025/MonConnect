@@ -5,7 +5,7 @@ export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 /** Where Stripe sends the member back after paying (or giving up). */
 export function passReturnUrl(siteUrl: string, locale: string, orderId: string, outcome: "success" | "cancelled"): string {
   const l = locale === "cy" ? "cy" : "en";
-  return `${siteUrl.replace(/\/+$/, "")}/${l}/account/puffin-pass/?order=${encodeURIComponent(orderId)}&checkout=${outcome}`;
+  return `${siteUrl.replace(/\/+$/, "")}/${l}/account/puffin-card/?order=${encodeURIComponent(orderId)}&checkout=${outcome}`;
 }
 
 /** Stripe Checkout parameters for a one-off card payment. No subscription: a card never renews by itself. */

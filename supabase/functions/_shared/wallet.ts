@@ -96,7 +96,7 @@ export function applePassJson(pass: WalletPass, opts: { passTypeId: string; team
       auxiliaryFields: [{ key: "number", label: "Card / Cerdyn", value: pass.card_number }],
       backFields: [
         { key: "covers", label: "Covers / Yn cynnwys", value: `${pass.categories_en}\n${pass.categories_cy}` },
-        { key: "where", label: "Where to use it / Ble i'w ddefnyddio", value: `${opts.siteUrl.replace(/\/+$/, "")}/en/puffin-pass/` },
+        { key: "where", label: "Where to use it / Ble i'w ddefnyddio", value: `${opts.siteUrl.replace(/\/+$/, "")}/en/puffin-card/` },
       ],
     },
   };

@@ -76,7 +76,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
         setBusy(false);
         return setError(format(o.failed, { message: errorText(demoErr) }));
       }
-      router.push(`${href(locale, "account/puffin-pass")}?order=${orderId}`);
+      router.push(`${href(locale, "account/puffin-card")}?order=${orderId}`);
       return;
     }
     const { data, error: payErr } = await supabase.functions.invoke("pass-checkout", { body: { orderId, locale } });

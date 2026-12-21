@@ -9,10 +9,10 @@ describe("pass checkout", () => {
     expect(p.mode).toBe("payment");
     expect(p.line_items[0].price_data).toEqual({ currency: "gbp", unit_amount: 2500, product_data: { name: "Cerdyn Pâl: Diodydd" } });
     expect(p.metadata.pass_order_id).toBe(id);
-    expect(p.success_url).toBe(`https://example.org/sub/cy/account/puffin-pass/?order=${id}&checkout=success`);
+    expect(p.success_url).toBe(`https://example.org/sub/cy/account/puffin-card/?order=${id}&checkout=success`);
   });
   it("falls back to English for unknown locales", () => {
-    expect(passReturnUrl("https://x.test", "fr", id, "cancelled")).toContain("/en/account/puffin-pass/");
+    expect(passReturnUrl("https://x.test", "fr", id, "cancelled")).toContain("/en/account/puffin-card/");
   });
   it("only treats paid card sessions as card payments", () => {
     expect(paidPassOrder({ mode: "payment", payment_status: "paid", metadata: { pass_order_id: id } })).toBe(id);
