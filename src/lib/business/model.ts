@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/routes";
 import { z } from "zod";
 
 /** Business directory and advertising values. They mirror the Phase 5 migration. */
@@ -134,7 +135,7 @@ export function creativeProblem(file: { type: string; size: number }): "type" | 
 
 /** Demo creatives live in the site's public folder, marked with a demo: prefix in the database. */
 export function creativeSrc(path: string, storageUrl: (p: string) => string): string {
-  return path.startsWith("demo:/images/demo-ads/") ? path.slice("demo:".length) : storageUrl(path);
+  return path.startsWith("demo:/images/demo-ads/") ? withBase(path.slice("demo:".length)) : storageUrl(path);
 }
 
 /** Directory filters, kept in the URL so searches can be shared. */

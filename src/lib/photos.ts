@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/routes";
 /**
  * Photographs of Anglesey used as page backgrounds. Every image is freely licensed
  * on Wikimedia Commons and must be credited where it is shown (see PhotoCredit).
@@ -138,5 +139,5 @@ export const photos = {
 export type PhotoKey = keyof typeof photos;
 
 export function photoSrc(key: PhotoKey, width: 960 | 1920): string {
-  return `/images/places/${key}-${width}.jpg`;
+  return withBase(`/images/places/${key}-${width}.jpg`);
 }

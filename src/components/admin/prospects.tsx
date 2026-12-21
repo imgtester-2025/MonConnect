@@ -9,6 +9,7 @@ import { errorText } from "@/lib/admin/access";
 import { asLayout, previewLink } from "@/lib/business/layouts";
 import { ilikeTerm } from "@/lib/business/model";
 import { format } from "@/lib/i18n";
+import { basePath } from "@/lib/routes";
 
 const statuses = ["new", "contacted", "page_created", "claimed", "not_interested", "do_not_contact"] as const;
 type ProspectStatus = (typeof statuses)[number];
@@ -288,7 +289,7 @@ function ProspectItem({ row, categories, onChanged }: { row: ProspectRow; catego
     setBusy(false);
     if (error) return feedback.fail(error);
     const made = data as { slug: string; token: string; expires_at: string };
-    setLink({ url: previewLink(window.location.origin, locale, made.slug, made.token), expires: made.expires_at });
+    setLink({ url: previewLink(window.location.origin + basePath, locale, made.slug, made.token), expires: made.expires_at });
     setCopied(false);
     feedback.ok(p.pageCreated);
     await onChanged();

@@ -6,6 +6,7 @@ import { ServiceWorkerRegistration } from "@/components/service-worker-registrat
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { isDemoEnvironment, publicEnv } from "@/lib/env";
+import { withBase } from "@/lib/routes";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: `${t.meta.siteName} | ${t.meta.tagline}`, template: `%s | ${t.meta.siteName}` },
     description: t.meta.description,
     applicationName: t.meta.siteName,
-    manifest: "/manifest.webmanifest",
+    manifest: withBase("/manifest.webmanifest"),
     // The demonstration site must not be indexed as if it were the live service.
     robots: isDemoEnvironment ? { index: false, follow: false } : undefined,
     alternates: { languages: { en: "/en/", cy: "/cy/", "x-default": "/en/" } },
