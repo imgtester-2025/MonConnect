@@ -33,6 +33,8 @@ export interface PlaceCard {
   lat: number;
   lon: number;
   origin: "genuine" | "demo";
+  /** Official references (Cadw, bathing water, Food Standards Agency, OpenStreetMap), used to find the place's photo. */
+  refs?: string[];
 }
 
 export interface PlaceDetail extends PlaceCard {
@@ -46,6 +48,13 @@ export interface PlaceDetail extends PlaceCard {
   business: { slug: string; name: string } | null;
   nearby: { id: string; name: string; name_cy: string | null; type: PlaceType; kind: PlaceKind; distance_m: number }[];
 }
+
+/** Shown on a card when there's no photo of the place. */
+export const placeSymbol: Record<PlaceType, string> = {
+  restaurant: "🍽️", cafe: "☕", pub: "🍺", takeaway: "🥡", bar: "🍸", ice_cream: "🍦",
+  beach: "🏖️", castle: "🏰", historic_site: "🏛️", museum: "🏺", gallery: "🎨", nature_reserve: "🌿", country_park: "🌳",
+  viewpoint: "🔭", attraction: "⭐", park: "🌳", garden: "🌷", zoo: "🦊",
+};
 
 export const placeName = (p: { name: string; name_cy: string | null }, locale: string) => (locale === "cy" && p.name_cy ? p.name_cy : p.name);
 

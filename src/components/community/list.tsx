@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { CardPhoto, PhotoCreditLine } from "@/components/content-photo";
 import { localName } from "@/components/marketplace/shared";
 import { matchCommunities, type CommunitySummary } from "@/lib/community";
+import { communityPhoto } from "@/lib/content-photos";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
@@ -46,17 +48,23 @@ export function CommunityList({ locale, t }: { locale: Locale; t: Dictionary }) 
       </label>
       <p className="text-sm text-slate-600" aria-live="polite">{shown.length ? format(shown.length === 1 ? c.countOne : c.count, { count: shown.length }) : c.none}</p>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((m) => (
-          <li key={m.slug}>
+        {shown.map((m) => {
+          const photo = communityPhoto(m.slug);
+          return (
+          <li key={m.slug} className="flex flex-col rounded-xl bg-white shadow-sm ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-teal-600 hover:ring-teal-600">
             <Link href={`${href(locale, "community")}?slug=${m.slug}`}
-              className="block h-full rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600">
-              <span className="block text-lg font-semibold text-sea-900">{localName(m, locale)}</span>
+              className="block grow rounded-xl focus-visible:outline-none">
+              <CardPhoto photo={photo} symbol="🏘️" />
+              <span className="block px-4 pt-3 text-lg font-semibold text-sea-900">{localName(m, locale)}</span>
               {m.wards.length > 0 && (
-                <span className="mt-1 block text-sm text-slate-600">{format(c.wards, { wards: m.wards.map((w) => localName(w, locale)).join(", ") })}</span>
+                <span className="mt-1 block px-4 text-sm text-slate-600">{format(c.wards, { wards: m.wards.map((w) => localName(w, locale)).join(", ") })}</span>
               )}
+              <span className="block pb-3" />
             </Link>
+            {photo && <PhotoCreditLine photo={photo} t={t} className="block truncate px-4 pb-2 text-[11px] text-slate-500" />}
           </li>
-        ))}
+          );
+        })}
       </ul>
       <p className="text-xs text-slate-500">{c.boundaries}</p>
     </div>

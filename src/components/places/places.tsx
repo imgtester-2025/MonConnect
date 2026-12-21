@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { CardPhoto, PhotoCreditLine, PhotoFigure } from "@/components/content-photo";
 import { DemoBadge, formatDay, localName } from "@/components/marketplace/shared";
+import { communityPhoto, placePhoto } from "@/lib/content-photos";
 import type { CommunityBrief } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import {
-  cuisineLabel, directionsLink, distanceLabel, eatFilters, eatTypes, hygieneTone, placeName, visitFilters, visitTypes,
+  cuisineLabel, directionsLink, distanceLabel, eatFilters, eatTypes, hygieneTone, placeName, placeSymbol, visitFilters, visitTypes,
   type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
 } from "@/lib/places";
 import { href } from "@/lib/routes";
@@ -25,22 +27,25 @@ function HygieneBadge({ rating, t }: { rating: HygieneRating | null; t: Dictiona
 
 function Card({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale }) {
   const award = locale === "cy" ? p.award_cy || p.award_en : p.award_en;
+  const photo = placePhoto(p);
   return (
-    <li>
+    <li className="flex flex-col rounded-xl bg-white shadow-sm ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-teal-600 hover:ring-teal-600">
       <Link href={`${href(locale, "place")}?id=${p.id}`} data-place={p.type}
-        className="block h-full rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600">
-        <span className="flex flex-wrap gap-1.5 text-xs font-semibold">
+        className="block grow rounded-xl focus-visible:outline-none">
+        <CardPhoto photo={photo} symbol={placeSymbol[p.type]} />
+        <span className="flex flex-wrap gap-1.5 px-4 pt-3 text-xs font-semibold">
           <span className="rounded bg-sea-100 px-1.5 py-0.5 text-sea-900">{t.places.type[p.type]}</span>
           <HygieneBadge rating={p.hygiene_rating} t={t} />
           {p.free && <span className="rounded bg-teal-100 px-1.5 py-0.5 text-teal-800">{t.places.free}</span>}
           {award && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">{award}</span>}
           {p.origin === "demo" && <DemoBadge t={t} />}
         </span>
-        <span className="mt-1 block text-lg font-semibold text-sea-900">{placeName(p, locale)}</span>
-        <span className="block text-sm text-slate-600">
+        <span className="mt-1 block px-4 text-lg font-semibold text-sea-900">{placeName(p, locale)}</span>
+        <span className="block px-4 pb-3 text-sm text-slate-600">
           {[p.community && localName(p.community, locale), p.cuisine.slice(0, 3).map(cuisineLabel).join(", ")].filter(Boolean).join(" · ")}
         </span>
       </Link>
+      {photo && <PhotoCreditLine photo={photo} t={t} className="block truncate px-4 pb-2 text-[11px] text-slate-500" />}
     </li>
   );
 }
@@ -214,9 +219,18 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const facilities = Object.entries(p.facilities).filter(([, v]) => v).map(([k]) => k as keyof typeof pl.facilityYes).filter((k) => k in pl.facilityYes);
   const otherName = locale === "cy" ? (p.name_cy ? p.name : null) : p.name_cy;
 
+  const photo = placePhoto(p);
+  // With no photo of the place itself, show its community and say that's what it is.
+  const area = photo || p.origin === "demo" ? null : communityPhoto(p.community?.slug);
+
   return (
     <article className="space-y-4">
       {backTo(p.kind)}
+      {photo && <PhotoFigure photo={photo} alt={placeName(p, locale)} t={t} />}
+      {area && p.community && (
+        <PhotoFigure photo={area} alt={localName(p.community, locale)} t={t}
+          caption={format(t.photos.areaPhoto, { place: localName(p.community, locale) })} />
+      )}
       <div className="rounded-xl bg-white p-6 shadow-sm">
         <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
           <span className="rounded bg-sea-100 px-1.5 py-0.5 text-sea-900">{pl.type[p.type]}</span>

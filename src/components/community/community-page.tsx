@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
+import { PhotoFigure } from "@/components/content-photo";
 import { DemoBadge, formatDay, localName, type Named } from "@/components/marketplace/shared";
 import {
   COUNTY_COUNCIL_URL, formatKm, isStale, NORTH_WALES_POLICE_URL, osmMapLink, TRAVELINE_URL,
 } from "@/lib/community";
+import { communityPhoto } from "@/lib/content-photos";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
@@ -120,6 +122,7 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
   if (data === undefined) return <p className="text-slate-600">{t.admin.common.loading}</p>;
 
   const m = data.community;
+  const photo = communityPhoto(m.slug);
   const byKind = (k: NearbyKind) => data.nearby.filter((n) => n.kind === k);
   const sourceNote = (s: Sourced) => (
     <p className="mt-1 text-xs text-slate-500">
@@ -158,6 +161,7 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
   return (
     <article className="space-y-6">
       <Link href={href(locale, "communities")} className={`text-sm font-semibold ${link}`}>← {c.back}</Link>
+      {photo && <PhotoFigure photo={photo} alt={localName(m, locale)} t={t} />}
       <header className={card}>
         <h1 className="text-3xl font-bold text-sea-900">{localName(m, locale)}</h1>
         {data.places.length > 0 && (

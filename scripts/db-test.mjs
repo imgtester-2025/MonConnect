@@ -1620,6 +1620,8 @@ try {
     await as("anon", null);
     const list = (await db.query("select places_list('eat_drink', null, null, 'test', 'dogs') r")).rows[0].r;
     if (list.total !== 1 || list.rows[0].hygiene_rating !== "4") throw new Error(JSON.stringify(list));
+    // The website matches photos to places by these references.
+    if (JSON.stringify(list.rows[0].refs) !== '["9001","node/1"]') throw new Error(`refs: ${JSON.stringify(list.rows[0].refs)}`);
   });
 
   await test("locked places keep their wording, hygiene still updates, hidden places leave the public list, and closed places retire", async () => {
