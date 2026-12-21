@@ -21,6 +21,7 @@ export const adminCy: Widen<typeof adminEn> = {
     travel: "Teithio",
     reviews: "Adolygiadau",
     pass: "Pâs Pâl",
+    messages: "Negeseuon",
   },
   access: {
     checking: "Yn gwirio eich mynediad…",

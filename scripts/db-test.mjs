@@ -2042,6 +2042,61 @@ try {
     await as("anon");
     if ((await db.query("select pass_scan($1, $2) r", [scanner, card])).rows[0].r.scanner) throw new Error("old link still works after reset");
   });
+  await test("team messages: members see only their own, staff reply anonymously, and replies notify the member", async () => {
+    const member = await createUser();
+    const other = await createUser();
+    const staff = await createUser();
+    await asOwner();
+    await db.query("insert into user_roles (user_id, role) values ($1, 'moderator') on conflict do nothing", [staff]);
+    await as("anon");
+    await expectError("select support_start('Hello there', 'Hi')", [], /permission denied/);
+    await as("authenticated", member);
+    await expectError("select support_start('Hi', 'Too short a subject')", [], /subject of 3 to 120/);
+    const tid = (await db.query("select support_start('Question about my listing', 'Can you help?') id")).rows[0].id;
+    await expectError("insert into support_messages (thread_id, from_staff, body) values ($1, true, 'fake staff reply')", [tid], /permission denied/);
+    await expectError("update support_threads set status = 'closed' where id = $1", [tid], /permission denied/);
+    await as("authenticated", other);
+    if ((await db.query("select 1 from support_threads")).rowCount) throw new Error("another member saw the conversation");
+    await expectError("select support_reply($1, 'butting in')", [tid], /not found/);
+    await as("authenticated", staff);
+    await expectError("select admin_support_threads()", [], /two-factor/);
+    await as("authenticated", staff, "aal2");
+    const list = (await db.query("select admin_support_threads('open') l")).rows[0].l;
+    const row = list.find((r) => r.id === tid);
+    if (!row || !row.unread) throw new Error(JSON.stringify(list));
+    if ((await db.query("select (my_unread_messages() ->> 'staff')::int n")).rows[0].n < 1) throw new Error("staff badge missing");
+    await db.query("select support_reply($1, 'Yes, of course.')", [tid]);
+    await db.query("select admin_support_set_status($1, 'closed')", [tid]);
+    const thread = (await db.query("select admin_support_thread($1) t", [tid])).rows[0].t;
+    if (thread.messages.length !== 2 || !thread.messages[1].sender_name) throw new Error("staff should see who replied");
+    await as("authenticated", member);
+    if ((await db.query("select (my_unread_messages() ->> 'team')::int n")).rows[0].n !== 1) throw new Error("member badge missing");
+    if (!(await db.query("select 1 from notifications where kind = 'support_reply'")).rowCount) throw new Error("no notification");
+    await expectError("select sender_id from support_messages", [], /permission denied/);
+    const msgs = (await db.query("select from_staff, body from support_messages order by created_at")).rows;
+    if (msgs.length !== 2 || !msgs[1].from_staff) throw new Error(JSON.stringify(msgs));
+    await db.query("select support_mark_read($1)", [tid]);
+    if ((await db.query("select (my_unread_messages() ->> 'team')::int n")).rows[0].n !== 0) throw new Error("still unread");
+    await db.query("select support_reply($1, 'Thanks!')", [tid]);
+    if ((await db.query("select status from support_threads where id = $1", [tid])).rows[0].status !== "open") throw new Error("member reply should reopen");
+    await expectError("select admin_support_start($1, 'Hello', 'Hi')", [other], /two-factor/);
+    await as("authenticated", staff, "aal2");
+    const started = (await db.query("select admin_support_start($1, 'About your listing', 'Please add a photo.') id", [other])).rows[0].id;
+    await as("authenticated", other);
+    if ((await db.query("select id from support_threads")).rows[0]?.id !== started) throw new Error("member can't see a staff-started conversation");
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'support_threads' and action = 'support_closed'")).rowCount) throw new Error("close not audited");
+  });
+
+  await test("team messages demo: fictional conversations are labelled, registered and cleared on reset", async () => {
+    await asOwner();
+    await db.query("select app.reset_demo_data()");
+    await db.query("select app.reset_demo_data()");
+    const r = (await db.query(`select (select count(*) from support_threads where origin = 'demo' and subject like 'Demo:%')::int threads,
+      (select count(*) from support_messages m where origin = 'demo' and not exists (select 1 from demo_data_registry d
+         where d.table_name = 'support_messages' and d.record_id = m.id::text))::int unregistered`)).rows[0];
+    if (r.threads !== 2 || r.unregistered) throw new Error(JSON.stringify(r));
+  });
 } catch (err) {
   failures += 1;
   results.push(`  ✗ setup failed: ${err.message}`);

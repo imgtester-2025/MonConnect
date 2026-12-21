@@ -1,5 +1,7 @@
 "use client";
 
+import { useUnreadMessages } from "@/components/messages/use-unread";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
@@ -105,6 +107,7 @@ export function AdminShell({
   }
 
   const sections = state.kind === "ready" ? visibleSections(state.roles) : [];
+  const staffUnread = useUnreadMessages(state.kind === "ready")?.staff ?? 0;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -120,6 +123,9 @@ export function AdminShell({
                   className="block border-b-2 border-transparent px-3 py-2 text-sm font-medium text-slate-600 hover:text-sea-900 aria-[current=page]:border-teal-600 aria-[current=page]:text-sea-900"
                 >
                   {a.nav[s]}
+                  {s === "messages" && staffUnread > 0 && (
+                    <span className="ml-1.5 rounded-full bg-coral-500 px-1.5 text-xs font-bold leading-5 text-white" data-admin-messages-badge>{staffUnread}</span>
+                  )}
                 </Link>
               </li>
             ))}

@@ -66,6 +66,11 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
           </Link>
         ))}
       </nav>
+      <p>
+        <Link href={`${href(locale, "account/messages")}?box=team&new=1`} className="font-semibold text-teal-700 underline" data-contact-team>
+          {t.support.contactLink}
+        </Link>
+      </p>
       {(overview.roles.includes("admin") || overview.roles.includes("moderator")) && (
         <Link href={href(locale, "admin")} className="mr-3 inline-block rounded-md bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">
           {t.admin.title}
