@@ -7,12 +7,12 @@ describe("pass checkout", () => {
   it("is a one-off payment in pounds with the order in the metadata", () => {
     const p = passCheckoutParams({ id, amount_pence: 2500, name_en: "Drinks", name_cy: "Diodydd" }, "cy", "https://example.org/sub/");
     expect(p.mode).toBe("payment");
-    expect(p.line_items[0].price_data).toEqual({ currency: "gbp", unit_amount: 2500, product_data: { name: "Pâs Pâl: Diodydd" } });
+    expect(p.line_items[0].price_data).toEqual({ currency: "gbp", unit_amount: 2500, product_data: { name: "Cerdyn Pâl: Diodydd" } });
     expect(p.metadata.pass_order_id).toBe(id);
-    expect(p.success_url).toBe(`https://example.org/sub/cy/account/puffin-pass/?order=${id}&checkout=success`);
+    expect(p.success_url).toBe(`https://example.org/sub/cy/account/puffin-card/?order=${id}&checkout=success`);
   });
   it("falls back to English for unknown locales", () => {
-    expect(passReturnUrl("https://x.test", "fr", id, "cancelled")).toContain("/en/account/puffin-pass/");
+    expect(passReturnUrl("https://x.test", "fr", id, "cancelled")).toContain("/en/account/puffin-card/");
   });
   it("only treats paid card sessions as card payments", () => {
     expect(paidPassOrder({ mode: "payment", payment_status: "paid", metadata: { pass_order_id: id } })).toBe(id);
@@ -44,7 +44,7 @@ describe("pass helpers", () => {
     expect(passState({ ...p, status: "cancelled" }, "2027-01-01")).toBe("cancelled");
   });
   it("builds a print CSV that spreadsheets can't run as formulas", () => {
-    const csv = printCsv([{ card_number: "PP 1234 5678", name_on_card: "=HYPERLINK(\"x\")", design_code: "clifftop", valid_until: "2027-12-21",
+    const csv = printCsv([{ card_number: "PC 1234 5678", name_on_card: "=HYPERLINK(\"x\")", design_code: "clifftop", valid_until: "2027-12-21",
       verify_token: "ab", address_line1: "1 High St, Flat 2", address_line2: null, town: "Llangefni", postcode: "LL77 7AA" }], "https://x.test/sub/");
     const line = csv.split("\r\n")[1];
     expect(line).toContain(`"'=HYPERLINK(""x"")"`);

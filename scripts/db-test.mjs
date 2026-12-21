@@ -1907,8 +1907,8 @@ try {
     await db.query("select pass_demo_complete($1)", [order]);
     await expectError("select pass_demo_complete($1)", [order], /already been completed/);
     const pass = (await db.query("select card_number, verify_token, categories, valid_until - valid_from days from passes where order_id = $1", [order])).rows[0];
-    if (!/^PP \d{4} \d{4}$/.test(pass.card_number) || pass.categories.join() !== "drinks" || pass.days < 364) throw new Error(JSON.stringify(pass));
-    await expectError("insert into passes (user_id, order_id, card_number, verify_token, categories, design_code, name_on_card, valid_from, valid_until) values ($1, $2, 'PP 0000 0000', repeat('a', 32), '{drinks}', 'clifftop', 'x', current_date, current_date + 1)", [m, order], /permission denied/);
+    if (!/^PC \d{4} \d{4}$/.test(pass.card_number) || pass.categories.join() !== "drinks" || pass.days < 364) throw new Error(JSON.stringify(pass));
+    await expectError("insert into passes (user_id, order_id, card_number, verify_token, categories, design_code, name_on_card, valid_from, valid_until) values ($1, $2, 'PC 0000 0000', repeat('a', 32), '{drinks}', 'clifftop', 'x', current_date, current_date + 1)", [m, order], /permission denied/);
     await expectError("update pass_orders set status = 'posted' where id = $1", [order], /permission denied/);
     await expectError("select pass_mark_paid($1, 'cs_test', 100)", [order], /permission denied/);
     await as("authenticated", other);

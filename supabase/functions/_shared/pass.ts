@@ -1,11 +1,11 @@
-// Pure helpers for the Puffin Pass Edge Functions, unit tested in tests/unit/pass.test.ts.
+// Pure helpers for the Puffin Card Edge Functions, unit tested in tests/unit/pass.test.ts.
 
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Where Stripe sends the member back after paying (or giving up). */
 export function passReturnUrl(siteUrl: string, locale: string, orderId: string, outcome: "success" | "cancelled"): string {
   const l = locale === "cy" ? "cy" : "en";
-  return `${siteUrl.replace(/\/+$/, "")}/${l}/account/puffin-pass/?order=${encodeURIComponent(orderId)}&checkout=${outcome}`;
+  return `${siteUrl.replace(/\/+$/, "")}/${l}/account/puffin-card/?order=${encodeURIComponent(orderId)}&checkout=${outcome}`;
 }
 
 /** Stripe Checkout parameters for a one-off card payment. No subscription: a card never renews by itself. */
@@ -14,7 +14,7 @@ export function passCheckoutParams(
   locale: string,
   siteUrl: string,
 ) {
-  const name = locale === "cy" ? `Pâs Pâl: ${order.name_cy}` : `Puffin Pass: ${order.name_en}`;
+  const name = locale === "cy" ? `Cerdyn Pâl: ${order.name_cy}` : `Puffin Card: ${order.name_en}`;
   return {
     mode: "payment" as const,
     client_reference_id: order.id,
