@@ -30,8 +30,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const d = t.business.directory;
   return (
     <>
-      <PhotoBackground photo="beaumaris-seafront" locale={locale} priority>
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+      <PhotoBackground photo="beaumaris-seafront" locale={locale} priority wave>
+        <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:pt-20 sm:pb-28">
           <h1 className="text-4xl font-bold text-white drop-shadow sm:text-5xl">{d.title}</h1>
           <p className="mt-3 max-w-2xl text-lg text-sea-50 drop-shadow">{d.intro}</p>
           <Link href={href(locale, "account/business")} className="mt-6 inline-block rounded-md bg-teal-600 px-5 py-2.5 font-semibold text-white shadow hover:bg-teal-700">

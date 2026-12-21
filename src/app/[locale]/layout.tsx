@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { DemoBanner } from "@/components/demo-banner";
@@ -8,6 +9,10 @@ import { SiteHeader } from "@/components/site-header";
 import { isDemoEnvironment, publicEnv } from "@/lib/env";
 import { withBase } from "@/lib/routes";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+
+// Self-hosted at build time (no requests to Google from visitors). latin-ext covers ŵ and ŷ.
+const fredoka = Fredoka({ subsets: ["latin", "latin-ext"], variable: "--font-fredoka", display: "swap" });
+const nunito = Nunito({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -32,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0a2e4a", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0b3954", width: "device-width", initialScale: 1 };
 
 export default async function LocaleLayout({
   children,
@@ -46,7 +51,7 @@ export default async function LocaleLayout({
   const t = getDictionary(locale);
 
   return (
-    <html lang={locale === "cy" ? "cy" : "en-GB"}>
+    <html lang={locale === "cy" ? "cy" : "en-GB"} className={`${fredoka.variable} ${nunito.variable}`}>
       <body className="flex min-h-screen flex-col">
         <a
           href="#main"

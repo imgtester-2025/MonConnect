@@ -12,8 +12,8 @@ export function MarketplacePage({ kind, locale, t, photo }: { kind: ListingKind;
   const m = t.market;
   return (
     <>
-      <PhotoBackground photo={photo} locale={locale} priority>
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+      <PhotoBackground photo={photo} locale={locale} priority wave>
+        <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:pt-20 sm:pb-28">
           <h1 className="text-4xl font-bold text-white drop-shadow sm:text-5xl">{m.kinds[kind]}</h1>
           <p className="mt-3 max-w-2xl text-lg text-sea-50 drop-shadow">{m.intro[kind]}</p>
           <Link
