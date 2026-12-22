@@ -25,7 +25,18 @@ export interface BusFeed {
   generated_at: string | null;
   vehicles: LiveBus[];
   source: string;
+  /** Why there are no positions, for whoever runs the site. Never includes the key. */
+  reason?: UnavailableReason;
 }
+
+export type UnavailableReason = "no_key" | "key_refused" | "source_error" | "source_unreachable";
+
+/** The key as it was meant: without the spaces, line breaks, quotes or "api_key=" a paste can bring. */
+export const cleanKey = (raw: string) => raw.replace(/["'\s\u200b\ufeff]/g, "").replace(/^api_key=/i, "");
+
+/** What a failed answer from the bus service means. 401 is a refused key. */
+export const reasonFor = (httpStatus: number | null): UnavailableReason =>
+  httpStatus === null ? "source_unreachable" : httpStatus === 401 ? "key_refused" : "source_error";
 
 export const busSource = "Bus Open Data Service (Open Government Licence)";
 
@@ -101,4 +112,4 @@ export function liveBuses(acts: BusActivity[], now: number, maxAgeSeconds: numbe
   return [...latest.values()].sort((x, y) => x.line.localeCompare(y.line, "en", { numeric: true }) || x.age_seconds - y.age_seconds);
 }
 
-export const unavailableBuses = (): BusFeed => ({ status: "unavailable", generated_at: null, vehicles: [], source: busSource });
+export const unavailableBuses = (reason: UnavailableReason): BusFeed => ({ status: "unavailable", generated_at: null, vehicles: [], source: busSource, reason });
