@@ -2,6 +2,8 @@ import { Wave } from "@/components/wave";
 import type { Locale } from "@/lib/i18n";
 import { photos, photoSrc, type PhotoKey } from "@/lib/photos";
 
+export const sceneShade = "bg-gradient-to-t from-sea-950/90 from-10% via-sea-950/50 via-45% to-sea-950/0 to-80%";
+
 /**
  * Full-bleed photograph behind a page section, with a dark gradient so text on top
  * keeps WCAG AA contrast, and the photographer's credit and licence (required by the
@@ -19,7 +21,8 @@ export function PhotoBackground({
   photo: PhotoKey;
   locale: Locale;
   priority?: boolean;
-  overlay?: "strong" | "soft";
+  /** "scene" keeps the sky and view clear and darkens only the bottom, where the heading sits. */
+  overlay?: "strong" | "soft" | "scene";
   children: React.ReactNode;
   className?: string;
   /** Finish the section with the wave edge (the page colour below). */
@@ -45,7 +48,9 @@ export function PhotoBackground({
         className={`absolute inset-0 -z-10 ${
           overlay === "strong"
             ? "bg-gradient-to-r from-sea-950/85 via-sea-950/60 to-sea-950/25"
-            : "bg-gradient-to-b from-sea-950/50 via-sea-950/20 to-sea-950/60"
+            : overlay === "scene"
+              ? sceneShade
+              : "bg-gradient-to-b from-sea-950/50 via-sea-950/20 to-sea-950/60"
         }`}
       />
       {children}

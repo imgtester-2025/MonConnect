@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CommunityList } from "@/components/community/list";
-import { PhotoBackground } from "@/components/photo-background";
+import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 
 export const dynamicParams = false;
@@ -26,12 +26,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const t = getDictionary(locale);
   return (
     <>
-      <PhotoBackground photo="benllech" locale={locale} priority wave>
-        <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:pt-20 sm:pb-28">
-          <h1 className="text-4xl font-bold text-white drop-shadow sm:text-5xl">{t.community.title}</h1>
-          <p className="mt-3 max-w-2xl text-lg text-sea-50 drop-shadow">{t.community.intro}</p>
-        </div>
-      </PhotoBackground>
+      <PageHero photo="benllech" locale={locale} title={t.community.title} intro={t.community.intro} />
       <div className="mx-auto max-w-6xl px-4 py-8">
         <CommunityList locale={locale} t={t} />
       </div>

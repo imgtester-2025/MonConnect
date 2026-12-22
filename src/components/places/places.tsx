@@ -29,7 +29,7 @@ function Card({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale })
   const award = locale === "cy" ? p.award_cy || p.award_en : p.award_en;
   const photo = placePhoto(p);
   return (
-    <li className="flex flex-col rounded-xl bg-white shadow-sm ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-teal-600 hover:ring-teal-600">
+    <li className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition focus-within:ring-2 focus-within:ring-teal-600 hover:shadow-xl">
       <Link href={`${href(locale, "place")}?id=${p.id}`} data-place={p.type}
         className="block grow rounded-xl focus-visible:outline-none">
         <CardPhoto photo={photo} symbol={placeSymbol[p.type]} />
@@ -85,12 +85,15 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
   const pl = t.places;
   const types = (kind === "eat_drink" ? eatTypes : visitTypes) as readonly PlaceType[];
   const filters = (kind === "eat_drink" ? eatFilters : visitFilters) as readonly PlaceFilter[];
-  const [type, setType] = useState<PlaceType | "">("");
+  // A link can open the list already filtered: ?type=beach or ?q=Llanddwyn.
+  const params = useSearchParams();
+  const wanted = params.get("type");
+  const [type, setType] = useState<PlaceType | "">(types.find((k) => k === wanted) ?? "");
   const [community, setCommunity] = useState("");
   const [filter, setFilter] = useState<PlaceFilter | "">("");
   const [hygiene, setHygiene] = useState("");
-  const [query, setQuery] = useState("");
-  const [debounced, setDebounced] = useState("");
+  const [query, setQuery] = useState(() => (params.get("q") ?? "").slice(0, 100));
+  const [debounced, setDebounced] = useState(query);
   const [communities, setCommunities] = useState<CommunityBrief[]>([]);
   const [rows, setRows] = useState<PlaceCard[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -126,10 +129,10 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
   const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={pl.allTypes}>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={pl.allTypes}>
         {(["", ...types] as (PlaceType | "")[]).map((k) => (
           <button key={k || "all"} type="button" aria-pressed={type === k} onClick={() => setType(k)}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${type === k ? "bg-sea-900 text-white ring-sea-900" : "bg-white text-sea-900 ring-slate-300 hover:ring-teal-600"}`}>
+            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${type === k ? "bg-sea-900 text-white ring-sea-900" : "bg-white text-sea-900 ring-slate-300 hover:ring-teal-600"}`}>
             {k ? pl.types[k] : pl.allTypes}
           </button>
         ))}
@@ -171,7 +174,7 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
       ) : (
         <>
           <p className="text-sm text-slate-600" aria-live="polite">{total === 1 ? pl.countOne : format(pl.count, { count: total })}</p>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((p) => <Card key={p.id} p={p} t={t} locale={locale} />)}
           </ul>
           {rows.length < total && (

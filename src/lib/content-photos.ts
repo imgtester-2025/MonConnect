@@ -46,6 +46,13 @@ export const communityPhoto = (slug: string | undefined): ContentPhoto | null =>
 export const contentPhotoSrc = (p: ContentPhoto, width: number) => withBase(`/images/content/${p.key}-${width}.webp`);
 export const contentPhotoSrcSet = (p: ContentPhoto) => p.widths.map((w) => `${contentPhotoSrc(p, w)} ${w}w`).join(", ");
 
+/** A photo chosen by name in code. Fails the build if it's removed, rather than showing a gap. */
+export function contentPhoto(key: string): { photo: ContentPhoto; src: string; srcSet: string } {
+  const photo = find(key);
+  if (!photo) throw new Error(`No content photo called ${key}`);
+  return { photo, src: contentPhotoSrc(photo, photo.widths[photo.widths.length - 1]), srcSet: contentPhotoSrcSet(photo) };
+}
+
 export function allContentPhotos(locale: Locale): ContentPhoto[] {
   return Object.keys(photos).map((k) => find(k)!).sort((a, b) => a.title.localeCompare(b.title, locale));
 }

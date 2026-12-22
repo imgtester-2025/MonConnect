@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.17.0 — 2026-12-22 — Photo-led home page
+
+### Added
+- Home page opens with a slideshow of four real places, with previous, pause and next buttons. It doesn't move by itself for visitors who prefer reduced motion.
+- New home sections: Out and about, Where shall we go today? (beaches, castles, ancient sites, nature reserves), Island life (beach huts) and Find your patch (eight communities). Photos are credited under each section.
+- Places to Visit and Eat & Drink can be opened already filtered, with `?type=` or `?q=`.
+
+### Changed
+- One slimmer header row with search beside the logo. On phones, search moves into the menu.
+- Section pages share one taller banner (`PageHero`) with a clearer photo and larger title.
+- Type filters scroll sideways on phones instead of filling the screen.
+
+### Fixed
+- The header search now works when the site is served from a subfolder.
+
 ## 0.16.0 — 2026-12-21 — Photos of real places
 
 ### Added
