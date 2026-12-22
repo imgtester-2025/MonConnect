@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { busFeedUrl, liveBuses, parseSiriVm, unavailableBuses } from "../../supabase/functions/_shared/buses";
+import { busFeedUrl, cleanKey, liveBuses, parseSiriVm, reasonFor, unavailableBuses } from "../../supabase/functions/_shared/buses";
 import { ageParts, busesToShow, type BusFeed } from "../../src/lib/travel";
 
 const now = Date.parse("2026-12-20T21:25:00Z");
@@ -12,6 +12,16 @@ const activity = (o: { at: string; vehicle?: string; line?: string; lat?: number
 const siri = (...a: string[]) => `<Siri xmlns="http://www.siri.org.uk/siri"><ServiceDelivery><VehicleMonitoringDelivery>${a.join("")}</VehicleMonitoringDelivery></ServiceDelivery></Siri>`;
 
 describe("Bus Open Data Service positions", () => {
+  it("forgives a key pasted with spaces, quotes or its parameter name", () => {
+    expect(cleanKey(' "abc123"\n')).toBe("abc123");
+    expect(cleanKey("api_key=abc123")).toBe("abc123");
+    expect(cleanKey("  ")).toBe("");
+  });
+  it("says why there are no positions", () => {
+    expect(reasonFor(401)).toBe("key_refused");
+    expect(reasonFor(503)).toBe("source_error");
+    expect(reasonFor(null)).toBe("source_unreachable");
+  });
   it("asks for the island's area and keeps the key in the query", () => {
     const u = new URL(busFeedUrl("https://data.bus-data.dft.gov.uk/api/v1/datafeed/", "k"));
     expect(u.searchParams.get("boundingBox")).toBe("-4.75,53.12,-4.03,53.44");
@@ -42,7 +52,7 @@ describe("Bus Open Data Service positions", () => {
     expect(buses.map((b) => [b.vehicle, b.age_seconds])).toEqual([["B", 300], ["A", 30]]);
   });
   it("says unavailable without inventing vehicles", () => {
-    expect(unavailableBuses()).toMatchObject({ status: "unavailable", vehicles: [] });
+    expect(unavailableBuses("no_key")).toMatchObject({ status: "unavailable", vehicles: [], reason: "no_key" });
   });
 });
 
