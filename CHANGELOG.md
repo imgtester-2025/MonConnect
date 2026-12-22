@@ -1,14 +1,10 @@
 # Changelog
 
-## 0.21.0 — 2026-12-22 — No more placeholder pictures
+## 0.20.0 — 2026-12-22 — Wording for a free launch
 
-### Added
-- Photos of 46 more Eat & Drink places, matched to each one's address (110 of 289 now have their own).
-- Everything else with no photo of its own shows a freely licensed photo of the kind of food, item or business it is, always labelled "Illustrative photo" and credited. This covers Eat & Drink, Freebay and For Sale listings, business page banners and sample business pages. `src/lib/illustrations.ts` picks the photo, and a real photo always replaces it.
-- The photo credits page lists illustrative photos separately from photos of real places.
-
-### Removed
-- The symbol tile on place cards, the "No photo" box on listings and the grey boxes on sample business pages.
+### Changed
+- The terms and privacy notice leave out the Puffin Card while its section is switched off, and describe payments as something that applies only if you pay.
+- "Where the money goes" no longer says businesses are paying now. Before any income or donation is recorded, it says no payments have been taken instead of showing £0 figures.
 
 ## 0.19.0 — 2026-12-22 — Demo/live and Puffin Card switches
 
@@ -33,6 +29,16 @@
 ### Fixed
 - Real records added before launch (staff accounts, imported business prospects) were marked Demo by default. They are now marked genuine, and new records are genuine from the start.
 - Deleting a record that a moderator had acted on was refused by the append-only moderation log. The log entry now stays and only its link is cleared.
+
+## 0.21.0 — 2026-12-22 — No more placeholder pictures
+
+### Added
+- Photos of 46 more Eat & Drink places, matched to each one's address (110 of 289 now have their own).
+- Everything else with no photo of its own shows a freely licensed photo of the kind of food, item or business it is, always labelled "Illustrative photo" and credited. This covers Eat & Drink, Freebay and For Sale listings, business page banners and sample business pages. `src/lib/illustrations.ts` picks the photo, and a real photo always replaces it.
+- The photo credits page lists illustrative photos separately from photos of real places.
+
+### Removed
+- The symbol tile on place cards, the "No photo" box on listings and the grey boxes on sample business pages.
 
 ## 0.16.0 — 2026-12-21 — Photos of real places
 

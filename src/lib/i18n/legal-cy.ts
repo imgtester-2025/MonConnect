@@ -28,16 +28,18 @@ export const legalCy: typeof legalEn = {
           "Eich cyfrif: cyfeiriad e-bost, enw arddangos, tref neu bentref, iaith, a'r dyddiad y cytunoch chi i'n telerau. Mae eich cyfrinair yn cael ei storio ar ffurf gudd, felly all neb ei ddarllen.",
           "Yr hyn rydych chi'n ei bostio: hysbysebion, lluniau, digwyddiadau, adolygiadau a thudalennau busnes. Mae'r rhain yn gyhoeddus, gyda'ch enw arddangos neu enw eich busnes.",
           "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",
-          "Archebion Cerdyn Pâl: yr enw ar gyfer y cerdyn a'r cyfeiriad i'w bostio iddo. Pan fydd busnes yn sganio eich cerdyn ac yn cofnodi gostyngiad, rydyn ni'n cadw'r dyddiad a'r busnes.",
-          "Taliadau: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",
+          "Os ydych chi'n ein talu: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
           "Cofnodion cymedroli: adroddiadau, penderfyniadau a'r rhesymau drostyn nhw.",
+        ],
+        cardPoints: [
+          "Archebion Cerdyn Pâl: yr enw ar gyfer y cerdyn a'r cyfeiriad i'w bostio iddo. Pan fydd busnes yn sganio eich cerdyn ac yn cofnodi gostyngiad, rydyn ni'n cadw'r dyddiad a'r busnes.",
         ],
       },
       why: {
         title: "Pam rydyn ni'n ei ddefnyddio",
         points: [
-          "I roi'r gwasanaeth y gwnaethoch chi gofrestru ar ei gyfer: eich cyfrif, postiadau, negeseuon, cynlluniau a chardiau (ein contract gyda chi).",
+          "I roi'r gwasanaeth y gwnaethoch chi gofrestru ar ei gyfer: eich cyfrif, postiadau, negeseuon ac unrhyw beth rydych chi'n ei archebu (ein contract gyda chi).",
           "I gadw'r safle'n ddiogel, atal twyll a delio ag adroddiadau (ein buddiannau dilys a'n dyletswyddau cyfreithiol).",
           "I gadw cofnodion taliadau ar gyfer treth (dyletswydd gyfreithiol).",
           "I anfon newyddion am Môn Connect atoch, dim ond os gwnaethoch chi ofyn amdano (eich caniatâd, y gallwch ei dynnu'n ôl unrhyw bryd).",
@@ -47,7 +49,7 @@ export const legalCy: typeof legalEn = {
         title: "Pwy sy'n ein helpu i'w redeg",
         points: [
           "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. IONOS sy'n cynnal y wefan.",
-          "Stripe sy'n trin taliadau. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
+          "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
           "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd pan fyddwch chi'n agor un.",
           "Gall rhai o'r cwmnïau hyn drin data y tu allan i'r DU. Pan fyddan nhw, mae'r gyfraith yn gofyn am fesurau diogelu.",
           "Dim ond pan fydd y gyfraith yn gofyn neu'n caniatáu y byddwn ni'n rhannu manylion gyda'r heddlu neu reoleiddiwr.",
@@ -65,10 +67,12 @@ export const legalCy: typeof legalEn = {
         title: "Am faint rydyn ni'n ei gadw",
         points: [
           "Eich cyfrif, postiadau a negeseuon: nes i chi ofyn i ni eu dileu.",
-          "Cyfeiriadau danfon cardiau: yn cael eu clirio ar ôl i'ch cerdyn gael ei bostio ac i unrhyw broblem gael ei datrys.",
-          "Cofnodion taliadau: chwe blynedd ar ôl diwedd y flwyddyn dreth.",
+          "Cofnodion unrhyw daliadau: chwe blynedd ar ôl diwedd y flwyddyn dreth.",
           "Cofrestriadau diddordeb: nes i chi eu dileu, neu 12 mis ar ôl lansio.",
           "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd.",
+        ],
+        cardPoints: [
+          "Cyfeiriadau danfon cardiau: yn cael eu clirio ar ôl i'ch cerdyn gael ei bostio ac i unrhyw broblem gael ei datrys.",
         ],
       },
       rights: {
@@ -123,7 +127,7 @@ export const legalCy: typeof legalEn = {
       plans: {
         title: "Cynlluniau busnes a hysbysebion",
         points: [
-          "Mae'r pris yn cael ei ddangos cyn i chi dalu. Mae cynlluniau misol a blynyddol yn adnewyddu ar eu pen eu hunain nes i chi ganslo.",
+          "Os ydych chi'n prynu cynllun, mae'r pris yn cael ei ddangos cyn i chi dalu. Mae cynlluniau misol a blynyddol yn adnewyddu ar eu pen eu hunain nes i chi ganslo.",
           "Gallwch ganslo unrhyw bryd o'ch tudalen fusnes. Rydych chi'n cadw'r cynllun tan ddiwedd y cyfnod rydych chi wedi talu amdano, a dydyn ni ddim yn ad-dalu rhan o gyfnod oni bai mai ni sydd ar fai.",
           "Mae hysbysebion yn cael eu gwirio cyn ymddangos, ac maen nhw bob amser wedi'u nodi fel rhai noddedig. Os byddwn ni'n gwrthod un, byddwn ni'n dweud pam er mwyn i chi ei newid.",
           "Dydy talu byth yn newid sgoriau, adolygiadau na phenderfyniadau cymedroli.",

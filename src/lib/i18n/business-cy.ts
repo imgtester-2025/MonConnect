@@ -322,7 +322,7 @@ export const businessCy: Widen<typeof businessEn> = {
   },
   transparency: {
     title: "I ble mae'r arian yn mynd",
-    intro: "Mae Môn Connect am ddim i drigolion. Mae busnesau'n talu am gynlluniau a hysbysebion, ac rydyn ni'n agored am beth sy'n digwydd i'r arian hwnnw.",
+    intro: "Mae Môn Connect am ddim i drigolion. Pan fydd yn gwneud arian, er enghraifft o gynlluniau busnes a hysbysebion, rydyn ni'n agored am ble mae'r arian hwnnw'n mynd.",
     pledge: "Mae {percent}% o holl refeniw Môn Connect yn mynd i elusen, a ddewisir bob blwyddyn.",
     rest: "Mae'r gweddill yn talu am letya, cynnal a datblygu'r wefan yn y dyfodol.",
     thisYear: "Ein helusen ar gyfer {year}",
