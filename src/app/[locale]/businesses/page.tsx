@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BusinessDirectory } from "@/components/business/directory";
-import { PhotoBackground } from "@/components/photo-background";
+import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 
@@ -30,15 +30,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const d = t.business.directory;
   return (
     <>
-      <PhotoBackground photo="beaumaris-seafront" locale={locale} priority wave>
-        <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:pt-20 sm:pb-28">
-          <h1 className="text-4xl font-bold text-white drop-shadow sm:text-5xl">{d.title}</h1>
-          <p className="mt-3 max-w-2xl text-lg text-sea-50 drop-shadow">{d.intro}</p>
-          <Link href={href(locale, "account/business")} className="mt-6 inline-block rounded-md bg-teal-600 px-5 py-2.5 font-semibold text-white shadow hover:bg-teal-700">
-            {d.addBusiness}
-          </Link>
-        </div>
-      </PhotoBackground>
+      <PageHero photo="beaumaris-seafront" locale={locale} title={d.title} intro={d.intro}>
+        <Link href={href(locale, "account/business")} className="inline-block rounded-full bg-sun-400 px-6 py-3 text-lg font-bold text-sea-900 shadow-lg hover:bg-sun-300">
+          {d.addBusiness}
+        </Link>
+      </PageHero>
       <div className="mx-auto max-w-6xl px-4 py-8">
         <Suspense fallback={<p className="text-slate-600">{t.admin.common.loading}</p>}>
           <BusinessDirectory locale={locale} t={t} />

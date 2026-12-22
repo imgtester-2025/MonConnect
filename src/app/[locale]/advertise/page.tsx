@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Advertise } from "@/components/business/advertise";
-import { PhotoBackground } from "@/components/photo-background";
+import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 
 export const dynamicParams = false;
@@ -27,12 +27,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const a = t.business.advertise;
   return (
     <>
-      <PhotoBackground photo="beaumaris-beach" locale={locale} priority wave>
-        <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:pt-20 sm:pb-28">
-          <h1 className="text-4xl font-bold text-white drop-shadow sm:text-5xl">{a.title}</h1>
-          <p className="mt-3 max-w-3xl text-lg text-sea-50 drop-shadow">{a.intro}</p>
-        </div>
-      </PhotoBackground>
+      <PageHero photo="beaumaris-beach" locale={locale} title={a.title} intro={a.intro} />
       <div className="bg-sand-100">
         <div className="mx-auto max-w-6xl px-4 py-10">
           <Advertise locale={locale} t={t} />

@@ -1,4 +1,5 @@
 import { communityEn } from "./community-en";
+import { exploreEn } from "./explore-en";
 import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
 import { reviewsEn } from "./reviews-en";
@@ -75,7 +76,21 @@ export const en = {
     alertsTitle: "Weather, roads and bridges",
     alertsEmpty:
       "Live weather warnings and road and bridge alerts will appear here once official feeds are connected. We won't show alerts we can't source.",
-    quickAccess: "Explore",
+    slideshow: "Photos of Anglesey",
+    slideOf: "{n} of {total}",
+    slidePrevious: "Previous photo",
+    slideNext: "Next photo",
+    slidePause: "Pause the photos",
+    slidePlay: "Play the photos",
+    outTitle: "Out and about",
+    outBody: "See it, eat it, get there. Whether you've lived here all your life or just crossed the bridge.",
+    ideasTitle: "Where shall we go today?",
+    lifeTitle: "Island life",
+    lifeBody: "Swap it, sell it, find a plumber, or see what's going on down the road.",
+    communitiesTitle: "Find your patch",
+    communitiesBody: "Every community has its own page, with local services, buses and councillors.",
+    communitiesAll: "All communities",
+    photoCredits: "Photos",
     latestListings: "Latest Freebay and For Sale",
     latestListingsEmpty: "No listings yet. Be the first to post one.",
     featuredEvents: "What's on soon",
@@ -146,6 +161,7 @@ export const en = {
   pass: passEn,
   app: appEn,
   photos: photosEn,
+  explore: exploreEn,
   support: supportEn,
   places: placesEn,
   interest: {

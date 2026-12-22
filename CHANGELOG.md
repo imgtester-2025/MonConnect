@@ -19,6 +19,26 @@
 - A photo credits page in English and Welsh, linked from the footer.
 - `place_card` returns `refs` (the place's official references), which match places to `src/lib/content-photos.json`.
 
+## 0.18.0 — 2026-12-22 — Photo-led home page
+
+### Added
+- Home page opens with a slideshow of four real places, with previous, pause and next buttons. It doesn't move by itself for visitors who prefer reduced motion.
+- New home sections: Out and about, Where shall we go today?, Island life (beach huts) and Find your patch (eight communities). Photos are credited under each section.
+- A finder on the home page: somewhere to go, somewhere to eat or something on, by type and community. It opens the matching list already filtered.
+- Today on the island: the date, sunrise and sunset (calculated, nothing fetched), alerts and travel links.
+- My guide (`/my-guide/`): save any place with its heart. Kept on the visitor's own device, up to 50 places.
+- List or map view on Places to Visit and Eat & Drink.
+- Seasonal day-out ideas, place-name stories with sources, shortcuts for residents and visitors, and useful phone numbers.
+- Places to Visit, Eat & Drink and What's On can be opened already filtered (`?type=`, `?q=`, `?community=`, `?filter=`, `?view=map`, `?range=`, `?category=`, `?free=1`).
+
+### Changed
+- One slimmer header row with search beside the logo. On phones, search moves into the menu.
+- Section pages share one taller banner (`PageHero`) with a clearer photo and larger title.
+- Type filters scroll sideways on phones instead of filling the screen.
+
+### Fixed
+- The header search now works when the site is served from a subfolder.
+
 ## 0.13.0 — 2026-12-21 — A friendlier seaside look
 
 ### Changed
