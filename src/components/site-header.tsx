@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { AccountLink } from "@/components/account-link";
+import { GuideLink } from "@/components/places/save-button";
 import { LogoMark } from "@/components/logo";
 import { switchLocalePath, type Dictionary, type Locale } from "@/lib/i18n";
 import { href, primaryNav, withBase } from "@/lib/routes";
@@ -54,12 +55,13 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           >
             {t.language.switchTo}
           </Link>
-          <Link href={href(locale, "advertise")} className="hidden rounded-full px-3 py-1.5 hover:bg-sea-800 sm:inline-block">
+          <GuideLink locale={locale} t={t} />
+          <Link href={href(locale, "advertise")} className="hidden rounded-full px-3 py-1.5 hover:bg-sea-800 lg:inline-block">
             {t.nav.advertise}
           </Link>
           <Link
             href={href(locale, "account/listings/edit")}
-            className="hidden rounded-full bg-sun-400 px-4 py-1.5 font-bold text-sea-900 hover:bg-sun-300 sm:inline-block"
+            className="hidden rounded-full bg-sun-400 px-4 py-1.5 font-bold text-sea-900 hover:bg-sun-300 md:inline-block"
           >
             {t.nav.postListing}
           </Link>
@@ -106,6 +108,10 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
               </Link>
             </li>
           ))}
+          <li className="md:hidden">
+            <Link href={href(locale, "account/listings/edit")} className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800">{t.nav.postListing}</Link>
+          </li>
+          <li className="lg:hidden"><GuideLink locale={locale} t={t} onMenu /></li>
           <li className="lg:hidden">
             <Link href={href(locale, "advertise")} className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800">
               {t.nav.advertise}

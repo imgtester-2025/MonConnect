@@ -1,4 +1,5 @@
 import { communityEn } from "./community-en";
+import { exploreEn } from "./explore-en";
 import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
 import { reviewsEn } from "./reviews-en";
@@ -86,8 +87,6 @@ export const en = {
     outTitle: "Out and about",
     outBody: "See it, eat it, get there. Whether you've lived here all your life or just crossed the bridge.",
     ideasTitle: "Where shall we go today?",
-    ideasBody: "Pick a mood and we'll show you what's on the island.",
-    ideasAll: "All places to visit",
     lifeTitle: "Island life",
     lifeBody: "Swap it, sell it, find a plumber, or see what's going on down the road.",
     communitiesTitle: "Find your patch",
@@ -175,6 +174,7 @@ export const en = {
   pass: passEn,
   app: appEn,
   photos: photosEn,
+  explore: exploreEn,
   support: supportEn,
   places: placesEn,
   interest: {

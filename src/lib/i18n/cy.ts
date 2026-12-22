@@ -1,4 +1,5 @@
 import { communityCy } from "./community-cy";
+import { exploreCy } from "./explore-cy";
 import { newsCy } from "./news-cy";
 import { travelCy } from "./travel-cy";
 import { reviewsCy } from "./reviews-cy";
@@ -86,8 +87,6 @@ export const cy: Dictionary = {
     outTitle: "Allan ar yr ynys",
     outBody: "Beth i'w weld, ble i fwyta a sut i gyrraedd. P'un a ydych wedi byw yma erioed neu newydd groesi'r bont.",
     ideasTitle: "Ble'r awn ni heddiw?",
-    ideasBody: "Dewiswch beth sy'n apelio ac fe ddangoswn ni beth sydd ar yr ynys.",
-    ideasAll: "Pob lle i ymweld ag ef",
     lifeTitle: "Bywyd yr ynys",
     lifeBody: "Cyfnewid, gwerthu, dod o hyd i blymwr, neu weld beth sy'n digwydd i lawr y lôn.",
     communitiesTitle: "Dewch o hyd i'ch bro",
@@ -175,6 +174,7 @@ export const cy: Dictionary = {
   pass: passCy,
   app: appCy,
   photos: photosCy,
+  explore: exploreCy,
   support: supportCy,
   places: placesCy,
   interest: {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { WhatsOn } from "@/components/news/whats-on";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
@@ -24,7 +25,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     <>
       <PageHero photo="cemaes-sunset" locale={locale} title={t.news.whatsOn.title} intro={t.news.whatsOn.intro} />
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <WhatsOn locale={locale} t={t} />
+        <Suspense fallback={<p className="text-slate-600">{t.news.loading}</p>}>
+          <WhatsOn locale={locale} t={t} />
+        </Suspense>
       </div>
     </>
   );

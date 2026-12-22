@@ -14,10 +14,14 @@ import {
   type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
 } from "@/lib/places";
 import { href } from "@/lib/routes";
+import { PlacesMap } from "@/components/places/places-map";
+import { SaveButton } from "@/components/places/save-button";
 import { RatingLine, Reviews } from "@/components/reviews/reviews";
 import { getSupabase } from "@/lib/supabase/client";
 
 const pageSize = 60;
+/** The most the database returns at once; the map asks again until it has everything. */
+const mapPage = 200;
 
 function HygieneBadge({ rating, t }: { rating: HygieneRating | null; t: Dictionary }) {
   if (!rating) return null;
@@ -25,11 +29,11 @@ function HygieneBadge({ rating, t }: { rating: HygieneRating | null; t: Dictiona
   return <span className={`rounded px-1.5 py-0.5 ${hygieneTone(rating)}`} title={t.places.hygiene.label}>{label}</span>;
 }
 
-function Card({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale }) {
+export function PlaceListCard({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale }) {
   const award = locale === "cy" ? p.award_cy || p.award_en : p.award_en;
   const photo = placePhoto(p);
   return (
-    <li className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition focus-within:ring-2 focus-within:ring-teal-600 hover:shadow-xl">
+    <li className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition focus-within:ring-2 focus-within:ring-teal-600 hover:shadow-xl">
       <Link href={`${href(locale, "place")}?id=${p.id}`} data-place={p.type}
         className="block grow rounded-xl focus-visible:outline-none">
         <CardPhoto photo={photo} symbol={placeSymbol[p.type]} />
@@ -45,6 +49,7 @@ function Card({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale })
           {[p.community && localName(p.community, locale), p.cuisine.slice(0, 3).map(cuisineLabel).join(", ")].filter(Boolean).join(" · ")}
         </span>
       </Link>
+      <SaveButton id={p.id} name={placeName(p, locale)} t={t} className="absolute right-3 top-3" />
       {photo && <PhotoCreditLine photo={photo} t={t} className="block truncate px-4 pb-2 text-[11px] text-slate-500" />}
     </li>
   );
@@ -89,8 +94,10 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
   const params = useSearchParams();
   const wanted = params.get("type");
   const [type, setType] = useState<PlaceType | "">(types.find((k) => k === wanted) ?? "");
-  const [community, setCommunity] = useState("");
-  const [filter, setFilter] = useState<PlaceFilter | "">("");
+  const [community, setCommunity] = useState(() => (params.get("community") ?? "").replace(/[^a-z0-9-]/g, "").slice(0, 60));
+  const [filter, setFilter] = useState<PlaceFilter | "">(filters.find((k) => k === params.get("filter")) ?? "");
+  const [view, setView] = useState<"list" | "map">(params.get("view") === "map" ? "map" : "list");
+  const [pins, setPins] = useState<PlaceCard[]>([]);
   const [hygiene, setHygiene] = useState("");
   const [query, setQuery] = useState(() => (params.get("q") ?? "").slice(0, 100));
   const [debounced, setDebounced] = useState(query);
@@ -108,12 +115,13 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
     void supabase.rpc("community_list").then(({ data }) => setCommunities((data ?? []) as CommunityBrief[]));
   }, [supabase]);
 
+  const search = {
+    p_kind: kind, p_type: type || null, p_community: community || null, p_query: debounced || null,
+    p_filter: filter || null, p_min_hygiene: hygiene ? Number(hygiene) : null,
+  };
   async function load(offset: number) {
     if (!supabase) return;
-    const { data, error } = await supabase.rpc("places_list", {
-      p_kind: kind, p_type: type || null, p_community: community || null, p_query: debounced || null,
-      p_filter: filter || null, p_min_hygiene: hygiene ? Number(hygiene) : null, p_limit: pageSize, p_offset: offset,
-    });
+    const { data, error } = await supabase.rpc("places_list", { ...search, p_limit: pageSize, p_offset: offset });
     setFailed(!!error);
     const r = (data ?? { total: 0, rows: [] }) as { total: number; rows: PlaceCard[] };
     setTotal(r.total);
@@ -124,6 +132,26 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
     void load(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase, type, community, filter, hygiene, debounced]);
+
+  // The map shows every match, not just the first page of the list.
+  useEffect(() => {
+    if (!supabase || view !== "map") return;
+    let cancelled = false;
+    void (async () => {
+      const all: PlaceCard[] = [];
+      for (;;) {
+        const { data, error } = await supabase.rpc("places_list", { ...search, p_limit: mapPage, p_offset: all.length });
+        if (cancelled) return;
+        if (error) return setFailed(true);
+        const r = (data ?? { total: 0, rows: [] }) as { total: number; rows: PlaceCard[] };
+        all.push(...r.rows);
+        if (r.rows.length === 0 || all.length >= r.total) break;
+      }
+      setPins(all);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, view, type, community, filter, hygiene, debounced]);
 
   if (!supabase) return <Notice tone="info">{pl.unavailable}</Notice>;
   const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
@@ -173,9 +201,20 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
         <p className="rounded-xl bg-white p-4 text-slate-700 shadow-sm">{pl.none}</p>
       ) : (
         <>
-          <p className="text-sm text-slate-600" aria-live="polite">{total === 1 ? pl.countOne : format(pl.count, { count: total })}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-slate-700" aria-live="polite">{total === 1 ? pl.countOne : format(pl.count, { count: total })}</p>
+            <div role="group" aria-label={t.explore.map.view} className="flex rounded-full bg-white p-1 shadow-sm">
+              {(["list", "map"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+                  className={`rounded-full px-5 py-1.5 font-semibold ${view === v ? "bg-sea-900 text-white" : "text-sea-900 hover:bg-sea-100"}`}>
+                  {t.explore.map[v]}
+                </button>
+              ))}
+            </div>
+          </div>
+          {view === "map" && <PlacesMap places={pins} locale={locale} t={t} />}
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {rows.map((p) => <Card key={p.id} p={p} t={t} locale={locale} />)}
+            {rows.map((p) => <PlaceListCard key={p.id} p={p} t={t} locale={locale} />)}
           </ul>
           {rows.length < total && (
             <button type="button" onClick={() => load(rows.length)} className="rounded-md border border-slate-300 bg-white px-4 py-2 font-semibold text-sea-900 hover:bg-slate-50">
@@ -240,7 +279,10 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
           {award && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">{award}</span>}
           {p.origin === "demo" && <DemoBadge t={t} />}
         </div>
-        <h1 className="mt-2 text-3xl font-bold text-sea-900">{placeName(p, locale)}</h1>
+        <div className="mt-2 flex items-start justify-between gap-4">
+          <h1 className="text-4xl text-sea-900 sm:text-5xl">{placeName(p, locale)}</h1>
+          <SaveButton id={p.id} name={placeName(p, locale)} t={t} className="shrink-0 ring-1 ring-slate-200" />
+        </div>
         {otherName && otherName !== placeName(p, locale) && <p className="text-lg text-slate-600" lang={locale === "cy" ? "en" : "cy"}>{otherName}</p>}
         {description && <p className="mt-3 text-slate-800">{description}</p>}
 

@@ -101,3 +101,18 @@ body {
     break-after: page;
   }
 }
+
+/* Map of places: a round pin holding the type's symbol. */
+.place-marker {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2px solid var(--color-sea-900);
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}

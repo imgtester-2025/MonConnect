@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { DemoBadge, localName, useMemberId } from "@/components/marketplace/shared";
@@ -46,10 +47,12 @@ export function WhatsOn({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const w = t.news.whatsOn;
   const uid = useMemberId(supabase);
-  const [range, setRange] = useState<RangeKey>("month");
-  const [category, setCategory] = useState<EventCategory | "">("");
-  const [community, setCommunity] = useState("");
-  const [free, setFree] = useState(false);
+  // A link can open the page already filtered: ?range=week, ?category=music, ?community=amlwch, ?free=1.
+  const params = useSearchParams();
+  const [range, setRange] = useState<RangeKey>((["week", "month", "quarter"] as RangeKey[]).find((k) => k === params.get("range")) ?? "month");
+  const [category, setCategory] = useState<EventCategory | "">(eventCategories.find((k) => k === params.get("category")) ?? "");
+  const [community, setCommunity] = useState(() => (params.get("community") ?? "").replace(/[^a-z0-9-]/g, "").slice(0, 60));
+  const [free, setFree] = useState(params.get("free") === "1");
   const [communities, setCommunities] = useState<CommunityBrief[]>([]);
   const [rows, setRows] = useState<EventOccurrence[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -147,14 +150,20 @@ export function HomeEvents({ locale, t }: { locale: Locale; t: Dictionary }) {
       setRows([...firsts.filter((e) => e.featured), ...firsts.filter((e) => !e.featured)].slice(0, 4));
     });
   }, [supabase]);
-  if (!supabase || (rows && rows.length === 0)) return <p className="mt-2 text-slate-700">{t.home.featuredEventsEmpty}</p>;
+  const links = (
+    <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-teal-700">
+      <Link href={href(locale, "whats-on")} className="underline">{t.news.home.eventsMore}</Link>
+      <Link href={href(locale, "whats-on/submit")} className="underline">{t.explore.listEvent}</Link>
+    </p>
+  );
+  if (!supabase || (rows && rows.length === 0)) return <><p className="mt-2 text-slate-700">{t.home.featuredEventsEmpty}</p>{links}</>;
   if (!rows) return <p className="mt-2 text-slate-600">{t.news.loading}</p>;
   return (
     <>
       <ul className="mt-3 space-y-2">
         {rows.map((e) => <EventRow key={e.id} e={e} t={t} locale={locale} />)}
       </ul>
-      <Link href={href(locale, "whats-on")} className="mt-3 inline-block text-sm font-semibold text-teal-700 underline">{t.news.home.eventsMore}</Link>
+      {links}
     </>
   );
 }

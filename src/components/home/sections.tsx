@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { PhotoImage } from "@/components/content-photo";
-import { contentPhoto, type ContentPhoto } from "@/lib/content-photos";
-import { dayOutIdeas, homeCommunities } from "@/lib/home";
-import type { Dictionary, Locale } from "@/lib/i18n";
+import { Credits, Heading, zoom } from "@/components/home/parts";
+import { homeCommunities, islandNumbers, nameStories } from "@/lib/home";
+import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { photos, photoSrc } from "@/lib/photos";
 import { href, moduleRoutes } from "@/lib/routes";
 
@@ -11,35 +11,6 @@ type Slug = (typeof moduleRoutes)[number]["slug"];
 
 const route = (slug: Slug) => moduleRoutes.find((m) => m.slug === slug)!;
 const shade = "absolute inset-0 bg-gradient-to-t from-sea-950/85 via-sea-950/20 to-transparent";
-const zoom = "transition duration-500 group-hover:scale-105";
-
-function Heading({ id, title, body, link }: { id: string; title: string; body: string; link?: { href: string; label: string } }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-      <div>
-        <h2 id={id} className="text-4xl text-sea-900 sm:text-5xl">{title}</h2>
-        <p className="mt-2 max-w-xl text-lg text-slate-700">{body}</p>
-      </div>
-      {link && <Link href={link.href} className="font-bold text-teal-700 underline decoration-2 underline-offset-4 hover:text-sea-900">{link.label}</Link>}
-    </div>
-  );
-}
-
-/** Every photo in a section, credited together underneath it. */
-function Credits({ list, t }: { list: Pick<ContentPhoto, "author" | "license" | "licenseUrl" | "sourceUrl">[]; t: Dictionary }) {
-  return (
-    <p className="mt-3 text-xs text-slate-600">
-      {t.home.photoCredits}:{" "}
-      {list.map((p, i) => (
-        <span key={p.sourceUrl}>
-          {i > 0 && ", "}
-          <a className="underline" href={p.sourceUrl} target="_blank" rel="noopener noreferrer">{p.author}</a>{" "}
-          (<a className="underline" href={p.licenseUrl} target="_blank" rel="license noopener noreferrer">{p.license}</a>)
-        </span>
-      ))}
-    </p>
-  );
-}
 
 /** The four things people come for first, with Places to Visit given the most room. */
 export function OutAndAbout({ locale, t }: Props) {
@@ -69,29 +40,6 @@ export function OutAndAbout({ locale, t }: Props) {
         ))}
       </ul>
       <Credits t={t} list={tiles.map((m) => photos[m.photo])} />
-    </section>
-  );
-}
-
-/** Postcards that open Places to Visit already filtered to one kind of place. */
-export function DayOutIdeas({ locale, t }: Props) {
-  const cards = dayOutIdeas.map((c) => ({ ...c, photo: contentPhoto(c.photo).photo }));
-  return (
-    <section aria-labelledby="ideas-heading">
-      <Heading id="ideas-heading" title={t.home.ideasTitle} body={t.home.ideasBody} link={{ href: href(locale, "places"), label: t.home.ideasAll }} />
-      <ul className="-mx-4 mt-6 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
-        {cards.map((c) => (
-          <li key={c.type} className="w-60 shrink-0 snap-start lg:w-auto">
-            <Link href={`${href(locale, "places")}?type=${c.type}`} className="group block rounded-lg bg-white p-3 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
-              <span className="block aspect-[4/5] overflow-hidden rounded-md bg-sea-100">
-                <PhotoImage photo={c.photo} alt="" sizes="(min-width: 1024px) 17rem, 15rem" className={`object-cover ${zoom}`} />
-              </span>
-              <span className="block px-1 pb-1 pt-3 font-display text-xl font-semibold leading-tight text-sea-900">{t.places.types[c.type]}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Credits t={t} list={cards.map((c) => c.photo)} />
     </section>
   );
 }
@@ -150,6 +98,73 @@ export function FindYourPatch({ locale, t }: Props) {
         ))}
       </ul>
       <Credits t={t} list={list.map((c) => c.photo!)} />
+    </section>
+  );
+}
+
+/** Welsh and English names, and the stories behind them. */
+export function NameStories({ locale, t }: Props) {
+  const n = t.explore.names;
+  return (
+    <section aria-labelledby="names-heading">
+      <h2 id="names-heading" className="text-4xl text-white sm:text-5xl">{n.title}</h2>
+      <p className="mt-2 max-w-xl text-lg text-sea-100">{n.body}</p>
+      <ul className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        {nameStories.map((s) => {
+          const item = n.items[s.key];
+          return (
+            <li key={s.key} className="border-t-4 border-sun-400 pt-4">
+              <h3 className="text-2xl text-sun-300" lang="cy">{item.name}</h3>
+              <p className="font-semibold text-white">{item.other}</p>
+              <p className="mt-2 text-sea-50">{item.story}</p>
+              <p className="mt-3 text-sm text-sea-100">
+                {s.path && <><Link className="font-semibold underline" href={`${href(locale)}${s.path}`}>{format(n.see, { place: item.name })}</Link>{" · "}</>}
+                <a className="underline" href={s.source.url} target="_blank" rel="noopener noreferrer">{format(n.source, { source: s.source.name })}</a>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** Shortcuts for people who live here and people visiting, with the numbers worth keeping. */
+export function HandyToKnow({ locale, t }: Props) {
+  const h = t.explore.handy;
+  const lists = [
+    { title: h.live, edge: "border-coral-500", links: [["community", "communities"], ["business", "businesses"], ["free", "freebay"], ["sell", "for-sale"], ["news", "updates"]] },
+    { title: h.visiting, edge: "border-mint-300", links: [["map", "places/?view=map"], ["beaches", "places/?type=beach"], ["food", "eat-drink"], ["travel", "travel"], ["card", "puffin-card"]] },
+  ] as const;
+  const card = "rounded-2xl border-t-8 bg-white p-6 shadow-sm";
+  return (
+    <section aria-labelledby="handy-heading">
+      <h2 id="handy-heading" className="text-4xl text-sea-900 sm:text-5xl">{h.title}</h2>
+      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {lists.map((l) => (
+          <div key={l.title} className={`${card} ${l.edge}`}>
+            <h3 className="text-2xl text-sea-900">{l.title}</h3>
+            <ul className="mt-2 divide-y divide-slate-100">
+              {l.links.map(([key, path]) => (
+                <li key={key}>
+                  <Link href={path.includes("?") ? `${href(locale)}${path}` : href(locale, path)} className="block py-2.5 font-semibold text-teal-700 hover:underline">{h.links[key]}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div className={`${card} border-sun-400 md:col-span-2 lg:col-span-1`}>
+          <h3 className="text-2xl text-sea-900">{h.numbersTitle}</h3>
+          <ul className="mt-2 divide-y divide-slate-100">
+            {islandNumbers.map((x) => (
+              <li key={x.key} className="flex items-baseline gap-3 py-2">
+                <a href={`tel:${x.number.replace(/ /g, "")}`} className="shrink-0 font-display text-xl font-semibold text-teal-700 underline">{x.number}</a>
+                <span className="text-sm text-slate-700">{h.numbers[x.key]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contentPhoto } from "@/lib/content-photos";
-import { dayOutIdeas, heroSlides, homeCommunities } from "@/lib/home";
-import { visitTypes } from "@/lib/places";
+import { finderPath, heroSlides, homeCommunities, ideasFor } from "@/lib/home";
+import { eatTypes, visitTypes } from "@/lib/places";
 
 const file = (src: string) => new URL(`../../public${src}`, import.meta.url).pathname;
 
@@ -15,8 +15,20 @@ describe("homepage", () => {
       for (const part of s.srcSet.split(", ")) expect(existsSync(file(part.split(" ")[0])), part).toBe(true);
     }
   });
-  it("links day-out ideas to types Places to Visit can filter by", () => {
-    for (const i of dayOutIdeas) expect(visitTypes).toContain(i.type);
+  it("fills every season with four ideas the list pages can filter by", () => {
+    for (const season of ["winter", "spring", "summer", "autumn"] as const) {
+      const ideas = ideasFor(season);
+      expect(new Set(ideas.map((i) => i.type)).size, season).toBe(4);
+      for (const i of ideas) {
+        expect(i.page === "places" ? visitTypes : eatTypes).toContain(i.type);
+        expect(contentPhoto(i.photo).photo.author).toBeTruthy();
+      }
+    }
+  });
+  it("turns finder answers into a filtered list page", () => {
+    expect(finderPath("/en/", { kind: "visit", what: "beach", where: "trearddur", free: true })).toBe("/en/places/?type=beach&community=trearddur&filter=free_entry");
+    expect(finderPath("/cy/", { kind: "on", what: "music", where: "", free: true })).toBe("/cy/whats-on/?category=music&free=1");
+    expect(finderPath("/en/", { kind: "eat", what: "", where: "", free: true })).toBe("/en/eat-drink/");
   });
   it("has a photo of every community it features", () => {
     for (const c of homeCommunities) expect(c.photo, c.slug).not.toBeNull();

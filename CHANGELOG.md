@@ -12,8 +12,13 @@
 
 ### Added
 - Home page opens with a slideshow of four real places, with previous, pause and next buttons. It doesn't move by itself for visitors who prefer reduced motion.
-- New home sections: Out and about, Where shall we go today? (beaches, castles, ancient sites, nature reserves), Island life (beach huts) and Find your patch (eight communities). Photos are credited under each section.
-- Places to Visit and Eat & Drink can be opened already filtered, with `?type=` or `?q=`.
+- New home sections: Out and about, Where shall we go today?, Island life (beach huts) and Find your patch (eight communities). Photos are credited under each section.
+- A finder on the home page: somewhere to go, somewhere to eat or something on, by type and community. It opens the matching list already filtered.
+- Today on the island: the date, sunrise and sunset (calculated, nothing fetched), alerts and travel links.
+- My guide (`/my-guide/`): save any place with its heart. Kept on the visitor's own device, up to 50 places.
+- List or map view on Places to Visit and Eat & Drink.
+- Seasonal day-out ideas, place-name stories with sources, shortcuts for residents and visitors, and useful phone numbers.
+- Places to Visit, Eat & Drink and What's On can be opened already filtered (`?type=`, `?q=`, `?community=`, `?filter=`, `?view=map`, `?range=`, `?category=`, `?free=1`).
 
 ### Changed
 - One slimmer header row with search beside the logo. On phones, search moves into the menu.
