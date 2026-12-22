@@ -43,7 +43,8 @@ Deno.serve(async (req) => {
   let status: number | null = null;
   try {
     const res = await fetch(busFeedUrl(env("BODS_URL") || defaultUrl, key), {
-      headers: { Accept: "application/xml", "User-Agent": "MonConnect-bus-positions/1.0" },
+      // The service answers 406 to "application/xml": it only offers text/xml.
+      headers: { Accept: "text/xml, */*;q=0.8", "User-Agent": "MonConnect-bus-positions/1.0" },
       signal: AbortSignal.timeout(10_000),
     });
     status = res.status;
