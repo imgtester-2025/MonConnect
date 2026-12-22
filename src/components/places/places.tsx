@@ -6,11 +6,12 @@ import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { CardPhoto, PhotoCreditLine, PhotoFigure } from "@/components/content-photo";
 import { DemoBadge, formatDay, localName } from "@/components/marketplace/shared";
-import { communityPhoto, placePhoto } from "@/lib/content-photos";
+import { communityPhoto, placePhoto, type ContentPhoto } from "@/lib/content-photos";
+import { illustration, placeTheme } from "@/lib/illustrations";
 import type { CommunityBrief } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import {
-  cuisineLabel, directionsLink, distanceLabel, eatFilters, eatTypes, hygieneTone, placeName, placeSymbol, visitFilters, visitTypes,
+  cuisineLabel, directionsLink, distanceLabel, eatFilters, eatTypes, hygieneTone, placeName, visitFilters, visitTypes,
   type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
 } from "@/lib/places";
 import { href } from "@/lib/routes";
@@ -29,14 +30,24 @@ function HygieneBadge({ rating, t }: { rating: HygieneRating | null; t: Dictiona
   return <span className={`rounded px-1.5 py-0.5 ${hygieneTone(rating)}`} title={t.places.hygiene.label}>{label}</span>;
 }
 
+/** The place itself if we have it; otherwise its community, or the kind of food it serves, labelled as such. */
+function cardPhoto(p: PlaceCard, t: Dictionary, locale: Locale): { photo: ContentPhoto; label?: string } {
+  const own = placePhoto(p);
+  if (own) return { photo: own };
+  const theme = placeTheme(p);
+  const area = theme ? null : communityPhoto(p.community?.slug);
+  if (area && p.community) return { photo: area, label: format(t.photos.areaPhoto, { place: localName(p.community, locale) }) };
+  return { photo: illustration(theme ?? "general", p.id), label: t.photos.illustrative };
+}
+
 export function PlaceListCard({ p, t, locale }: { p: PlaceCard; t: Dictionary; locale: Locale }) {
   const award = locale === "cy" ? p.award_cy || p.award_en : p.award_en;
-  const photo = placePhoto(p);
+  const { photo, label } = cardPhoto(p, t, locale);
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition focus-within:ring-2 focus-within:ring-teal-600 hover:shadow-xl">
       <Link href={`${href(locale, "place")}?id=${p.id}`} data-place={p.type}
         className="block grow rounded-xl focus-visible:outline-none">
-        <CardPhoto photo={photo} symbol={placeSymbol[p.type]} />
+        <CardPhoto photo={photo} label={label} />
         <span className="flex flex-wrap gap-1.5 px-4 pt-3 text-xs font-semibold">
           <span className="rounded bg-sea-100 px-1.5 py-0.5 text-sea-900">{t.places.type[p.type]}</span>
           <HygieneBadge rating={p.hygiene_rating} t={t} />
@@ -50,7 +61,7 @@ export function PlaceListCard({ p, t, locale }: { p: PlaceCard; t: Dictionary; l
         </span>
       </Link>
       <SaveButton id={p.id} name={placeName(p, locale)} t={t} className="absolute right-3 top-3" />
-      {photo && <PhotoCreditLine photo={photo} t={t} className="block truncate px-4 pb-2 text-[11px] text-slate-500" />}
+      <PhotoCreditLine photo={photo} t={t} className="block truncate px-4 pb-2 text-[11px] text-slate-500" />
     </li>
   );
 }

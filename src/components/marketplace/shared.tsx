@@ -3,7 +3,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { illustration, listingTheme } from "@/lib/illustrations";
 import { formatPrice, type Condition, type ListingKind, type ListingStatus, type PriceType } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
 
@@ -98,23 +100,11 @@ export function Price({ t, locale, kind, pence, type }: {
   );
 }
 
-export function NoPhoto({ t, className = "" }: { t: Dictionary; className?: string }) {
-  return (
-    <div className={`flex items-center justify-center bg-sand-100 text-sm text-slate-500 ${className}`}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="mr-1 h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <circle cx="9" cy="11" r="2" />
-        <path d="m21 17-5-5-8 7" />
-      </svg>
-      {t.market.noPhoto}
-    </div>
-  );
-}
-
 export function ListingCard({ listing, t, locale, supabase }: {
   listing: CardListing; t: Dictionary; locale: Locale; supabase: SupabaseClient;
 }) {
   const first = [...listing.images].sort((a, b) => a.position - b.position)[0];
+  const standIn = illustration(listingTheme(listing.category?.slug), listing.id);
   return (
     <li className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
       <Link href={listingHref(locale, listing.id)} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
@@ -122,7 +112,7 @@ export function ListingCard({ listing, t, locale, supabase }: {
           // eslint-disable-next-line @next/next/no-img-element -- member photos from storage; static export has no optimiser
           <img src={imageUrl(supabase, first.storage_path)} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
         ) : (
-          <NoPhoto t={t} className="aspect-[4/3] w-full" />
+          <IllustrativePhoto photo={standIn} t={t} className="aspect-[4/3] w-full" sizes="(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw" />
         )}
         <div className="space-y-1 p-3">
           <div className="flex flex-wrap gap-1">
@@ -139,6 +129,7 @@ export function ListingCard({ listing, t, locale, supabase }: {
           </p>
         </div>
       </Link>
+      {!first && <PhotoCreditLine photo={standIn} t={t} className="block truncate px-3 pb-2 text-[11px] text-slate-500" />}
     </li>
   );
 }

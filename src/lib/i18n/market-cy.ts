@@ -41,7 +41,6 @@ export const marketCy: Widen<typeof marketEn> = {
   noListingsYet: "Does dim hysbysebion yma eto.",
   free: "Am ddim",
   offers: "neu'r cynnig agosaf",
-  noPhoto: "Dim llun",
   reservedBadge: "Wedi'i gadw",
   conditions: { new: "Newydd", like_new: "Fel newydd", good: "Da", fair: "Gweddol", for_parts: "Ar gyfer darnau neu drwsio" },
   statuses: {
@@ -57,6 +56,7 @@ export const marketCy: Widen<typeof marketEn> = {
     removed: "Wedi'i dynnu gan gymedrolwyr",
   },
   detail: {
+    noPhoto: "Dydy'r gwerthwr ddim wedi ychwanegu llun. Mae hwn yn dangos y math o eitem, nid yr eitem ei hun.",
     notFound: "Dydy'r hysbyseb hon ddim ar gael. Efallai ei bod wedi'i thynnu, wedi'i throsglwyddo neu wedi dod i ben.",
     back: "Yn ôl i'r hysbysebion",
     posted: "Rhoddwyd {date}",

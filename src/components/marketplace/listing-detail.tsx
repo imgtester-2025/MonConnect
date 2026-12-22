@@ -7,11 +7,13 @@ import { AdSlot } from "@/components/business/ad-slot";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import {
-  DemoBadge, fieldLabel, formatDay, imageUrl, localName, NoPhoto, Price, SignInPrompt, StatusBadge, useMemberId,
+  DemoBadge, fieldLabel, formatDay, imageUrl, localName, Price, SignInPrompt, StatusBadge, useMemberId,
   type CardListing,
 } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { kindSlug, reportReasons, type ReportReason } from "@/lib/marketplace/model";
+import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
+import { illustration, listingTheme } from "@/lib/illustrations";
 import { href } from "@/lib/routes";
 import { RatingLine } from "@/components/reviews/reviews";
 import type { ReviewSummary } from "@/lib/reviews";
@@ -83,6 +85,7 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
   const live = (listing.status === "published" || listing.status === "reserved") &&
     !!listing.expires_at && new Date(listing.expires_at) > new Date();
   const own = uid === listing.seller_id;
+  const standIn = illustration(listingTheme(listing.category?.slug), listing.id);
 
   return (
     <article className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -111,7 +114,13 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
               )}
             </figure>
           ) : (
-            <NoPhoto t={t} className="h-40 w-full" />
+            <figure>
+              <IllustrativePhoto photo={standIn} t={t} className="aspect-[4/3] w-full sm:aspect-[2/1]" sizes="(min-width: 1024px) 48rem, 100vw" eager />
+              <figcaption className="flex flex-wrap gap-x-3 px-4 py-2 text-xs text-slate-600">
+                <span className="font-semibold">{m.detail.noPhoto}</span>
+                <PhotoCreditLine photo={standIn} t={t} />
+              </figcaption>
+            </figure>
           )}
         </div>
         <div className="rounded-xl bg-white p-6 shadow-sm">

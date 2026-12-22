@@ -6,7 +6,7 @@ import { allContentPhotos, communityPhoto, contentPhotoSrcSet, placePhoto } from
 const dir = new URL("../../public/images/content/", import.meta.url).pathname;
 
 describe("content photos", () => {
-  const photos = allContentPhotos("en");
+  const photos = [...allContentPhotos("en"), ...allContentPhotos("en", "illustrations")];
   it("credits every photo with an author, a free licence and its source", () => {
     expect(photos.length).toBeGreaterThan(0);
     for (const p of photos) {
@@ -21,9 +21,15 @@ describe("content photos", () => {
     for (const f of listed) expect(existsSync(dir + f), f).toBe(true);
     expect(readdirSync(dir).sort()).toEqual(listed.sort());
   });
-  it("points places and communities only at photos that exist, and uses every photo", () => {
-    const used = new Set([...Object.values(data.places), ...Object.values(data.communities)]);
+  it("points places, communities and stand-ins only at photos that exist, and uses every photo", () => {
+    const used = new Set([...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.illustrations).flat()]);
     expect([...used].sort()).toEqual(Object.keys(data.photos).sort());
+  });
+  it("never passes a stand-in off as a real place, and lists the two apart in the credits", () => {
+    const real = [...Object.values(data.places), ...Object.values(data.communities)];
+    expect(real.filter((k) => k.startsWith("illustration-"))).toEqual([]);
+    expect(allContentPhotos("en").some((p) => p.key.startsWith("illustration-"))).toBe(false);
+    expect(allContentPhotos("en", "illustrations").every((p) => p.key.startsWith("illustration-"))).toBe(true);
   });
   it("finds a photo by any of a place's references", () => {
     expect(placePhoto({ refs: ["node/1", "cadw/AN001"] })?.key).toBe("beaumaris-castle");

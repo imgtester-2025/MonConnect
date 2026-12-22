@@ -23,13 +23,28 @@ export function PhotoCreditLine({ photo, t, className = "" }: { photo: ContentPh
   );
 }
 
-/** Top of a card: the photo, or a plain coloured tile with a symbol when there's no photo of this place. */
-export function CardPhoto({ photo, symbol }: { photo: ContentPhoto | null; symbol: string }) {
+/** Top of a card. `label` says what the photo is when it isn't of the thing itself. */
+export function CardPhoto({ photo, label }: { photo: ContentPhoto; label?: string }) {
   return (
-    <span className={`block overflow-hidden rounded-t-xl bg-sea-100 ${photo ? "aspect-[16/10]" : "h-20 sm:aspect-[16/10] sm:h-auto"}`}>
-      {photo ? <PhotoImage photo={photo} alt="" sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" /> : (
-        <span aria-hidden="true" className="flex h-full items-center justify-center bg-gradient-to-br from-sea-100 to-mint-300 text-4xl sm:text-6xl">{symbol}</span>
-      )}
+    <span className="relative block aspect-[16/10] overflow-hidden rounded-t-xl bg-sea-100">
+      <PhotoImage photo={photo} alt="" sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" />
+      {label && <PhotoLabel>{label}</PhotoLabel>}
+    </span>
+  );
+}
+
+function PhotoLabel({ children }: { children: string }) {
+  return <span className="absolute bottom-2 left-2 rounded bg-sea-900/85 px-2 py-0.5 text-xs font-semibold text-white" data-photo-label>{children}</span>;
+}
+
+/** A stand-in photo with its label. Show PhotoCreditLine beside it, outside any link that wraps the photo. */
+export function IllustrativePhoto({ photo, t, className, sizes, eager }: {
+  photo: ContentPhoto; t: Dictionary; className: string; sizes: string; eager?: boolean;
+}) {
+  return (
+    <span className={`relative block overflow-hidden bg-sea-100 ${className}`}>
+      <PhotoImage photo={photo} alt="" sizes={sizes} eager={eager} />
+      <PhotoLabel>{t.photos.illustrative}</PhotoLabel>
     </span>
   );
 }
