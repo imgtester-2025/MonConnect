@@ -29,7 +29,7 @@ function pageSlide(key: PhotoKey, position: string): Slide {
 export const heroSlides: Slide[] = [
   pageSlide("south-stack-thrift", "center 35%"),
   contentSlide("newborough-warren-and-ynys-llanddwyn", { en: "Tŵr Mawr lighthouse, Llanddwyn", cy: "Goleudy Tŵr Mawr, Llanddwyn" }, "center 45%", "Llanddwyn"),
-  contentSlide("beaumaris-castle", { en: "Beaumaris Castle", cy: "Castell Biwmares" }, "center 45%", "Beaumaris Castle"),
+  contentSlide("beaumaris-castle", { en: "Beaumaris Castle", cy: "Castell Biwmares" }, "78% 45%", "Beaumaris Castle"),
   contentSlide("porth-dafarch", { en: "Porth Dafarch, Holy Island", cy: "Porth Dafarch, Ynys Gybi" }, "center 45%", "Porth Dafarch"),
 ];
 

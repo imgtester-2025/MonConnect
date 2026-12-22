@@ -60,9 +60,9 @@ export function HeroSlideshow({ slides, locale, t, children }: { slides: Slide[]
       ))}
       <div aria-hidden="true" className={`absolute inset-0 -z-10 ${sceneShade}`} />
 
-      <div className="mx-auto flex min-h-[36rem] max-w-6xl flex-col justify-end px-4 pb-16 pt-32 sm:min-h-[min(82vh,50rem)] sm:pb-28">
+      <div className="mx-auto flex min-h-[44rem] max-w-6xl flex-col justify-end px-4 pb-14 pt-64 sm:min-h-[min(82vh,50rem)] sm:pb-28 sm:pt-32">
         {children}
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-white">
+        <div className="mt-6 flex flex-col items-start gap-x-4 gap-y-2 text-white sm:mt-8 sm:flex-row sm:items-center">
           <div className="flex items-center rounded-full bg-sea-950/60 backdrop-blur">
             <button type="button" className={control} aria-label={h.slidePrevious} onClick={() => go(-1)}><Icon d="M15 5l-7 7 7 7" /></button>
             <button type="button" className={control} aria-label={playing ? h.slidePause : h.slidePlay} onClick={() => setPlaying((p) => !p)}>

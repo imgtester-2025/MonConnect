@@ -21,8 +21,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <HeroSlideshow slides={heroSlides} locale={locale} t={t}>
-        <h1 className="text-balance text-5xl leading-[1.02] text-white drop-shadow-md sm:text-7xl">{t.home.heroTitle}</h1>
-        <p className="mt-4 max-w-2xl text-lg text-white drop-shadow sm:text-xl">{t.home.heroBody}</p>
+        <h1 className="text-balance text-4xl leading-[1.02] text-white drop-shadow-md sm:text-7xl">{t.home.heroTitle}</h1>
+        <p className="mt-3 max-w-2xl text-white drop-shadow sm:mt-4 sm:text-xl">{t.home.heroBody}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={href(locale, "places")} className="rounded-full bg-sun-400 px-6 py-3 text-lg font-bold text-sea-900 shadow-lg hover:bg-sun-300">
             {t.nav.places}
