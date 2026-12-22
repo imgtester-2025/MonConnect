@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { OperatorSettings } from "@/components/admin/operator-settings";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 
@@ -15,6 +16,7 @@ export function AdminSettings() {
     <div className="space-y-10">
       <Flags />
       <Categories />
+      <OperatorSettings />
       <SiteSettings />
       <Translations />
     </div>
@@ -138,7 +140,7 @@ function SiteSettings() {
   const load = useCallback(async () => {
     const { data, error } = await supabase.from("site_settings").select("key, value, is_public, description").order("key");
     if (error) return feedback.fail(error);
-    setRows(data);
+    setRows(data.filter((r) => r.key !== "legal.operator")); // Has its own form above.
     setDrafts(Object.fromEntries(data.map((r) => [r.key, JSON.stringify(r.value, null, 0)])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);

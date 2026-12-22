@@ -31,6 +31,8 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <li><Link className="hover:underline" href={href(locale, "app")}>{t.app.nav}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "transparency")}>{t.business.transparency.title}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "photo-credits")}>{t.photos.title}</Link></li>
+          <li><Link className="hover:underline" href={href(locale, "privacy")}>{t.footer.privacy}</Link></li>
+          <li><Link className="hover:underline" href={href(locale, "terms")}>{t.footer.terms}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "help")}>{t.footer.contact}</Link></li>
         </ul>
       </div>

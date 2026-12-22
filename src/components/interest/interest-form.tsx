@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { href, withBase } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 import { INTEREST_TYPES, TOPICS, type Topic } from "../../../supabase/functions/_shared/interest";
 
@@ -117,7 +118,9 @@ export function InterestForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
         <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
-      <div className="rounded-md bg-sea-50 p-3 text-sm text-slate-700">{i.privacyNote}</div>
+      <div className="rounded-md bg-sea-50 p-3 text-sm text-slate-700">{i.privacyNote}{" "}
+        <a className="font-semibold text-teal-700 underline" href={withBase(href(locale, "privacy"))} target="_blank">{t.legal.privacy.title}</a>
+      </div>
       <label className="flex items-start gap-2">
         <input type="checkbox" name="privacy" required className="mt-1" />
         <span>{i.privacy}</span>

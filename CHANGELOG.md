@@ -40,6 +40,21 @@
 - The browser tab icon is back on English and Welsh pages. Adding the iPhone icon had switched it off.
 - The header search now works when the site is served from a subfolder.
 
+## 0.20.0 — 2026-12-22 — Ready for launch setup
+
+### Added
+- Privacy notice, terms of use (with the refund rules) and a help and contact page, in English and Welsh, linked from the footer and the sign-up form. New members confirm they are 18 or over.
+- Admin → Settings → Who runs the site: the name, address, email and registration numbers shown on those pages.
+- Live Stripe payments. Live keys work only once the site is switched to live, and test keys stop working then. Plan prices are created in Stripe the first time each is sold, and again if the price changes; existing subscribers keep theirs.
+- An optional Cloudflare Turnstile bot check on sign-up and sign-in.
+- After a move to a new address, the old folder can send visitors to the same page at the new one.
+
+### Changed
+- Photos are redrawn before upload, which removes hidden details such as GPS position and shrinks large photos.
+- Advert counting stores nothing on the visitor's device.
+- Businesses can always reach the billing portal to cancel, even while new payments are switched off.
+- Fraud advice names Report Fraud, which replaced Action Fraud.
+
 ## 0.13.0 — 2026-12-21 — A friendlier seaside look
 
 ### Changed

@@ -1,5 +1,6 @@
 import { communityCy } from "./community-cy";
 import { exploreCy } from "./explore-cy";
+import { legalCy } from "./legal-cy";
 import { newsCy } from "./news-cy";
 import { travelCy } from "./travel-cy";
 import { reviewsCy } from "./reviews-cy";
@@ -123,7 +124,6 @@ export const cy: Dictionary = {
     displayNameHint: "Yn cael ei ddangos ar eich hysbysebion a'ch adolygiadau. Peidiwch â defnyddio'ch cyfeiriad llawn.",
     locality: "Tref neu bentref",
     chooseLocality: "Dewiswch eich ardal",
-    acceptTerms: "Rwy'n cytuno i'r telerau defnyddio a'r hysbysiad preifatrwydd",
     signInSubmit: "Mewngofnodi",
     signUpSubmit: "Creu cyfrif",
     magicLink: "Anfonwch ddolen mewngofnodi ataf yn lle hynny",
@@ -137,6 +137,8 @@ export const cy: Dictionary = {
       "Nid yw cyfrifon aelodau ar agor eto. Cofrestrwch eich diddordeb a byddwn yn rhoi gwybod i chi pan allwch ymuno.",
     signedInAs: "Wedi mewngofnodi fel {name}",
     genericError: "Aeth rhywbeth o'i le. Rhowch gynnig arall arni.",
+    captchaPending: "Arhoswch i'r gwiriad diogelwch orffen, yna rhowch gynnig arall arni.",
+    emailLimit: "Rydyn ni'n anfon llawer o e-byst ar hyn o bryd. Rhowch gynnig arall arni ymhen awr.",
   },
   account: {
     title: "Eich cyfrif",
@@ -144,7 +146,7 @@ export const cy: Dictionary = {
     status: "Statws postio",
   },
   footer: {
-    about: "Enw gweithredol yw Môn Connect ar gyfer platfform cymunedol i Ynys Môn.",
+    about: "Gwefan gymunedol i Ynys Môn yw Môn Connect.",
     privacy: "Preifatrwydd",
     terms: "Telerau",
     accessibility: "Hygyrchedd",
@@ -162,6 +164,7 @@ export const cy: Dictionary = {
   app: appCy,
   photos: photosCy,
   explore: exploreCy,
+  legal: legalCy,
   support: supportCy,
   places: placesCy,
   interest: {

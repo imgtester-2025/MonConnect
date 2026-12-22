@@ -1,0 +1,200 @@
+import type { legalEn } from "./legal-en";
+
+export const legalCy: typeof legalEn = {
+  updated: "Diweddarwyd ddiwethaf 22 Rhagfyr 2026",
+  operator: {
+    title: "Pwy sy'n rhedeg Môn Connect",
+    name: "Enw",
+    company: "Rhif cwmni",
+    address: "Cyfeiriad",
+    email: "E-bost",
+    ico: "Cofrestriad diogelu data (ICO)",
+    pending: "Bydd enw a manylion cyswllt y gweithredwr yn cael eu cyhoeddi yma cyn i'r safle agor i aelodau.",
+    failed: "Doedd dim modd llwytho'r manylion cyswllt nawr. Adnewyddwch y dudalen.",
+  },
+  admin: {
+    title: "Pwy sy'n rhedeg y safle",
+    intro: "I'w weld gan bawb ar y tudalennau preifatrwydd, telerau a help. Gadewch flwch yn wag i guddio'r llinell honno. Mae angen enw, cyfeiriad ac e-bost cyn i chi agor i aelodau.",
+  },
+  acceptBefore: "Rwy'n 18 oed neu'n hŷn, ac rwy'n cytuno i'r",
+  acceptAnd: "ac wedi darllen yr",
+  privacy: {
+    title: "Hysbysiad preifatrwydd",
+    intro: "Beth rydyn ni'n ei gasglu, pam, a beth allwch chi ofyn i ni ei wneud. Dydyn ni ddim yn gwerthu eich manylion, nac yn defnyddio cwcis tracio na hysbysebu.",
+    sections: {
+      collect: {
+        title: "Beth rydyn ni'n ei gasglu",
+        points: [
+          "Eich cyfrif: cyfeiriad e-bost, enw arddangos, tref neu bentref, iaith, a'r dyddiad y cytunoch chi i'n telerau. Mae eich cyfrinair yn cael ei storio ar ffurf gudd, felly all neb ei ddarllen.",
+          "Yr hyn rydych chi'n ei bostio: hysbysebion, lluniau, digwyddiadau, adolygiadau a thudalennau busnes. Mae'r rhain yn gyhoeddus, gyda'ch enw arddangos neu enw eich busnes.",
+          "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",
+          "Archebion Cerdyn Pâl: yr enw ar gyfer y cerdyn a'r cyfeiriad i'w bostio iddo. Pan fydd busnes yn sganio eich cerdyn ac yn cofnodi gostyngiad, rydyn ni'n cadw'r dyddiad a'r busnes.",
+          "Taliadau: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",
+          "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
+          "Cofnodion cymedroli: adroddiadau, penderfyniadau a'r rhesymau drostyn nhw.",
+        ],
+      },
+      why: {
+        title: "Pam rydyn ni'n ei ddefnyddio",
+        points: [
+          "I roi'r gwasanaeth y gwnaethoch chi gofrestru ar ei gyfer: eich cyfrif, postiadau, negeseuon, cynlluniau a chardiau (ein contract gyda chi).",
+          "I gadw'r safle'n ddiogel, atal twyll a delio ag adroddiadau (ein buddiannau dilys a'n dyletswyddau cyfreithiol).",
+          "I gadw cofnodion taliadau ar gyfer treth (dyletswydd gyfreithiol).",
+          "I anfon newyddion am Môn Connect atoch, dim ond os gwnaethoch chi ofyn amdano (eich caniatâd, y gallwch ei dynnu'n ôl unrhyw bryd).",
+        ],
+      },
+      share: {
+        title: "Pwy sy'n ein helpu i'w redeg",
+        points: [
+          "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. IONOS sy'n cynnal y wefan.",
+          "Stripe sy'n trin taliadau. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
+          "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd pan fyddwch chi'n agor un.",
+          "Gall rhai o'r cwmnïau hyn drin data y tu allan i'r DU. Pan fyddan nhw, mae'r gyfraith yn gofyn am fesurau diogelu.",
+          "Dim ond pan fydd y gyfraith yn gofyn neu'n caniatáu y byddwn ni'n rhannu manylion gyda'r heddlu neu reoleiddiwr.",
+        ],
+      },
+      device: {
+        title: "Beth rydyn ni'n ei gadw ar eich dyfais",
+        points: [
+          "Eich mewngofnodiad, eich iaith, y llefydd rydych chi'n eu cadw yn Fy nghanllaw, a ydych chi wedi cau'r neges osod, a thudalennau a welwyd yn ddiweddar ar gyfer pan fyddwch chi all-lein.",
+          "Mae'r rhain yn gwneud i'r safle weithio fel y gofynnoch chi, felly does dim baner cwcis. Gallwch eu clirio yng ngosodiadau eich porwr.",
+          "Rydyn ni'n cyfrif pa mor aml mae hysbysebion yn cael eu gweld a'u clicio heb storio dim ar eich dyfais na'i gysylltu â chi.",
+        ],
+      },
+      keep: {
+        title: "Am faint rydyn ni'n ei gadw",
+        points: [
+          "Eich cyfrif, postiadau a negeseuon: nes i chi ofyn i ni eu dileu.",
+          "Cyfeiriadau danfon cardiau: yn cael eu clirio ar ôl i'ch cerdyn gael ei bostio ac i unrhyw broblem gael ei datrys.",
+          "Cofnodion taliadau: chwe blynedd ar ôl diwedd y flwyddyn dreth.",
+          "Cofrestriadau diddordeb: nes i chi eu dileu, neu 12 mis ar ôl lansio.",
+          "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd.",
+        ],
+      },
+      rights: {
+        title: "Eich hawliau",
+        points: [
+          "Gallwch ofyn am gopi o'ch manylion, neu ofyn i ni eu cywiro, eu dileu, eu symud neu roi'r gorau i'w defnyddio. Cysylltwch â ni gan ddefnyddio'r manylion ar y dudalen hon a byddwn ni'n ateb o fewn mis.",
+          "I gau eich cyfrif, ysgrifennwch atom o'r cyfeiriad e-bost y gwnaethoch chi gofrestru ag ef, neu anfonwch neges at y tîm o'ch cyfrif.",
+          "Os ydych chi'n anhapus â sut rydyn ni wedi trin eich manylion, rhowch wybod i ni yn gyntaf. Gallwch hefyd gwyno i Swyddfa'r Comisiynydd Gwybodaeth yn ico.org.uk neu ar 0303 123 1113.",
+        ],
+      },
+    },
+  },
+  terms: {
+    title: "Telerau defnyddio",
+    intro: "Dyma'r rheolau ar gyfer defnyddio Môn Connect. Maen nhw wedi'u hysgrifennu i'w darllen, a dydyn nhw ddim yn cymryd dim o'ch hawliau cyfreithiol oddi arnoch.",
+    sections: {
+      account: {
+        title: "Eich cyfrif",
+        points: [
+          "Rhaid i chi fod yn 18 oed neu'n hŷn i gael cyfrif.",
+          "Rhowch fanylion cywir, cadwch eich cyfrinair i chi'ch hun, a defnyddiwch un cyfrif.",
+          "Gallwch gau eich cyfrif unrhyw bryd drwy gysylltu â ni.",
+        ],
+      },
+      post: {
+        title: "Yr hyn rydych chi'n ei bostio",
+        points: [
+          "Chi sy'n gyfrifol am yr hyn rydych chi'n ei bostio. Rhaid iddo fod yn wir, yn gyfreithlon ac yn eiddo i chi ei rannu.",
+          "Chi sy'n dal i fod yn berchen arno, ac rydych chi'n gadael i ni ei ddangos ar Môn Connect tra bydd wedi'i bostio.",
+          "Peidiwch â phostio dim sy'n anghyfreithlon, yn fygythiol, yn atgas, yn rhywiol, yn gamarweiniol neu'n dwyllodrus, na manylion preifat rhywun arall.",
+          "Mae rhai pethau na ellir eu hysbysebu o gwbl, fel arfau, meddyginiaethau, alcohol, tybaco ac anifeiliaid.",
+          "Rhaid i adolygiadau ddisgrifio profiad go iawn a gawsoch chi. All busnesau ddim talu i'w newid na'u tynnu.",
+        ],
+      },
+      members: {
+        title: "Prynu, gwerthu a rhoi",
+        points: [
+          "Rhwng aelodau mae'r cytundebau. Nid ni yw'r gwerthwr, dydyn ni ddim yn trin yr arian, a dydyn ni ddim yn gwirio eitemau.",
+          "Dilynwch ein cyngor ar gyfnewid yn ddiogel.",
+          "Os ydych chi'n gwerthu fel busnes, rhaid i chi ddweud hynny a dilyn cyfraith defnyddwyr.",
+        ],
+      },
+      report: {
+        title: "Adroddiadau, tynnu cynnwys ac apeliadau",
+        points: [
+          "Defnyddiwch y botwm Rhoi gwybod ar hysbyseb neu neges, neu cysylltwch â ni. Does dim angen cyfrif i anfon e-bost atom am gynnwys anghyfreithlon.",
+          "Rydyn ni'n edrych ar bob adroddiad. Rydyn ni'n tynnu cynnwys anghyfreithlon cyn gynted ag y gallwn ar ôl dod i wybod amdano, a gallwn ddweud wrth yr heddlu.",
+          "Gallwn dynnu postiadau, neu gyfyngu neu gau cyfrifon, sy'n torri'r rheolau hyn.",
+          "Os ydyn ni'n tynnu rhywbeth o'ch eiddo, neu os ydych chi'n meddwl bod penderfyniad yn anghywir, dywedwch wrthym pam a byddwn ni'n edrych arno eto ac yn ateb.",
+        ],
+      },
+      plans: {
+        title: "Cynlluniau busnes a hysbysebion",
+        points: [
+          "Mae'r pris yn cael ei ddangos cyn i chi dalu. Mae cynlluniau misol a blynyddol yn adnewyddu ar eu pen eu hunain nes i chi ganslo.",
+          "Gallwch ganslo unrhyw bryd o'ch tudalen fusnes. Rydych chi'n cadw'r cynllun tan ddiwedd y cyfnod rydych chi wedi talu amdano, a dydyn ni ddim yn ad-dalu rhan o gyfnod oni bai mai ni sydd ar fai.",
+          "Mae hysbysebion yn cael eu gwirio cyn ymddangos, ac maen nhw bob amser wedi'u nodi fel rhai noddedig. Os byddwn ni'n gwrthod un, byddwn ni'n dweud pam er mwyn i chi ei newid.",
+          "Dydy talu byth yn newid sgoriau, adolygiadau na phenderfyniadau cymedroli.",
+        ],
+      },
+      card: {
+        title: "Cerdyn Pâl",
+        points: [
+          "Rydych chi'n talu unwaith, a dydy'r cerdyn ddim yn adnewyddu ar ei ben ei hun.",
+          "Gallwch ganslo o fewn 14 diwrnod i archebu am ad-daliad llawn, cyn belled nad yw'ch cerdyn wedi'i argraffu eto. Mae cardiau'n cael eu hargraffu gyda'ch enw, felly allwn ni ddim ad-dalu un am newid meddwl ar ôl hynny.",
+          "Os yw'ch cerdyn yn ddiffygiol, yn anghywir neu ddim yn cyrraedd, byddwn ni'n ei amnewid neu'n ei ad-dalu.",
+          "Mae ad-daliadau'n mynd yn ôl i'r cerdyn y gwnaethoch chi dalu ag ef, o fewn 14 diwrnod i ni gytuno arnyn nhw.",
+          "Mae pob busnes yn penderfynu ar ei gynnig ei hun a gall ei newid. Mae tudalen y Cerdyn Pâl yn dangos y cynigion cyfredol.",
+        ],
+      },
+      info: {
+        title: "Gwybodaeth ar y safle",
+        points: [
+          "Mae amseroedd bysiau a threnau, rhybuddion tywydd, manylion agor a sgoriau hylendid yn dod gan sefydliadau eraill a gallan nhw newid. Gwiriwch gyda nhw cyn dibynnu arnyn nhw.",
+          "Rydyn ni'n gweithio i gadw'r safle i redeg ond allwn ni ddim addo y bydd ar gael bob amser.",
+        ],
+      },
+      law: {
+        title: "Cyfrifoldeb a'r gyfraith",
+        points: [
+          "Rydyn ni'n gyfrifol am golled rydyn ni'n ei hachosi drwy dorri'r telerau hyn neu beidio â chymryd gofal rhesymol, os oedd modd ei rhagweld. Dydyn ni ddim yn gyfrifol am gytundebau rhwng aelodau.",
+          "Does dim byd yma'n cyfyngu ar gyfrifoldeb am farwolaeth neu anaf a achosir gan esgeulustod, am dwyll, nac ar eich hawliau fel defnyddiwr.",
+          "Cyfraith Cymru a Lloegr sy'n berthnasol. Os ydych chi'n byw mewn rhan arall o'r DU gallwch hefyd ddefnyddio eich llysoedd lleol.",
+          "Os byddwn ni'n newid y telerau hyn mewn ffordd sy'n bwysig, byddwn ni'n dweud wrth aelodau cyn i'r newid ddod i rym.",
+        ],
+      },
+    },
+  },
+  help: {
+    title: "Help a chysylltu",
+    intro: "Atebion cyflym, a sut i gysylltu â ni.",
+    contactTitle: "Cysylltu â ni",
+    contactMember: "Anfonwch neges at y tîm o'ch cyfrif",
+    contactNote: "Gall aelodau anfon neges at y tîm o'u cyfrif. Gall unrhyw un ddefnyddio'r manylion cyswllt isod.",
+    emergency: "Nid gwasanaeth brys ydyn ni. Mewn argyfwng ffoniwch 999.",
+    sections: {
+      join: {
+        title: "Ymuno",
+        points: [
+          "Gallwch edrych o gwmpas heb gyfrif. Mae angen un arnoch i bostio, anfon neges, adolygu neu gadw chwiliadau.",
+          "Heb gael yr e-bost cadarnhau? Edrychwch yn eich ffolder sbam yn gyntaf, yna cysylltwch â ni.",
+          "Wedi anghofio'ch cyfrinair? Dewiswch “Anfonwch ddolen mewngofnodi ataf yn lle hynny” ar y dudalen fewngofnodi.",
+        ],
+      },
+      list: {
+        title: "Rhoi a gwerthu",
+        points: [
+          "Mae Am Ddim ar gyfer pethau rydych chi'n eu rhoi. Mae Ar Werth ar gyfer pethau â phris. Mae'r ddau am ddim i'w defnyddio.",
+          "Mae ychydig o hysbysebion yn aros am gymedrolwr cyn ymddangos.",
+          "Nodwch fod eitem wedi mynd pan fydd wedi'i chasglu, fel bod pobl yn rhoi'r gorau i holi.",
+        ],
+      },
+      business: {
+        title: "Busnesau",
+        points: [
+          "Mae rhestriad sylfaenol am ddim. Ychwanegwch neu hawliwch eich busnes o'ch cyfrif.",
+          "Oes manylyn anghywir am eich busnes neu am le? Dywedwch wrthym a byddwn ni'n ei wirio.",
+        ],
+      },
+      wrong: {
+        title: "Rhywbeth o'i le?",
+        points: [
+          "Defnyddiwch Rhoi gwybod ar hysbyseb neu neges. Mae adroddiadau'n breifat.",
+          "Os ydych chi wedi colli arian i dwyll, cysylltwch â'ch banc, yna Report Fraud ar 0300 123 2040 neu yn reportfraud.police.uk.",
+        ],
+      },
+    },
+  },
+};

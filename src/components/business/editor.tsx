@@ -15,6 +15,7 @@ import {
 } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { imageExtension, imageProblem } from "@/lib/marketplace/model";
+import { cleanImage } from "@/lib/images";
 import { getSupabase } from "@/lib/supabase/client";
 
 export const orgColumns =
@@ -320,10 +321,12 @@ function ImageField({ ctx, field, feature, label }: { ctx: OrgContext; field: "l
   const path = ctx.org[field];
   const allowed = has(ctx.ent, feature);
 
-  async function upload(file: File) {
+  async function upload(original: File) {
     setError(null);
-    const problem = imageProblem(file);
-    if (problem) return setError(problem === "type" ? e.errors.uploadType : e.errors.uploadSize);
+    if (imageProblem({ type: original.type, size: 0 })) return setError(e.errors.uploadType);
+    const file = await cleanImage(original);
+    const problem = file ? imageProblem(file) : "type";
+    if (!file || problem) return setError(problem === "size" ? e.errors.uploadSize : e.errors.uploadType);
     const next = `${ctx.org.id}/${field.replace("_path", "")}-${crypto.randomUUID()}.${imageExtension(file.type)}`;
     const stored = await supabase.storage.from(BUSINESS_IMAGES_BUCKET).upload(next, file, { contentType: file.type, upsert: false });
     if (stored.error) return setError(e.errors.uploadFailed);

@@ -13,6 +13,9 @@ name: Deploy demo to IONOS
 #   IONOS_SFTP_DIR            the folder that address serves, e.g. /monconnect (never the web root "/")
 #   SUPABASE_URL              https://<ref>.supabase.co
 #   SUPABASE_PUBLISHABLE_KEY  the publishable (anon) key; never the service role key
+#   TURNSTILE_SITE_KEY        optional: Cloudflare Turnstile site key for the sign-in bot check
+#   IONOS_OLD_SFTP_DIR        optional, after moving to a new address: the old folder, whose pages
+#                             then send visitors to the same page at DEMO_SITE_URL
 
 on:
   push:
@@ -70,6 +73,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ vars.DEMO_SITE_URL }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       - name: Upload to IONOS
         if: steps.settings.outputs.ready == 'true'
         run: |
@@ -79,4 +83,19 @@ jobs:
           # are left in place (deleting is avoided in case the folder setting is ever wrong).
           lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; \
             mkdir -p -f '$SFTP_DIR'; mirror --reverse --only-newer --parallel=4 --verbose=1 out/ '$SFTP_DIR'; bye" \
+            --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST"
+      - name: Send the old address to the new one
+        if: steps.settings.outputs.ready == 'true' && vars.IONOS_OLD_SFTP_DIR != ''
+        env:
+          OLD_DIR: ${{ vars.IONOS_OLD_SFTP_DIR }}
+          NEW_URL: ${{ vars.DEMO_SITE_URL }}
+        run: |
+          norm() { echo "$1" | sed -E 's#^\./##; s#^/+##; s#/+$##'; }
+          case "$(norm "$OLD_DIR")" in
+            ""|".") echo "::error::IONOS_OLD_SFTP_DIR must be the old site's own folder, not the web root."; exit 1;;
+            "$(norm "$SFTP_DIR")") echo "::error::IONOS_OLD_SFTP_DIR is the same folder as IONOS_SFTP_DIR."; exit 1;;
+          esac
+          mkdir -p redirect && node scripts/redirect.mjs "$NEW_URL" > redirect/.htaccess
+          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; \
+            put -O '$OLD_DIR' redirect/.htaccess; bye" \
             --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST"

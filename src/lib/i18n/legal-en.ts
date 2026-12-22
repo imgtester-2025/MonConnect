@@ -1,0 +1,199 @@
+/** Privacy notice, terms and help. When the meaning changes, also change `legal.terms_version` in site_settings. */
+export const legalEn = {
+  updated: "Last updated 22 December 2026",
+  operator: {
+    title: "Who runs Môn Connect",
+    name: "Name",
+    company: "Company number",
+    address: "Address",
+    email: "Email",
+    ico: "Data protection registration (ICO)",
+    pending: "The operator's name and contact details will be published here before the site opens to members.",
+    failed: "We couldn't load the contact details just now. Please refresh the page.",
+  },
+  admin: {
+    title: "Who runs the site",
+    intro: "Shown to everyone on the privacy, terms and help pages. Leave a box empty to hide that line. Name, address and email are needed before you open to members.",
+  },
+  acceptBefore: "I'm 18 or over, and I agree to the",
+  acceptAnd: "and have read the",
+  privacy: {
+    title: "Privacy notice",
+    intro: "What we collect, why, and what you can ask us to do. We don't sell your details, and we don't use tracking or advertising cookies.",
+    sections: {
+      collect: {
+        title: "What we collect",
+        points: [
+          "Your account: email address, display name, town or village, language, and the date you agreed to our terms. Your password is stored scrambled, so nobody can read it.",
+          "What you post: listings, photos, events, reviews and business pages. These are public, shown with your display name or business name.",
+          "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",
+          "Puffin Card orders: the name for the card and the address to post it to. When a business scans your card and records a discount, we keep the date and the business.",
+          "Payments: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
+          "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
+          "Moderation records: reports, decisions and the reasons for them.",
+        ],
+      },
+      why: {
+        title: "Why we use it",
+        points: [
+          "To give you the service you signed up for: your account, posts, messages, plans and cards (our contract with you).",
+          "To keep the site safe, prevent fraud and deal with reports (our legitimate interests and our legal duties).",
+          "To keep payment records for tax (legal duty).",
+          "To send you news about Môn Connect, only if you asked for it (your consent, which you can withdraw at any time).",
+        ],
+      },
+      share: {
+        title: "Who helps us run it",
+        points: [
+          "Supabase stores the database, accounts and uploaded photos. IONOS hosts the website.",
+          "Stripe handles payments. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
+          "Maps load from OpenStreetMap, which sees your internet address when you open one.",
+          "Some of these companies may handle data outside the UK. When they do, the law requires safeguards for it.",
+          "We share details with the police or a regulator only when the law requires or allows it.",
+        ],
+      },
+      device: {
+        title: "What we keep on your device",
+        points: [
+          "Your sign-in, your language, the places you save to My guide, whether you've dismissed the install message, and recently viewed pages for when you're offline.",
+          "These make the site work as you asked, so there is no cookie banner. You can clear them in your browser settings.",
+          "We count how often adverts are seen and clicked without storing anything on your device or linking it to you.",
+        ],
+      },
+      keep: {
+        title: "How long we keep it",
+        points: [
+          "Your account, posts and messages: until you ask us to delete them.",
+          "Delivery addresses for cards: cleared after your card has been posted and any problem with it is settled.",
+          "Payment records: six years after the end of the tax year.",
+          "Interest registrations: until you delete them, or 12 months after launch.",
+          "Records of moderation decisions and staff actions: up to six years.",
+        ],
+      },
+      rights: {
+        title: "Your rights",
+        points: [
+          "You can ask for a copy of your details, or ask us to correct, delete, move or stop using them. Contact us using the details on this page and we'll answer within one month.",
+          "To close your account, write to us from the email address you signed up with, or message the team from your account.",
+          "If you're unhappy with how we've handled your details, please tell us first. You can also complain to the Information Commissioner's Office at ico.org.uk or on 0303 123 1113.",
+        ],
+      },
+    },
+  },
+  terms: {
+    title: "Terms of use",
+    intro: "These are the rules for using Môn Connect. They're written to be read, and they don't take away any of your legal rights.",
+    sections: {
+      account: {
+        title: "Your account",
+        points: [
+          "You must be 18 or over to have an account.",
+          "Give accurate details, keep your password to yourself, and have one account.",
+          "You can close your account at any time by contacting us.",
+        ],
+      },
+      post: {
+        title: "What you post",
+        points: [
+          "You're responsible for what you post. It must be true, legal and yours to share.",
+          "You keep ownership of it, and you let us show it on Môn Connect for as long as it's posted.",
+          "Don't post anything illegal, threatening, hateful, sexual, misleading or fraudulent, or someone else's private details.",
+          "Some things can't be listed at all, such as weapons, medicines, alcohol, tobacco and animals.",
+          "Reviews must describe a real experience of your own. Businesses can't pay to change or remove them.",
+        ],
+      },
+      members: {
+        title: "Buying, selling and giving away",
+        points: [
+          "Deals are between members. We aren't the seller, we don't handle the money, and we don't check items.",
+          "Please follow our safe exchange advice.",
+          "If you sell as a business, you must say so and follow consumer law.",
+        ],
+      },
+      report: {
+        title: "Reports, removals and appeals",
+        points: [
+          "Use the Report button on a listing or message, or contact us. You don't need an account to email us about illegal content.",
+          "We look at every report. We take illegal content down as soon as we can once we know about it, and we may tell the police.",
+          "We can remove posts, or limit or close accounts, that break these rules.",
+          "If we remove something of yours, or you think we got a decision wrong, tell us why and we'll look at it again and reply.",
+        ],
+      },
+      plans: {
+        title: "Business plans and adverts",
+        points: [
+          "The price is shown before you pay. Monthly and yearly plans renew by themselves until you cancel.",
+          "Cancel at any time from your business page. You keep the plan until the end of the time you've paid for, and we don't refund part of a period unless we're at fault.",
+          "Adverts are checked before they appear, and are always marked as sponsored. If we turn one down, we'll tell you why so you can change it.",
+          "Paying never changes ratings, reviews or moderation decisions.",
+        ],
+      },
+      card: {
+        title: "Puffin Card",
+        points: [
+          "You pay once, and the card doesn't renew by itself.",
+          "You can cancel within 14 days of ordering for a full refund, as long as your card hasn't been printed yet. Cards are printed with your name, so we can't refund one for a change of mind after that.",
+          "If your card is faulty, wrong or never arrives, we'll replace or refund it.",
+          "Refunds go back to the card you paid with, within 14 days of us agreeing them.",
+          "Each business decides its own offer and can change it. The Puffin Card page shows current offers.",
+        ],
+      },
+      info: {
+        title: "Information on the site",
+        points: [
+          "Bus and train times, weather warnings, opening details and hygiene ratings come from other organisations and can change. Check with them before you rely on it.",
+          "We work to keep the site running but can't promise it will always be available.",
+        ],
+      },
+      law: {
+        title: "Responsibility and law",
+        points: [
+          "We're responsible for loss we cause by breaking these terms or not taking reasonable care, if it was foreseeable. We aren't responsible for deals between members.",
+          "Nothing here limits responsibility for death or injury caused by negligence, for fraud, or for your rights as a consumer.",
+          "The law of England and Wales applies. If you live elsewhere in the UK you can also use your local courts.",
+          "If we change these terms in a way that matters, we'll tell members before it takes effect.",
+        ],
+      },
+    },
+  },
+  help: {
+    title: "Help and contact",
+    intro: "Quick answers, and how to reach us.",
+    contactTitle: "Contact us",
+    contactMember: "Message the team from your account",
+    contactNote: "Members can message the team from their account. Anyone can use the contact details below.",
+    emergency: "We're not an emergency service. In an emergency call 999.",
+    sections: {
+      join: {
+        title: "Joining",
+        points: [
+          "You can look around without an account. You need one to post, message, review or save searches.",
+          "Didn't get the confirmation email? Check your junk folder first, then contact us.",
+          "Forgotten your password? Choose “Email me a sign-in link instead” on the sign-in page.",
+        ],
+      },
+      list: {
+        title: "Giving away and selling",
+        points: [
+          "Freebay is for things you're giving away. For Sale is for things with a price. Both are free to use.",
+          "A few listings wait for a moderator before they appear.",
+          "Mark an item as gone when it's been collected, so people stop asking.",
+        ],
+      },
+      business: {
+        title: "Businesses",
+        points: [
+          "A basic listing is free. Add or claim your business from your account.",
+          "Is a detail about your business or a place wrong? Tell us and we'll check it.",
+        ],
+      },
+      wrong: {
+        title: "Something wrong?",
+        points: [
+          "Use Report on a listing or message. Reports are private.",
+          "If you've lost money to fraud, contact your bank, then Report Fraud on 0300 123 2040 or at reportfraud.police.uk.",
+        ],
+      },
+    },
+  },
+};

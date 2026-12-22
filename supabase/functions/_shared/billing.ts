@@ -1,10 +1,115 @@
 // Pure helpers for the billing Edge Functions, unit tested in tests/unit/billing.test.ts.
 
-/** Production billing needs the owner's explicit approval, so live keys are refused outright. */
-export function stripeKeyProblem(key: string | undefined): "missing" | "live_key_refused" | null {
-  if (!key) return "missing";
-  if (!key.startsWith("sk_test_") && !key.startsWith("rk_test_")) return "live_key_refused";
+/**
+ * Which key may start a payment. A site that isn't live never takes real money, and a live site
+ * never sells a plan or card for Stripe's test money. The database's launch_state decides which is which.
+ */
+export function stripeKeyProblem(key: string | undefined, environment: string | null | undefined): "missing" | "live_key_refused" | "test_key_refused" | null {
+  const mode = stripeKeyMode(key);
+  if (!mode) return "missing";
+  if (mode === "live" && environment !== "live") return "live_key_refused";
+  if (mode === "test" && environment === "live") return "test_key_refused";
   return null;
+}
+
+/** Restricted keys (rk_) and secret keys (sk_) both work; anything else counts as missing. */
+export function stripeKeyMode(key: string | undefined): "live" | "test" | null {
+  const m = /^(?:sk|rk)_(live|test)_/.exec(key ?? "");
+  return m ? (m[1] as "live" | "test") : null;
+}
+
+/** What the browser is told: a wrong key on a live site is our problem to fix, not the customer's. */
+export function keyProblemError(problem: "missing" | "live_key_refused" | "test_key_refused"): string {
+  return problem === "live_key_refused" ? "live_key_refused" : "billing_unavailable";
+}
+
+/**
+ * Whether a signed event may change anything. It must match the key's mode, and test events never
+ * count on a live site. Live events are always kept, even if the site has been switched back,
+ * because real customers have paid.
+ */
+export function eventRefusal(livemode: boolean, keyMode: "live" | "test", environment: string | null | undefined): string | null {
+  if (livemode !== (keyMode === "live")) return "mode_mismatch";
+  if (!livemode && environment === "live") return "test_event_refused";
+  return null;
+}
+
+export interface PlanPrice {
+  id: string;
+  plan_code: string;
+  billing_interval: "month" | "year";
+  amount_pence: number;
+  stripe_price_id: string | null;
+  plan_name: string;
+}
+
+interface StripePriceLike {
+  id: string;
+  active: boolean;
+  currency: string;
+  unit_amount: number | null;
+  recurring?: { interval: string } | null;
+}
+
+/** The few Stripe calls ensureStripePrice and ensureCustomer need, so they can be tested without Stripe. */
+export interface StripePricesLike {
+  prices: { retrieve(id: string): Promise<StripePriceLike>; create(params: ReturnType<typeof planPriceParams>): Promise<{ id: string }> };
+}
+
+export function planPriceParams(price: PlanPrice) {
+  return {
+    currency: "gbp" as const,
+    unit_amount: price.amount_pence,
+    recurring: { interval: price.billing_interval },
+    product_data: { name: `Môn Connect ${price.plan_name}`, metadata: { plan_code: price.plan_code } },
+    metadata: { plan_code: price.plan_code, plan_price_id: price.id },
+  };
+}
+
+const isMissing = (err: unknown) => (err as { code?: string } | null)?.code === "resource_missing";
+
+/**
+ * The Stripe price for a plan at the amount shown on the site. Creates one the first time a plan is
+ * sold, after its price changes, and when the stored one belongs to Stripe's other mode.
+ * Existing subscribers stay on the price they signed up at.
+ */
+export async function ensureStripePrice(stripe: StripePricesLike, price: PlanPrice): Promise<{ id: string; created: boolean }> {
+  if (price.stripe_price_id) {
+    try {
+      const found = await stripe.prices.retrieve(price.stripe_price_id);
+      if (found.active && found.currency === "gbp" && found.unit_amount === price.amount_pence
+          && found.recurring?.interval === price.billing_interval) return { id: found.id, created: false };
+    } catch (err) {
+      if (!isMissing(err)) throw err;
+    }
+  }
+  return { id: (await stripe.prices.create(planPriceParams(price))).id, created: true };
+}
+
+/** False when the stored customer was deleted or belongs to Stripe's other mode. */
+export async function customerExists(
+  stripe: { customers: { retrieve(id: string): Promise<{ deleted?: boolean | void }> } }, id: string,
+): Promise<boolean> {
+  try {
+    return !(await stripe.customers.retrieve(id)).deleted;
+  } catch (err) {
+    if (isMissing(err)) return false;
+    throw err;
+  }
+}
+
+/** What a business can do in Stripe's customer portal. Plan changes are made on the site, so prices always match. */
+export function portalConfigurationParams(siteUrl: string) {
+  const site = siteUrl.replace(/\/+$/, "");
+  return {
+    business_profile: { privacy_policy_url: `${site}/en/privacy/`, terms_of_service_url: `${site}/en/terms/` },
+    features: {
+      invoice_history: { enabled: true },
+      payment_method_update: { enabled: true },
+      subscription_cancel: { enabled: true, mode: "at_period_end" as const },
+    },
+    metadata: { mon_connect: "portal" },
+  };
 }
 
 export interface StripeSubscriptionLike {

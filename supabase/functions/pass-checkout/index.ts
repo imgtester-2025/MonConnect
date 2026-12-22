@@ -1,10 +1,10 @@
 // Supabase Edge Function: starts a one-off Stripe Checkout payment for a Puffin Card order.
-// Test mode only: live keys are refused until the owner approves production billing.
+// Test keys work only before launch and live keys only once the site is live (launch_state).
 // The card is issued only when the signed stripe-webhook event arrives, never on the redirect.
-// Secrets: STRIPE_SECRET_KEY (sk_test_…), SITE_URL, ALLOWED_ORIGINS
+// Secrets: STRIPE_SECRET_KEY (sk_test_… or sk_live_…), SITE_URL, ALLOWED_ORIGINS
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { stripeKeyProblem } from "../_shared/billing.ts";
+import { keyProblemError, stripeKeyProblem } from "../_shared/billing.ts";
 import { cors, env, json } from "../_shared/http.ts";
 import { passCheckoutParams, uuidPattern } from "../_shared/pass.ts";
 
@@ -12,9 +12,6 @@ Deno.serve(async (req) => {
   const headers = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, headers);
-
-  const keyProblem = stripeKeyProblem(env("STRIPE_SECRET_KEY"));
-  if (keyProblem) return json(503, { error: keyProblem === "missing" ? "billing_unavailable" : "live_key_refused" }, headers);
 
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
@@ -29,6 +26,10 @@ Deno.serve(async (req) => {
   }
   const orderId = String(body.orderId ?? "");
   if (!uuidPattern.test(orderId)) return json(400, { error: "invalid_body" }, headers);
+
+  const { data: state } = await admin.from("launch_state").select("environment").eq("id", 1).maybeSingle();
+  const keyProblem = stripeKeyProblem(env("STRIPE_SECRET_KEY"), state?.environment);
+  if (keyProblem) return json(503, { error: keyProblemError(keyProblem) }, headers);
 
   const { data: ctx } = await admin.rpc("pass_checkout_context", { p_order: orderId, p_user: auth.user.id });
   if (!ctx?.billing_enabled) return json(503, { error: "billing_disabled" }, headers);

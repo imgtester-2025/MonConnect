@@ -115,6 +115,17 @@ Then either:
 Use a separate subdomain and Supabase project for the demo (e.g. `demo.` or `preview.`)
 so it can never be mistaken for, or mixed with, the live service.
 
+## Launch checklist
+
+1. **Address:** point the domain at its own folder, then set `DEMO_SITE_URL` and `IONOS_SFTP_DIR`. Set
+   `IONOS_OLD_SFTP_DIR` to the old folder to send its visitors on. `www.` goes to the bare name.
+2. **Supabase secrets:** `SITE_URL`, `ALLOWED_ORIGINS`, `RESEND_API_KEY`, `EMAIL_FROM`, `IP_HASH_SALT` and the Stripe pair.
+3. **Supabase Auth:** Site URL, redirect URLs, Resend as the SMTP sender (the built-in sender reaches only the
+   project's own team) and a higher hourly email limit.
+4. **Bot check (optional):** set the `TURNSTILE_SITE_KEY` variable and deploy first, then switch on CAPTCHA protection
+   in Supabase Auth with the matching secret. The other way round locks everyone out of signing in.
+5. **Admin → Settings → Who runs the site:** name, address and email.
+
 ## Bus timetables and live buses
 
 - **Routes and timetables** are static files in `public/data/bus/`, built by `npm run bus-routes` from the
@@ -201,24 +212,24 @@ allow headline use. Feeds set to **Moderator reviews each item**, and items matc
 `feeds.review_terms`, wait in the moderation approval queue. Members' events need
 approval while `moderation.policy → module_approval.event` is true, which is the default.
 
-## Business plans and Stripe (test mode only)
+## Business plans, cards and Stripe
 
 Plans, prices, entitlements and advert placements live in `subscription_plans`,
 `plan_prices`, `plan_entitlements` and `placements`, so they change without a deploy.
-Paid plans stay off until `billing.enabled` is switched on in Admin → Settings, and the
-Edge Functions refuse any key that isn't a Stripe **test** key. Live billing needs the
-owner's explicit approval.
+Nothing is sold until `billing.enabled` is switched on in Admin → Settings.
 
-To try checkout in test mode:
+Before launch only Stripe **test** keys work; once the site is live only **live** keys do. Live billing needs
+the owner's explicit approval. Setup is the same in both modes:
 
-1. In the Stripe dashboard (test mode) create a product and monthly price for each paid
-   plan, then store each price id in `plan_prices.stripe_price_id`.
-2. Add a webhook endpoint `https://<ref>.supabase.co/functions/v1/stripe-webhook` for
-   `checkout.session.completed`, `customer.subscription.*`, `invoice.paid` and
-   `invoice.payment_failed`.
-3. Set the secrets: `supabase secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_... SITE_URL=https://<domain> ALLOWED_ORIGINS=https://<domain>`
-4. Switch on `billing.enabled`. Plans change only when Stripe's signed webhook arrives;
+1. In Stripe, add a webhook endpoint `https://<ref>.supabase.co/functions/v1/stripe-webhook` for
+   `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
+   `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`.
+2. In Supabase → Edge Functions → Secrets, set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` and `ALLOWED_ORIGINS`.
+3. Switch on `billing.enabled`. Plans change only when Stripe's signed webhook arrives;
    the redirect back from Checkout grants nothing.
+
+Prices, products and portal settings are created in Stripe automatically. Changing `plan_prices.amount_pence`
+affects new subscribers only.
 
 Administrators can also grant complimentary plans (Admin → Businesses and adverts).
 

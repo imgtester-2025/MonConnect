@@ -1,15 +1,68 @@
 import { describe, expect, it } from "vitest";
+import {
+  customerExists, ensureStripePrice, eventRefusal, keyProblemError, planPriceParams, portalConfigurationParams, stripeKeyMode,
+} from "../../supabase/functions/_shared/billing";
 import { invoiceStatus, promoRedemptions, promoStripeParams, returnUrl, stripeKeyProblem, subscriptionArgs } from "../../supabase/functions/_shared/billing";
 
 const org = "0b6f8c3e-1d2a-4b5c-9e8f-123456789abc";
 
 describe("stripeKeyProblem", () => {
-  it("refuses live and missing keys", () => {
-    expect(stripeKeyProblem(undefined)).toBe("missing");
-    expect(stripeKeyProblem("sk_live_abc")).toBe("live_key_refused");
-    expect(stripeKeyProblem("rk_live_abc")).toBe("live_key_refused");
-    expect(stripeKeyProblem("sk_test_abc")).toBeNull();
-    expect(stripeKeyProblem("rk_test_abc")).toBeNull();
+  it("takes real money only on a live site, and only real money there", () => {
+    expect(stripeKeyProblem(undefined, "live")).toBe("missing");
+    expect(stripeKeyProblem("pk_live_abc", "live")).toBe("missing");
+    for (const kind of ["sk", "rk"]) {
+      expect(stripeKeyProblem(`${kind}_live_abc`, "demo")).toBe("live_key_refused");
+      expect(stripeKeyProblem(`${kind}_live_abc`, null)).toBe("live_key_refused");
+      expect(stripeKeyProblem(`${kind}_live_abc`, "live")).toBeNull();
+      expect(stripeKeyProblem(`${kind}_test_abc`, "live")).toBe("test_key_refused");
+      expect(stripeKeyProblem(`${kind}_test_abc`, "demo")).toBeNull();
+    }
+    expect(stripeKeyMode("sk_live_x")).toBe("live");
+    expect(keyProblemError("test_key_refused")).toBe("billing_unavailable");
+  });
+  it("keeps live events and refuses test events on a live site", () => {
+    expect(eventRefusal(true, "live", "live")).toBeNull();
+    expect(eventRefusal(true, "live", "demo")).toBeNull();
+    expect(eventRefusal(false, "test", "demo")).toBeNull();
+    expect(eventRefusal(false, "test", "live")).toBe("test_event_refused");
+    expect(eventRefusal(true, "test", "demo")).toBe("mode_mismatch");
+    expect(eventRefusal(false, "live", "live")).toBe("mode_mismatch");
+  });
+});
+
+describe("ensureStripePrice", () => {
+  const price = { id: "pp1", plan_code: "premium", billing_interval: "month" as const, amount_pence: 999, stripe_price_id: "price_old", plan_name: "Premium" };
+  const good = { id: "price_old", active: true, currency: "gbp", unit_amount: 999, recurring: { interval: "month" } };
+  const fake = (retrieve: () => Promise<typeof good>) => ({ prices: { retrieve, create: async () => ({ id: "price_new" }) } });
+  it("reuses a matching price", async () => {
+    expect(await ensureStripePrice(fake(async () => good), price)).toEqual({ id: "price_old", created: false });
+  });
+  it("makes a new one when there is none, the amount changed, or it belongs to the other mode", async () => {
+    const created = { id: "price_new", created: true };
+    expect(await ensureStripePrice(fake(async () => good), { ...price, stripe_price_id: null })).toEqual(created);
+    expect(await ensureStripePrice(fake(async () => good), { ...price, amount_pence: 1200 })).toEqual(created);
+    expect(await ensureStripePrice(fake(async () => { throw { code: "resource_missing" }; }), price)).toEqual(created);
+  });
+  it("doesn't hide other Stripe errors", async () => {
+    await expect(ensureStripePrice(fake(async () => { throw { code: "rate_limit" }; }), price)).rejects.toEqual({ code: "rate_limit" });
+  });
+  it("charges the amount shown on the site", () => {
+    expect(planPriceParams({ ...price, billing_interval: "year", amount_pence: 6000 }))
+      .toMatchObject({ currency: "gbp", unit_amount: 6000, recurring: { interval: "year" } });
+  });
+});
+
+describe("customers and the portal", () => {
+  it("notices deleted customers and ones from the other mode", async () => {
+    const at = (retrieve: () => Promise<{ deleted?: boolean }>) => customerExists({ customers: { retrieve } }, "cus_1");
+    expect(await at(async () => ({}))).toBe(true);
+    expect(await at(async () => ({ deleted: true }))).toBe(false);
+    expect(await at(async () => { throw { code: "resource_missing" }; })).toBe(false);
+  });
+  it("lets businesses cancel and links the legal pages", () => {
+    const c = portalConfigurationParams("https://example.org/");
+    expect(c.features.subscription_cancel).toEqual({ enabled: true, mode: "at_period_end" });
+    expect(c.business_profile.terms_of_service_url).toBe("https://example.org/en/terms/");
   });
 });
 

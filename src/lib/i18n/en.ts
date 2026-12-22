@@ -1,5 +1,6 @@
 import { communityEn } from "./community-en";
 import { exploreEn } from "./explore-en";
+import { legalEn } from "./legal-en";
 import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
 import { reviewsEn } from "./reviews-en";
@@ -123,7 +124,6 @@ export const en = {
     displayNameHint: "Shown on your listings and reviews. Don't use your full address.",
     locality: "Town or village",
     chooseLocality: "Choose your area",
-    acceptTerms: "I agree to the terms of use and privacy notice",
     signInSubmit: "Sign in",
     signUpSubmit: "Create account",
     magicLink: "Email me a sign-in link instead",
@@ -137,6 +137,8 @@ export const en = {
       "Member accounts aren't open yet. Register your interest and we'll let you know when you can join.",
     signedInAs: "Signed in as {name}",
     genericError: "Something went wrong. Please try again.",
+    captchaPending: "Please wait for the security check to finish, then try again.",
+    emailLimit: "We're sending a lot of emails right now. Please try again in an hour.",
   },
   account: {
     title: "Your account",
@@ -144,7 +146,7 @@ export const en = {
     status: "Posting status",
   },
   footer: {
-    about: "Môn Connect is a working name for a community platform for the Isle of Anglesey.",
+    about: "Môn Connect is a community site for the Isle of Anglesey.",
     privacy: "Privacy",
     terms: "Terms",
     accessibility: "Accessibility",
@@ -162,6 +164,7 @@ export const en = {
   app: appEn,
   photos: photosEn,
   explore: exploreEn,
+  legal: legalEn,
   support: supportEn,
   places: placesEn,
   interest: {
