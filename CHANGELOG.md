@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.20.0 — 2026-12-22 — Business tiers and the founding offer
+## 0.21.0 — 2026-12-22 — Business tiers and the founding offer
 
 ### Added
 - Prices: Enhanced £6 a month or £60 a year, Premium £12 or £120, Island Advertiser £25 or £250. Advert spaces £40 (header, homepage), £30 (category sponsor) and £20 (the rest) a month. Administrators change them in Admin → Commercial, with a reason; `plan_prices` and `placements.monthly_pence` hold them.
@@ -16,6 +16,12 @@
 
 ### Fixed
 - A free plan past its end date still showed as the business's current plan.
+
+## 0.20.0 — 2026-12-22 — Wording for a free launch
+
+### Changed
+- The terms and privacy notice leave out the Puffin Card while its section is switched off, and describe payments as something that applies only if you pay.
+- "Where the money goes" no longer says businesses are paying now. Before any income or donation is recorded, it says no payments have been taken instead of showing £0 figures.
 
 ## 0.19.0 — 2026-12-22 — Demo/live and Puffin Card switches
 

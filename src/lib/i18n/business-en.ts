@@ -318,7 +318,7 @@ export const businessEn = {
   },
   transparency: {
     title: "Where the money goes",
-    intro: "Môn Connect is free for residents. Businesses pay for plans and adverts, and we're open about what happens to that money.",
+    intro: "Môn Connect is free for residents. When it makes money, such as from business plans and adverts, we're open about where that money goes.",
     pledge: "{percent}% of all Môn Connect revenue goes to a charity, chosen each year.",
     rest: "The rest pays for hosting, maintenance and the future development of the site.",
     thisYear: "Our charity for {year}",
