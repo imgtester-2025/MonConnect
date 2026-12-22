@@ -115,7 +115,18 @@ Then either:
 Use a separate subdomain and Supabase project for the demo (e.g. `demo.` or `preview.`)
 so it can never be mistaken for, or mixed with, the live service.
 
+## Bus timetables and live buses
+
+- **Routes and timetables** are static files in `public/data/bus/`, built by `npm run bus-routes` from the
+  Bus Open Data Service's GTFS file for Wales. No key is needed. The demo deploy workflow refreshes them on
+  every run and every morning, because Arriva publishes only a week or two ahead; the committed copy is the
+  fallback. Dates past an operator's published times say so rather than showing no buses. GitHub pauses
+  scheduled runs in a public repository after 60 days without activity: re-enable them in the Actions tab.
+- **Live positions** come from the `bus-positions` Edge Function, which needs the `BODS_API_KEY` secret in Supabase.
+
 ## Data licences
+
+- **Bus routes and timetables** come from the Bus Open Data Service (Open Government Licence).
 
 - **Photographs** (`public/images/places/`) are from Wikimedia Commons under Creative
   Commons BY or BY-SA licences. Each page shows the photographer, licence and a link to

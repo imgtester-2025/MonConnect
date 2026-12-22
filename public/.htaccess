@@ -30,7 +30,7 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(html|webmanifest)$|^sw\.js$">
+  <FilesMatch "\.(html|webmanifest|json)$|^sw\.js$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

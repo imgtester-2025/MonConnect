@@ -8,6 +8,7 @@ import { formatDay, localName } from "@/components/marketplace/shared";
 import { UpdateCard } from "@/components/news/updates";
 import { OperatorList } from "@/components/reviews/pages";
 import { LiveBusMap } from "@/components/travel/bus-map";
+import { BusRouteList, StopRoutes } from "@/components/travel/bus-routes";
 import type { UpdateItem } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsLink, distanceLabel } from "@/lib/places";
@@ -29,13 +30,14 @@ export function TravelHub({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <div className="space-y-6">
       <nav aria-label={t.travel.title} className="flex flex-wrap gap-2 text-sm font-semibold">
-        {(["alerts", "trains", "live", "buses", "links"] as const).map((s) => (
+        {(["alerts", "trains", "live", "routes", "buses", "links"] as const).map((s) => (
           <a key={s} href={`#${s}`} className="rounded-full bg-white px-3 py-1.5 text-sea-900 ring-1 ring-slate-300 hover:ring-teal-600">{t.travel.sections[s]}</a>
         ))}
       </nav>
       <TravelAlerts locale={locale} t={t} />
       <TrainBoard locale={locale} t={t} />
       <LiveBusMap locale={locale} t={t} />
+      <BusRouteList locale={locale} t={t} />
       <StopFinder locale={locale} t={t} />
       <OperatorList locale={locale} t={t} />
       <TravelLinks locale={locale} t={t} />
@@ -346,6 +348,7 @@ export function StopPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           )}
         </div>
       </article>
+      {s.mode === "bus" && <StopRoutes code={s.atco_code} locale={locale} t={t} />}
       {s.nearby.length > 0 && (
         <section className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200" aria-labelledby="nearby-stops">
           <h2 id="nearby-stops" className="text-lg font-bold text-sea-900">{sp.nearby}</h2>

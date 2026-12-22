@@ -48,6 +48,14 @@
 - Rounder corners and pill-shaped buttons and navigation; the current page and main actions are sunshine yellow.
 - Home page: bigger headline, colourful labels on the Explore tiles (3 across), coloured edges on the home sections.
 
+## 0.19.0 — 2026-12-22 — Bus routes and timetables
+
+### Added
+- Travel → Bus routes: every route that calls on Anglesey, searchable by number, place or operator, in English and Welsh.
+- A page for each route with its map, stops, published timetable from any stop on any date, and the buses on it that are reporting their position now.
+- Stop pages list the routes that call there; buses on the live map link to their route.
+- `npm run bus-routes` builds `public/data/bus/` from the Bus Open Data Service's timetable file for Wales. The demo deploy runs it before each build, and now also runs every morning.
+
 ## 0.12.2 — 2026-12-21 — More demo content
 
 ### Added
