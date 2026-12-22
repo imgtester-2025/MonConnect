@@ -37,7 +37,6 @@ export const marketEn = {
   noListingsYet: "No listings here yet.",
   free: "Free",
   offers: "or nearest offer",
-  noPhoto: "No photo",
   reservedBadge: "Reserved",
   conditions: { new: "New", like_new: "Like new", good: "Good", fair: "Fair", for_parts: "For parts or repair" },
   statuses: {
@@ -53,6 +52,7 @@ export const marketEn = {
     removed: "Removed by moderators",
   },
   detail: {
+    noPhoto: "The seller hasn't added a photo. This one shows the kind of item, not the item itself.",
     notFound: "This listing isn't available. It may have been taken down, handed over or expired.",
     back: "Back to listings",
     posted: "Posted {date}",

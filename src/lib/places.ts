@@ -49,7 +49,7 @@ export interface PlaceDetail extends PlaceCard {
   nearby: { id: string; name: string; name_cy: string | null; type: PlaceType; kind: PlaceKind; distance_m: number }[];
 }
 
-/** Shown on a card when there's no photo of the place. */
+/** Marks a place on the map. */
 export const placeSymbol: Record<PlaceType, string> = {
   restaurant: "🍽️", cafe: "☕", pub: "🍺", takeaway: "🥡", bar: "🍸", ice_cream: "🍦",
   beach: "🏖️", castle: "🏰", historic_site: "🏛️", museum: "🏺", gallery: "🎨", nature_reserve: "🌿", country_park: "🌳",

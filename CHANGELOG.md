@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.0 — 2026-12-22 — No more placeholder pictures
+
+### Added
+- Photos of 46 more Eat & Drink places, matched to each one's address (110 of 289 now have their own).
+- Everything else with no photo of its own shows a freely licensed photo of the kind of food, item or business it is, always labelled "Illustrative photo" and credited. This covers Eat & Drink, Freebay and For Sale listings, business page banners and sample business pages. `src/lib/illustrations.ts` picks the photo, and a real photo always replaces it.
+- The photo credits page lists illustrative photos separately from photos of real places.
+
+### Removed
+- The symbol tile on place cards, the "No photo" box on listings and the grey boxes on sample business pages.
+
 ## 0.19.0 — 2026-12-22 — Demo/live and Puffin Card switches
 
 ### Added

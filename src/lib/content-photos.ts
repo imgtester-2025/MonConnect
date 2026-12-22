@@ -8,8 +8,9 @@ import { withBase } from "@/lib/routes";
  * credited wherever it appears (see PhotoFrame and the photo credits page).
  *
  * Places are matched by their official reference (places.datamap_ref, fsa_ref or osm_ref), so a
- * photo stays with its place through re-imports. A place with no entry shows a plain tile instead:
- * never add a photo that isn't of that place. Files are public/images/content/<key>-<width>.webp.
+ * photo stays with its place through re-imports. Never add a photo to `places` or `communities` that
+ * isn't of that place. Anything with no photo of its own gets a labelled stand-in from `illustrations`
+ * (see illustrations.ts). Files are public/images/content/<key>-<width>.webp.
  */
 export interface ContentPhoto {
   key: string;
@@ -53,6 +54,9 @@ export function contentPhoto(key: string): { photo: ContentPhoto; src: string; s
   return { photo, src: contentPhotoSrc(photo, photo.widths[photo.widths.length - 1]), srcSet: contentPhotoSrcSet(photo) };
 }
 
-export function allContentPhotos(locale: Locale): ContentPhoto[] {
-  return Object.keys(photos).map((k) => find(k)!).sort((a, b) => a.title.localeCompare(b.title, locale));
+const illustrative = new Set(Object.values(data.illustrations).flat().filter((k) => k.startsWith("illustration-")));
+
+/** For the credits page: photos of real places, or the stand-ins. */
+export function allContentPhotos(locale: Locale, kind: "places" | "illustrations" = "places"): ContentPhoto[] {
+  return Object.keys(photos).filter((k) => illustrative.has(k) === (kind === "illustrations")).map((k) => find(k)!).sort((a, b) => a.title.localeCompare(b.title, locale));
 }

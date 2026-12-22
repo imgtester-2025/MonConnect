@@ -8,8 +8,11 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import { businessImageUrl, manageHref } from "@/components/business/shared";
 import { DemoBadge, fieldLabel, formatDay, localName, SignInPrompt, useMemberId, type Named } from "@/components/marketplace/shared";
+import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
 import { errorText } from "@/lib/admin/access";
 import { asLayout, groupItems, layoutConfig, type PageItem, type PageLayout } from "@/lib/business/layouts";
+import type { ContentPhoto } from "@/lib/content-photos";
+import { businessTheme, illustration, illustrations } from "@/lib/illustrations";
 import { claimSchema, enquirySchema, socialNetworks, type DirectoryStatus } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { Reviews } from "@/components/reviews/reviews";
@@ -120,6 +123,9 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const config = layoutConfig(layout);
   const labels = t.business.layouts[layout];
   const showSamples = page.preview || (page.sample && Boolean(role));
+  // Until the business adds its own photos, show its kind of business, labelled as illustrative.
+  const theme = businessTheme(page.category);
+  const banner = illustration(theme, page.id);
   const telHref = page.telephone ? `tel:${page.telephone.replace(/[^0-9+]/g, "")}` : null;
   const enquiryOpen = page.status === "published" && !role && page.takes_enquiries;
   const ctaHref = config.cta === "call" && telHref ? telHref : enquiryOpen ? "#enquiry" : telHref;
@@ -129,7 +135,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   ) : showSamples ? (
     <Items
       items={(labels.samples as SampleText[]).map((x, i) => ({ id: `sample-${i}`, name: x.name, description: x.description ?? null, price_text: x.price ?? null, section: x.section ?? null, image_path: null }))}
-      layout={layout} title={labels.items} note={"note" in labels ? labels.note : undefined} t={t} sample
+      layout={layout} title={labels.items} note={"note" in labels ? labels.note : undefined} t={t} sample standIns={illustrations(theme)}
     />
   ) : null;
   const about = page.description ? (
@@ -161,10 +167,14 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           // eslint-disable-next-line @next/next/no-img-element -- business cover from storage
           <img src={businessImageUrl(supabase, page.cover_path)} alt="" className="aspect-[3/1] w-full object-cover" />
         )}
-        {!page.cover_path && showSamples && (
-          <div data-sample="banner" className="flex aspect-[4/1] w-full items-center justify-center gap-2 border-b-2 border-dashed border-amber-300 bg-slate-100 px-4 text-center text-sm text-slate-600">
-            <ExampleBadge t={t} /> {t.business.preview.bannerSample}
-          </div>
+        {!page.cover_path && (
+          <figure data-sample={showSamples ? "banner" : undefined}>
+            <IllustrativePhoto photo={banner} t={t} className="aspect-[2/1] w-full sm:aspect-[3/1]" sizes="(min-width: 1152px) 70rem, 100vw" eager />
+            <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-5 py-2 text-xs text-slate-600">
+              {showSamples && <span className="text-sm"><ExampleBadge t={t} /> {t.business.preview.bannerSample}</span>}
+              <PhotoCreditLine photo={banner} t={t} />
+            </figcaption>
+          </figure>
         )}
         <div className="flex flex-wrap items-start gap-4 p-5">
           {page.logo_path && (
@@ -236,9 +246,14 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           {sections.images.length === 0 && showSamples && (
             <SampleBox title={p.gallery}>
               <p>{t.business.preview.photosSample}</p>
-              <div className="mt-3 grid grid-cols-3 gap-2" aria-hidden>
-                {[0, 1, 2].map((i) => <div key={i} className="aspect-square rounded bg-slate-100" />)}
-              </div>
+              <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {illustrations(theme).slice(0, 3).map((photo) => (
+                  <li key={photo.key}>
+                    <IllustrativePhoto photo={photo} t={t} className="aspect-square rounded" sizes="(min-width: 640px) 14rem, 50vw" />
+                    <PhotoCreditLine photo={photo} t={t} className="mt-1 block truncate text-[11px] text-slate-500" />
+                  </li>
+                ))}
+              </ul>
             </SampleBox>
           )}
           {enquiryOpen && (
@@ -434,8 +449,8 @@ function SampleBox({ title, children }: { title: string; children: React.ReactNo
 }
 
 /** The page's items, laid out for its niche: menus grouped by section, products and rooms as cards, services as a list. */
-function Items({ items, layout, title, note, t, sample = false }: {
-  items: PageItem[]; layout: PageLayout; title: string; note?: string; t: Dictionary; sample?: boolean;
+function Items({ items, layout, title, note, t, sample = false, standIns }: {
+  items: PageItem[]; layout: PageLayout; title: string; note?: string; t: Dictionary; sample?: boolean; standIns?: ContentPhoto[];
 }) {
   const supabase = getSupabase()!;
   const config = layoutConfig(layout);
@@ -457,12 +472,19 @@ function Items({ items, layout, title, note, t, sample = false }: {
       {note && <p className="mt-1 text-sm text-slate-600">{note}</p>}
       {config.cards ? (
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {items.map((s) => (
+          {items.map((s, i) => {
+            const stand = standIns?.[i % standIns.length];
+            return (
             <li key={s.id} className="overflow-hidden rounded-lg ring-1 ring-slate-200">
               {s.image_path ? (
                 // eslint-disable-next-line @next/next/no-img-element -- business photo from storage
                 <img src={businessImageUrl(supabase, s.image_path)} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-              ) : sample ? <div aria-hidden className="aspect-[4/3] w-full bg-slate-100" /> : null}
+              ) : stand ? (
+                <>
+                  <IllustrativePhoto photo={stand} t={t} className="aspect-[4/3] w-full" sizes="(min-width: 640px) 22rem, 100vw" />
+                  <PhotoCreditLine photo={stand} t={t} className="block truncate px-3 pt-1 text-[11px] text-slate-500" />
+                </>
+              ) : null}
               <div className="flex justify-between gap-3 p-3">
                 <div>
                   <p className="font-semibold">{s.name} {badge}</p>
@@ -471,7 +493,8 @@ function Items({ items, layout, title, note, t, sample = false }: {
                 {price(s)}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       ) : config.grouped ? (
         <div className="mt-2 space-y-4">

@@ -23,11 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 interface Credit { key: string; title: string; author: string; license: string; licenseUrl: string; sourceUrl: string }
 
-function Credits({ id, heading, rows }: { id: string; heading: string; rows: Credit[] }) {
+function Credits({ id, heading, intro, rows }: { id: string; heading: string; intro?: string; rows: Credit[] }) {
   const link = "text-teal-700 underline";
   return (
     <section aria-labelledby={id} className="mt-6">
       <h2 id={id} className="text-xl font-bold text-sea-900">{heading}</h2>
+      {intro && <p className="mt-1 text-slate-700">{intro}</p>}
       <ul className="mt-2 divide-y divide-slate-200 text-sm">
         {rows.map((p) => (
           <li key={p.key} className="py-2">
@@ -51,6 +52,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <p className="mt-4">{t.photos.intro}</p>
       <p className="mt-2 text-slate-700">{t.photos.changes}</p>
       <Credits id="credits-places" heading={t.photos.places} rows={allContentPhotos(locale)} />
+      <Credits id="credits-illustrations" heading={t.photos.illustrations} intro={t.photos.illustrationsIntro} rows={allContentPhotos(locale, "illustrations")} />
       <Credits id="credits-pages" heading={t.photos.pages} rows={Object.values(photos).map((p) => ({ ...p, title: p.place[locale] }))} />
       <p className="mt-6 text-sm text-slate-700">{t.photos.wrong}</p>
     </PhotoPanelPage>
