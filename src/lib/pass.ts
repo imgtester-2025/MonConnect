@@ -6,7 +6,7 @@ export interface PassOption {
   categories: string[]; amount_pence: number | null;
 }
 export interface PassDesignRow { code: string; name_en: string; name_cy: string }
-export type OrderingMode = "checkout" | "demo" | "closed";
+export type OrderingMode = "checkout" | "closed";
 export interface PassCatalogue {
   categories: PassCategory[];
   options: PassOption[];

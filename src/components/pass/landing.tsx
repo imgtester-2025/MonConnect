@@ -123,9 +123,6 @@ function OrderCta({ locale, t, mode }: { locale: Locale; t: Dictionary; mode: st
     );
   }
   return (
-    <div className="space-y-3">
-      <Link className={pillPrimary} href={href(locale, "account/puffin-card/order")} data-pass-order-link>{p.order}</Link>
-      {mode === "demo" && <p className="text-sm text-slate-600">{p.demoNote}</p>}
-    </div>
+    <Link className={pillPrimary} href={href(locale, "account/puffin-card/order")} data-pass-order-link>{p.order}</Link>
   );
 }

@@ -58,8 +58,6 @@ export const en = {
     current: "English",
   },
   demo: {
-    banner: "Demonstration site: Môn Connect is not live yet. Example content is marked Demo and is fictional.",
-    learnMore: "What this means",
     badge: "Demo",
   },
   status: {
@@ -120,8 +118,8 @@ export const en = {
     magicLinkSent: "If that address is registered, a sign-in link is on its way.",
     invalidCredentials: "That email and password didn't match. Please try again.",
     notConfigured: "Accounts aren't switched on in this environment yet.",
-    signupsClosedDemo:
-      "Member accounts open after the demonstration stage. Register your interest and we'll let you know when you can join.",
+    signupsClosed:
+      "Member accounts aren't open yet. Register your interest and we'll let you know when you can join.",
     signedInAs: "Signed in as {name}",
     genericError: "Something went wrong. Please try again.",
   },
@@ -137,17 +135,6 @@ export const en = {
     accessibility: "Accessibility",
     contact: "Contact",
     translationNote: "Welsh wording is awaiting review by a fluent Welsh speaker.",
-  },
-  aboutDemo: {
-    title: "About this demonstration",
-    intro:
-      "Môn Connect is being built for the Isle of Anglesey. This site is an early demonstration so residents, organisations and businesses can see where it's heading and help shape it.",
-    pointsTitle: "What you should know",
-    point1: "The platform isn't live. You can't buy, sell, message real people or leave public reviews here.",
-    point2: "Example members, listings, businesses, reviews and adverts are fictional and marked Demo. Fictional reviews never use the names of real businesses.",
-    point3: "Real place names and official travel information may appear where we have permission, always with their source and when they were last updated.",
-    point4: "Nothing you try in the demonstration is carried into the live service, except a genuine interest registration you choose to make.",
-    cta: "Register your interest",
   },
   admin: adminEn,
   market: marketEn,

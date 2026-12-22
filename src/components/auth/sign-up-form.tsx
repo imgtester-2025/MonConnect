@@ -38,11 +38,11 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       .then(({ data }) => setTermsVersion(typeof data?.value === "string" ? data.value : null));
   }, [supabase]);
 
-  // Demo databases hold fictional data only; genuine people register interest instead (spec §11.2).
+  // Before launch people register interest instead of joining (spec §11.2).
   if (isDemoEnvironment) {
     return (
       <Notice tone="info">
-        {t.auth.signupsClosedDemo}{" "}
+        {t.auth.signupsClosed}{" "}
         <Link className="underline" href={href(locale, "register-interest")}>
           {t.home.registerInterestCta}
         </Link>

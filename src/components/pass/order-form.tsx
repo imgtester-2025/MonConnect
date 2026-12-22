@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { useMemberId } from "@/components/marketplace/shared";
@@ -14,10 +13,9 @@ import { formatPrice, isCardName, isUkPostcode, localName, monthYear } from "@/l
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 
-/** Choose what the card covers and its design, enter the name and address, then pay (or make a Demo card). */
+/** Choose what the card covers and its design, enter the name and address, then pay. */
 export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
-  const router = useRouter();
   const uid = useMemberId(supabase);
   const catalogue = usePassCatalogue(supabase);
   const o = t.pass.order;
@@ -51,8 +49,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
 
   const chosen = catalogue.options.find((x) => x.code === option);
   const chosenDesign = catalogue.designs.find((d) => d.code === design);
-  const demo = catalogue.ordering === "demo";
-  const priced = demo || (chosen?.amount_pence ?? null) !== null;
+  const priced = (chosen?.amount_pence ?? null) !== null;
   const until = new Date();
   until.setUTCMonth(until.getUTCMonth() + catalogue.valid_months);
   const validText = format(t.pass.validTo, { date: monthYear(until.toISOString().slice(0, 10), locale) });
@@ -69,15 +66,6 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
     if (err || !orderId) {
       setBusy(false);
       return setError(format(o.failed, { message: errorText(err) }));
-    }
-    if (demo) {
-      const { error: demoErr } = await supabase.rpc("pass_demo_complete", { p_order: orderId });
-      if (demoErr) {
-        setBusy(false);
-        return setError(format(o.failed, { message: errorText(demoErr) }));
-      }
-      router.push(`${href(locale, "account/puffin-card")}?order=${orderId}`);
-      return;
     }
     const { data, error: payErr } = await supabase.functions.invoke("pass-checkout", { body: { orderId, locale } });
     if (payErr || !String(data?.url ?? "").startsWith("https://checkout.stripe.com/")) {
@@ -99,8 +87,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
                 <span>
                   <span className="block font-semibold text-sea-900">{localName(x, locale)}</span>
                   <span className="block text-sm text-slate-700">
-                    {demo ? (locale === "cy" ? x.description_cy : x.description_en)
-                      : x.amount_pence === null ? t.pass.landing.priceTbc : format(t.pass.landing.perYear, { price: formatPrice(x.amount_pence, locale) })}
+                    {x.amount_pence === null ? t.pass.landing.priceTbc : format(t.pass.landing.perYear, { price: formatPrice(x.amount_pence, locale) })}
                   </span>
                 </span>
               </label>
@@ -153,16 +140,15 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
       <aside className="lg:sticky lg:top-4 lg:self-start">
         <div className="rounded-2xl bg-white p-5 shadow-md">
           <h2 className="text-lg font-semibold text-sea-900">{o.preview}</h2>
-          <PassCard design={design} name={name.trim() || t.pass.sampleName} detail={validText} chip={t.pass.sampleChip} demo={demo}
+          <PassCard design={design} name={name.trim() || t.pass.sampleName} detail={validText} chip={t.pass.sampleChip}
             label={format(t.pass.cardLabel, { design: chosenDesign ? localName(chosenDesign, locale) : "", name: name || t.pass.sampleName })}
             className="mt-3 w-full drop-shadow-lg" />
-          {chosen && !demo && chosen.amount_pence !== null && (
+          {chosen && chosen.amount_pence !== null && (
             <p className="mt-4 font-display text-xl font-semibold text-sea-900">{format(o.total, { price: formatPrice(chosen.amount_pence, locale) })}</p>
           )}
-          {demo && <p className="mt-4 text-sm text-slate-600">{t.pass.landing.demoNote}</p>}
-          {!demo && <p className="mt-2 text-sm text-slate-600">{o.cancelNote}</p>}
+          <p className="mt-2 text-sm text-slate-600">{o.cancelNote}</p>
           <button type="submit" disabled={!ready || busy} className={`${pillPrimary} mt-4 w-full disabled:opacity-50`}>
-            {busy ? (demo ? o.making : o.paying) : demo ? o.makeDemo : o.pay}
+            {busy ? o.paying : o.pay}
           </button>
           {error && <p role="alert" className="mt-3 rounded-md bg-alert-100 p-2 text-sm text-alert-700">{error}</p>}
         </div>

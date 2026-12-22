@@ -35,15 +35,14 @@ Supabase GitHub integration, configured in `supabase/config.toml`.
 
 1. **Migrations deploy themselves.** Merging to `main` applies new files in
    `supabase/migrations/`, including reference data (localities, categories, plans,
-   placements, settings) and a `launch_state` row that starts the project as the demo
-   site. Edge Functions listed in `config.toml` deploy in the same step.
+   placements, settings) and a `launch_state` row that starts the project before
+   launch. Edge Functions listed in `config.toml` deploy in the same step.
    Without the integration: `supabase link --project-ref <ref>` then `supabase db push`.
 2. **Auth settings** (dashboard; not pushed by the integration): enable email
    confirmations, set Site URL to your domain, add `https://<domain>/en/account/` and
    `/cy/account/` as redirect URLs, configure SMTP (e.g. Resend), and enable CAPTCHA
    before opening sign-ups.
-3. **Extensions:** enable `pg_cron` (Database → Extensions) for hourly listing expiry
-   and the nightly demo reset.
+3. **Extensions:** enable `pg_cron` (Database → Extensions) for hourly listing expiry.
 4. **Make yourself an admin** after signing up, in the SQL editor:
    `insert into user_roles (user_id, role) values ('<your auth user id>', 'admin');`
    Staff tools also need two-factor sign-in.
@@ -67,15 +66,12 @@ supabase secrets set SITE_URL=https://demo.example.co.uk \
   IP_HASH_SALT=$(openssl rand -hex 32)
 ```
 
-## Demonstration data (demo project only)
+## Sample data (local development and preview branches only)
 
-Load it with Admin → Launch → Reset demo data, or run `supabase/seed/demo.sql` in the
-**demo** project. Either way it loads fictional, Demo-labelled
-members, businesses (with complimentary plans, services, an offer, an enquiry and a
-pending claim), Demo adverts, a repeat-advertiser discount code, a fictional charity,
-Freebay and For Sale listings, conversations, hand-overs, reports and queue items. It refuses to run in a live database.
-Admins can reset it from Admin → Launch; with `pg_cron` enabled (Database → Extensions),
-it also resets nightly at 03:00. Genuine interest sign-ups and staff accounts are kept.
+The hosted site carries no demo content: `20261222000100_remove_demo_content.sql` deleted it, removed
+the nightly reset and the admin button, and made new records `genuine` by default. Nothing on the
+site can load it again. For local work, `supabase/seed/demo.sql` loads fictional, Demo-labelled
+records and `select app.remove_demo_data();` clears them. Seeding refuses to run in a live database.
 
 ## Marketplace settings
 

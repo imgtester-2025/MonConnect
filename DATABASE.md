@@ -6,8 +6,8 @@ added by the phase that needs them. Conventions:
 
 - UUID primary keys (`gen_random_uuid()`), `created_at`/`updated_at` timestamps, `deleted_at`
   for soft deletion where records may need restoring or have legal retention.
-- Content tables carry `origin data_origin` (`genuine` | `demo`) defaulting to the
-  database's environment; live databases reject `demo` rows.
+- Content tables carry `origin data_origin` (`genuine` | `demo`) defaulting to
+  `genuine`; live databases reject `demo` rows.
 - **No unrestricted polymorphic references.** Reviews, reports and moderation items use
   one nullable foreign key per target type plus a check that exactly one is set.
 - Row-level security is enabled on every table. Policies call `app.has_role()`,

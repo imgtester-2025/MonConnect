@@ -189,7 +189,7 @@ export const businessEn = {
     select: "Choose {plan}",
     manage: "Manage billing",
     billingOff:
-      "Paid plans aren't switched on yet. During the demonstration and private beta, the Môn Connect team can give founding businesses a plan free of charge.",
+      "Paid plans aren't switched on yet. Until they are, the Môn Connect team can give founding businesses a plan free of charge.",
     testMode: "Test mode: payments use Stripe's test system and no money is taken.",
     checkoutSuccess: "Thanks. Your plan changes as soon as Stripe confirms the payment, usually within a minute.",
     checkoutCancelled: "Checkout was cancelled. Nothing has changed.",
@@ -331,7 +331,7 @@ export const businessEn = {
     pledged: "Charity's {percent}% share",
     donated: "Paid to the charity so far",
     tallyNote: "Revenue counts paid invoices and income we record by hand, such as advertising paid by invoice. Donations are added when they're paid, with a bank reference kept on record.",
-    tallyDemo: "This is the demonstration site, so no real money has been taken. Figures will appear once Môn Connect takes real payments.",
+    tallyNotStarted: "No payments have been taken yet. Figures will appear once Môn Connect takes real payments.",
     calculated: "Calculated {time}",
     unavailable: "Transparency figures aren't available in this environment yet.",
     advertiseNote: "{percent}% of what you pay goes to the year's chosen charity.",
