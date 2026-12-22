@@ -1,7 +1,8 @@
 name: Deploy demo to IONOS
 
 # Builds the static site and uploads it to the demo folder on IONOS shared hosting over SFTP.
-# Runs after every merge to main (once the settings below exist) and from the Actions tab.
+# Runs after every merge to main (once the settings below exist), from the Actions tab, and every
+# morning so bus timetables stay current: some operators publish only a week or two ahead.
 #
 # Repository secrets (Settings → Secrets and variables → Actions → Secrets):
 #   IONOS_SFTP_HOST      e.g. access-5012345678.webspace-host.com
@@ -16,6 +17,8 @@ name: Deploy demo to IONOS
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "40 6 * * *" # after the Bus Open Data Service's nightly timetable file
   workflow_dispatch:
 
 concurrency:
@@ -56,6 +59,9 @@ jobs:
           cache: npm
       - if: steps.settings.outputs.ready == 'true'
         run: npm ci
+      - name: Latest bus timetables
+        if: steps.settings.outputs.ready == 'true'
+        run: npm run bus-routes || echo "::warning::Couldn't fetch bus timetables; using the committed copy."
       - name: Build
         if: steps.settings.outputs.ready == 'true'
         run: npm run build

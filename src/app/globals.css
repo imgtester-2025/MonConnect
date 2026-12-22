@@ -73,6 +73,8 @@ body {
 }
 .bus-live { background: #0f766e; }
 .bus-seen { background: #64748b; }
+/* A live bus drawn over its own route line. */
+.bus-now { background: #b91c1c; }
 
 /* Puffin Card print sheet: only the sheet prints, cards at real size (ISO/IEC 7810 ID-1). */
 .pass-print-card {

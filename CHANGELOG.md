@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.0 — 2026-12-22 — Bus routes and timetables
+
+### Added
+- Travel → Bus routes: every route that calls on Anglesey, searchable by number, place or operator, in English and Welsh.
+- A page for each route with its map, stops, published timetable from any stop on any date, and the buses on it that are reporting their position now.
+- Stop pages list the routes that call there; buses on the live map link to their route.
+- `npm run bus-routes` builds `public/data/bus/` from the Bus Open Data Service's timetable file for Wales. The demo deploy runs it before each build, and now also runs every morning.
+
 ## 0.16.0 — 2026-12-21 — Photos of real places
 
 ### Added

@@ -3,17 +3,18 @@
 import "leaflet/dist/leaflet.css";
 import type { LayerGroup, Map as LeafletMap } from "leaflet";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { escapeHtml, useLiveBuses } from "@/components/travel/live-buses";
+import { loadRoutes, onRoute, type RouteSummary } from "@/lib/bus-routes";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
-import { ageParts, busesToShow, type BusFeed, type LiveBus } from "@/lib/travel";
+import { ageParts, type LiveBus } from "@/lib/travel";
 
 interface Operator { id: string; name: string; name_cy: string | null; noc: string }
 
 const timeOf = (iso: string, locale: Locale) =>
   new Date(iso).toLocaleTimeString(locale === "cy" ? "cy-GB" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 /** The island's middle and a zoom that fits it on a phone. */
 const centre: [number, number] = [53.28, -4.38];
 
@@ -21,43 +22,21 @@ const centre: [number, number] = [53.28, -4.38];
 export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase()!;
   const l = t.travel.live;
-  const [feed, setFeed] = useState<BusFeed | null | undefined>(undefined);
-  const [fetchedAt, setFetchedAt] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  const [limits, setLimits] = useState({ live: 120, max: 300 });
-  const [tiles, setTiles] = useState<{ url: string; attribution: string } | null>(null);
+  const { feed, fetchedAt, now, limits, tiles, load, shown } = useLiveBuses();
   const [operators, setOperators] = useState<Operator[]>([]);
   const box = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const map = useRef<{ map: LeafletMap; layer: LayerGroup; L: typeof import("leaflet") } | null>(null);
 
   useEffect(() => {
-    void supabase.from("site_settings").select("key, value")
-      .in("key", ["travel.bus_live_seconds", "travel.bus_max_age_seconds", "map.tile_url", "map.attribution"])
-      .then(({ data }) => {
-        const v = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
-        setLimits({ live: Number(v["travel.bus_live_seconds"]) || 120, max: Number(v["travel.bus_max_age_seconds"]) || 300 });
-        setTiles(typeof v["map.tile_url"] === "string" ? { url: v["map.tile_url"], attribution: String(v["map.attribution"] ?? "") } : { url: "", attribution: "" });
-      });
     void supabase.from("transport_operators").select("id, name, name_cy, noc").not("noc", "is", null)
       .then(({ data }) => setOperators((data ?? []) as Operator[]));
   }, [supabase]);
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.functions.invoke("bus-positions", { body: {} });
-    if (!error) setFetchedAt(Date.now());
-    // A failed refresh keeps the last answer; its positions age and drop off on their own.
-    setFeed((old) => (error ? (old ?? null) : (data as BusFeed)));
-    setNow(Date.now());
-  }, [supabase]);
-  useEffect(() => {
-    void load();
-    const refresh = setInterval(() => document.visibilityState === "visible" && void load(), 30_000);
-    const tick = setInterval(() => setNow(Date.now()), 10_000);
-    return () => { clearInterval(refresh); clearInterval(tick); };
-  }, [load]);
+  // Lines we have a timetable for link to their route page.
+  const [routes, setRoutes] = useState<RouteSummary[]>([]);
+  useEffect(() => { loadRoutes().then((r) => setRoutes(r?.routes ?? []), () => {}); }, []);
 
-  const shown = busesToShow(feed ?? null, now, limits.live, limits.max);
   const live = feed?.status === "live";
   const stale = live && feed.generated_at !== null && now - Date.parse(feed.generated_at) > 90_000;
   const op = (code: string) => operators.find((o) => o.noc === code);
@@ -76,7 +55,7 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
     void import("leaflet").then((L) => {
       if (cancelled || !box.current) return;
       const m = L.map(box.current, { center: centre, zoom: 10, scrollWheelZoom: false });
-      if (tiles.url) L.tileLayer(tiles.url, { attribution: escape(tiles.attribution), maxZoom: 18 }).addTo(m);
+      if (tiles.url) L.tileLayer(tiles.url, { attribution: escapeHtml(tiles.attribution), maxZoom: 18 }).addTo(m);
       map.current = { map: m, layer: L.layerGroup().addTo(m), L };
       setReady(true);
     });
@@ -93,13 +72,13 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
     for (const v of shown) {
       const icon = m.L.divIcon({
         className: "",
-        html: `<span class="bus-marker ${v.live ? "bus-live" : "bus-seen"}" data-bus-marker="${escape(v.bus.line)}">${escape(v.bus.line)}</span>`,
+        html: `<span class="bus-marker ${v.live ? "bus-live" : "bus-seen"}" data-bus-marker="${escapeHtml(v.bus.line)}">${escapeHtml(v.bus.line)}</span>`,
         iconSize: [36, 22],
         iconAnchor: [18, 11],
       });
       const status = format(v.live ? l.reported : l.lastSeen, { age: ageText(v.age) });
       m.L.marker([v.bus.lat, v.bus.lon], { icon, title: title(v.bus), keyboard: true })
-        .bindPopup(`<strong>${escape(title(v.bus))}</strong><br>${escape(opName(v.bus.operator))}<br>${escape(status)}`)
+        .bindPopup(`<strong>${escapeHtml(title(v.bus))}</strong><br>${escapeHtml(opName(v.bus.operator))}<br>${escapeHtml(status)}`)
         .addTo(m.layer);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,11 +120,15 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
             <ul className="divide-y divide-slate-100">
               {shown.map((v) => {
                 const o = op(v.bus.operator);
+                const route = routes.find((r) => onRoute(v.bus, r));
+                const name = v.bus.destination ? format(l.to, { destination: v.bus.destination }) : format(l.line, { line: v.bus.line });
                 return (
                   <li key={`${v.bus.operator}:${v.bus.vehicle}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" data-bus={v.bus.line}>
                     <span className={`bus-marker ${v.live ? "bus-live" : "bus-seen"}`}>{v.bus.line}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-sea-900">{v.bus.destination ? format(l.to, { destination: v.bus.destination }) : format(l.line, { line: v.bus.line })}</span>
+                      <span className="block font-semibold text-sea-900">
+                        {route ? <Link href={`${href(locale, "bus-route")}?id=${route.id}`} className="underline" data-bus-route={route.id}>{name}</Link> : name}
+                      </span>
                       <span className="block text-sm text-slate-600">
                         {o ? <Link href={`${href(locale, "operator")}?id=${o.id}`} className="underline">{opName(v.bus.operator)}</Link> : opName(v.bus.operator)}
                       </span>
