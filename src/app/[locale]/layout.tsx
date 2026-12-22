@@ -31,7 +31,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t.meta.description,
     applicationName: t.meta.siteName,
     manifest: withBase("/manifest.webmanifest"),
+    // Setting any icon here switches off Next's automatic app/icon.svg link, so list them all.
     icons: {
+      icon: [
+        { url: withBase("/icon.svg"), sizes: "any", type: "image/svg+xml" },
+        { url: withBase("/icons/icon-192.png"), sizes: "192x192", type: "image/png" },
+      ],
       apple: [{ url: withBase("/icons/apple-touch-icon.png"), sizes: "180x180" }],
     },
     // Opens full screen when added to an iPhone or iPad home screen.
