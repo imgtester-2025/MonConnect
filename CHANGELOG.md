@@ -37,6 +37,7 @@
 - Type filters scroll sideways on phones instead of filling the screen.
 
 ### Fixed
+- The browser tab icon is back on English and Welsh pages. Adding the iPhone icon had switched it off.
 - The header search now works when the site is served from a subfolder.
 
 ## 0.13.0 — 2026-12-21 — A friendlier seaside look
