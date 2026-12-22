@@ -86,6 +86,17 @@ export async function ensureStripePrice(stripe: StripePricesLike, price: PlanPri
   return { id: (await stripe.prices.create(planPriceParams(price))).id, created: true };
 }
 
+/**
+ * When the first payment is due for a business that still has a free plan: the day the free plan ends.
+ * Stripe Checkout needs at least 48 hours' notice and allows at most two years.
+ */
+export function trialEnd(freeUntil: string | null | undefined, now = Date.now()): number | null {
+  const until = Date.parse(freeUntil ?? "");
+  if (!Number.isFinite(until) || until <= now) return null;
+  const hour = 3600_000;
+  return Math.floor(Math.min(Math.max(until, now + 49 * hour), now + 729 * 24 * hour) / 1000);
+}
+
 /** False when the stored customer was deleted or belongs to Stripe's other mode. */
 export async function customerExists(
   stripe: { customers: { retrieve(id: string): Promise<{ deleted?: boolean | void }> } }, id: string,

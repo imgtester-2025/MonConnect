@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
+import { FoundingBadge } from "@/components/business/founding";
 import { businessImageUrl, manageHref } from "@/components/business/shared";
 import { DemoBadge, fieldLabel, formatDay, localName, SignInPrompt, useMemberId, type Named } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
@@ -69,6 +70,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const { puffinCard } = useSiteState();
   const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
+  const [founding, setFounding] = useState(false);
   const p = t.business.page;
 
   useEffect(() => {
@@ -81,13 +83,14 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       setPage(found);
       if (!found) return;
       // Sections are only returned while the business's plan includes them (row-level security).
-      const [images, services, offers, member, passOffers] = await Promise.all([
+      const [images, services, offers, member, passOffers, badge] = await Promise.all([
         supabase.from("business_images").select("id, storage_path, alt_text").eq("organisation_id", found.id).order("position"),
         supabase.from("business_services").select("id, name, description, price_text, section, image_path").eq("organisation_id", found.id).order("position").order("created_at"),
         supabase.from("business_offers").select("id, title, details, valid_until").eq("organisation_id", found.id).order("created_at"),
         uid ? supabase.from("organisation_members").select("member_role").eq("organisation_id", found.id).eq("user_id", uid).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase.from("pass_offers").select("id, title, details").eq("organisation_id", found.id).eq("active", true).order("created_at"),
+        supabase.from("organisations").select("founding_business").eq("id", found.id).maybeSingle(),
       ]);
       if (!active) return;
       setSections({
@@ -96,6 +99,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
         offers: (offers.data ?? []) as Section["offers"],
         passOffers: (passOffers.data ?? []) as Section["passOffers"],
       });
+      setFounding(Boolean((badge.data as { founding_business: boolean } | null)?.founding_business));
       setRole((member.data as { member_role: string } | null)?.member_role ?? null);
     })();
     return () => {
@@ -172,7 +176,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             <img src={businessImageUrl(supabase, page.logo_path)} alt="" className="h-20 w-20 rounded-lg object-cover ring-1 ring-slate-200" />
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap gap-1">{page.origin === "demo" && <DemoBadge t={t} />}</div>
+            <div className="flex flex-wrap gap-1">{page.origin === "demo" && <DemoBadge t={t} />}{founding && <FoundingBadge t={t} />}</div>
             <h1 className="text-3xl font-bold text-sea-900">{page.name}</h1>
             <p className="text-slate-600">
               {localName(page.category, locale)}

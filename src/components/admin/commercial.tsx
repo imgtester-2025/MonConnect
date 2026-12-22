@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { FoundingAdmin } from "@/components/admin/founding";
+import { PriceSettings } from "@/components/admin/prices";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { businessHref, creativeStorageUrl, DirectoryStatusBadge } from "@/components/business/shared";
 import { DemoBadge } from "@/components/marketplace/shared";
 import { isValidReason } from "@/lib/admin/access";
-import { adminCampaignActions, creativeSrc, formatPence, ilikeTerm, isoFromLocal, type CampaignStatus, type DirectoryStatus } from "@/lib/business/model";
+import { adminCampaignActions, creativeSrc, formatPence, ilikeTerm, isoFromLocal, isPlanLive, type CampaignStatus, type DirectoryStatus } from "@/lib/business/model";
 import { format, type Locale } from "@/lib/i18n";
 
 /** Administrator tools for claims, campaigns, complimentary plans and duplicates. Every RPC re-checks admin + MFA. */
@@ -18,6 +20,8 @@ export function AdminCommercial() {
     <div className="space-y-8">
       <p className="text-slate-700">{t.admin.commercial.intro}</p>
       <Claims />
+      <FoundingAdmin />
+      <PriceSettings />
       <Campaigns />
       <DiscountCodes />
       <Complimentary />
@@ -290,7 +294,7 @@ function Complimentary() {
         .in("status", ["active", "trialing", "past_due", "complimentary"]).order("created_at", { ascending: false }).limit(100),
     ]);
     setPlans((p.data ?? []) as typeof plans);
-    setSubs((s.data ?? []) as unknown as SubRow[]);
+    setSubs(((s.data ?? []) as unknown as SubRow[]).filter((x) => isPlanLive(x)));
   }, [supabase]);
 
   useEffect(() => {

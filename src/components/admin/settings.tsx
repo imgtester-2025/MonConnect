@@ -80,7 +80,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").neq("key", PUFFIN_FLAG).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${PUFFIN_FLAG},founding.open)`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -182,6 +182,9 @@ function Categories() {
   );
 }
 
+// Edited with their own forms: who runs the site (above) and the founding offer (Admin → Commercial).
+const ownForms = ["legal.operator", "founding.places", "founding.months", "founding.plan", "plans.reminder_days"];
+
 function SiteSettings() {
   const { supabase, t } = useAdmin();
   const s = t.admin.settings;
@@ -191,7 +194,7 @@ function SiteSettings() {
   const load = useCallback(async () => {
     const { data, error } = await supabase.from("site_settings").select("key, value, is_public, description").order("key");
     if (error) return feedback.fail(error);
-    setRows(data.filter((r) => r.key !== "legal.operator")); // Has its own form above.
+    setRows(data.filter((r) => !ownForms.includes(r.key)));
     setDrafts(Object.fromEntries(data.map((r) => [r.key, JSON.stringify(r.value, null, 0)])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);

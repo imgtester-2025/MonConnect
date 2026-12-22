@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
+import { trialEnd,
   customerExists, ensureStripePrice, eventRefusal, keyProblemError, planPriceParams, portalConfigurationParams, stripeKeyMode,
 } from "../../supabase/functions/_shared/billing";
 import { invoiceStatus, promoRedemptions, promoStripeParams, returnUrl, stripeKeyProblem, subscriptionArgs } from "../../supabase/functions/_shared/billing";
@@ -141,5 +141,22 @@ describe("partnerCouponParams", () => {
   it("makes one repeating coupon per percentage and length", () => {
     const c = partnerCouponParams(20, 12);
     expect(c).toMatchObject({ id: "puffin-pass-partner-20-12", percent_off: 20, duration: "repeating", duration_in_months: 12 });
+  });
+});
+
+describe("first payment after a free plan", () => {
+  const now = Date.parse("2027-01-10T12:00:00Z");
+  const iso = (hours: number) => new Date(now + hours * 3600_000).toISOString();
+  it("waits until the free plan ends", () => {
+    expect(trialEnd(iso(24 * 90), now)).toBe((now + 24 * 90 * 3600_000) / 1000);
+  });
+  it("gives Stripe its 48 hours' notice and keeps to its two-year limit", () => {
+    expect(trialEnd(iso(5), now)).toBe((now + 49 * 3600_000) / 1000);
+    expect(trialEnd(iso(24 * 5000), now)).toBe((now + 729 * 24 * 3600_000) / 1000);
+  });
+  it("is straight away with no free time left", () => {
+    expect(trialEnd(null, now)).toBeNull();
+    expect(trialEnd("", now)).toBeNull();
+    expect(trialEnd(iso(-1), now)).toBeNull();
   });
 });

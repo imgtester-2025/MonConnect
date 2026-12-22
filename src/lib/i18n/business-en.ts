@@ -189,7 +189,7 @@ export const businessEn = {
     select: "Choose {plan}",
     manage: "Manage billing",
     billingOff:
-      "Paid plans aren't switched on yet. Until they are, the Môn Connect team can give founding businesses a plan free of charge.",
+      "Paid plans aren't on sale yet. These are the prices we'll charge when they are.",
     testMode: "Test mode: payments use Stripe's test system and no money is taken.",
     checkoutSuccess: "Thanks. Your plan changes as soon as Stripe confirms the payment, usually within a minute.",
     checkoutCancelled: "Checkout was cancelled. Nothing has changed.",
@@ -215,8 +215,8 @@ export const businessEn = {
       prices: "Prices",
       enquiries: "Enquiries from members",
       offers: "Offers",
-      banner_placements: "Banner adverts",
-      homepage_exposure: "Homepage adverts",
+      banner_placements: "Banner advert in a standard space",
+      homepage_exposure: "Header, homepage and category adverts",
       campaign_analytics: "Advert statistics",
     },
     errors: {
@@ -273,7 +273,7 @@ export const businessEn = {
     delete: "Delete",
     save: "Save campaign",
     created: "Campaign saved as a draft. Add an advert image, then submit it.",
-    needPlan: "Banner adverts need the Island Advertiser plan, or a standalone booking arranged with the Môn Connect team.",
+    needPlan: "Banner adverts come with the Island Advertiser plan, one at a time in the standard spaces. The header, homepage and category spaces need a standalone booking arranged with the Môn Connect team.",
     moderationNote: "Note from the reviewer: {note}",
     stats: "Results",
     impressions: "Views",

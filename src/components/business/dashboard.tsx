@@ -9,6 +9,7 @@ import { CampaignsPanel } from "@/components/business/campaigns";
 import { ContentPanel } from "@/components/business/content";
 import { BusinessEditor, type OrgRow, orgColumns } from "@/components/business/editor";
 import { EnquiriesPanel } from "@/components/business/enquiries";
+import { FoundingBanner } from "@/components/business/founding";
 import { PlanPanel, type PlanInfo } from "@/components/business/plan";
 import { businessHref, DirectoryStatusBadge, manageHref } from "@/components/business/shared";
 import { SignInPrompt, useMemberId } from "@/components/marketplace/shared";
@@ -63,6 +64,7 @@ function OrgList({ uid, locale, t }: { uid: string; locale: Locale; t: Dictionar
   return (
     <div className="space-y-4">
       <p className="text-slate-700">{b.intro}</p>
+      <FoundingBanner locale={locale} t={t} />
       <Link href={`${href(locale, "account/business")}?org=new`} className="inline-block rounded-md bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">
         {b.create}
       </Link>
