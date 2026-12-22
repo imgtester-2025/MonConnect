@@ -1,3 +1,4 @@
+import { PuffinCardOnly } from "@/components/site-state";
 import Link from "next/link";
 import { PhotoImage } from "@/components/content-photo";
 import { Credits, Heading, zoom } from "@/components/home/parts";
@@ -145,11 +146,14 @@ export function HandyToKnow({ locale, t }: Props) {
           <div key={l.title} className={`${card} ${l.edge}`}>
             <h3 className="text-2xl text-sea-900">{l.title}</h3>
             <ul className="mt-2 divide-y divide-slate-100">
-              {l.links.map(([key, path]) => (
-                <li key={key}>
-                  <Link href={path.includes("?") ? `${href(locale)}${path}` : href(locale, path)} className="block py-2.5 font-semibold text-teal-700 hover:underline">{h.links[key]}</Link>
-                </li>
-              ))}
+              {l.links.map(([key, path]) => {
+                const item = (
+                  <li key={key}>
+                    <Link href={path.includes("?") ? `${href(locale)}${path}` : href(locale, path)} className="block py-2.5 font-semibold text-teal-700 hover:underline">{h.links[key]}</Link>
+                  </li>
+                );
+                return key === "card" ? <PuffinCardOnly key={key}>{item}</PuffinCardOnly> : item;
+              })}
             </ul>
           </div>
         ))}

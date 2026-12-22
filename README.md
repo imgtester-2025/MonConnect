@@ -49,8 +49,8 @@ Supabase GitHub integration, configured in `supabase/config.toml`.
 5. **Site build settings** (IONOS): `NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co`
    and `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>`. Never put the service role key in the site.
 
-A live project uses the same migrations; switch it to the live environment on the admin
-Launch page before anyone signs up. Live databases refuse demo content.
+The site starts in demo. Admin → Launch → **Switch to live** opens member sign-up at once; search
+engines are let in by the next deploy (every morning, or run the workflow by hand). Live databases refuse demo content.
 
 ## Interest sign-ups (Edge Function)
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
+import { refreshSiteState } from "@/components/site-state";
 import { allowedStages, confirmationMatches, isValidReason, type Environment, type LaunchStage } from "@/lib/admin/access";
 import { format } from "@/lib/i18n";
 
@@ -51,6 +52,7 @@ export function AdminLaunch() {
     setConfirm("");
     setReason("");
     void load();
+    void refreshSiteState();
   }
 
   async function toggleMaintenance() {
@@ -66,6 +68,7 @@ export function AdminLaunch() {
     <div className="space-y-6">
       <p className="max-w-3xl text-slate-700">{l.intro}</p>
       {feedback.node}
+      <LiveSwitch state={state} onChanged={load} />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={card} aria-labelledby="stage-heading">
           <h2 id="stage-heading" className="text-xl font-bold text-sea-900">{l.currentStage}: {l.stages[state.stage]}</h2>
@@ -73,6 +76,7 @@ export function AdminLaunch() {
           {state.environment === "demo" && <p className="mt-2 text-sm text-slate-600">{l.notLaunchedNote}</p>}
           {options.length > 0 && (
             <form onSubmit={changeStage} className="mt-4 space-y-3">
+              <p className="text-sm text-slate-600">{l.stageHelp}</p>
               <label className="block">
                 <span className="text-sm font-medium">{l.changeTo}</span>
                 <select value={target} onChange={(e) => setTarget(e.target.value as LaunchStage)} className={inputClass}>
@@ -120,5 +124,67 @@ export function AdminLaunch() {
         </ul>
       </section>
     </div>
+  );
+}
+
+/** Moves the whole site between demo and live, with the consequences spelt out before anything changes. */
+function LiveSwitch({ state, onChanged }: { state: LaunchState; onChanged: () => Promise<void> }) {
+  const { supabase, t } = useAdmin();
+  const l = t.admin.launch.live;
+  const isLive = state.environment === "live";
+  const word: Environment = isLive ? "demo" : "live";
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const feedback = useFeedback(t);
+  const effects = isLive ? [l.toDemoSignUp, l.toDemoSearch] : [l.toLiveSignUp, l.toLiveSearch, l.toLivePayments];
+
+  function close() {
+    setOpen(false);
+    setConfirm("");
+    setReason("");
+  }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_site_live", { p_live: !isLive, p_confirm: confirm.trim().toLowerCase(), p_reason: reason });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    feedback.ok(isLive ? l.changedToDemo : l.changedToLive);
+    close();
+    await Promise.all([onChanged(), refreshSiteState()]);
+  }
+
+  return (
+    <section className={`${card} border-l-8 ${isLive ? "border-teal-600" : "border-sun-400"}`} aria-labelledby="live-heading" data-site-live={isLive ? "live" : "demo"}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="live-heading" className="text-2xl font-bold text-sea-900">{format(l.title, { state: isLive ? l.live : l.demo })}</h2>
+        {!open && (
+          <button type="button" className={isLive ? buttonSecondary : buttonPrimary} onClick={() => { feedback.clear(); setOpen(true); }}>
+            {isLive ? l.toDemo : l.toLive}
+          </button>
+        )}
+      </div>
+      {open && (
+        <form onSubmit={submit} className="mt-4 max-w-2xl space-y-3">
+          <p>{isLive ? l.toDemoIntro : l.toLiveIntro}</p>
+          <ul className="list-disc space-y-1 pl-5 text-slate-700">{effects.map((e) => <li key={e}>{e}</li>)}</ul>
+          <label className="block">
+            <span className="text-sm font-medium">{format(l.typeToConfirm, { word })}</span>
+            <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass + " font-mono"} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+          </label>
+          <ReasonField t={t} id="live-reason" value={reason} onChange={setReason} />
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className={buttonPrimary} disabled={busy || confirm.trim().toLowerCase() !== word || !isValidReason(reason)}>
+              {isLive ? l.toDemo : l.toLive}
+            </button>
+            <button type="button" className={buttonSecondary} onClick={close}>{t.admin.common.cancel}</button>
+          </div>
+        </form>
+      )}
+      {feedback.node}
+    </section>
   );
 }

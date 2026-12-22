@@ -51,13 +51,19 @@ Each environment is **a separate Supabase project and a separate static build**:
 Isolation is enforced in four places, not only by labels:
 
 1. Separate databases, storage buckets and analytics.
-2. `launch_state.environment` is set once per database. A demo database cannot be moved
-   to a live stage, and a live database rejects any row with `origin = 'demo'`
+2. `launch_state.environment` changes only through `admin_set_site_live` (Admin → Launch), with a typed
+   confirmation, a reason and an audit entry. A live database rejects any row with `origin = 'demo'`
    (trigger `app.guard_record_origin`).
 3. Content tables carry an `origin` column defaulting to `genuine`; only
    `app.seed_demo_data` marks records `demo`, and registers them in `demo_data_registry` for removal.
-4. The pre-launch build (`demo`) is `noindex` and disables member sign-up (people use the
-   interest registry instead). It holds no sample content.
+4. Until launch the site is `noindex` and member sign-up is closed (people use the interest
+   registry instead). It holds no sample content.
+
+**Switching.** The one hosted project moves from demo to live with the switch on Admin → Launch. Sign-up
+follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. `robots.txt`, page
+metadata, the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches
+before each deploy (every merge, every morning, or by hand). The Puffin Card section works the same
+way through the `module.puffin_card` flag.
 
 Genuine interest registrations collected on the demo site are the only records migrated
 to live, through an explicit, logged `migration_runs` job (Phase 3/10).

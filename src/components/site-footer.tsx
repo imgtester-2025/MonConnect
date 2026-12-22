@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PuffinCardOnly } from "@/components/site-state";
 import { Wave } from "@/components/wave";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, moduleRoutes } from "@/lib/routes";
@@ -26,7 +27,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           </ul>
         </nav>
         <ul className="space-y-2 text-sm">
-          <li><Link className="hover:underline" href={href(locale, "puffin-card")}>{t.pass.nav}</Link></li>
+          <PuffinCardOnly><li><Link className="hover:underline" href={href(locale, "puffin-card")}>{t.pass.nav}</Link></li></PuffinCardOnly>
           <li><Link className="hover:underline" href={href(locale, "my-guide")}>{t.explore.guide.nav}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "app")}>{t.app.nav}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "transparency")}>{t.business.transparency.title}</Link></li>

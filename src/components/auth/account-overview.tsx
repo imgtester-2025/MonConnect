@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
+import { useSiteState } from "@/components/site-state";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
@@ -18,6 +19,8 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
   const router = useRouter();
   const supabase = getSupabase();
   const [overview, setOverview] = useState<Overview | null>(null);
+  const [hasCard, setHasCard] = useState(false);
+  const { puffinCard } = useSiteState();
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -29,15 +32,17 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
         return;
       }
       const uid = auth.user.id;
-      const [profile, roles, moderation] = await Promise.all([
+      const [profile, roles, moderation, orders] = await Promise.all([
         supabase.from("profiles").select("display_name").eq("id", uid).single(),
         supabase.from("user_roles").select("role").eq("user_id", uid),
         supabase.from("user_moderation_settings").select("status").eq("user_id", uid).single(),
+        supabase.from("pass_orders").select("id").eq("user_id", uid).limit(1),
       ]);
       if (profile.error || roles.error || moderation.error) {
         setError(true);
         return;
       }
+      setHasCard(Boolean(orders.data?.length));
       setOverview({
         displayName: profile.data.display_name,
         roles: roles.data.map((r) => r.role as string),
@@ -60,7 +65,9 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
         <dd>{overview.status.replace("_", " ")}</dd>
       </dl>
       <nav aria-label={t.account.title} className="flex flex-wrap gap-2">
-        {([["account/listings", t.market.account.listings], ["account/messages", t.market.account.messages], ["account/saved", t.market.account.saved], ["account/business", t.business.account.link], ["account/puffin-card", t.pass.mine.title]] as const).map(([path, label]) => (
+        {([["account/listings", t.market.account.listings], ["account/messages", t.market.account.messages], ["account/saved", t.market.account.saved], ["account/business", t.business.account.link], ["account/puffin-card", t.pass.mine.title]] as const)
+          // People who already have a card keep the link when the section is switched off.
+          .filter(([path]) => path !== "account/puffin-card" || puffinCard || hasCard).map(([path, label]) => (
           <Link key={path} href={href(locale, path)} className="rounded-md border border-slate-300 px-4 py-2 font-semibold hover:bg-slate-50">
             {label}
           </Link>

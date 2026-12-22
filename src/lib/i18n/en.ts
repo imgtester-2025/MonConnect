@@ -99,6 +99,9 @@ export const en = {
     registerInterestBody:
       "Register your interest to hear when Môn Connect opens, or to claim a free founding listing for your business.",
     registerInterestCta: "Register interest",
+    joinTitle: "Join Môn Connect",
+    joinBody: "Create a free account to post on Freebay and For Sale, message other members and list your business.",
+    joinCta: "Create an account",
   },
   modules: {
     travel: { title: "Travel", body: "Buses, trains, ferries, roads, bridges, parking and EV charging across Anglesey and to Bangor." },

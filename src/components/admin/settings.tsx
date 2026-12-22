@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
+import { refreshSiteState } from "@/components/site-state";
+import { href } from "@/lib/routes";
 
 interface Flag { key: string; enabled: boolean; description: string }
 interface Category { id: string; module: string; slug: string; name_en: string; name_cy: string; active: boolean; requires_approval: boolean; prohibited: boolean }
@@ -13,10 +16,58 @@ interface Translation { key: string; locale: "en" | "cy"; value: string; reviewe
 export function AdminSettings() {
   return (
     <div className="space-y-10">
+      <MainSwitches />
       <Flags />
       <Categories />
       <SiteSettings />
       <Translations />
+    </div>
+  );
+}
+
+const PUFFIN_FLAG = "module.puffin_card";
+
+/** The switches the owner uses most, with what each one does. */
+function MainSwitches() {
+  const { supabase, t, locale } = useAdmin();
+  const s = t.admin.settings;
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const feedback = useFeedback(t);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from("feature_flags").select("enabled").eq("key", PUFFIN_FLAG).single();
+    if (error) feedback.fail(error);
+    else setOn(data.enabled);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase]);
+  useEffect(() => void load(), [load]);
+
+  async function toggle() {
+    setBusy(true);
+    const { error } = await supabase.from("feature_flags").update({ enabled: !on }).eq("key", PUFFIN_FLAG);
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    feedback.ok(t.admin.common.saved);
+    await Promise.all([load(), refreshSiteState()]);
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <section aria-labelledby="puffin-heading" className={card} data-puffin-switch={on === null ? "loading" : on ? "on" : "off"}>
+        <h2 id="puffin-heading" className="text-xl font-bold text-sea-900">{s.puffinTitle}</h2>
+        <label className="mt-3 flex items-center gap-3 font-medium">
+          <input type="checkbox" role="switch" checked={on ?? false} disabled={on === null || busy} onChange={() => void toggle()}
+            className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-400 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-teal-600 checked:before:translate-x-5 disabled:opacity-60" />
+          {s.puffinSwitch}
+        </label>
+        {on !== null && <p className="mt-3 text-slate-700">{on ? s.puffinOn : s.puffinOff}</p>}
+        <p className="mt-2 text-sm text-slate-600">{s.puffinCards}</p>
+        {feedback.node}
+      </section>
+      <section aria-labelledby="site-live-heading" className={card}>
+        <h2 id="site-live-heading" className="text-xl font-bold text-sea-900">{s.siteLiveTitle}</h2>
+        <p className="mt-3"><Link className="font-semibold text-teal-700 underline" href={href(locale, "admin/launch")}>{s.siteLiveLink}</Link></p>
+      </section>
     </div>
   );
 }
@@ -27,7 +78,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").neq("key", PUFFIN_FLAG).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps
