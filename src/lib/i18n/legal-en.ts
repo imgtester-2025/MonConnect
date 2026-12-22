@@ -27,16 +27,18 @@ export const legalEn = {
           "Your account: email address, display name, town or village, language, and the date you agreed to our terms. Your password is stored scrambled, so nobody can read it.",
           "What you post: listings, photos, events, reviews and business pages. These are public, shown with your display name or business name.",
           "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",
-          "Puffin Card orders: the name for the card and the address to post it to. When a business scans your card and records a discount, we keep the date and the business.",
-          "Payments: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
+          "If you pay us: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
           "Moderation records: reports, decisions and the reasons for them.",
+        ],
+        cardPoints: [
+          "Puffin Card orders: the name for the card and the address to post it to. When a business scans your card and records a discount, we keep the date and the business.",
         ],
       },
       why: {
         title: "Why we use it",
         points: [
-          "To give you the service you signed up for: your account, posts, messages, plans and cards (our contract with you).",
+          "To give you the service you signed up for: your account, posts, messages and anything you order (our contract with you).",
           "To keep the site safe, prevent fraud and deal with reports (our legitimate interests and our legal duties).",
           "To keep payment records for tax (legal duty).",
           "To send you news about Môn Connect, only if you asked for it (your consent, which you can withdraw at any time).",
@@ -46,7 +48,7 @@ export const legalEn = {
         title: "Who helps us run it",
         points: [
           "Supabase stores the database, accounts and uploaded photos. IONOS hosts the website.",
-          "Stripe handles payments. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
+          "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
           "Maps load from OpenStreetMap, which sees your internet address when you open one.",
           "Some of these companies may handle data outside the UK. When they do, the law requires safeguards for it.",
           "We share details with the police or a regulator only when the law requires or allows it.",
@@ -64,10 +66,12 @@ export const legalEn = {
         title: "How long we keep it",
         points: [
           "Your account, posts and messages: until you ask us to delete them.",
-          "Delivery addresses for cards: cleared after your card has been posted and any problem with it is settled.",
-          "Payment records: six years after the end of the tax year.",
+          "Records of any payments: six years after the end of the tax year.",
           "Interest registrations: until you delete them, or 12 months after launch.",
           "Records of moderation decisions and staff actions: up to six years.",
+        ],
+        cardPoints: [
+          "Delivery addresses for cards: cleared after your card has been posted and any problem with it is settled.",
         ],
       },
       rights: {
@@ -122,7 +126,7 @@ export const legalEn = {
       plans: {
         title: "Business plans and adverts",
         points: [
-          "The price is shown before you pay. Monthly and yearly plans renew by themselves until you cancel.",
+          "If you buy a plan, the price is shown before you pay. Monthly and yearly plans renew by themselves until you cancel.",
           "Cancel at any time from your business page. You keep the plan until the end of the time you've paid for, and we don't refund part of a period unless we're at fault.",
           "Adverts are checked before they appear, and are always marked as sponsored. If we turn one down, we'll tell you why so you can change it.",
           "Paying never changes ratings, reviews or moderation decisions.",
