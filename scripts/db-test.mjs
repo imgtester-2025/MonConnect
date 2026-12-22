@@ -1077,7 +1077,7 @@ try {
     const owner = await createUser();
     const org = await publishedBusiness(owner);
     await asOwner();
-    await db.query("update plan_prices set stripe_price_id = 'price_test_premium' where plan_code = 'premium'");
+    await db.query("update plan_prices set stripe_price_id = 'price_test_premium' where plan_code = 'premium' and billing_interval = 'month'");
     await as("authenticated", owner);
     await expectError("insert into subscriptions (organisation_id, plan_code, status, source) values ($1, 'premium', 'complimentary', 'manual')", [org], /permission denied/);
     await expectError("select billing_apply_subscription(now(), 'sub_1', 'cus_1', $1, 'price_test_premium', 'active', now() + interval '30 days', false)", [org], /permission denied/);
@@ -1154,14 +1154,14 @@ try {
     if (!(await db.query("select 1 from audit_logs where action = 'complimentary_granted' and entity_id = $1", [sid])).rowCount) throw new Error("not audited");
   });
 
-  async function campaign(owner, org, placement = "sidebar", days = 30) {
+  async function campaign(owner, org, placement = "sidebar", days = 30, [width, height] = [300, 250]) {
     await as("authenticated", owner);
     const c = (await db.query(
       "insert into advertising_campaigns (organisation_id, name, placement_code, starts_at, ends_at, status, weight) values ($1, 'Winter campaign', $2, now() - interval '1 hour', now() + make_interval(days => $3), 'approved', 10) returning id, status, weight",
       [org, placement, days])).rows[0];
     if (c.status !== "draft" || c.weight !== 1) throw new Error(`members set campaign fields: ${JSON.stringify(c)}`);
-    await db.query("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, 300, 250, 'Our winter offer', 'https://example.com/offer')",
-      [c.id, `${org}/ad.png`]);
+    await db.query("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, $3, $4, 'Our winter offer', 'https://example.com/offer')",
+      [c.id, `${org}/ad.png`, width, height]);
     return c.id;
   }
 
@@ -1195,15 +1195,15 @@ try {
   await test("a placement can't be overbooked", async () => {
     const admin = await makeStaff("admin");
     await asOwner();
-    await db.query("update placements set max_active = 1 where code = 'category'");
+    await db.query("update placements set max_active = 1 where code = 'sidebar'");
     const ownerA = await createUser();
     const ownerB = await createUser();
     const a = await publishedBusiness(ownerA);
     const b = await publishedBusiness(ownerB);
     await grantPlan(a, "island_advertiser");
     await grantPlan(b, "island_advertiser");
-    const ca = await campaign(ownerA, a, "category");
-    const cb = await campaign(ownerB, b, "category");
+    const ca = await campaign(ownerA, a, "sidebar");
+    const cb = await campaign(ownerB, b, "sidebar");
     for (const [o, c] of [[ownerA, ca], [ownerB, cb]]) {
       await as("authenticated", o);
       await db.query("select campaign_submit($1)", [c]);
@@ -2018,6 +2018,10 @@ try {
     const biz = await db.query("select name, directory_status from organisations where origin = 'demo'");
     if (biz.rows.some((r) => !r.name.startsWith("Demo:"))) throw new Error(JSON.stringify(biz.rows));
     await as("anon");
+    // The homepage space is booked separately from plans.
+    await asOwner();
+    await db.query("update advertising_campaigns set booked_by_admin = true where placement_code = 'homepage'");
+    await as("anon");
     const ads = await db.query("select organisation_name, origin from ads_for_placement('homepage')");
     if (ads.rowCount !== 1 || ads.rows[0].origin !== "demo") throw new Error(JSON.stringify(ads.rows));
     await asOwner();
@@ -2244,6 +2248,205 @@ try {
       (select count(*) from support_messages m where origin = 'demo' and not exists (select 1 from demo_data_registry d
          where d.table_name = 'support_messages' and d.record_id = m.id::text))::int unregistered`)).rows[0];
     if (r.threads !== 2 || r.unregistered) throw new Error(JSON.stringify(r));
+  });
+
+  // ---------------------------------------------------------------------------
+  // Tiers, prices and the founding business offer
+  // ---------------------------------------------------------------------------
+  await test("tiers and prices: starting prices, and only administrators change them, with a reason", async () => {
+    const admin = await makeStaff("admin");
+    await as("anon");
+    const { rows } = await db.query("select plan_code || ':' || billing_interval k, amount_pence p from plan_prices");
+    const got = Object.fromEntries(rows.map((r) => [r.k, r.p]));
+    const want = { "enhanced:month": 600, "enhanced:year": 6000, "premium:month": 1200, "premium:year": 12000, "island_advertiser:month": 2500, "island_advertiser:year": 25000 };
+    for (const [k, v] of Object.entries(want)) if (got[k] !== v) throw new Error(`${k}: ${got[k]}`);
+    const spaces = Object.fromEntries((await db.query("select code, monthly_pence p from placements")).rows.map((r) => [r.code, r.p]));
+    if (spaces.header !== 4000 || spaces.homepage !== 4000 || spaces.category !== 3000 || spaces.sidebar !== 2000) throw new Error(JSON.stringify(spaces));
+    await as("authenticated", await createUser());
+    await expectError("select admin_set_plan_price('premium', 'month', 100, 'cheaper')", [], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_set_plan_price('premium', 'month', 1500, '')", [], /reason is required/);
+    await expectError("select admin_set_plan_price('basic', 'month', 500, 'charge for basic')", [], /paid plan/);
+    await db.query("select admin_set_plan_price('premium', 'month', 1500, 'New season price')");
+    await db.query("select admin_set_placement_price('sidebar', null, 'Not selling this one')");
+    await asOwner();
+    if ((await db.query("select amount_pence p from plan_prices where plan_code = 'premium' and billing_interval = 'month'")).rows[0].p !== 1500) throw new Error("price not changed");
+    if ((await db.query("select 1 from audit_logs where action in ('plan_price_changed', 'placement_price_changed')")).rowCount !== 2) throw new Error("not audited");
+  });
+
+  await test("Enhanced shows 3 gallery photos, and a downgrade hides the extra ones without deleting them", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await as("authenticated", owner);
+    const add = (n) => db.query("insert into business_images (organisation_id, storage_path, position) values ($1, $2, $3)", [org, `${org}/p${n}.jpg`, n]);
+    await expectError("insert into business_images (organisation_id, storage_path) values ($1, $2)", [org, `${org}/a.jpg`], /Enhanced plan/);
+    await grantPlan(org, "premium");
+    await as("authenticated", owner);
+    for (let i = 0; i < 5; i++) await add(i);
+    const shown = async () => {
+      await as("anon");
+      return (await db.query("select storage_path from business_images where organisation_id = $1", [org])).rowCount;
+    };
+    if (await shown() !== 5) throw new Error("Premium should show all 5");
+    await asOwner();
+    await db.query("update subscriptions set plan_code = 'enhanced' where organisation_id = $1", [org]);
+    if (await shown() !== 3) throw new Error("Enhanced should show 3");
+    await as("authenticated", owner);
+    if ((await db.query("select 1 from business_images where organisation_id = $1", [org])).rowCount !== 5) throw new Error("photos lost");
+    await expectError("insert into business_images (organisation_id, storage_path) values ($1, $2)", [org, `${org}/b.jpg`], /limit/);
+  });
+
+  await test("Island Advertiser includes one banner at a time in the standard spaces; other spaces are booked separately", async () => {
+    const owner = await createUser();
+    const admin = await makeStaff("admin");
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "island_advertiser");
+    const first = await campaign(owner, org, "sidebar");
+    const second = await campaign(owner, org, "in_content");
+    const home = await campaign(owner, org, "homepage", 30, [728, 90]);
+    await as("authenticated", owner);
+    await db.query("select campaign_submit($1)", [first]);
+    await expectError("select campaign_submit($1)", [second], /1 banner advert at a time/);
+    await expectError("select campaign_submit($1)", [home], /booked separately/);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'book', 'Paid by invoice')", [home]);
+    await as("authenticated", owner);
+    await db.query("select campaign_submit($1)", [home]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [home]);
+    await as("anon");
+    if ((await db.query("select 1 from ads_for_placement('homepage')")).rowCount !== 1) throw new Error("booked homepage advert not served");
+  });
+
+  const takePlace = (org) => db.query("select founding_join($1) until", [org]);
+  const offerNow = async () => (await db.query("select founding_offer() o")).rows[0].o;
+  const planNow = async (org) => (await db.query("select app.org_has($1, 'offers') h", [org])).rows[0].h;
+
+  await test("founding offer: a business takes a real place once, gets Premium for six months, then Basic", async () => {
+    const owner = await createUser();
+    const stranger = await createUser();
+    const org = await publishedBusiness(owner);
+    const draft = await createBusiness(owner);
+    await as("anon");
+    let o = await offerNow();
+    if (!o.open || o.places !== 50 || o.taken !== 0 || o.left !== 50 || o.months !== 6 || o.plan !== "premium") throw new Error(JSON.stringify(o));
+    await expectError("select founding_join($1)", [org], /permission denied/);
+    await as("authenticated", stranger);
+    await expectError("select founding_join($1)", [org], /owner or a manager/);
+    await as("authenticated", owner);
+    await expectError("select founding_join($1)", [draft], /Submit your business/);
+    await expectError("insert into founding_members (organisation_id, plan_code, months) values ($1, 'premium', 24)", [org], /permission denied/);
+    await expectError("update organisations set founding_business = true where id = $1", [org], /cannot be changed/);
+    const until = (await takePlace(org)).rows[0].until;
+    await expectError("select founding_join($1)", [org], /already has a founding place/);
+    await asOwner();
+    if (!(await db.query("select abs(extract(epoch from $1::timestamptz - (now() + interval '6 months'))) < 1 ok", [until])).rows[0].ok) throw new Error(`ends ${until}`);
+    if (!(await planNow(org))) throw new Error("Premium not given");
+    if (await db.query("select app.org_has($1, 'banner_placements') h", [org]).then((r) => r.rows[0].h)) throw new Error("banners should not be included");
+    await as("anon");
+    o = await offerNow();
+    if (o.taken !== 1 || o.left !== 49) throw new Error(JSON.stringify(o));
+    if (!(await db.query("select founding_business f from organisations where id = $1", [org])).rows[0].f) throw new Error("no badge");
+    if ((await db.query("select has_table_privilege('anon', 'founding_members', 'select') p")).rows[0].p) throw new Error("the list of founders is public");
+    await asOwner();
+    await db.query("update subscriptions set current_period_end = now() - interval '1 minute' where organisation_id = $1", [org]);
+    if (await planNow(org)) throw new Error("Premium didn't end");
+    await db.query("select app.run_plan_endings()");
+    const s = (await db.query("select status from subscriptions where organisation_id = $1", [org])).rows[0].status;
+    if (s !== "cancelled") throw new Error(`still ${s}`);
+    if ((await db.query("select directory_status d from organisations where id = $1", [org])).rows[0].d !== "published") throw new Error("Basic listing lost");
+    if ((await offerNow()).taken !== 1) throw new Error("an ended place must stay counted");
+  });
+
+  await test("founding offer: free months start when a waiting business is published", async () => {
+    const owner = await createUser();
+    const org = await createBusiness(owner);
+    await as("authenticated", owner);
+    await db.query("select business_submit($1)", [org]);
+    await takePlace(org);
+    await asOwner();
+    await db.query("update subscriptions set current_period_end = current_period_end - interval '20 days' where organisation_id = $1", [org]);
+    await db.query("update organisations set directory_status = 'published' where id = $1", [org]);
+    const full = async () => (await db.query("select current_period_end = now() + interval '6 months' ok from subscriptions where organisation_id = $1", [org])).rows[0].ok;
+    if (!(await full())) throw new Error("waiting time was counted");
+    await db.query("update subscriptions set current_period_end = now() + interval '1 month' where organisation_id = $1", [org]);
+    await db.query("update organisations set directory_status = 'suspended' where id = $1", [org]);
+    await db.query("update organisations set directory_status = 'published' where id = $1", [org]);
+    if (await full()) throw new Error("republishing restarted the free months");
+  });
+
+  await test("founding offer: closes when full or switched off, and administrators change or remove places", async () => {
+    const admin = await makeStaff("admin");
+    const owners = [await createUser(), await createUser()];
+    const orgs = [await publishedBusiness(owners[0]), await publishedBusiness(owners[1])];
+    await as("authenticated", owners[0]);
+    await expectError("select admin_set_founding_offer(true, 500, 24, 'premium', '{30}', 'mine')", [], /Administrator access/);
+    await expectError("select admin_founding_members()", [], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_set_founding_offer(true, 50, 6, 'basic', '{30}', 'oops')", [], /paid plan/);
+    await db.query("select admin_set_founding_offer(true, 1, 3, 'enhanced', '{14}', 'Smaller offer')");
+    await as("authenticated", owners[0]);
+    await takePlace(orgs[0]);
+    await as("authenticated", owners[1]);
+    await expectError("select founding_join($1)", [orgs[1]], /have been taken/);
+    if ((await offerNow()).open) throw new Error("full offer still open");
+    await as("authenticated", admin, "aal2");
+    const list = (await db.query("select admin_founding_members() l")).rows[0].l;
+    if (list.length !== 1 || list[0].plan !== "enhanced" || !list[0].free_now || !list[0].email) throw new Error(JSON.stringify(list));
+    await db.query("select admin_founding_remove($1, 'Not a real business')", [orgs[0]]);
+    await asOwner();
+    if ((await db.query("select app.org_has($1, 'logo') h", [orgs[0]])).rows[0].h) throw new Error("plan kept after removal");
+    await as("authenticated", owners[1]);
+    await takePlace(orgs[1]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_set_founding_offer(false, 50, 6, 'premium', '{30,7}', 'Closing for now')");
+    await as("authenticated", owners[0]);
+    await expectError("select founding_join($1)", [orgs[0]], /not open/);
+  });
+
+  await test("free plans: owners are reminded once at each point, in their language, then told when it ends", async () => {
+    const owner = await createUser({ display_name: "Owner", locale: "cy" });
+    const org = await publishedBusiness(owner);
+    await as("authenticated", owner);
+    await takePlace(org);
+    const run = async () => (await db.query("select app.run_plan_endings() r")).rows[0].r;
+    const mail = async () => (await db.query("select m.body from support_messages m join support_threads t on t.id = m.thread_id where t.member_id = $1 order by m.created_at", [owner])).rows.map((r) => r.body);
+    const endsIn = (d) => db.query("update subscriptions set current_period_end = now() + make_interval(days => $2) where organisation_id = $1", [org, d]);
+    await asOwner();
+    if ((await run()).reminded !== 0) throw new Error("reminded too early");
+    await endsIn(29);
+    if ((await run()).reminded !== 1 || (await run()).reminded !== 0) throw new Error("30-day reminder should go once");
+    await endsIn(6);
+    if ((await run()).reminded !== 1 || (await run()).reminded !== 0) throw new Error("7-day reminder should go once");
+    let m = await mail();
+    if (m.length !== 2 || !m[0].includes("Premiwm") || !m[0].includes("ddim ar werth eto")) throw new Error(JSON.stringify(m));
+    await as("authenticated", owner);
+    if ((await db.query("select (my_unread_messages() ->> 'team')::int n")).rows[0].n !== 2) throw new Error("no header badge");
+    await expectError("select app.run_plan_endings()", [], /permission denied/);
+    await asOwner();
+    await endsIn(-1);
+    if ((await run()).ended !== 1 || (await run()).ended !== 0) throw new Error("ending should be told once");
+    if ((await mail()).length !== 3) throw new Error("no message at the end");
+    // A business that has chosen a plan isn't chased, and one missed run sends one reminder, not two.
+    const other = await publishedBusiness(owner);
+    await grantPlan(other, "premium", "2099-01-01");
+    await db.query("update subscriptions set current_period_end = now() + interval '3 days' where organisation_id = $1", [other]);
+    if ((await run()).reminded !== 1 || (await mail()).length !== 4) throw new Error("late run should send one reminder");
+    await db.query("update subscriptions set reminders_sent = '{}' where organisation_id = $1", [other]);
+    await db.query("insert into subscriptions (organisation_id, plan_code, status, source, stripe_subscription_id) values ($1, 'premium', 'trialing', 'stripe', 'sub_f')", [other]);
+    if ((await run()).reminded !== 0 || (await mail()).length !== 4) throw new Error("paying business was chased");
+  });
+
+  await test("choosing a plan early keeps the free months, but not for a bigger plan", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await as("authenticated", owner);
+    await takePlace(org);
+    await expectError("select billing_free_until($1, 'premium')", [org], /permission denied/);
+    await as("service_role");
+    const free = async (plan) => (await db.query("select billing_free_until($1, $2) f", [org, plan])).rows[0].f;
+    if (!(await free("premium")) || !(await free("enhanced"))) throw new Error("free time lost");
+    if (await free("island_advertiser")) throw new Error("free time given for a bigger plan");
   });
 } catch (err) {
   failures += 1;

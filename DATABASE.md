@@ -144,6 +144,16 @@ weekday/season with `verified` flag (open-now shown only when verified). `busine
 with evidence, status and reviewer. `events` with recurrence rule, status
 (scheduled/cancelled/postponed), moderation state.
 
+### Founding offer and plan endings (built)
+
+`founding_members` (PK `organisation_id`) records each place given out: who took it, the plan and months at
+that time, `started_at` (null until the business is first published) and its `subscription_id`. The free plan is an
+ordinary `subscriptions` row with `source = 'manual'`, so its `current_period_end` is the end date everywhere.
+Members of the business and administrators can read a row; it's written only by `founding_join`,
+`admin_founding_remove` and triggers. The public sees counts through `founding_offer()` and the badge through
+`organisations.founding_business`, which members can't change. Terms are in `site_settings` (`founding.places`,
+`founding.months`, `founding.plan`, `plans.reminder_days`) and the `founding.open` flag.
+
 ### Classifieds (Phase 4, built)
 
 | Table | Key / uniqueness | Notes | Access |

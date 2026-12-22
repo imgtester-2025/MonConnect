@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
+import { SiteAdSlot } from "@/components/business/site-ad-slot";
 import { InstallPrompt } from "@/components/app/install-prompt";
 import { OfflineNotice } from "@/components/app/offline-notice";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
@@ -72,9 +73,11 @@ export default async function LocaleLayout({
         </a>
         <SiteHeader locale={locale} t={t} />
         <OfflineNotice t={t.app} />
+        <SiteAdSlot placement="header" t={t} />
         <main id="main" className="flex-1">
           {children}
         </main>
+        <SiteAdSlot placement="footer" t={t} />
         <SiteFooter locale={locale} t={t} />
         <ServiceWorkerRegistration />
         <InstallPrompt locale={locale} t={t.app} />

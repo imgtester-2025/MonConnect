@@ -5,7 +5,7 @@
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  customerExists, ensureStripePrice, keyProblemError, partnerCouponParams, promoStripeParams, returnUrl, stripeKeyProblem, type PromoForCheckout,
+  customerExists, ensureStripePrice, keyProblemError, partnerCouponParams, promoStripeParams, returnUrl, stripeKeyProblem, trialEnd, type PromoForCheckout,
 } from "../_shared/billing.ts";
 import { cors, env, json } from "../_shared/http.ts";
 
@@ -87,6 +87,10 @@ Deno.serve(async (req) => {
     }
   }
 
+  // A business that still has a free plan (such as the founding offer) keeps its free time.
+  const { data: freeUntil } = await admin.rpc("billing_free_until", { p_org: org, p_plan: price.plan_code });
+  const firstPayment = trialEnd(freeUntil as string | null);
+
   // The redirect back proves nothing: entitlements change only when the signed webhook arrives.
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
@@ -97,7 +101,7 @@ Deno.serve(async (req) => {
       : partnerCoupon ? { discounts: [{ coupon: partnerCoupon }] } : { allow_promotion_codes: true }),
     subscription_data: {
       metadata: { organisation_id: org },
-      ...(price.trial_days > 0 ? { trial_period_days: price.trial_days } : {}),
+      ...(firstPayment ? { trial_end: firstPayment } : price.trial_days > 0 ? { trial_period_days: price.trial_days } : {}),
     },
     success_url: returnUrl(env("SITE_URL"), body.locale ?? "en", org, "success"),
     cancel_url: returnUrl(env("SITE_URL"), body.locale ?? "en", org, "cancelled"),

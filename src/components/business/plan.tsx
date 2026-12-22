@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import type { OrgContext } from "@/components/business/dashboard";
+import { FoundingBadge, FoundingBanner } from "@/components/business/founding";
 import { formatDay } from "@/components/marketplace/shared";
-import { features, formatPence, UNLIMITED, type SubscriptionStatus } from "@/lib/business/model";
+import { PlanPrice } from "@/components/business/prices";
+import { features, formatPence, isPlanLive, planPrice, UNLIMITED, type SubscriptionStatus } from "@/lib/business/model";
 import { format } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -61,6 +63,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
   const [subs, setSubs] = useState<Subscription[] | null>(null);
   const [billingOn, setBillingOn] = useState<boolean | null>(null);
   const [isLive, setIsLive] = useState(false);
+  const [founder, setFounder] = useState<{ started_at: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<PromoRow[]>([]);
@@ -80,7 +83,9 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
         .eq("organisation_id", ctx.org.id).eq("active", true),
       supabase.rpc("pass_partner_discount", { p_org: ctx.org.id }),
       supabase.from("launch_state").select("environment").maybeSingle(),
-    ]).then(([s, f, k, d, l]) => {
+      supabase.from("founding_members").select("started_at").eq("organisation_id", ctx.org.id).maybeSingle(),
+    ]).then(([s, f, k, d, l, m]) => {
+      setFounder((m.data ?? null) as typeof founder);
       setIsLive((l.data as { environment: string } | null)?.environment === "live");
       setPartner((d.data ?? null) as typeof partner);
       const now = Date.now();
@@ -93,7 +98,12 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
 
   if (!subs || billingOn === null) return <p className="text-slate-600">{ctx.t.admin.common.loading}</p>;
 
-  const live = subs.filter((s) => ["active", "trialing", "past_due", "complimentary"].includes(s.status));
+  const live = subs.filter((s) => isPlanLive(s));
+  const paying = live.filter((s) => s.source === "stripe");
+  // A free plan with an end date: what happens then, and whether choosing now keeps the free time.
+  const free = paying.length === 0 ? live.find((s) => s.source === "manual" && s.current_period_end) : undefined;
+  const freePlan = free && ctx.plans.find((x) => x.code === free.plan_code);
+  const fp = ctx.t.founding.panel;
   const hasStripe = subs.some((s) => s.source === "stripe");
 
   async function startCheckout(priceId: string) {
@@ -133,7 +143,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
       )}
 
       <section className="rounded-xl bg-white p-5 shadow-sm">
-        <h3 className="text-lg font-bold text-sea-900">{p.current}</h3>
+        <h3 className="flex flex-wrap items-center gap-2 text-lg font-bold text-sea-900">{p.current} {founder && <FoundingBadge t={ctx.t} />}</h3>
         {live.length === 0 ? (
           <p className="mt-2">{p.basicFree}</p>
         ) : (
@@ -155,10 +165,23 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
             })}
           </ul>
         )}
+        {free?.current_period_end && (
+          <div className="mt-3 rounded-lg bg-sun-300/60 p-3 text-sea-900" data-free-plan>
+            <p className="font-semibold">{format(fp.title, { date: formatDay(free.current_period_end, ctx.locale) })}</p>
+            {founder && !founder.started_at && <p className="text-sm">{fp.pending}</p>}
+            <p className="text-sm">{fp.after}</p>
+            {billingOn && freePlan?.kind === "directory" && (
+              <p className="text-sm">{format(fp.keepTime, { plan: name(freePlan), date: formatDay(free.current_period_end, ctx.locale) })}</p>
+            )}
+          </div>
+        )}
+        {founder && live.length === 0 && <p className="mt-2 text-sm text-slate-700">{fp.kept}</p>}
         {hasStripe && canManage && (
           <button type="button" className={`${buttonSecondary} mt-3`} disabled={busy} onClick={() => void openPortal()}>{p.manage}</button>
         )}
       </section>
+
+      {!founder && paying.length === 0 && canManage && <FoundingBanner locale={ctx.locale} t={ctx.t} />}
 
       {codes.length > 0 && (
         <section className="rounded-xl bg-white p-5 shadow-sm">
@@ -191,20 +214,27 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
         {error && <p role="alert" className="rounded-md bg-alert-100 p-3 text-sm text-alert-700">{error}</p>}
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {ctx.plans.filter((x) => x.kind === "directory").map((plan) => {
-            const price = plan.prices.find((x) => x.active && x.billing_interval === "month");
+            const month = planPrice(plan.prices, "month");
+            const year = planPrice(plan.prices, "year");
+            // A free plan can still be chosen, to carry on with it when the free time ends.
+            const sold = canManage && billingOn && !paying.some((s) => s.plan_code === plan.code);
+            const button = (price: { id: string; amount_pence: number } | null, label: string, style: string) => price && (
+              <button type="button" className={style} disabled={busy} onClick={() => void startCheckout(price.id)}>
+                {format(label, { plan: name(plan), price: formatPence(price.amount_pence, ctx.locale) })}
+              </button>
+            );
             const current = live.some((s) => s.plan_code === plan.code) || (plan.code === "basic" && live.length === 0);
             return (
               <li key={plan.code} className={`flex flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ${current ? "ring-2 ring-teal-600" : "ring-slate-200"}`}>
                 <p className="text-lg font-bold text-sea-900">{name(plan)}</p>
-                <p className="text-xl font-bold text-teal-700">
-                  {price?.amount_pence ? format(p.perMonth, { price: formatPence(price.amount_pence, ctx.locale) }) : p.free}
-                </p>
+                <PlanPrice plan={plan} locale={ctx.locale} t={ctx.t} />
                 <p className="mt-1 text-sm text-slate-700">{ctx.locale === "cy" ? plan.description_cy : plan.description_en}</p>
                 <FeatureList ctx={ctx} plan={plan} />
-                {!current && canManage && billingOn && price?.amount_pence && (
-                  <button type="button" className={`${buttonPrimary} mt-auto`} disabled={busy} onClick={() => void startCheckout(price.id)}>
-                    {format(p.select, { plan: name(plan) })}
-                  </button>
+                {sold && (month || year) && (
+                  <div className="mt-auto flex flex-col gap-2">
+                    {button(month, ctx.t.founding.prices.chooseMonth, buttonPrimary)}
+                    {button(year, ctx.t.founding.prices.chooseYear, buttonSecondary)}
+                  </div>
                 )}
               </li>
             );
@@ -225,7 +255,9 @@ export function FeatureList({ ctx, plan }: { ctx: Pick<OrgContext, "t">; plan: P
         return (
           <li key={e.feature} className="flex gap-2">
             <span aria-hidden="true" className="text-teal-700">✓</span>
-            <span>{label}{e.limit_value !== null && e.limit_value < UNLIMITED && <> ({format(p.upTo, { count: e.limit_value })})</>}</span>
+            <span>{label}{e.limit_value !== null && e.limit_value < UNLIMITED && (
+              <> ({format(e.feature === "banner_placements" ? ctx.t.founding.prices.atATime : p.upTo, { count: e.limit_value })})</>
+            )}</span>
           </li>
         );
       })}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { AdSlot } from "@/components/business/ad-slot";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import {
@@ -169,6 +170,7 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
           <Link href={href(locale, "marketplace-safety")} className="font-semibold text-teal-700 underline">{m.safetyLink}</Link>
         </p>
         {uid && !own && <ReportListing listingId={listing.id} t={t} />}
+        <AdSlot placement="sidebar" t={t} desktopOnly />
       </aside>
     </article>
   );

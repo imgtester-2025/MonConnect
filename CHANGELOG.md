@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.21.0 — 2026-12-22 — Business tiers and the founding offer
+
+### Added
+- Prices: Enhanced £6 a month or £60 a year, Premium £12 or £120, Island Advertiser £25 or £250. Advert spaces £40 (header, homepage), £30 (category sponsor) and £20 (the rest) a month. Administrators change them in Admin → Commercial, with a reason; `plan_prices` and `placements.monthly_pence` hold them.
+- Founding offer: the first 50 businesses get Premium free for 6 months, without Stripe. The page to send out is `/{locale}/founding-business/`. Places, months, plan and reminders are set in Admin → Commercial. Founding businesses keep a badge.
+- Free plans get a team message 30 and 7 days before they end, and one when they do. The business then has the Basic listing with its content kept. Runs daily through `pg_cron` (`app.run_plan_endings`).
+- A business that chooses the same or a smaller plan before its free plan ends pays from the end date (Stripe `trial_end`).
+- The header, footer, sidebar, in-content and category advert spaces now show on the site. Before, only three of the eight did.
+
+### Changed
+- Enhanced includes 3 gallery photos. After a downgrade only the photos within the plan's limit are public.
+- Island Advertiser includes one banner at a time in the £20 spaces. Header, homepage and category spaces are booked separately.
+- The Advertise page and the plan tab say when paid plans aren't on sale, and show yearly prices.
+
+### Fixed
+- A free plan past its end date still showed as the business's current plan.
+
 ## 0.20.0 — 2026-12-22 — Wording for a free launch
 
 ### Changed

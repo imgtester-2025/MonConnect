@@ -193,7 +193,7 @@ export const businessCy: Widen<typeof businessEn> = {
     select: "Dewis {plan}",
     manage: "Rheoli taliadau",
     billingOff:
-      "Dydy cynlluniau taledig ddim wedi'u troi ymlaen eto. Tan hynny, gall tîm Môn Connect roi cynllun am ddim i fusnesau sefydlu.",
+      "Dydy cynlluniau taledig ddim ar werth eto. Dyma'r prisiau y byddwn ni'n eu codi pan fyddan nhw.",
     testMode: "Modd prawf: mae taliadau'n defnyddio system brawf Stripe a does dim arian yn cael ei gymryd.",
     checkoutSuccess: "Diolch. Bydd eich cynllun yn newid cyn gynted ag y bydd Stripe yn cadarnhau'r taliad, fel arfer o fewn munud.",
     checkoutCancelled: "Cafodd y talu ei ganslo. Does dim byd wedi newid.",
@@ -219,8 +219,8 @@ export const businessCy: Widen<typeof businessEn> = {
       prices: "Prisiau",
       enquiries: "Ymholiadau gan aelodau",
       offers: "Cynigion",
-      banner_placements: "Hysbysebion baner",
-      homepage_exposure: "Hysbysebion ar yr hafan",
+      banner_placements: "Hysbyseb baner mewn lle safonol",
+      homepage_exposure: "Hysbysebion yn y pennawd, ar yr hafan ac mewn categorïau",
       campaign_analytics: "Ystadegau hysbysebion",
     },
     errors: {
@@ -277,7 +277,7 @@ export const businessCy: Widen<typeof businessEn> = {
     delete: "Dileu",
     save: "Cadw'r ymgyrch",
     created: "Ymgyrch wedi'i chadw fel drafft. Ychwanegwch ddelwedd hysbyseb, yna'i chyflwyno.",
-    needPlan: "Mae hysbysebion baner angen cynllun Hysbysebwr yr Ynys, neu archeb ar wahân wedi'i threfnu gyda thîm Môn Connect.",
+    needPlan: "Mae hysbysebion baner yn dod gyda chynllun Hysbysebwr yr Ynys, un ar y tro yn y lleoedd safonol. Mae angen archeb ar wahân wedi'i threfnu gyda thîm Môn Connect ar gyfer lleoedd y pennawd, yr hafan a'r categorïau.",
     moderationNote: "Nodyn gan yr adolygydd: {note}",
     stats: "Canlyniadau",
     impressions: "Edrychiadau",

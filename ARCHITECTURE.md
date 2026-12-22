@@ -121,6 +121,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/businesses/`, `business/?slug=` | 5 | Directory and entitlement-aware business pages with claim and enquiry |
 | `/{locale}/account/business/?org=&tab=` | 5 | Business dashboard: details, page content, plan and billing, enquiries, adverts |
 | `/{locale}/advertise/`, `/{locale}/transparency/` | 5 | Plans and placements from the database; charity pledge and optional tally |
+| `/{locale}/founding-business/` | 5 | The founding offer, with the real number of places left; the page to send to businesses |
 | `/{locale}/admin/commercial/` | 5 | Claims, campaigns, complimentary plans, merges, discount codes, charity records (admins) |
 | `/{locale}/freebay/`, `/{locale}/for-sale/` | 4 | Browse with search, category, area, condition and (For Sale) price filters, kept in the URL |
 | `/{locale}/listing/?id=` | 4 | Listing detail for both marketplaces |

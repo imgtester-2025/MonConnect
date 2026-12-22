@@ -129,6 +129,7 @@ export function BusinessDirectory({ locale, t }: { locale: Locale; t: Dictionary
       </div>
 
       <section aria-live="polite" aria-busy={rows === null}>
+        {category && <AdSlot placement="category" t={t} categoryId={category.id} localityId={locality?.id} className="pb-5" />}
         {error && <Notice tone="error">{d.loadError}</Notice>}
         {rows === null ? (
           <p className="text-slate-600">{t.admin.common.loading}</p>

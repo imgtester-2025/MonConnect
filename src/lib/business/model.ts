@@ -182,6 +182,42 @@ export function formatPence(pence: number, locale: string): string {
   }).format(pence / 100);
 }
 
+export interface PlanPriceRow {
+  id: string;
+  billing_interval: "month" | "year";
+  amount_pence: number | null;
+  active: boolean;
+}
+
+/** The price on offer for an interval, or null when the plan isn't sold that way. */
+export function planPrice<T extends PlanPriceRow>(prices: T[], interval: "month" | "year"): (T & { amount_pence: number }) | null {
+  const row = prices.find((x) => x.active && x.billing_interval === interval);
+  return row?.amount_pence ? (row as T & { amount_pence: number }) : null;
+}
+
+/** What paying yearly saves over twelve monthly payments; 0 when it saves nothing. */
+export function yearlySaving(month: number | null | undefined, year: number | null | undefined): number {
+  return month && year ? Math.max(0, month * 12 - year) : 0;
+}
+
+/**
+ * Whether a plan is on now. A free plan keeps the status "complimentary" until the daily job closes it,
+ * but it stops counting at its end date, as in app.org_active_plans.
+ */
+export function isPlanLive(s: { status: string; source: string; current_period_end: string | null }, now = Date.now()): boolean {
+  if (!["active", "trialing", "past_due", "complimentary"].includes(s.status)) return false;
+  return s.source !== "manual" || !s.current_period_end || Date.parse(s.current_period_end) > now;
+}
+
+/** "19.99" → 1999, "" → null, anything outside £1 to £1,000 → undefined. */
+export function penceFromInput(value: string): number | null | undefined {
+  const v = value.trim().replace(/^£/, "");
+  if (v === "") return null;
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(v)) return undefined;
+  const pence = Math.round(Number(v) * 100);
+  return pence >= 100 && pence <= 100000 ? pence : undefined;
+}
+
 let adVisitor: string | null = null;
 
 /**
@@ -210,4 +246,10 @@ export function localFromIso(value: string | null | undefined): string {
   const d = new Date(value);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Account, admin, card, legal and advertising pages carry no header or footer adverts. */
+export function showsSiteAds(pathname: string): boolean {
+  const section = pathname.split("/")[2] ?? "";
+  return !["account", "admin", "pass", "offline", "register-interest", "privacy", "terms", "help", "advertise", "founding-business", "transparency"].includes(section);
 }

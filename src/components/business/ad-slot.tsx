@@ -27,15 +27,17 @@ function token(): string {
  * An advert placement. Shows nothing when no approved campaign is serving, so empty
  * slots never pretend to be adverts. Every advert is labelled Sponsored.
  */
-export function AdSlot({ placement, t, categoryId, localityId, className = "" }: {
+export function AdSlot({ placement, t, categoryId, localityId, className = "", desktopOnly = false }: {
   placement: string; t: Dictionary; categoryId?: string | null; localityId?: string | null; className?: string;
+  /** Not loaded at all on narrow screens, so an advert nobody sees isn't counted. */
+  desktopOnly?: boolean;
 }) {
   const supabase = getSupabase();
   const [ads, setAds] = useState<Ad[] | null>(null);
   const seen = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || (desktopOnly && !window.matchMedia("(min-width: 1024px)").matches)) return;
     let active = true;
     // Ask for both a desktop and a mobile creative where the placement has both sizes.
     supabase.rpc("ads_for_placement", { p_placement: placement, p_category: categoryId ?? null, p_locality: localityId ?? null, p_limit: 4 })
@@ -45,7 +47,7 @@ export function AdSlot({ placement, t, categoryId, localityId, className = "" }:
     return () => {
       active = false;
     };
-  }, [supabase, placement, categoryId, localityId]);
+  }, [supabase, placement, categoryId, localityId, desktopOnly]);
 
   const ad = pickForViewport(ads);
 

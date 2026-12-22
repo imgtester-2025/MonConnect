@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
+import { AdSlot } from "@/components/business/ad-slot";
 import { DemoBadge, formatDay, localName } from "@/components/marketplace/shared";
 import { hostOf, pick, pickLang, type UpdateItem, type UpdateKind } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
@@ -92,7 +93,12 @@ export function UpdatesList({ locale, t }: { locale: Locale; t: Dictionary }) {
       {items === null && !failed && <p className="text-slate-600">{t.news.loading}</p>}
       {items && items.length === 0 && <p className="rounded-xl bg-white p-4 text-slate-700 shadow-sm">{n.empty}</p>}
       <ul className="space-y-3">
-        {items?.map((item) => <UpdateCard key={item.id} item={item} t={t} locale={locale} />)}
+        {items?.map((item, i) => (
+          <Fragment key={item.id}>
+            <UpdateCard item={item} t={t} locale={locale} />
+            {i === Math.min(3, items.length - 1) && <li className="empty:hidden"><AdSlot placement="in_content" t={t} /></li>}
+          </Fragment>
+        ))}
       </ul>
       {more && items && (
         <button type="button" className="rounded-md border border-slate-300 bg-white px-4 py-2 font-semibold text-sea-900 hover:bg-slate-50"

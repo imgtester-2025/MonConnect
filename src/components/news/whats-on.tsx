@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { AdSlot } from "@/components/business/ad-slot";
 import { DemoBadge, localName, useMemberId } from "@/components/marketplace/shared";
 import {
   eventCategories, eventHref, formatDayHeading, formatEventWhen, groupByDay, pick, pickLang, rangeFor,
@@ -121,13 +122,16 @@ export function WhatsOn({ locale, t }: { locale: Locale; t: Dictionary }) {
       ) : (
         <>
           <p className="text-sm text-slate-600" aria-live="polite">{rows.length === 1 ? w.countOne : format(w.count, { count: rows.length })}</p>
-          {groupByDay(rows).map(([day, list]) => (
-            <section key={day} aria-labelledby={`day-${day}`}>
+          {groupByDay(rows).map(([day, list], i) => (
+            <Fragment key={day}>
+            <section aria-labelledby={`day-${day}`}>
               <h2 id={`day-${day}`} className="mb-2 text-lg font-bold text-sea-900">{formatDayHeading(day, locale)}</h2>
               <ul className="space-y-2">
                 {list.map((e) => <EventRow key={`${e.id}-${e.occ_start}`} e={e} t={t} locale={locale} />)}
               </ul>
             </section>
+            {i === 0 && <AdSlot placement="in_content" t={t} />}
+            </Fragment>
           ))}
         </>
       )}

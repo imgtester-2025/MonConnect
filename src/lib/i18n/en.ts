@@ -12,6 +12,7 @@ import { placesEn } from "./places-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 import { businessEn } from "./business-en";
+import { foundingEn } from "./founding-en";
 
 // English interface wording. Welsh lives in cy.ts and must define every key here
 // (enforced by the type below and by the i18n test). Admin-edited overrides from the
@@ -159,6 +160,7 @@ export const en = {
   admin: adminEn,
   market: marketEn,
   business: businessEn,
+  founding: foundingEn,
   community: communityEn,
   news: newsEn,
   travel: travelEn,
