@@ -75,7 +75,6 @@ export function AdminDashboard() {
         <button type="button" className={buttonSecondary} onClick={load}>{t.admin.common.refresh}</button>
       </div>
       <dl className="grid gap-4 sm:grid-cols-3">
-        <div className={card}><dt className="text-sm text-slate-500">{a.environment}</dt><dd className="mt-1 text-lg font-semibold uppercase">{counts.environment}</dd></div>
         <div className={card}><dt className="text-sm text-slate-500">{a.stage}</dt><dd className="mt-1 text-lg font-semibold">{t.admin.launch.stages[counts.stage]}</dd></div>
         <div className={card}><dt className="text-sm text-slate-500">{a.maintenance}</dt><dd className="mt-1 text-lg font-semibold">{counts.maintenance_mode ? a.on : a.off}</dd></div>
       </dl>

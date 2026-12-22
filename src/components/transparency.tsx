@@ -104,7 +104,7 @@ export function Transparency({ locale, t }: { locale: Locale; t: Dictionary }) {
         <section className="rounded-xl bg-white p-6 shadow-sm" aria-labelledby="tally-heading">
           <h2 id="tally-heading" className="text-xl font-bold text-sea-900">{format(tr.tallyTitle, { year: tally.year })}</h2>
           {tally.environment === "demo" ? (
-            <p className="mt-2 rounded-md bg-amber-50 p-3 text-sm text-amber-950">{tr.tallyDemo}</p>
+            <p className="mt-2 rounded-md bg-amber-50 p-3 text-sm text-amber-950">{tr.tallyNotStarted}</p>
           ) : (
             <>
               <dl className="mt-3 grid gap-3 sm:grid-cols-3">

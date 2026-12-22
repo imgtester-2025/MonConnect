@@ -58,7 +58,6 @@ export const adminCy: Widen<typeof adminEn> = {
   },
   dashboard: {
     intro: "Cyfrifon byw o'r gronfa ddata. Does dim byd yma wedi'i amcangyfrif na'i dalgrynnu i fyny.",
-    environment: "Amgylchedd",
     stage: "Cam lansio",
     maintenance: "Modd cynnal a chadw",
     membersTotal: "Aelodau",
@@ -184,7 +183,7 @@ export const adminCy: Widen<typeof adminEn> = {
   launch: {
     intro: "Mae newid y cam lansio yn effeithio ar bwy all ddefnyddio'r safle. Mae angen rheswm ac enw'r cam wedi'i deipio i gadarnhau, ac fe'u cofnodir yn y log archwilio.",
     currentStage: "Cam presennol",
-    environmentNote: "Y gronfa ddata hon yw'r amgylchedd {environment}. Mae cronfeydd data demo yn aros yn y cam demo; mae cronfeydd data byw yn symud o beta preifat i fyw cyhoeddus.",
+    notLaunchedNote: "Nid yw Môn Connect wedi'i lansio eto: mae cofrestru aelodau ar gau ac ni all peiriannau chwilio weld y safle.",
     changeTo: "Newid y cam i",
     typeToConfirm: "Teipiwch {stage} i gadarnhau",
     change: "Newid cam",
@@ -194,7 +193,7 @@ export const adminCy: Widen<typeof adminEn> = {
     readinessTitle: "Rhestr wirio parodrwydd",
     readinessIntro: "O gatiau lansio'r fanyleb. Mae'r ticiau'n seiliedig ar ddata go iawn lle mae'n bodoli; mae angen i berson gadarnhau'r gweddill.",
     stages: {
-      demo: "Demo",
+      demo: "Heb ei lansio eto",
       private_beta: "Beta preifat",
       soft_launch: "Lansiad meddal",
       public_live: "Byw cyhoeddus",
@@ -224,12 +223,6 @@ export const adminCy: Widen<typeof adminEn> = {
     empty: "Dim cofrestriadau wedi'u cadarnhau eto.",
   },
   demo: {
-    title: "Data arddangos",
-    intro: "Yn dileu pob cofnod Demo, gan gynnwys unrhyw beth a greodd ymwelwyr, ac yn llwytho data enghreifftiol newydd. Mae cofrestriadau diddordeb go iawn a chyfrifon staff yn cael eu cadw.",
-    typeToConfirm: "Teipiwch reset demo i gadarnhau",
-    reset: "Ailosod data demo",
-    done: "Mae'r data demo wedi'i ailosod.",
-    liveNotice: "Dyma'r amgylchedd byw. Ni all data demo fodoli yma.",
     badge: "Demo",
   },
   audit: {

@@ -58,8 +58,6 @@ export const cy: Dictionary = {
     current: "Cymraeg",
   },
   demo: {
-    banner: "Safle arddangos: nid yw Môn Connect yn fyw eto. Mae cynnwys enghreifftiol wedi'i farcio'n Demo ac mae'n ffuglen.",
-    learnMore: "Beth mae hyn yn ei olygu",
     badge: "Demo",
   },
   status: {
@@ -120,8 +118,8 @@ export const cy: Dictionary = {
     magicLinkSent: "Os yw'r cyfeiriad hwnnw wedi'i gofrestru, mae dolen mewngofnodi ar ei ffordd.",
     invalidCredentials: "Nid oedd yr e-bost a'r cyfrinair yn cyfateb. Rhowch gynnig arall arni.",
     notConfigured: "Nid yw cyfrifon wedi'u troi ymlaen yn yr amgylchedd hwn eto.",
-    signupsClosedDemo:
-      "Bydd cyfrifon aelodau'n agor ar ôl y cam arddangos. Cofrestrwch eich diddordeb a byddwn yn rhoi gwybod i chi pan allwch ymuno.",
+    signupsClosed:
+      "Nid yw cyfrifon aelodau ar agor eto. Cofrestrwch eich diddordeb a byddwn yn rhoi gwybod i chi pan allwch ymuno.",
     signedInAs: "Wedi mewngofnodi fel {name}",
     genericError: "Aeth rhywbeth o'i le. Rhowch gynnig arall arni.",
   },
@@ -137,17 +135,6 @@ export const cy: Dictionary = {
     accessibility: "Hygyrchedd",
     contact: "Cysylltu",
     translationNote: "Mae'r geiriad Cymraeg yn aros i gael ei adolygu gan siaradwr Cymraeg rhugl.",
-  },
-  aboutDemo: {
-    title: "Am yr arddangosiad hwn",
-    intro:
-      "Mae Môn Connect yn cael ei adeiladu ar gyfer Ynys Môn. Arddangosiad cynnar yw'r safle hwn er mwyn i drigolion, sefydliadau a busnesau weld i ble mae'n mynd a helpu i'w siapio.",
-    pointsTitle: "Beth ddylech chi ei wybod",
-    point1: "Nid yw'r platfform yn fyw. Ni allwch brynu, gwerthu, anfon neges at bobl go iawn na gadael adolygiadau cyhoeddus yma.",
-    point2: "Mae aelodau, hysbysebion, busnesau, adolygiadau a hysbysebion enghreifftiol yn ffuglen ac wedi'u marcio'n Demo. Nid yw adolygiadau ffuglennol byth yn defnyddio enwau busnesau go iawn.",
-    point3: "Gall enwau lleoedd go iawn a gwybodaeth deithio swyddogol ymddangos lle mae gennym ganiatâd, bob amser gyda'u ffynhonnell a phryd y cawsant eu diweddaru ddiwethaf.",
-    point4: "Nid oes dim a roddwch gynnig arno yn yr arddangosiad yn cael ei gario i'r gwasanaeth byw, ac eithrio cofrestriad diddordeb go iawn y byddwch yn dewis ei wneud.",
-    cta: "Cofrestrwch eich diddordeb",
   },
   admin: adminCy,
   market: marketCy,

@@ -22,7 +22,7 @@ Why this shape:
 - Every read and write from the browser goes through Supabase with the visitor's own
   token, so **row-level security is the enforcement point**. The browser is never trusted.
 - Work that needs secrets or must not be done by the browser (Stripe webhooks, feed
-  ingestion, moderation automation, demo resets, emails) runs in Supabase Edge
+  ingestion, moderation automation, emails) runs in Supabase Edge
   Functions with secrets held in Supabase, never in this repository or the static build.
 - Migrations are plain PostgreSQL, so the database can move to self-managed hosting later.
 
@@ -45,7 +45,7 @@ Each environment is **a separate Supabase project and a separate static build**:
 
 | Environment | Supabase project | Build flag | Billing keys |
 | --- | --- | --- | --- |
-| Demo (public demonstration) | `mon-connect-demo` | `NEXT_PUBLIC_APP_ENVIRONMENT=demo` | Stripe test mode only, billing flag off |
+| Demo (public site before launch) | `mon-connect-demo` | `NEXT_PUBLIC_APP_ENVIRONMENT=demo` | Stripe test mode only, billing flag off |
 | Live (private beta → soft launch → public live) | `mon-connect-live` | `NEXT_PUBLIC_APP_ENVIRONMENT=live` | Stripe live keys only after explicit approval |
 
 Isolation is enforced in four places, not only by labels:
@@ -54,10 +54,10 @@ Isolation is enforced in four places, not only by labels:
 2. `launch_state.environment` is set once per database. A demo database cannot be moved
    to a live stage, and a live database rejects any row with `origin = 'demo'`
    (trigger `app.guard_record_origin`).
-3. Content tables carry an `origin` column defaulting to the database's environment, and
-   every seeded sample is recorded in `demo_data_registry` for reset and removal.
-4. The demo build always shows the Demo banner, is `noindex`, and disables member sign-up
-   (genuine people use the interest registry instead).
+3. Content tables carry an `origin` column defaulting to `genuine`; only
+   `app.seed_demo_data` marks records `demo`, and registers them in `demo_data_registry` for removal.
+4. The pre-launch build (`demo`) is `noindex` and disables member sign-up (people use the
+   interest registry instead). It holds no sample content.
 
 Genuine interest registrations collected on the demo site are the only records migrated
 to live, through an explicit, logged `migration_runs` job (Phase 3/10).
@@ -72,10 +72,9 @@ src/
       [module]/        travel, eat-drink, places, freebay, for-sale, businesses, whats-on, updates, help, advertise
       account/         sign-in, sign-up, overview (client-side, Supabase Auth)
       search/          island-wide search (place names now; listings etc. as modules ship)
-      about-demo/      what the demonstration is and isn't
       offline/         PWA offline fallback
     manifest.ts, robots.ts, sitemap.ts
-  components/          shared UI (header, footer, demo banner, auth forms, status notices)
+  components/          shared UI (header, footer, auth forms, status notices)
   lib/
     i18n/              English + Welsh dictionaries, locale negotiation
     auth/              capability matrix (mirrors RLS), input validation
@@ -110,7 +109,6 @@ tests/unit/            Vitest unit tests
 | `/` | 1 | Browser language negotiation, remembers choice |
 | `/{en,cy}/` | 1 | Homepage: alerts panel (honest unavailable state), module tiles, latest listings, events, register interest |
 | `/{locale}/search/?q=` | 1 → 4–8 | Place names in Welsh/English/aliases now; listings, businesses, places, events added per phase |
-| `/{locale}/about-demo/` | 1 | Demonstration explanation (spec §11.1) |
 | `/{locale}/register-interest/` | 3 | Interest registry with email verification |
 | `/{locale}/account/sign-in/`, `sign-up/`, `account/` | 1 | Supabase Auth; sign-up disabled in demo |
 | `/{locale}/account/listings/`, `listings/edit/?id=`, `messages/?c=`, `saved/` | 4 | Member dashboard: my listings and hand-overs, post/edit with photos, inbox, saved listings and searches |

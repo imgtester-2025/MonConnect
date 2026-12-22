@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
-import { DemoBanner } from "@/components/demo-banner";
 import { InstallPrompt } from "@/components/app/install-prompt";
 import { OfflineNotice } from "@/components/app/offline-notice";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
@@ -37,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     // Opens full screen when added to an iPhone or iPad home screen.
     appleWebApp: { capable: true, title: t.meta.siteName, statusBarStyle: "default" },
-    // The demonstration site must not be indexed as if it were the live service.
+    // Search engines are kept out until the site launches.
     robots: isDemoEnvironment ? { index: false, follow: false } : undefined,
     alternates: { languages: { en: "/en/", cy: "/cy/", "x-default": "/en/" } },
     openGraph: { siteName: t.meta.siteName, locale: locale === "cy" ? "cy_GB" : "en_GB", type: "website" },
@@ -66,7 +65,6 @@ export default async function LocaleLayout({
         >
           {t.nav.skipToContent}
         </a>
-        {isDemoEnvironment && <DemoBanner locale={locale} t={t} />}
         <SiteHeader locale={locale} t={t} />
         <OfflineNotice t={t.app} />
         <main id="main" className="flex-1">

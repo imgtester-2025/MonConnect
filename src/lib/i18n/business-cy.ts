@@ -193,7 +193,7 @@ export const businessCy: Widen<typeof businessEn> = {
     select: "Dewis {plan}",
     manage: "Rheoli taliadau",
     billingOff:
-      "Dydy cynlluniau taledig ddim wedi'u troi ymlaen eto. Yn ystod y cyfnod arddangos a'r beta preifat, gall tîm Môn Connect roi cynllun am ddim i fusnesau sefydlu.",
+      "Dydy cynlluniau taledig ddim wedi'u troi ymlaen eto. Tan hynny, gall tîm Môn Connect roi cynllun am ddim i fusnesau sefydlu.",
     testMode: "Modd prawf: mae taliadau'n defnyddio system brawf Stripe a does dim arian yn cael ei gymryd.",
     checkoutSuccess: "Diolch. Bydd eich cynllun yn newid cyn gynted ag y bydd Stripe yn cadarnhau'r taliad, fel arfer o fewn munud.",
     checkoutCancelled: "Cafodd y talu ei ganslo. Does dim byd wedi newid.",
@@ -335,7 +335,7 @@ export const businessCy: Widen<typeof businessEn> = {
     pledged: "Cyfran {percent}% yr elusen",
     donated: "Wedi'i dalu i'r elusen hyd yma",
     tallyNote: "Mae'r refeniw'n cyfrif anfonebau wedi'u talu ac incwm rydyn ni'n ei gofnodi â llaw, fel hysbysebu wedi'i dalu drwy anfoneb. Mae rhoddion yn cael eu hychwanegu pan fyddan nhw'n cael eu talu, gyda chyfeirnod banc wedi'i gadw.",
-    tallyDemo: "Dyma'r safle arddangos, felly does dim arian go iawn wedi'i gymryd. Bydd ffigurau'n ymddangos pan fydd Môn Connect yn cymryd taliadau go iawn.",
+    tallyNotStarted: "Does dim taliadau wedi'u cymryd eto. Bydd ffigurau'n ymddangos pan fydd Môn Connect yn cymryd taliadau go iawn.",
     calculated: "Cyfrifwyd {time}",
     unavailable: "Dydy ffigurau tryloywder ddim ar gael yn yr amgylchedd hwn eto.",
     advertiseNote: "Mae {percent}% o'r hyn rydych chi'n ei dalu'n mynd i elusen ddewisol y flwyddyn.",

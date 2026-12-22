@@ -53,7 +53,6 @@ export const adminEn = {
   },
   dashboard: {
     intro: "Live counts from the database. Nothing here is estimated or rounded up.",
-    environment: "Environment",
     stage: "Launch stage",
     maintenance: "Maintenance mode",
     membersTotal: "Members",
@@ -179,7 +178,7 @@ export const adminEn = {
   launch: {
     intro: "Launch-stage changes affect who can use the site. They need a reason and the stage name typed to confirm, and are recorded in the audit log.",
     currentStage: "Current stage",
-    environmentNote: "This database is the {environment} environment. Demo databases stay in the demo stage; live databases move from private beta to public live.",
+    notLaunchedNote: "Môn Connect hasn't launched yet: member sign-up is closed and search engines are kept out.",
     changeTo: "Change stage to",
     typeToConfirm: "Type {stage} to confirm",
     change: "Change stage",
@@ -189,7 +188,7 @@ export const adminEn = {
     readinessTitle: "Readiness checklist",
     readinessIntro: "From the specification's launch gates. Ticks are based on real data where it exists; the rest need a person to confirm.",
     stages: {
-      demo: "Demo",
+      demo: "Not launched yet",
       private_beta: "Private beta",
       soft_launch: "Soft launch",
       public_live: "Public live",
@@ -219,12 +218,6 @@ export const adminEn = {
     empty: "No confirmed sign-ups yet.",
   },
   demo: {
-    title: "Demonstration data",
-    intro: "Removes every Demo record, including anything visitors created, and loads fresh sample data. Genuine interest sign-ups and staff accounts are kept.",
-    typeToConfirm: "Type reset demo to confirm",
-    reset: "Reset demo data",
-    done: "Demo data has been reset.",
-    liveNotice: "This is the live environment. Demo data can't exist here.",
     badge: "Demo",
   },
   audit: {

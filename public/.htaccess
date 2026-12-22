@@ -9,9 +9,13 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
   # The card was renamed from Puffin Pass to Puffin Card: old addresses move permanently.
-  # Matching on REQUEST_URI keeps the demo's subfolder in front of the path.
+  # Matching on REQUEST_URI keeps the site's subfolder in front of the path.
   RewriteCond %{REQUEST_URI} ^(.*)/(en|cy)/(account/)?puffin-pass/(.*)$
   RewriteRule ^ %1/%2/%3puffin-card/%4 [L,R=301]
+  # The "about this demonstration" page was removed. Uploads don't delete old files, so send
+  # its address to the interest page.
+  RewriteCond %{REQUEST_URI} ^(.*)/(en|cy)/about-demo(/.*)?$
+  RewriteRule ^ %1/%2/register-interest/ [L,R=301]
 </IfModule>
 
 <IfModule mod_headers.c>

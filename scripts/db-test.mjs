@@ -64,6 +64,16 @@ async function makeStaff(role) {
   await db.query("insert into user_roles (user_id, role) values ($1, $2)", [uid, role]);
   return uid;
 }
+// Card orders only open with payments switched on and a price set.
+async function openCardOrders(pence = 1000) {
+  await asOwner();
+  await db.query("update feature_flags set enabled = true where key = 'billing.enabled'");
+  await db.query("update pass_options set amount_pence = $1", [pence]);
+}
+async function payForCard(order, pence = 1000) {
+  await asOwner();
+  await db.query("select pass_mark_paid($1, $2, $3)", [order, `cs_${order}`, pence]);
+}
 async function createUser(meta = {}) {
   await asOwner();
   const { rows } = await db.query(
@@ -200,11 +210,14 @@ try {
     if (rows[0].origin !== "genuine") throw new Error(rows[0].origin);
   });
 
-  await test("records created in the demo database default to demo origin", async () => {
+  await test("new records are genuine; only the sample-data function marks records demo", async () => {
     await asOwner();
-    const { rows } = await db.query("insert into organisations (name) values ('Sample Studio') returning origin");
-    if (rows[0].origin !== "demo") throw new Error(rows[0].origin);
+    const add = () => db.query("insert into organisations (name) values ('Real Bakery') returning origin");
+    if ((await add()).rows[0].origin !== "genuine") throw new Error("new record marked demo");
+    await db.query("select app.seed_demo_data()");
+    if ((await add()).rows[0].origin !== "genuine") throw new Error("records after seeding marked demo");
   });
+
   await test("guests can search places by Welsh name and alias", async () => {
     await as("anon");
     const welsh = await db.query("select slug from search_locations('Caergybi')");
@@ -475,39 +488,53 @@ try {
     if (reg.rows[0].n < 10) throw new Error(`registry ${reg.rows[0].n}`);
   });
 
-  await test("demo data cannot be seeded or reset in a live database", async () => {
+  await test("demo data cannot be seeded in a live database", async () => {
     await asOwner();
     await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
     await expectError("select app.seed_demo_data()", [], /only be seeded in the demo environment/);
-    await expectError("select app.reset_demo_data()", [], /only be reset in the demo environment/);
   });
 
-  await test("demo reset replaces samples, keeps genuine sign-ups and staff accounts", async () => {
+  await test("removing demo content deletes every sample and keeps everything real", async () => {
     const admin = await makeStaff("admin");
     await register("genuine@example.test");
     await asOwner();
     await db.query("select app.seed_demo_data()");
-    const visitorOrg = await db.query("insert into organisations (name) values ('Visitor-made demo org') returning id");
-    await as("authenticated", admin, "aal2");
-    await expectError("select admin_reset_demo_data('reset', 'nightly')", [], /reset demo/);
-    await db.query("select admin_reset_demo_data('reset demo', 'Clearing visitor changes')");
-    await asOwner();
-    const gone = await db.query("select 1 from organisations where id = $1", [visitorOrg.rows[0].id]);
-    if (gone.rowCount !== 0) throw new Error("visitor demo record survived reset");
-    const members = await db.query("select count(*)::int n from profiles where display_name like 'Demo – %'");
-    if (members.rows[0].n !== 6) throw new Error(`demo members after reset: ${members.rows[0].n}`);
-    const genuine = await db.query("select 1 from interest_registrations where email = 'genuine@example.test'");
-    if (genuine.rowCount !== 1) throw new Error("reset removed a genuine registration");
-    const staff = await db.query("select 1 from profiles where id = $1", [admin]);
-    if (staff.rowCount !== 1) throw new Error("reset removed a staff account");
-    const run = await db.query("select status from migration_runs where kind = 'demo_reset'");
-    if (run.rows[0]?.status !== "succeeded") throw new Error(JSON.stringify(run.rows));
+    // Before this change real records were marked demo by default, so the removal can't rely on origin alone.
+    await db.query("update profiles set origin = 'demo' where id = $1", [admin]);
+    await db.query("insert into organisations (name, origin) values ('Real Bakery', 'demo')");
+    await db.query("insert into business_prospects (name, category_id, source, source_ref, source_licence, origin) select 'Real Garage', id, 'openstreetmap', 'node/1', 'ODbL', 'demo' from categories where module = 'businesses' limit 1");
+    // A moderator's decision about a sample stays in the log and doesn't block the removal.
+    await db.query("insert into moderation_actions (actor_id, action, listing_id, reason) select $1, 'remove_listing', id, 'Trying it out' from marketplace_listings where origin = 'demo' limit 1", [admin]);
+    await db.query("select app.remove_demo_data()");
+    await db.query("select app.remove_demo_data()");
+    const tables = (await db.query("select c.relname from pg_attribute a join pg_class c on c.oid = a.attrelid where a.attname = 'origin' and a.atttypid = 'data_origin'::regtype and c.relkind = 'r' and c.relnamespace = 'public'::regnamespace")).rows.map((r) => r.relname);
+    if (tables.length < 25) throw new Error(`checked only ${tables.length} tables`);
+    for (const table of tables) {
+      const left = await db.query(`select 1 from ${table} t where origin = 'demo' or t::text ~* '(^|[("])demo( [a-z]+)?( \\(fictional\\))?( –|:)'`);
+      if (left.rowCount) throw new Error(`demo record left in ${table}`);
+    }
+    const kept = (await db.query(`select (select count(*) from profiles where id = $1)::int staff,
+      (select count(*) from organisations where name = 'Real Bakery')::int org,
+      (select count(*) from business_prospects where name = 'Real Garage')::int prospect,
+      (select count(*) from interest_registrations where email = 'genuine@example.test')::int interest,
+      (select count(*) from moderation_actions where listing_id is null and reason = 'Trying it out')::int log,
+      (select count(*) from demo_data_registry)::int registry`, [admin])).rows[0];
+    if (JSON.stringify(kept) !== JSON.stringify({ staff: 1, org: 1, prospect: 1, interest: 1, log: 1, registry: 0 })) throw new Error(JSON.stringify(kept));
+    await expectError("update moderation_actions set reason = 'changed'", [], /append-only/);
+    await expectError("delete from moderation_actions", [], /append-only/);
   });
 
-  await test("moderators cannot reset demo data or read the interest summary", async () => {
+  await test("nobody can bring the demo content back from the site", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_reset_demo_data('reset demo', 'trying')", [], /does not exist/);
+    await expectError("select app.seed_demo_data()", [], /permission denied/);
+    await expectError("select app.remove_demo_data()", [], /permission denied/);
+  });
+
+  await test("moderators cannot read the interest summary", async () => {
     const mod = await makeStaff("moderator");
     await as("authenticated", mod, "aal2");
-    await expectError("select admin_reset_demo_data('reset demo', 'trying')", [], /Administrator access/);
     await expectError("select admin_interest_summary()", [], /Administrator access/);
   });
 
@@ -830,18 +857,17 @@ try {
     if (seen.rows[0].f || seen.rows[0].s) throw new Error(JSON.stringify(seen.rows[0]));
   });
 
-  await test("demo listings are refused by a live database and removed by the demo reset", async () => {
+  await test("demo listings are refused by a live database and removed with the other samples", async () => {
     const seller = await createUser();
     await asOwner();
     await db.query("select app.seed_demo_data()");
     const seeded = await db.query("select title, origin from marketplace_listings where origin = 'demo'");
     if (seeded.rowCount < 5 || seeded.rows.some((r) => !r.title.startsWith("Demo:"))) throw new Error(JSON.stringify(seeded.rows));
-    const visitor = await published(seller);
+    const real = await published(seller);
     await asOwner();
-    await db.query("select app.reset_demo_data()");
-    if ((await db.query("select 1 from marketplace_listings where id = $1", [visitor])).rowCount) throw new Error("visitor demo listing survived reset");
-    const again = await db.query("select count(*)::int n from marketplace_listings where origin = 'demo'");
-    if (again.rows[0].n !== seeded.rowCount) throw new Error(`reseeded ${again.rows[0].n}`);
+    await db.query("select app.remove_demo_data()");
+    const left = await db.query("select id from marketplace_listings");
+    if (left.rowCount !== 1 || left.rows[0].id !== real) throw new Error("removal should keep only the real listing");
     await db.query("delete from marketplace_listings");
     await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
     const cat = await category("freebay");
@@ -1836,10 +1862,9 @@ try {
     if ((await db.query("select review_summary('member', $1) s", [buyer])).rows[0].s.count !== 1) throw new Error("window close not honoured");
   });
 
-  await test("demo content fills every section, is labelled, re-seeds cleanly and never touches real records", async () => {
+  await test("demo content fills every section, is labelled and never touches real records", async () => {
     await asOwner();
-    await db.query("select app.reset_demo_data()");
-    await db.query("select app.reset_demo_data()");
+    await db.query("select app.seed_demo_data()");
     const counts = (await db.query(`select
       (select count(*) from business_prospects where origin = 'demo')::int prospects,
       (select count(*) from community_updates where origin = 'demo')::int updates,
@@ -1883,20 +1908,24 @@ try {
     await asOwner();
     const demoCode = await db.query("select origin from promo_codes where code = 'DEMO-REPEAT15'");
     if (demoCode.rows[0]?.origin !== "demo") throw new Error("demo discount code missing");
-    await db.query("select app.reset_demo_data()");
+    await db.query("select app.remove_demo_data()");
     await db.query("delete from organisations where origin = 'demo'");
     await db.query("delete from marketplace_listings");
     await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
     await expectError("insert into organisations (name, origin) values ('Demo: shop', 'demo')", [], /cannot be stored in the live environment/);
   });
 
-  await test("puffin pass: members order, demo cards are issued, and the check page shows no personal details", async () => {
+  await test("puffin pass: members order and pay, cards are issued, and the check page shows no personal details", async () => {
     const m = await createUser({ display_name: "Pass Member" });
     const other = await createUser();
     await as("anon");
     const cat = (await db.query("select pass_catalogue() c")).rows[0].c;
-    if (cat.options.length !== 4 || cat.designs.length !== 6 || cat.ordering !== "demo") throw new Error(JSON.stringify(cat).slice(0, 300));
+    if (cat.options.length !== 4 || cat.designs.length !== 6 || cat.ordering !== "closed") throw new Error(JSON.stringify(cat).slice(0, 300));
     if (cat.options.some((o) => o.amount_pence !== null)) throw new Error("prices must start unset");
+    await as("authenticated", m);
+    await expectError("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /not open yet/);
+    await openCardOrders();
+    await as("anon");
     await expectError("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /permission denied/);
     await as("authenticated", m);
     await expectError("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'nope')", [], /postcode/);
@@ -1904,8 +1933,8 @@ try {
     const order = (await db.query("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'll777aa') id")).rows[0].id;
     const pc = (await db.query("select postcode, status from pass_orders where id = $1", [order])).rows[0];
     if (pc.postcode !== "LL77 7AA" || pc.status !== "awaiting_payment") throw new Error(JSON.stringify(pc));
-    await db.query("select pass_demo_complete($1)", [order]);
-    await expectError("select pass_demo_complete($1)", [order], /already been completed/);
+    await payForCard(order);
+    await as("authenticated", m);
     const pass = (await db.query("select card_number, verify_token, categories, valid_until - valid_from days from passes where order_id = $1", [order])).rows[0];
     if (!/^PC \d{4} \d{4}$/.test(pass.card_number) || pass.categories.join() !== "drinks" || pass.days < 364) throw new Error(JSON.stringify(pass));
     await expectError("insert into passes (user_id, order_id, card_number, verify_token, categories, design_code, name_on_card, valid_from, valid_until) values ($1, $2, 'PC 0000 0000', repeat('a', 32), '{drinks}', 'clifftop', 'x', current_date, current_date + 1)", [m, order], /permission denied/);
@@ -1918,7 +1947,10 @@ try {
     if (!v.valid || v.name !== "Ann J." || v.card_end !== pass.card_number.slice(-4) || JSON.stringify(v).includes("High St")) throw new Error(JSON.stringify(v));
     if ((await db.query("select pass_verify('0000') v")).rows[0].v.found) throw new Error("unknown token found");
     await as("authenticated", m);
-    if ((await db.query("select pass_request_cancel($1) s", [order])).rows[0].s !== "cancelled") throw new Error("free demo order should cancel outright");
+    if ((await db.query("select pass_request_cancel($1) s", [order])).rows[0].s !== "cancel_requested") throw new Error("paid order should need a refund");
+    const adminId = await makeStaff("admin");
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_pass_set_status($1, 'refunded', 'Refunded in Stripe')", [order]);
     await as("anon");
     if ((await db.query("select pass_verify($1) v", [pass.verify_token])).rows[0].v.valid) throw new Error("cancelled card still valid");
   });
@@ -1937,7 +1969,6 @@ try {
     await as("authenticated", m);
     await expectError("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /no price yet/);
     const order = (await db.query("select pass_create_order('everything', 'cymraeg', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA') id")).rows[0].id;
-    await expectError("select pass_demo_complete($1)", [order], /demonstration site/);
     await asOwner();
     await db.query("select pass_mark_paid($1, 'cs_test_1', 3000)", [order]);
     await db.query("select pass_mark_paid($1, 'cs_test_1', 3000)", [order]);
@@ -1993,10 +2024,9 @@ try {
     if ((await db.query("select pass_partner_discount($1) d", [org])).rows[0].d.eligible) throw new Error("paused offers still earn the discount");
   });
 
-  await test("puffin pass demo: sample card and offers are labelled, registered and cleared on reset", async () => {
+  await test("puffin pass demo: sample card and offers are labelled and registered", async () => {
     await asOwner();
-    await db.query("select app.reset_demo_data()");
-    await db.query("select app.reset_demo_data()");
+    await db.query("select app.seed_demo_data()");
     const r = (await db.query(`select (select count(*) from passes where origin = 'demo')::int passes,
       (select count(*) from pass_offers where origin = 'demo' and title like 'Demo:%')::int offers,
       (select count(*) from pass_offers where origin = 'demo')::int all_offers,
@@ -2020,8 +2050,10 @@ try {
     const scanner = (await db.query("select business_pass_scanner($1) s", [org])).rows[0].s;
     if ((await db.query("select business_pass_scanner($1) s", [org])).rows[0].s !== scanner) throw new Error("link should stay the same");
     await as("authenticated", member);
+    await openCardOrders();
+    await as("authenticated", member);
     const order = (await db.query("select pass_create_order('drinks', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA') id")).rows[0].id;
-    await db.query("select pass_demo_complete($1)", [order]);
+    await payForCard(order);
     const card = (await db.query("select verify_token from passes where order_id = $1", [order])).rows[0].verify_token;
     await as("anon");
     if ((await db.query("select pass_scan('0', $1) r", [card])).rows[0].r.scanner) throw new Error("bad link accepted");
@@ -2090,10 +2122,9 @@ try {
     if (!(await db.query("select 1 from audit_logs where entity_type = 'support_threads' and action = 'support_closed'")).rowCount) throw new Error("close not audited");
   });
 
-  await test("team messages demo: fictional conversations are labelled, registered and cleared on reset", async () => {
+  await test("team messages demo: fictional conversations are labelled and registered", async () => {
     await asOwner();
-    await db.query("select app.reset_demo_data()");
-    await db.query("select app.reset_demo_data()");
+    await db.query("select app.seed_demo_data()");
     const r = (await db.query(`select (select count(*) from support_threads where origin = 'demo' and subject like 'Demo:%')::int threads,
       (select count(*) from support_messages m where origin = 'demo' and not exists (select 1 from demo_data_registry d
          where d.table_name = 'support_messages' and d.record_id = m.id::text))::int unregistered`)).rows[0];

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.0 — 2026-12-22 — Demo content removed
+
+### Removed
+- All demo listings, businesses, members, places, events, updates, reviews, adverts, prospects, conversations, the example charity and sample Puffin Cards, from the database and the site.
+- The demonstration banner and the "about this demonstration" page (its address now goes to Register interest), the nightly demo reset and Admin → Launch → Reset demo data.
+- Free sample Puffin Cards. Card orders show as not open yet until payments are switched on.
+
+### Fixed
+- Real records added before launch (staff accounts, imported business prospects) were marked Demo by default. They are now marked genuine, and new records are genuine from the start.
+- Deleting a record that a moderator had acted on was refused by the append-only moderation log. The log entry now stays and only its link is cleared.
+
 ## 0.16.0 — 2026-12-21 — Photos of real places
 
 ### Added

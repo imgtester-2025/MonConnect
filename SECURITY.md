@@ -25,7 +25,7 @@
 | Magic links never create accounts; uniform responses avoid account probing | `sign-in-form.tsx` |
 | HTTPS, HSTS, CSP, frame denial, nosniff | `public/.htaccess` |
 | Service worker never caches account pages or API responses | `public/sw.js` |
-| Demo site `noindex` | `robots.ts`, layout metadata |
+| Pre-launch site `noindex` | `robots.ts`, layout metadata |
 | Staff privileges require two-factor sign-in (AAL2) for both moderators and admins | `app.is_staff()`, `app.is_admin()`, DB tests |
 | Moderators cannot ban, trust, restrict staff or change their own status | `moderation_set_member_status`, policy, DB tests |
 | Role, launch-stage and maintenance changes need a reason; stage changes need typed confirmation | `admin_*` functions, DB tests |
@@ -33,7 +33,7 @@
 | Member emails visible to administrators only | `admin_search_members`, DB test |
 | Interest sign-ups: tokens stored only as SHA-256 hashes, 48-hour expiry, single use | `register_interest_internal`, `verify_interest`, DB tests |
 | Sign-up rate limits per hashed IP and per email; honeypot field; uniform responses | Edge Function, DB tests, unit tests |
-| Demo seed/reset refuse to run on live; reset keeps genuine sign-ups and staff | `app.seed_demo_data`, `app.reset_demo_data`, DB tests |
+| Sample data can't be loaded from the site or on live; removal keeps real records, sign-ups and staff | `app.seed_demo_data`, `app.remove_demo_data`, DB tests |
 | Listings start as drafts; status, expiry and moderation fields can't be set by members; publication runs the policy server-side | `app.guard_listing_write`, `marketplace_submit_listing`, DB tests |
 | Freebay can't carry a price; categories must match the marketplace and accept listings | Table checks, `app.check_listing_category`, DB tests |
 | Posting limits: active listings, new listings per day, saved searches (all from `site_settings`) | Triggers and policy function, DB tests |
