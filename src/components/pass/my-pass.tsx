@@ -11,6 +11,7 @@ import { PassCard } from "@/components/pass/pass-card";
 import { QrCode } from "@/components/pass/qr";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
 import { errorText } from "@/lib/admin/access";
+import { useSiteState } from "@/components/site-state";
 import { publicEnv } from "@/lib/env";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { categoryList, formatPrice, localName, longDate, monthYear, passState, verifyUrl, type PassCatalogue, type PassOrderStatus } from "@/lib/pass";
@@ -31,6 +32,7 @@ export function MyPass({ locale, t }: { locale: Locale; t: Dictionary }) {
   const router = useRouter();
   const uid = useMemberId(supabase);
   const catalogue = usePassCatalogue(supabase);
+  const { puffinCard } = useSiteState();
   const [passes, setPasses] = useState<PassRow[] | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [checkout, setCheckout] = useState<string | null>(null);
@@ -73,14 +75,16 @@ export function MyPass({ locale, t }: { locale: Locale; t: Dictionary }) {
   const current = passes.filter((p) => passState(p) === "active");
   const older = passes.filter((p) => passState(p) !== "active");
 
+  if (!puffinCard && passes.length === 0 && orders.length === 0) return <Notice tone="info">{t.pass.off.body}</Notice>;
+
   return (
-    <div className="mt-4 space-y-10">
+    <div className="mt-4 space-y-10" data-pass-section={puffinCard ? "on" : "off"}>
       {checkout === "success" && <Notice tone="info">{m.checkoutSuccess}</Notice>}
       {checkout === "cancelled" && <Notice tone="info">{m.checkoutCancelled}</Notice>}
       {current.length === 0 && (
         <div className="space-y-4">
           <p className="text-slate-700">{m.none}</p>
-          <Link className={pillPrimary} href={href(locale, "account/puffin-card/order")}>{m.orderAnother}</Link>
+          {puffinCard && <Link className={pillPrimary} href={href(locale, "account/puffin-card/order")}>{m.orderAnother}</Link>}
         </div>
       )}
       {current.map((p) => <LiveCard key={p.id} pass={p} catalogue={catalogue} locale={locale} t={t} />)}
@@ -91,7 +95,7 @@ export function MyPass({ locale, t }: { locale: Locale; t: Dictionary }) {
           <ul className="mt-3 space-y-3">
             {orders.map((o) => <OrderItem key={o.id} order={o} catalogue={catalogue} locale={locale} t={t} onChanged={load} />)}
           </ul>
-          {current.length > 0 && (
+          {puffinCard && current.length > 0 && (
             <p className="mt-4"><Link className="font-semibold text-teal-700 underline" href={href(locale, "account/puffin-card/order")}>{m.renew}</Link></p>
           )}
         </section>

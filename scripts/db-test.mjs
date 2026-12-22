@@ -301,6 +301,90 @@ try {
     if (st.rows[0].stage !== "soft_launch") throw new Error(st.rows[0].stage);
   });
 
+  await test("demo/live switch: administrators only, typed confirmation and reason, audited, and reversible", async () => {
+    const adminId = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    await as("anon");
+    await expectError("select admin_set_site_live(true, 'live', 'Launch day')", [], /permission denied/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_set_site_live(true, 'live', 'Launch day')", [], /Administrator/);
+    await as("authenticated", adminId, "aal1");
+    await expectError("select admin_set_site_live(true, 'live', 'Launch day')", [], /two-factor/);
+    await as("authenticated", adminId, "aal2");
+    await expectError("select admin_set_site_live(true, 'yes', 'Launch day')", [], /Type live/);
+    await expectError("select admin_set_site_live(true, null, 'Launch day')", [], /Type live/);
+    await expectError("select admin_set_site_live(true, 'live', '')", [], /reason is required/);
+    await expectError("select admin_set_site_live(false, 'demo', 'Already there')", [], /already demo/);
+    const state = async () => {
+      const r = (await db.query("select environment || '/' || stage s from launch_state")).rows[0].s;
+      return r;
+    };
+    await db.query("select admin_set_site_live(true, 'live', 'Launch day')");
+    if (await state() !== "live/public_live") throw new Error(await state());
+    await db.query("select admin_set_site_live(false, 'demo', 'Paused')");
+    if (await state() !== "demo/demo") throw new Error(await state());
+    await asOwner();
+    const n = (await db.query("select count(*)::int n from audit_logs where action = 'site_live_change' and actor_id = $1", [adminId])).rows[0].n;
+    if (n !== 2) throw new Error(`audited ${n} times`);
+  });
+
+  await test("test payments never count as charity revenue on a live site", async () => {
+    await asOwner();
+    await db.query("update feature_flags set enabled = true where key = 'charity.tally_public'");
+    await db.query("update launch_state set environment = 'live', stage = 'public_live'");
+    await db.query("insert into payments (stripe_invoice_id, amount_pence, status, paid_at) values ('in_test', 5000, 'paid', now())");
+    await as("anon");
+    const before = (await db.query("select charity_tally() t")).rows[0].t.revenue_pence;
+    await asOwner();
+    await db.query("insert into payments (stripe_invoice_id, amount_pence, status, paid_at, livemode) values ('in_real', 700, 'paid', now(), true)");
+    await as("anon");
+    const after = (await db.query("select charity_tally() t")).rows[0].t.revenue_pence;
+    if (before !== 0 || after !== 700) throw new Error(`${before} then ${after}`);
+  });
+
+  await test("puffin card switched off: no orders, payments, offers or partner discount, but issued cards still work", async () => {
+    const m = await createUser();
+    const owner = await createUser();
+    const adminId = await makeStaff("admin");
+    await openCardOrders();
+    const org = (await db.query("insert into organisations (name, created_by, directory_status) values ('Switch Café', $1, 'published') returning id", [owner])).rows[0].id;
+    await db.query("insert into organisation_members values ($1, $2, 'owner') on conflict do nothing", [org, owner]);
+    await db.query("update site_settings set value = '20' where key = 'pass.partner_discount_percent'");
+    await as("authenticated", owner);
+    await db.query("insert into pass_offers (organisation_id, category_code, title) values ($1, 'drinks', 'Free coffee')", [org]);
+    const scanner = (await db.query("select business_pass_scanner($1) s", [org])).rows[0].s;
+    await as("authenticated", m);
+    const create = "select pass_create_order('everything', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA') id";
+    const paid = (await db.query(create)).rows[0].id;
+    const unpaid = (await db.query(create)).rows[0].id;
+    await payForCard(paid);
+    const token = (await db.query("select verify_token t from passes where order_id = $1", [paid])).rows[0].t;
+
+    const flip = (on) => db.query("update feature_flags set enabled = $1 where key = 'module.puffin_card'", [on]);
+    await as("authenticated", m);
+    if ((await flip(false)).rowCount) throw new Error("a member turned the section off");
+    await as("authenticated", adminId, "aal2");
+    if ((await flip(false)).rowCount !== 1) throw new Error("admin couldn't turn the section off");
+
+    await as("authenticated", m);
+    await expectError(create, [], /not open yet/);
+    await asOwner();
+    if ((await db.query("select pass_checkout_context($1, $2) c", [unpaid, m])).rows[0].c.billing_enabled) throw new Error("unpaid order could still be paid");
+    await as("anon");
+    if ((await db.query("select pass_offers_list() l")).rows[0].l.length) throw new Error("offers still listed");
+    if ((await db.query("select pass_catalogue() c")).rows[0].c.ordering !== "closed") throw new Error("ordering open");
+    if (!(await db.query("select pass_verify($1) v", [token])).rows[0].v.valid) throw new Error("issued card stopped working");
+    if (!(await db.query("select pass_scan($1, $2) v", [scanner, token])).rows[0].v.valid) throw new Error("scanner stopped working");
+    await as("authenticated", owner);
+    const d = (await db.query("select pass_partner_discount($1) d", [org])).rows[0].d;
+    if (d.eligible || d.percent !== 0) throw new Error(JSON.stringify(d));
+
+    await as("authenticated", adminId, "aal2");
+    await flip(true);
+    await as("anon");
+    if (!(await db.query("select pass_offers_list() l")).rows[0].l.some((o) => o.business === "Switch Café")) throw new Error("offers didn't come back");
+  });
+
   await test("members can report other members once, but not themselves", async () => {
     const reporter = await createUser();
     const target = await createUser();
@@ -1234,7 +1318,7 @@ try {
     const mod = await makeStaff("moderator");
     await asOwner();
     await db.query("insert into charity_years (year, name_en, name_cy) values (extract(year from now())::int, 'Example Charity', 'Elusen Enghreifftiol')");
-    await db.query("insert into payments (stripe_invoice_id, amount_pence, status, paid_at) values ('in_1', 10000, 'paid', now()), ('in_2', 5000, 'failed', null)");
+    await db.query("insert into payments (stripe_invoice_id, amount_pence, status, paid_at, livemode) values ('in_1', 10000, 'paid', now(), true), ('in_2', 5000, 'failed', null, true)");
     await as("anon");
     if ((await db.query("select charity_tally() t")).rows[0].t !== null) throw new Error("tally visible while switched off");
     await expectError("select * from charity_donations", [], /permission denied/);

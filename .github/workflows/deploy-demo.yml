@@ -2,7 +2,8 @@ name: Deploy demo to IONOS
 
 # Builds the static site and uploads it to the demo folder on IONOS shared hosting over SFTP.
 # Runs after every merge to main (once the settings below exist), from the Actions tab, and every
-# morning so bus timetables stay current: some operators publish only a week or two ahead.
+# morning so bus timetables stay current: some operators publish only a week or two ahead. Each run
+# also picks up the demo/live switch (Admin → Launch) and the Puffin Card switch (Admin → Settings).
 #
 # Repository secrets (Settings → Secrets and variables → Actions → Secrets):
 #   IONOS_SFTP_HOST      e.g. access-5012345678.webspace-host.com
@@ -62,11 +63,17 @@ jobs:
       - name: Latest bus timetables
         if: steps.settings.outputs.ready == 'true'
         run: npm run bus-routes || echo "::warning::Couldn't fetch bus timetables; using the committed copy."
+      - name: Read the demo/live and Puffin Card switches
+        # Set by an administrator on the site. This is what lets search engines in once the site is live.
+        if: steps.settings.outputs.ready == 'true'
+        run: node scripts/site-state.mjs >> "$GITHUB_ENV"
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - name: Build
         if: steps.settings.outputs.ready == 'true'
         run: npm run build
         env:
-          NEXT_PUBLIC_APP_ENVIRONMENT: demo
           NEXT_PUBLIC_SITE_URL: ${{ vars.DEMO_SITE_URL }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}

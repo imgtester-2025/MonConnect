@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { useSiteState } from "@/components/site-state";
 import { signUpSchema } from "@/lib/auth/validation";
-import { isDemoEnvironment, publicEnv } from "@/lib/env";
+import { publicEnv } from "@/lib/env";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { signUpsOpen } from "@/lib/site-state";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Locality {
@@ -17,13 +19,15 @@ interface Locality {
 
 export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
+  const site = useSiteState();
+  const open = signUpsOpen(site.stage);
   const [localities, setLocalities] = useState<Locality[]>([]);
   const [termsVersion, setTermsVersion] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
   useEffect(() => {
-    if (!supabase || isDemoEnvironment) return;
+    if (!supabase || !open) return;
     supabase
       .from("locations")
       .select("slug,name_en,name_cy")
@@ -36,10 +40,13 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       .eq("key", "legal.terms_version")
       .maybeSingle()
       .then(({ data }) => setTermsVersion(typeof data?.value === "string" ? data.value : null));
-  }, [supabase]);
+  }, [supabase, open]);
 
+  if (!supabase) return <Notice tone="info">{t.auth.notConfigured}</Notice>;
+  if (site.status === "loading") return <p className="mt-6 text-slate-600">{t.admin.common.loading}</p>;
+  if (site.status === "error") return <Notice tone="error">{t.auth.genericError}</Notice>;
   // Before launch people register interest instead of joining (spec §11.2).
-  if (isDemoEnvironment) {
+  if (!open) {
     return (
       <Notice tone="info">
         {t.auth.signupsClosed}{" "}
@@ -49,7 +56,6 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       </Notice>
     );
   }
-  if (!supabase) return <Notice tone="info">{t.auth.notConfigured}</Notice>;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

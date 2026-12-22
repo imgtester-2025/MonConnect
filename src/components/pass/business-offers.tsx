@@ -5,6 +5,7 @@ import { inputClass } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary, card } from "@/components/admin/ui";
 import type { OrgContext } from "@/components/business/dashboard";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
+import { useSiteState } from "@/components/site-state";
 import { errorText } from "@/lib/admin/access";
 import { format } from "@/lib/i18n";
 import { localName, scannerUrl } from "@/lib/pass";
@@ -19,6 +20,7 @@ export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
   const supabase = getSupabase()!;
   const catalogue = usePassCatalogue(supabase);
   const b = ctx.t.pass.business;
+  const { puffinCard } = useSiteState();
   const [rows, setRows] = useState<OfferRow[] | null>(null);
   const [category, setCategory] = useState("");
   const [title, setTitle] = useState("");
@@ -41,6 +43,8 @@ export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
   }, [catalogue]);
 
   if (!rows || !catalogue || catalogue === "error") return null;
+  // A business with offers keeps its scanner and controls: cards already issued still work.
+  if (!puffinCard && rows.length === 0) return null;
 
   async function run(op: PromiseLike<{ error: unknown }>) {
     setError(null);
@@ -57,7 +61,7 @@ export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
   return (
     <section className={`${card} mt-6`} aria-labelledby="pp-biz" data-pass-business-offers>
       <h2 id="pp-biz" className="text-lg font-bold text-sea-900">{b.title}</h2>
-      <p className="text-sm text-slate-600">{b.intro}</p>
+      <p className="text-sm text-slate-600">{puffinCard ? b.intro : b.sectionOff}</p>
       {discount && discount.percent > 0 && (
         <p className="mt-2 rounded-lg bg-sun-300/60 p-3 text-sm font-semibold text-sea-900" data-pass-partner={discount.eligible ? "yes" : "no"}>
           {format(discount.eligible ? b.partnerOn : b.partnerHint, { percent: discount.percent, months: discount.months })}

@@ -99,6 +99,9 @@ export const cy: Dictionary = {
     registerInterestBody:
       "Cofrestrwch eich diddordeb i glywed pan fydd Môn Connect yn agor, neu i hawlio rhestriad sefydlu am ddim i'ch busnes.",
     registerInterestCta: "Cofrestru diddordeb",
+    joinTitle: "Ymunwch â Môn Connect",
+    joinBody: "Crëwch gyfrif am ddim i hysbysebu ar Am Ddim ac Ar Werth, anfon neges at aelodau eraill a rhestru eich busnes.",
+    joinCta: "Creu cyfrif",
   },
   modules: {
     travel: { title: "Teithio", body: "Bysiau, trenau, fferïau, ffyrdd, pontydd, parcio a gwefru cerbydau trydan ar draws Ynys Môn ac i Fangor." },

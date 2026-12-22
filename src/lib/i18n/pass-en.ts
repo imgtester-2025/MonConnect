@@ -11,6 +11,9 @@ export const passEn = {
     body: "One yearly card for offers at local shops, cafés, pubs and days out across Anglesey. Pick your design and we'll post it to you.",
     cta: "Find out more",
   },
+  off: {
+    body: "The Puffin Card isn't available at the moment. If you already have a card, it still works and you can find it in your account.",
+  },
   landing: {
     title: "Puffin Card",
     intro: "A yearly card that gets you offers at local businesses across Anglesey. Pick what you want it to cover and choose a design. We print your card and post it to you, and it's in your account on your phone too.",
@@ -130,6 +133,7 @@ export const passEn = {
   business: {
     title: "Puffin Card offers",
     intro: "Card holders see these on the Puffin Card page and on your business page. Adding offers is free.",
+    sectionOff: "The Puffin Card is switched off at the moment, so visitors can't see these offers. Cards already issued still work, and so does your scanner.",
     category: "Category",
     offerTitle: "Offer",
     offerTitleHint: "For example: 10% off food, or a free coffee with any breakfast.",

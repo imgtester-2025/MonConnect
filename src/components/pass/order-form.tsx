@@ -7,6 +7,7 @@ import { useMemberId } from "@/components/marketplace/shared";
 import { pillPrimary } from "@/components/pass/landing";
 import { PassCard } from "@/components/pass/pass-card";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
+import { useSiteState } from "@/components/site-state";
 import { errorText } from "@/lib/admin/access";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { formatPrice, isCardName, isUkPostcode, localName, monthYear } from "@/lib/pass";
@@ -19,6 +20,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
   const uid = useMemberId(supabase);
   const catalogue = usePassCatalogue(supabase);
   const o = t.pass.order;
+  const { puffinCard } = useSiteState();
   const [option, setOption] = useState("");
   const [design, setDesign] = useState("");
   const [name, setName] = useState("");
@@ -37,6 +39,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
   }, [catalogue]);
 
   if (!supabase || catalogue === "error") return <Notice tone="info">{t.market.unavailable}</Notice>;
+  if (!puffinCard) return <Notice tone="info">{t.pass.off.body}</Notice>;
   if (uid === undefined || !catalogue) return <p className="mt-4 text-slate-600">{t.admin.common.loading}</p>;
   if (uid === null) {
     return (

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.0 — 2026-12-22 — Demo/live and Puffin Card switches
+
+### Added
+- Admin → Launch: switch the site between demo and live, with a typed confirmation, a reason and an audit entry. Live opens member sign-up at once; search engines are let in by the next deploy.
+- Admin → Settings: turn the Puffin Card section on or off. Off hides it across the site and stops new orders and payments. Cards already issued, their QR codes and the shop scanner keep working.
+- The deploy workflow reads both switches before it builds.
+
+### Changed
+- Sign-up follows the database's launch stage instead of the build setting. The home page invites people to join once sign-up is open.
+
+### Fixed
+- The charity tally would have counted Stripe test payments as revenue once live. Payments now record whether they're real, and only real ones count.
+
 ## 0.17.0 — 2026-12-22 — Demo content removed
 
 ### Removed

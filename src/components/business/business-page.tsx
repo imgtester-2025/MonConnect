@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSiteState } from "@/components/site-state";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
@@ -65,6 +66,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const previewToken = params.get("preview");
   const uid = useMemberId(supabase);
   const [page, setPage] = useState<PageData | null | undefined>(undefined);
+  const { puffinCard } = useSiteState();
   const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
   const p = t.business.page;
@@ -203,7 +205,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
               </ul>
             </section>
           )}
-          {sections.passOffers.length > 0 && (
+          {puffinCard && sections.passOffers.length > 0 && (
             <section className="rounded-xl bg-white p-5 shadow-sm ring-2 ring-sun-400" data-pass-offers>
               <h2 className="text-xl font-bold text-sea-900">
                 <Link className="underline decoration-sun-400 decoration-4 underline-offset-4" href={href(locale, "puffin-card")}>{t.pass.business.badge}</Link>

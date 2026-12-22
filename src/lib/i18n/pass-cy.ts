@@ -16,6 +16,9 @@ export const passCy: Widen<typeof passEn> = {
     body: "Un cerdyn blynyddol am gynigion mewn siopau, caffis, tafarndai a diwrnodau allan lleol ar draws Ynys Môn. Dewiswch eich cynllun a byddwn yn ei bostio atoch.",
     cta: "Dysgu mwy",
   },
+  off: {
+    body: "Nid yw'r Cerdyn Pâl ar gael ar hyn o bryd. Os oes gennych gerdyn eisoes, mae'n dal i weithio ac mae i'w weld yn eich cyfrif.",
+  },
   landing: {
     title: "Cerdyn Pâl",
     intro: "Cerdyn blynyddol sy'n rhoi cynigion i chi mewn busnesau lleol ar draws Ynys Môn. Dewiswch beth rydych am iddo ei gynnwys a dewiswch gynllun. Rydym yn argraffu eich cerdyn ac yn ei bostio atoch, ac mae hefyd yn eich cyfrif ar eich ffôn.",
@@ -135,6 +138,7 @@ export const passCy: Widen<typeof passEn> = {
   business: {
     title: "Cynigion Cerdyn Pâl",
     intro: "Mae deiliaid cardiau yn gweld y rhain ar dudalen Cerdyn Pâl ac ar dudalen eich busnes. Mae ychwanegu cynigion am ddim.",
+    sectionOff: "Mae'r Cerdyn Pâl wedi'i ddiffodd ar hyn o bryd, felly ni all ymwelwyr weld y cynigion hyn. Mae cardiau a roddwyd eisoes yn dal i weithio, a'ch sganiwr hefyd.",
     category: "Categori",
     offerTitle: "Cynnig",
     offerTitleHint: "Er enghraifft: 10% oddi ar fwyd, neu goffi am ddim gydag unrhyw frecwast.",

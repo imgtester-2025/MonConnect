@@ -4,15 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { useSiteState } from "@/components/site-state";
 import { signInSchema } from "@/lib/auth/validation";
-import { isDemoEnvironment, publicEnv } from "@/lib/env";
+import { publicEnv } from "@/lib/env";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { signUpsOpen } from "@/lib/site-state";
 import { getSupabase } from "@/lib/supabase/client";
 
 export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const router = useRouter();
   const supabase = getSupabase();
+  const site = useSiteState();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
@@ -73,7 +76,7 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
         {t.auth.magicLink}
       </button>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
-      {!isDemoEnvironment && (
+      {signUpsOpen(site.stage) && (
         <p className="text-sm">
           <Link className="text-teal-700 underline" href={href(locale, "account/sign-up")}>
             {t.auth.noAccount}
