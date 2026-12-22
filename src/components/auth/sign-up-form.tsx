@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Captcha, captchaEnabled, type CaptchaHandle } from "@/components/auth/captcha";
 import { inputClass, Notice } from "@/components/auth/field";
 import { useSiteState } from "@/components/site-state";
 import { signUpSchema } from "@/lib/auth/validation";
@@ -23,6 +24,8 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const open = signUpsOpen(site.stage);
   const [localities, setLocalities] = useState<Locality[]>([]);
   const [termsVersion, setTermsVersion] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useRef<CaptchaHandle>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
@@ -71,11 +74,16 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       setMessage({ tone: "error", text: t.auth.genericError });
       return;
     }
+    if (captchaEnabled && !captchaToken) {
+      setMessage({ tone: "error", text: t.auth.captchaPending });
+      return;
+    }
     setPending(true);
     const { error } = await supabase!.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
+        ...(captchaToken ? { captchaToken } : {}),
         emailRedirectTo: `${publicEnv.NEXT_PUBLIC_SITE_URL}${href(locale, "account")}`,
         // Read by the database's new-user trigger. Roles are never taken from here.
         data: {
@@ -87,7 +95,8 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       },
     });
     setPending(false);
-    setMessage(error ? { tone: "error", text: t.auth.genericError } : { tone: "info", text: t.auth.checkEmail });
+    captcha.current?.reset();
+    setMessage(error ? { tone: "error", text: error.code === "over_email_send_rate_limit" ? t.auth.emailLimit : t.auth.genericError } : { tone: "info", text: t.auth.checkEmail });
   }
 
   return (
@@ -119,8 +128,12 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       </label>
       <label className="flex items-start gap-2">
         <input name="acceptTerms" type="checkbox" required className="mt-1 h-4 w-4" />
-        <span>{t.auth.acceptTerms}</span>
+        <span>
+          {t.legal.acceptBefore} <Link className="text-teal-700 underline" href={href(locale, "terms")} target="_blank">{t.legal.terms.title}</Link>{" "}
+          {t.legal.acceptAnd} <Link className="text-teal-700 underline" href={href(locale, "privacy")} target="_blank">{t.legal.privacy.title}</Link>
+        </span>
       </label>
+      <Captcha ref={captcha} locale={locale} onToken={setCaptchaToken} />
       <button
         type="submit"
         disabled={pending}

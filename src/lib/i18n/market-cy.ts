@@ -133,7 +133,7 @@ export const marketCy: Widen<typeof marketEn> = {
     liveEditNote: "Gall newid teitl, disgrifiad neu gategori hysbyseb fyw ei hanfon yn ôl i'w chymeradwyo.",
     moderatorNote: "Nodyn y cymedrolwr: {note}",
     photos: "Lluniau",
-    photosHint: "Hyd at {max} llun. JPEG, PNG neu WebP, 5 MB yr un. Llwythwch luniau a dynnwyd gennych chi, neu y mae gennych ganiatâd i'w defnyddio, yn unig.",
+    photosHint: "Hyd at {max} llun. JPEG, PNG neu WebP. Rydyn ni'n tynnu manylion cudd fel ble tynnwyd y llun. Llwythwch luniau a dynnwyd gennych chi, neu y mae gennych ganiatâd i'w defnyddio, yn unig.",
     photosAfterSave: "Cadwch yr hysbyseb fel drafft i ychwanegu lluniau.",
     addPhoto: "Ychwanegu llun",
     removePhoto: "Tynnu",
@@ -261,7 +261,7 @@ export const marketCy: Widen<typeof marketEn> = {
         points: [
           "Defnyddiwch “Rhoi gwybod” ar hysbyseb neu neges. Mae adroddiadau'n breifat ac yn cael eu hadolygu gan gymedrolwyr.",
           "Gallwch rwystro aelod unrhyw bryd o'r sgwrs.",
-          "Os ydych wedi dioddef twyll, cysylltwch â'ch banc a rhowch wybod i Action Fraud ar 0300 123 2040.",
+          "Os ydych wedi dioddef twyll, cysylltwch â'ch banc a rhowch wybod i Report Fraud ar 0300 123 2040.",
         ],
       },
     },

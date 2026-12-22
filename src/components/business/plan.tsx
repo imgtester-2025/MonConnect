@@ -60,6 +60,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
   const checkout = useSearchParams().get("checkout");
   const [subs, setSubs] = useState<Subscription[] | null>(null);
   const [billingOn, setBillingOn] = useState<boolean | null>(null);
+  const [isLive, setIsLive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<PromoRow[]>([]);
@@ -78,7 +79,9 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
       supabase.from("promo_codes").select("code, percent_off, applies_to, duration, duration_months, max_redemptions, times_redeemed, expires_at")
         .eq("organisation_id", ctx.org.id).eq("active", true),
       supabase.rpc("pass_partner_discount", { p_org: ctx.org.id }),
-    ]).then(([s, f, k, d]) => {
+      supabase.from("launch_state").select("environment").maybeSingle(),
+    ]).then(([s, f, k, d, l]) => {
+      setIsLive((l.data as { environment: string } | null)?.environment === "live");
       setPartner((d.data ?? null) as typeof partner);
       const now = Date.now();
       setCodes(((k.data ?? []) as PromoRow[]).filter((c) =>
@@ -152,7 +155,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
             })}
           </ul>
         )}
-        {hasStripe && canManage && billingOn && (
+        {hasStripe && canManage && (
           <button type="button" className={`${buttonSecondary} mt-3`} disabled={busy} onClick={() => void openPortal()}>{p.manage}</button>
         )}
       </section>
@@ -183,7 +186,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
               className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-slate-900 focus:border-teal-600" />
           </label>
         )}
-        {billingOn ? <Notice tone="info">{p.testMode}</Notice> : <Notice tone="info">{p.billingOff}</Notice>}
+        {billingOn ? !isLive && <Notice tone="info">{p.testMode}</Notice> : <Notice tone="info">{p.billingOff}</Notice>}
         {!canManage && <p className="text-sm text-slate-600">{p.managersOnly}</p>}
         {error && <p role="alert" className="rounded-md bg-alert-100 p-3 text-sm text-alert-700">{error}</p>}
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -198,7 +201,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
                 </p>
                 <p className="mt-1 text-sm text-slate-700">{ctx.locale === "cy" ? plan.description_cy : plan.description_en}</p>
                 <FeatureList ctx={ctx} plan={plan} />
-                {!current && canManage && billingOn && price?.stripe_price_id && (
+                {!current && canManage && billingOn && price?.amount_pence && (
                   <button type="button" className={`${buttonPrimary} mt-auto`} disabled={busy} onClick={() => void startCheckout(price.id)}>
                     {format(p.select, { plan: name(plan) })}
                   </button>

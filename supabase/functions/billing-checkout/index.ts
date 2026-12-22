@@ -1,19 +1,18 @@
 // Supabase Edge Function: starts a Stripe Checkout session for a business plan (spec §6.1).
-// Test mode only: live keys are refused until the owner approves production billing.
+// Test keys work only before launch and live keys only once the site is live (launch_state).
 // Deploy: supabase functions deploy billing-checkout
-// Secrets: STRIPE_SECRET_KEY (sk_test_…), SITE_URL, ALLOWED_ORIGINS
+// Secrets: STRIPE_SECRET_KEY (sk_test_… or sk_live_…), SITE_URL, ALLOWED_ORIGINS
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { partnerCouponParams, promoStripeParams, returnUrl, stripeKeyProblem, type PromoForCheckout } from "../_shared/billing.ts";
+import {
+  customerExists, ensureStripePrice, keyProblemError, partnerCouponParams, promoStripeParams, returnUrl, stripeKeyProblem, type PromoForCheckout,
+} from "../_shared/billing.ts";
 import { cors, env, json } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
   const headers = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, headers);
-
-  const keyProblem = stripeKeyProblem(env("STRIPE_SECRET_KEY"));
-  if (keyProblem) return json(503, { error: keyProblem === "missing" ? "billing_unavailable" : "live_key_refused" }, headers);
 
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
@@ -32,15 +31,25 @@ Deno.serve(async (req) => {
   }
 
   const { data: ctx } = await admin.rpc("billing_checkout_context", { p_org: org, p_user: auth.user.id });
+  const keyProblem = stripeKeyProblem(env("STRIPE_SECRET_KEY"), ctx?.environment);
+  if (keyProblem) return json(503, { error: keyProblemError(keyProblem) }, headers);
   if (!ctx?.billing_enabled) return json(503, { error: "billing_disabled" }, headers);
   if (!ctx.is_manager) return json(403, { error: "not_allowed" }, headers);
 
   const { data: price } = await admin.from("plan_prices")
-    .select("plan_code, stripe_price_id, trial_days, active").eq("id", body.priceId).maybeSingle();
-  if (!price?.active || !price.stripe_price_id) return json(400, { error: "price_unavailable" }, headers);
+    .select("id, plan_code, billing_interval, amount_pence, stripe_price_id, trial_days, active, plan:subscription_plans(name_en, active)")
+    .eq("id", body.priceId).maybeSingle();
+  const plan = price?.plan as unknown as { name_en: string; active: boolean } | null;
+  if (!price?.active || !plan?.active || !(price.amount_pence > 0)) return json(400, { error: "price_unavailable" }, headers);
 
   const stripe = new Stripe(env("STRIPE_SECRET_KEY"));
+  const stripePrice = await ensureStripePrice(stripe, { ...price, plan_name: plan.name_en });
+  if (stripePrice.created) {
+    const { error } = await admin.rpc("billing_set_plan_price", { p_plan_price: price.id, p_stripe_price: stripePrice.id });
+    if (error) return json(500, { error: "generic" }, headers);
+  }
   let customer = ctx.customer as string | null;
+  if (customer && !(await customerExists(stripe, customer))) customer = null;
   if (!customer) {
     const created = await stripe.customers.create({ name: ctx.name, metadata: { organisation_id: org } });
     customer = created.id;
@@ -83,7 +92,7 @@ Deno.serve(async (req) => {
     mode: "subscription",
     customer,
     client_reference_id: org,
-    line_items: [{ price: price.stripe_price_id, quantity: 1 }],
+    line_items: [{ price: stripePrice.id, quantity: 1 }],
     ...(promotionCode ? { discounts: [{ promotion_code: promotionCode }] }
       : partnerCoupon ? { discounts: [{ coupon: partnerCoupon }] } : { allow_promotion_codes: true }),
     subscription_data: {

@@ -1,10 +1,11 @@
 // Supabase Edge Function: opens the Stripe customer portal so a business can change or
-// cancel its plan and update card details. Test mode only.
+// cancel its plan and update card details. Works even if the site is switched back
+// from live, so a paying customer can always cancel.
 // Deploy: supabase functions deploy billing-portal
-// Secrets: STRIPE_SECRET_KEY (sk_test_…), SITE_URL, ALLOWED_ORIGINS
+// Secrets: STRIPE_SECRET_KEY (sk_test_… or sk_live_…), SITE_URL, ALLOWED_ORIGINS
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { returnUrl, stripeKeyProblem } from "../_shared/billing.ts";
+import { customerExists, portalConfigurationParams, returnUrl, stripeKeyMode } from "../_shared/billing.ts";
 import { cors, env, json } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
@@ -12,8 +13,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, headers);
 
-  const keyProblem = stripeKeyProblem(env("STRIPE_SECRET_KEY"));
-  if (keyProblem) return json(503, { error: keyProblem === "missing" ? "billing_unavailable" : "live_key_refused" }, headers);
+  if (!stripeKeyMode(env("STRIPE_SECRET_KEY"))) return json(503, { error: "billing_unavailable" }, headers);
 
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
@@ -28,8 +28,14 @@ Deno.serve(async (req) => {
   if (!ctx.customer) return json(404, { error: "no_billing_account" }, headers);
 
   const stripe = new Stripe(env("STRIPE_SECRET_KEY"));
+  if (!(await customerExists(stripe, ctx.customer))) return json(404, { error: "no_billing_account" }, headers);
+  // Our own portal settings, created on first use, so nothing needs saving in the Stripe dashboard.
+  const configurations = await stripe.billingPortal.configurations.list({ active: true, limit: 100 });
+  const configuration = configurations.data.find((c) => c.metadata?.mon_connect === "portal")
+    ?? await stripe.billingPortal.configurations.create(portalConfigurationParams(env("SITE_URL")));
   const session = await stripe.billingPortal.sessions.create({
     customer: ctx.customer,
+    configuration: configuration.id,
     return_url: returnUrl(env("SITE_URL"), body.locale ?? "en", org, "success").replace("&checkout=success", ""),
   });
   return json(200, { url: session.url }, headers);

@@ -36,7 +36,6 @@ launch need explicit approval from the project owner.
 - Welsh wording needs review by a fluent speaker.
 - Database error messages (for example rate limits) are shown in English only; translate them by code in Phase 9.
 - Saved-search alerts and email notifications for messages stay off until real notifications are approved; in-app notifications are recorded now.
-- Uploaded photos are checked for type and size but not yet re-encoded (EXIF location data is not stripped yet). Add an Edge Function to re-encode before public beta.
 - Featured listings and paid boosts arrive with plans in Phase 5, labelled sponsored.
 - Locality coordinates are approximate; verify against OS/NaPTAN.
 - Licensed photography of Anglesey needs supplying for the homepage and modules.

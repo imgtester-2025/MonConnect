@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Captcha, captchaEnabled, type CaptchaHandle } from "@/components/auth/captcha";
 import { inputClass, Notice } from "@/components/auth/field";
 import { useSiteState } from "@/components/site-state";
 import { signInSchema } from "@/lib/auth/validation";
@@ -19,6 +20,9 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useRef<CaptchaHandle>(null);
+
   if (!supabase) return <Notice tone="info">{t.auth.notConfigured}</Notice>;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -29,9 +33,14 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       setMessage({ tone: "error", text: t.auth.invalidCredentials });
       return;
     }
+    if (captchaEnabled && !captchaToken) {
+      setMessage({ tone: "error", text: t.auth.captchaPending });
+      return;
+    }
     setPending(true);
     setMessage(null);
-    const { error } = await supabase!.auth.signInWithPassword(parsed.data);
+    const { error } = await supabase!.auth.signInWithPassword({ ...parsed.data, ...(captchaToken ? { options: { captchaToken } } : {}) });
+    captcha.current?.reset();
     setPending(false);
     if (error) setMessage({ tone: "error", text: t.auth.invalidCredentials });
     else router.push(href(locale, "account"));
@@ -44,12 +53,17 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       setMessage({ tone: "error", text: t.auth.invalidCredentials });
       return;
     }
+    if (captchaEnabled && !captchaToken) {
+      setMessage({ tone: "error", text: t.auth.captchaPending });
+      return;
+    }
     setPending(true);
     // shouldCreateUser: false — magic links sign in existing members; they never create accounts.
     await supabase!.auth.signInWithOtp({
       email: parsed.data,
-      options: { shouldCreateUser: false, emailRedirectTo: `${publicEnv.NEXT_PUBLIC_SITE_URL}${href(locale, "account")}` },
+      options: { ...(captchaToken ? { captchaToken } : {}), shouldCreateUser: false, emailRedirectTo: `${publicEnv.NEXT_PUBLIC_SITE_URL}${href(locale, "account")}` },
     });
+    captcha.current?.reset();
     setPending(false);
     // Same message whether or not the address exists, so the form can't be used to probe accounts.
     setMessage({ tone: "info", text: t.auth.magicLinkSent });
@@ -65,6 +79,7 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
         <span className="font-medium">{t.auth.password}</span>
         <input name="password" type="password" autoComplete="current-password" className={inputClass} />
       </label>
+      <Captcha ref={captcha} locale={locale} onToken={setCaptchaToken} />
       <button
         type="submit"
         disabled={pending}

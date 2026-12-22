@@ -14,6 +14,7 @@ import {
   type Condition, type ListingKind, type ListingStatus, type PriceType,
 } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
+import { cleanImage } from "@/lib/images";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Option extends Named {
@@ -327,11 +328,16 @@ function Photos({ listingId, uid, t }: { listingId: string; uid: string; t: Dict
       .then(({ data }) => typeof data?.value === "number" && setMax(data.value));
   }, [supabase, load]);
 
-  async function upload(file: File) {
+  async function upload(original: File) {
     setError(null);
-    const problem = imageProblem(file);
-    if (problem) return setError(problem === "type" ? e.uploadType : e.uploadSize);
+    if (imageProblem({ type: original.type, size: 0 })) return setError(e.uploadType);
     setBusy(true);
+    const file = await cleanImage(original);
+    const problem = file ? imageProblem(file) : "type";
+    if (!file || problem) {
+      setBusy(false);
+      return setError(problem === "size" ? e.uploadSize : e.uploadType);
+    }
     const position = Array.from({ length: 20 }, (_, i) => i).find((p) => !photos.some((ph) => ph.position === p)) ?? 0;
     const path = `${uid}/${listingId}-${crypto.randomUUID()}.${imageExtension(file.type)}`;
     const stored = await supabase.storage.from(LISTING_IMAGES_BUCKET).upload(path, file, { contentType: file.type, upsert: false });

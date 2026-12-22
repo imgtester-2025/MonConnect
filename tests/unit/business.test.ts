@@ -81,12 +81,9 @@ describe("directory filters", () => {
 });
 
 describe("advert counting", () => {
-  it("reuses a valid visitor token", () => {
-    const store = new Map<string, string>();
-    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
-    const first = visitorToken(storage, () => "11111111-2222-3333-4444-555555555555");
-    expect(visitorToken(storage, () => "other-token-value-123")).toBe(first);
-    expect(visitorToken(null, () => "abcdefghijklmnop")).toBe("abcdefghijklmnop");
+  it("keeps one token for the visit", () => {
+    const first = visitorToken(() => "11111111-2222-3333-4444-555555555555");
+    expect(visitorToken(() => "other-token-value-123")).toBe(first);
   });
   it("spots automated visitors", () => {
     expect(looksLikeBot("Mozilla/5.0 (compatible; Googlebot/2.1)", false)).toBe(true);

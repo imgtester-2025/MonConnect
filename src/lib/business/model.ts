@@ -182,18 +182,15 @@ export function formatPence(pence: number, locale: string): string {
   }).format(pence / 100);
 }
 
-/** A stable anonymous token for counting advert impressions once per visitor. Never linked to an account. */
-export function visitorToken(storage: Pick<Storage, "getItem" | "setItem"> | null, random: () => string): string {
-  const key = "mc-ad-visitor";
-  const existing = storage?.getItem(key);
-  if (existing && /^[A-Za-z0-9-]{16,128}$/.test(existing)) return existing;
-  const token = random();
-  try {
-    storage?.setItem(key, token);
-  } catch {
-    // Private browsing: count per page view instead.
-  }
-  return token;
+let adVisitor: string | null = null;
+
+/**
+ * An anonymous token for counting advert impressions once per visit. It lasts until the page is
+ * reloaded, is never stored on the device (so needs no consent) and is never linked to an account.
+ */
+export function visitorToken(random: () => string): string {
+  adVisitor ??= random();
+  return adVisitor;
 }
 
 /** Rough check for automated visitors, so their views are kept out of advert statistics. */

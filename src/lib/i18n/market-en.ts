@@ -129,7 +129,7 @@ export const marketEn = {
     liveEditNote: "Changing the title, description or category of a live listing may send it back for approval.",
     moderatorNote: "Moderator's note: {note}",
     photos: "Photos",
-    photosHint: "Up to {max} photos. JPEG, PNG or WebP, 5 MB each. Only upload photos you took or have permission to use.",
+    photosHint: "Up to {max} photos. JPEG, PNG or WebP. We remove hidden details such as where a photo was taken. Only upload photos you took or have permission to use.",
     photosAfterSave: "Save the listing as a draft to add photos.",
     addPhoto: "Add photo",
     removePhoto: "Remove",
@@ -257,7 +257,7 @@ export const marketEn = {
         points: [
           "Use “Report” on a listing or message. Reports are private and reviewed by moderators.",
           "You can block a member at any time from the conversation.",
-          "If you've been defrauded, contact your bank and report it to Action Fraud on 0300 123 2040.",
+          "If you've been defrauded, contact your bank and report it to Report Fraud on 0300 123 2040.",
         ],
       },
     },

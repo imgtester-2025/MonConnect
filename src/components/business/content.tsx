@@ -11,6 +11,7 @@ import { layoutConfig, asLayout, type PageItem } from "@/lib/business/layouts";
 import { has, UNLIMITED, type Feature } from "@/lib/business/model";
 import { format } from "@/lib/i18n";
 import { imageExtension, imageProblem } from "@/lib/marketplace/model";
+import { cleanImage } from "@/lib/images";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Rows {
@@ -176,11 +177,16 @@ function ServiceForm({ ctx, onAdd, onError }: {
         onError(null);
         let imagePath: string | null = null;
         if (photos && file) {
-          const problem = imageProblem(file);
-          if (problem) return onError(problem === "type" ? e.uploadType : e.uploadSize);
+          if (imageProblem({ type: file.type, size: 0 })) return onError(e.uploadType);
           setBusy(true);
-          imagePath = `${ctx.org.id}/item-${crypto.randomUUID()}.${imageExtension(file.type)}`;
-          const stored = await supabase.storage.from(BUSINESS_IMAGES_BUCKET).upload(imagePath, file, { contentType: file.type, upsert: false });
+          const clean = await cleanImage(file);
+          const problem = clean ? imageProblem(clean) : "type";
+          if (!clean || problem) {
+            setBusy(false);
+            return onError(problem === "size" ? e.uploadSize : e.uploadType);
+          }
+          imagePath = `${ctx.org.id}/item-${crypto.randomUUID()}.${imageExtension(clean.type)}`;
+          const stored = await supabase.storage.from(BUSINESS_IMAGES_BUCKET).upload(imagePath, clean, { contentType: clean.type, upsert: false });
           if (stored.error) {
             setBusy(false);
             return onError(e.uploadFailed);
@@ -272,11 +278,16 @@ function PhotoForm({ ctx, position, onDone, onError }: {
         ev.preventDefault();
         if (!file) return;
         onError(null);
-        const problem = imageProblem(file);
-        if (problem) return onError(problem === "type" ? e.uploadType : e.uploadSize);
+        if (imageProblem({ type: file.type, size: 0 })) return onError(e.uploadType);
         setBusy(true);
-        const path = `${ctx.org.id}/gallery-${crypto.randomUUID()}.${imageExtension(file.type)}`;
-        const stored = await supabase.storage.from(BUSINESS_IMAGES_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+        const clean = await cleanImage(file);
+        const problem = clean ? imageProblem(clean) : "type";
+        if (!clean || problem) {
+          setBusy(false);
+          return onError(problem === "size" ? e.uploadSize : e.uploadType);
+        }
+        const path = `${ctx.org.id}/gallery-${crypto.randomUUID()}.${imageExtension(clean.type)}`;
+        const stored = await supabase.storage.from(BUSINESS_IMAGES_BUCKET).upload(path, clean, { contentType: clean.type, upsert: false });
         if (stored.error) {
           setBusy(false);
           return onError(e.uploadFailed);

@@ -1,10 +1,10 @@
 // Supabase Edge Function: the only path that changes paid entitlements (spec §6.1).
 // Verifies Stripe's signature, records each event once, and applies subscription state
 // in order. Deploy with --no-verify-jwt (Stripe signs requests instead).
-// Secrets: STRIPE_SECRET_KEY (sk_test_…), STRIPE_WEBHOOK_SECRET (whsec_…)
+// Secrets: STRIPE_SECRET_KEY (sk_test_… or sk_live_…), STRIPE_WEBHOOK_SECRET (whsec_…)
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { invoiceStatus, promoRedemptions, stripeKeyProblem, subscriptionArgs, type StripeSubscriptionLike } from "../_shared/billing.ts";
+import { eventRefusal, invoiceStatus, promoRedemptions, stripeKeyMode, subscriptionArgs, type StripeSubscriptionLike } from "../_shared/billing.ts";
 import { env, json } from "../_shared/http.ts";
 import { paidPassOrder } from "../_shared/pass.ts";
 
@@ -12,7 +12,8 @@ const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
-  if (stripeKeyProblem(env("STRIPE_SECRET_KEY")) || !env("STRIPE_WEBHOOK_SECRET")) {
+  const keyMode = stripeKeyMode(env("STRIPE_SECRET_KEY"));
+  if (!keyMode || !env("STRIPE_WEBHOOK_SECRET")) {
     return json(503, { error: "billing_unavailable" });
   }
   const stripe = new Stripe(env("STRIPE_SECRET_KEY"));
@@ -25,9 +26,18 @@ Deno.serve(async (req) => {
   } catch {
     return json(400, { error: "invalid_signature" });
   }
-  if (event.livemode) return json(400, { error: "live_event_refused" });
-
   const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  const { data: state, error: stateError } = await db.from("launch_state").select("environment").eq("id", 1).maybeSingle();
+  if (stateError) return json(500, { error: "state_unavailable" }); // Stripe retries later.
+  const refusal = eventRefusal(event.livemode, keyMode, state?.environment);
+  if (refusal) return json(400, { error: refusal });
+
+  // Test payments are never reported as revenue, so each payment records which kind it was.
+  const markMode = async (payment: string) => {
+    const { error } = await db.from("payments").update({ livemode: event.livemode }).eq("stripe_invoice_id", payment);
+    if (error) throw new Error(error.message);
+  };
+
   const { data: shouldProcess, error: recordError } = await db.rpc("billing_record_event", {
     p_event_id: event.id,
     p_type: event.type,
@@ -46,6 +56,7 @@ Deno.serve(async (req) => {
         if (passOrder) {
           const { error } = await db.rpc("pass_mark_paid", { p_order: passOrder, p_session: s.id, p_amount: s.amount_total ?? 0 });
           if (error) throw new Error(error.message);
+          await markMode(s.id);
           break;
         }
         if (s.mode === "payment") break;
@@ -80,6 +91,7 @@ Deno.serve(async (req) => {
           p_paid_at: inv.status === "paid" ? new Date().toISOString() : null,
         });
         if (error) throw new Error(error.message);
+        await markMode(inv.id!);
         break;
       }
       default:

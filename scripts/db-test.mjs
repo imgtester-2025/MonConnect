@@ -1100,6 +1100,37 @@ try {
     await expectError("select billing_apply_subscription(now(), 'sub_2', 'cus_1', $1, 'price_unknown', 'active', now(), false)", [org], /Unknown Stripe price/);
   });
 
+  await test("a changed plan price keeps working for businesses already paying the old one", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await asOwner();
+    const price = (await db.query("select id from plan_prices where plan_code = 'premium' and billing_interval = 'month'")).rows[0].id;
+    await as("authenticated", owner);
+    await expectError("select billing_set_plan_price($1, 'price_x')", [price], /permission denied/);
+    await expectError("insert into stripe_plan_prices (stripe_price_id, plan_code) values ('price_x', 'premium')", [], /permission denied|row-level security/);
+    await as("service_role");
+    await db.query("select billing_set_plan_price($1, 'price_first')", [price]);
+    await db.query("select billing_set_plan_price($1, 'price_second')", [price]);
+    await db.query("select billing_apply_subscription(now(), 'sub_old', 'cus_1', $1, 'price_first', 'active', now() + interval '30 days', false)", [org]);
+    await asOwner();
+    if ((await db.query("select stripe_price_id s from plan_prices where id = $1", [price])).rows[0].s !== "price_second") throw new Error("price not updated");
+    if (!(await db.query("select app.org_has($1, 'enquiries') h", [org])).rows[0].h) throw new Error("old price no longer grants the plan");
+  });
+
+  await test("the operator details are public, checked and changed only by an administrator", async () => {
+    await as("anon");
+    if ((await db.query("select value from site_settings where key = 'legal.operator'")).rowCount !== 1) throw new Error("operator details not public");
+    const admin = await makeStaff("admin");
+    const member = await createUser();
+    await as("authenticated", member);
+    const denied = await db.query("update site_settings set value = '{}' where key = 'legal.operator'");
+    if (denied.rowCount) throw new Error("a member changed the operator details");
+    await as("authenticated", admin, "aal2");
+    await expectError("update site_settings set value = '\"text\"' where key = 'legal.operator'", [], /operator/i);
+    await expectError("update site_settings set value = '{\"email\": 5}' where key = 'legal.operator'", [], /operator/i);
+    await db.query("update site_settings set value = '{\"name\": \"Example Ltd\", \"email\": \"a@example.org\"}' where key = 'legal.operator'");
+  });
+
   await test("a failed payment keeps the plan for a 7-day grace period only", async () => {
     const org = await publishedBusiness(await createUser());
     await asOwner();

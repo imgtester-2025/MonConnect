@@ -18,14 +18,9 @@ interface Ad {
   origin: "genuine" | "demo";
 }
 
+// Kept in memory only, so counting adverts stores nothing on the visitor's device.
 function token(): string {
-  let storage: Storage | null = null;
-  try {
-    storage = window.localStorage;
-  } catch {
-    storage = null;
-  }
-  return visitorToken(storage, () => crypto.randomUUID());
+  return visitorToken(() => crypto.randomUUID());
 }
 
 /**

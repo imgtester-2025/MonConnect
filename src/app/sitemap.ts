@@ -4,6 +4,8 @@ import { moduleRoutes } from "@/lib/routes";
 
 export const dynamic = "force-static";
 
+const legalPages = ["privacy", "terms"];
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicEnv.NEXT_PUBLIC_SITE_URL;
   const paths = ["", ...moduleRoutes.map((m) => m.slug), "marketplace-safety", "transparency", ...(isPuffinCardInBuild ? ["puffin-card"] : []), "my-guide", "app", "photo-credits"];
@@ -13,5 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${base}/en/${suffix}`,
       alternates: { languages: { en: `${base}/en/${suffix}`, cy: `${base}/cy/${suffix}` } },
     };
-  });
+  }).concat(legalPages.map((path) => ({
+    url: `${base}/en/${path}/`,
+    alternates: { languages: { en: `${base}/en/${path}/`, cy: `${base}/cy/${path}/` } },
+  })));
 }

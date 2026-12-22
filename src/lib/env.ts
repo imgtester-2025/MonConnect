@@ -13,6 +13,8 @@ const schema = z.object({
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
+  // Cloudflare Turnstile site key (public by design). Its secret goes in Supabase, never here.
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().min(10).optional(),
 });
 
 export type PublicEnv = z.infer<typeof schema>;
@@ -29,6 +31,7 @@ export const publicEnv = parsePublicEnv({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 });
 
 export const isPuffinCardInBuild = publicEnv.NEXT_PUBLIC_PUFFIN_CARD === "on";

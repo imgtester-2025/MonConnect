@@ -75,7 +75,7 @@ src/
   app/
     (root)/            "/" — picks English or Welsh in the browser and redirects
     [locale]/          every public page, statically generated for en and cy
-      [module]/        travel, eat-drink, places, freebay, for-sale, businesses, whats-on, updates, help, advertise
+      [module]/        travel, eat-drink, places, freebay, for-sale, businesses, whats-on, updates, help, advertise, privacy, terms
       account/         sign-in, sign-up, overview (client-side, Supabase Auth)
       search/          island-wide search (place names now; listings etc. as modules ship)
       offline/         PWA offline fallback
