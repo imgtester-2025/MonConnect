@@ -7,17 +7,19 @@
 //   * OpenStreetMap via Overpass (© OpenStreetMap contributors, ODbL): cafés, pubs,
 //     restaurants, attractions, museums, beaches, viewpoints, with websites, opening hours
 //     and facilities.
-//   * A short list of sports venues checked by hand (sport.ts).
+//   * Short lists checked by hand: sports venues and clubs (sport.ts), play centres and family
+//     attractions (children.ts).
 // Shared with unit tests.
+import { playgroundNames, playgroundsWanted } from "./children.ts";
 import { mergeSport, sportNames, sportQuery, sportType, sportWanted } from "./sport.ts";
 
 export type PlaceKind = "eat_drink" | "visit" | "sport";
 export type PlaceType =
   | "restaurant" | "cafe" | "pub" | "takeaway" | "bar" | "ice_cream"
   | "beach" | "castle" | "historic_site" | "museum" | "gallery" | "nature_reserve" | "country_park" | "viewpoint"
-  | "attraction" | "park" | "garden" | "zoo"
+  | "attraction" | "park" | "garden" | "zoo" | "play_centre" | "playground"
   | "leisure_centre" | "fitness" | "golf" | "bowls" | "football" | "rugby" | "cricket" | "watersports" | "riding"
-  | "climbing" | "motorsport" | "skate_park" | "cinema_arts" | "hall";
+  | "climbing" | "motorsport" | "skate_park" | "cinema_arts" | "hall" | "sports_club";
 export type PlaceSource = "fsa" | "datamap_wales" | "openstreetmap" | "mon_connect";
 
 export interface PlaceRow {
@@ -45,7 +47,7 @@ export interface PlaceRow {
 export const eatTypes: PlaceType[] = ["restaurant", "cafe", "pub", "takeaway", "bar", "ice_cream"];
 export const sportTypes: PlaceType[] = [
   "leisure_centre", "fitness", "golf", "bowls", "football", "rugby", "cricket", "watersports", "riding",
-  "climbing", "motorsport", "skate_park", "cinema_arts", "hall",
+  "climbing", "motorsport", "skate_park", "cinema_arts", "hall", "sports_club",
 ];
 export const kindOf = (t: PlaceType): PlaceKind => (eatTypes.includes(t) ? "eat_drink" : sportTypes.includes(t) ? "sport" : "visit");
 
@@ -238,7 +240,7 @@ area["ISO3166-2"="GB-AGY"]->.a;
   nwr["man_made"="lighthouse"]["name"](area.a);
   nwr["natural"="beach"]["name"](area.a);
   nwr["leisure"~"^(nature_reserve|park|garden)$"]["name"](area.a);${sportQuery}
-  ${sportWanted.map((ref) => ref.replace("/", "(") + ");").join(" ")}
+  ${[...sportWanted, ...playgroundsWanted].map((ref) => ref.replace("/", "(") + ");").join(" ")}
 );
 out center tags;`;
 }
@@ -261,6 +263,7 @@ function osmType(ref: string, t: Record<string, string>): PlaceType | null {
   if (t.leisure === "nature_reserve") return "nature_reserve";
   if (t.leisure === "garden") return t.access === "private" ? null : "garden";
   if (t.leisure === "park") return "park";
+  if (t.leisure === "playground") return "playground";
   if (t.historic || t.man_made === "lighthouse") return "historic_site";
   if (t.tourism === "attraction" || t.tourism === "theme_park") return "attraction";
   return sportType(ref, t);
@@ -273,13 +276,16 @@ export function fromOsm(el: OsmElement): PlaceRow | null {
   const ref = `${el.type}/${el.id}`;
   const type = osmType(ref, t);
   const sport = type && kindOf(type) === "sport" ? sportNames(ref, t) : null;
-  const name = clean(sport ? sport.name : t.name, 120);
+  const playground = type === "playground" ? playgroundNames(ref) : null;
+  if (type === "playground" && !playground) return null;
+  const given = sport ?? playground;
+  const name = clean(given ? given.name : t.name, 120);
   const lat = el.lat ?? el.center?.lat;
   const lon = el.lon ?? el.center?.lon;
   if (!name || lat === undefined || lon === undefined) return null;
   if (t.access === "private" || t.disused === "yes" || t["disused:amenity"]) return null;
   if (!type) return null;
-  const facilities: Record<string, boolean> = {};
+  const facilities: Record<string, boolean> = { ...sport?.facilities, ...(playground ? { children: true } : {}) };
   if (t.wheelchair) facilities.wheelchair = t.wheelchair === "yes";
   if (t.dog) facilities.dogs = yes(t.dog) || t.dog === "leashed";
   if (t.outdoor_seating) facilities.outdoor_seating = t.outdoor_seating === "yes";
@@ -296,7 +302,7 @@ export function fromOsm(el: OsmElement): PlaceRow | null {
     kind: kindOf(type),
     type,
     name,
-    name_cy: clean(sport ? sport.name_cy : t["name:cy"], 120),
+    name_cy: clean(given ? given.name_cy : t["name:cy"], 120),
     address: clean(address, 300),
     postcode: cleanPostcode(t["addr:postcode"]),
     telephone: clean(t.phone ?? t["contact:phone"], 40),

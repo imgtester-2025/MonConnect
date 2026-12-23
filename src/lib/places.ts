@@ -3,16 +3,16 @@ import type { CommunityBrief } from "@/lib/events";
 export type PlaceKind = "eat_drink" | "visit" | "sport";
 export const eatTypes = ["restaurant", "cafe", "pub", "takeaway", "bar", "ice_cream"] as const;
 export const visitTypes = [
-  "beach", "castle", "historic_site", "museum", "gallery", "nature_reserve", "country_park", "viewpoint", "attraction", "park", "garden", "zoo",
+  "beach", "castle", "historic_site", "museum", "gallery", "nature_reserve", "country_park", "viewpoint", "attraction", "park", "garden", "zoo", "play_centre", "playground",
 ] as const;
 export const sportTypes = [
   "leisure_centre", "bowls", "golf", "football", "rugby", "cricket", "watersports", "fitness", "climbing", "riding", "motorsport",
-  "skate_park", "cinema_arts", "hall",
+  "skate_park", "sports_club", "cinema_arts", "hall",
 ] as const;
 export type PlaceType = (typeof eatTypes)[number] | (typeof visitTypes)[number] | (typeof sportTypes)[number];
 export const eatFilters = ["vegetarian", "vegan", "dogs", "wheelchair", "outdoor_seating"] as const;
-export const visitFilters = ["free_entry", "dogs", "wheelchair"] as const;
-export const sportFilters = ["swimming_pool", "gym", "sports_hall", "wheelchair"] as const;
+export const visitFilters = ["children", "free_entry", "dogs", "wheelchair"] as const;
+export const sportFilters = ["juniors", "swimming_pool", "gym", "sports_hall", "wheelchair"] as const;
 export type PlaceFilter = (typeof eatFilters)[number] | (typeof visitFilters)[number] | (typeof sportFilters)[number];
 /** Each section's page. */
 export const placePages = { eat_drink: "eat-drink", visit: "places", sport: "sport-leisure" } as const satisfies Record<PlaceKind, string>;
@@ -60,9 +60,9 @@ export interface PlaceDetail extends PlaceCard {
 export const placeSymbol: Record<PlaceType, string> = {
   restaurant: "🍽️", cafe: "☕", pub: "🍺", takeaway: "🥡", bar: "🍸", ice_cream: "🍦",
   beach: "🏖️", castle: "🏰", historic_site: "🏛️", museum: "🏺", gallery: "🎨", nature_reserve: "🌿", country_park: "🌳",
-  viewpoint: "🔭", attraction: "⭐", park: "🌳", garden: "🌷", zoo: "🦊",
+  viewpoint: "🔭", attraction: "⭐", park: "🌳", garden: "🌷", zoo: "🦊", play_centre: "🎈", playground: "🛝",
   leisure_centre: "🏊", bowls: "🎳", golf: "⛳", football: "⚽", rugby: "🏉", cricket: "🏏", watersports: "⛵", fitness: "🏋️",
-  climbing: "🧗", riding: "🐎", motorsport: "🏁", skate_park: "🛹", cinema_arts: "🎭", hall: "🏠",
+  climbing: "🧗", riding: "🐎", motorsport: "🏁", skate_park: "🛹", cinema_arts: "🎭", hall: "🏠", sports_club: "🏅",
 };
 
 export const placeName = (p: { name: string; name_cy: string | null }, locale: string) => (locale === "cy" && p.name_cy ? p.name_cy : p.name);

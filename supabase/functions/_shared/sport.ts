@@ -14,7 +14,7 @@ export const sportQuery = `
  * Corrections, by OpenStreetMap reference. `null` leaves an entry out: it's on a closed site
  * (RAF Valley), isn't a venue, or is a second entry for a venue already listed.
  */
-const corrections: Record<string, null | { type?: PlaceType; name?: string; name_cy?: string; website?: string }> = {
+const corrections: Record<string, null | { type?: PlaceType; name?: string; name_cy?: string; website?: string; juniors?: boolean }> = {
   // RAF Valley, not open to the public.
   "way/270248412": null, "way/270408146": null, "way/1317850814": null,
   // Offices, a scout hut, a games court beside Amlwch Leisure Centre, and Gwalchmai's pitch (the club is listed).
@@ -36,7 +36,10 @@ const corrections: Record<string, null | { type?: PlaceType; name?: string; name
   "way/1377199828": { name: "Gwalchmai Football Club", name_cy: "CPD Gwalchmai" },
   "way/35272553": { name: "Maes Eilian football ground", name_cy: "Cae pêl-droed Maes Eilian" },
   "way/47370176": { name: "Pentraeth Memorial Hall", name_cy: "Neuadd Goffa Pentraeth" },
-  "node/10062385382": { website: "https://royalangleseyyc.org.uk/" },
+  "node/10062385382": { website: "https://royalangleseyyc.org.uk/", juniors: true },
+  // Children's sessions: royalangleseyyc.org.uk/events/junior-training, menaibridgecricketclub.com, and Valley's own map entry.
+  "way/132067395": { name_cy: "Clwb Criced Porthaethwy", website: "https://menaibridgecricketclub.com/", juniors: true },
+  "node/12211750559": { name_cy: "Clwb Pêl-droed y Fali", juniors: true },
 };
 
 /** Unnamed entries that have a correction: the query asks for them one by one. */
@@ -65,11 +68,11 @@ export function sportType(ref: string, t: Record<string, string>): PlaceType | n
 }
 
 /** The section shows English and Welsh names, where most of the map has whichever is on the sign. */
-export function sportNames(ref: string, t: Record<string, string>): { name?: string; name_cy: string | null; website?: string } {
+export function sportNames(ref: string, t: Record<string, string>): { name?: string; name_cy: string | null; website?: string; facilities?: Record<string, boolean> } {
   const fix = corrections[ref];
   const name = fix?.name ?? t["name:en"] ?? t.name;
   const cy = fix?.name_cy ?? t["name:cy"] ?? (t["name:en"] ? t.name : null);
-  return { name, name_cy: cy && cy !== name ? cy : null, website: fix?.website };
+  return { name, name_cy: cy && cy !== name ? cy : null, website: fix?.website, ...(fix?.juniors ? { facilities: { juniors: true } } : {}) };
 }
 
 const metresApart = (a: PlaceRow, b: PlaceRow) =>
@@ -93,12 +96,13 @@ export function mergeSport(rows: PlaceRow[]): PlaceRow[] {
 }
 
 const council = "https://www.anglesey.gov.wales/en/Residents/Leisure/Leisure-centres";
+const councilClubs = "https://www.anglesey.gov.wales/en/Residents/Leisure/Sport-development-and-clubs/Sports-clubs-in-Anglesey.aspx";
 type Venue = Pick<PlaceRow, "source_ref" | "type" | "name" | "lat" | "lon"> &
-  Partial<Pick<PlaceRow, "name_cy" | "address" | "telephone" | "website" | "postcode" | "facilities">> & { source_url: string };
+  Partial<Pick<PlaceRow, "name_cy" | "address" | "telephone" | "website" | "postcode" | "facilities" | "details">> & { source_url: string };
 
 /**
  * Venues checked by hand against the page in source_url (December 2026). Positions are the Food
- * Standards Agency's or the source page's, except the first three, which are OpenStreetMap's.
+ * Standards Agency's, OpenStreetMap's, Sport Wales' (its list of facilities) or the source page's.
  */
 const venues: Venue[] = [
   {
@@ -127,7 +131,8 @@ const venues: Venue[] = [
   },
   {
     source_ref: "llangefni-rugby-club", type: "rugby", name: "Llangefni Rugby Club", name_cy: "Clwb Rygbi Llangefni",
-    address: "Cae Smyrna, Glanhwfa Road, Llangefni", postcode: "LL77 7EU", lat: 53.254997, lon: -4.311673,
+    address: "Cae Smyrna, Glanhwfa Road, Llangefni", postcode: "LL77 7EU", lat: 53.254997, lon: -4.311673, facilities: { juniors: true },
+    details: { description: "Mini and junior teams from under 6 to under 16, and girls' teams from under 8 to under 18.", description_cy: "Timau mini ac iau o dan 6 i dan 16 oed, a thimau merched o dan 8 i dan 18 oed." },
     website: "https://www.clwbrygbillangefni.co.uk/", source_url: "https://www.clwbrygbillangefni.co.uk/contact-us",
   },
   {
@@ -140,16 +145,67 @@ const venues: Venue[] = [
   },
   {
     source_ref: "red-wharf-bay-sailing-club", type: "watersports", name: "Red Wharf Bay Sailing and Watersports Club", name_cy: "Clwb Hwylio a Chwaraeon Dŵr Traeth Coch",
-    address: "Traeth Bychan", lat: 53.3386, lon: -4.230246, website: "https://www.redwharfbaysc.co.uk/", source_url: "https://www.redwharfbaysc.co.uk/",
+    address: "Traeth Bychan", lat: 53.3386, lon: -4.230246, facilities: { juniors: true }, website: "https://www.redwharfbaysc.co.uk/", source_url: "https://www.redwharfbaysc.co.uk/",
   },
   {
     source_ref: "trearddur-bay-football-club", type: "football", name: "Trearddur Bay Football Club", name_cy: "Clwb Pêl-droed Bae Trearddur",
-    address: "Lôn Isallt, Trearddur Bay", postcode: "LL65 2UN", lat: 53.280213, lon: -4.623223, source_url: "https://ratings.food.gov.uk/business/133231",
+    address: "Lôn Isallt, Trearddur Bay", postcode: "LL65 2UN", lat: 53.280213, lon: -4.623223, facilities: { juniors: true },
+    website: "https://www.facebook.com/TbayFC/", source_url: "https://ratings.food.gov.uk/business/133231",
   },
   {
     source_ref: "anglesey-riding-centre", type: "riding", name: "Anglesey Riding Centre", name_cy: "Canolfan Farchogaeth Ynys Môn",
     address: "Tal-y-Foel, Dwyran", postcode: "LL61 6LQ", telephone: "01248 430377", lat: 53.1495, lon: -4.29973,
     source_url: "https://www.visitwales.com/activity/activity/anglesey-riding-centre-527321",
+  },
+  // Clubs from the council's directory. `juniors` is set where the club's own pages or name say it takes children.
+  {
+    source_ref: "ynys-mon-gymnastics-club", type: "sports_club", name: "Ynys Môn Gymnastics Club", name_cy: "Clwb Gymnasteg Ynys Môn",
+    address: "Cyttir Road, Holyhead", postcode: "LL65 2PU", telephone: "01407 238118", lat: 53.302078, lon: -4.623348, facilities: { juniors: true },
+    details: { description: "Gymnastics from toddlers upwards, with pre-school, recreational, competitive and inclusive family sessions.", description_cy: "Gymnasteg o blant bach i fyny, gyda sesiynau cyn-ysgol, hamdden, cystadleuol a sesiynau cynhwysol i deuluoedd." },
+    website: "https://www.ymgymnastics.co.uk/", source_url: "https://www.ymgymnastics.co.uk/classes",
+  },
+  {
+    source_ref: "ynys-mon-celts", type: "sports_club", name: "Ynys Môn Celts Basketball Club", name_cy: "Clwb Pêl-fasged Celtiaid Ynys Môn",
+    address: "Holyhead Leisure Centre, Kingsland Road, Holyhead", postcode: "LL65 2YE", lat: 53.29553, lon: -4.62927, facilities: { juniors: true },
+    details: { description: "Basketball for boys and girls from primary school age, with squads up to under 18.", description_cy: "Pêl-fasged i fechgyn a merched o oedran cynradd, gyda charfanau hyd at dan 18 oed." },
+    website: "https://www.ynysmoncelts.com/", source_url: "https://www.ynysmoncelts.com/",
+  },
+  {
+    source_ref: "dragon-karate-cymru", type: "sports_club", name: "Dragon Karate Cymru",
+    address: "Ysgol Gynradd Llanfairpwll, Llanfairpwll", postcode: "LL61 5TX", lat: 53.2216, lon: -4.2065, facilities: { juniors: true },
+    details: { description: "Karate, with Diddy Dragons classes for young children. Classes also run in Llangefni and Menai Bridge.", description_cy: "Karate, gyda dosbarthiadau Diddy Dragons i blant ifanc. Mae dosbarthiadau yn Llangefni a Phorthaethwy hefyd." },
+    website: "https://dragonkarate.cymru/", source_url: "https://dragonkarate.cymru/",
+  },
+  {
+    source_ref: "llangefni-boxing-club", type: "sports_club", name: "Llangefni Amateur Boxing Club", name_cy: "Clwb Bocsio Amatur Llangefni",
+    address: "Old Cricket Club, Llangefni", postcode: "LL77 7HS", lat: 53.2544, lon: -4.2937, facilities: { juniors: true },
+    details: { description: "Boxing for members aged nine and over.", description_cy: "Bocsio i aelodau naw oed a hŷn." },
+    website: "https://www.facebook.com/LlangefniABC", source_url: "https://www.northwaleschronicle.co.uk/news/23242544.anglesey-boxing-club-appeal-women-girls-cash-boost/",
+  },
+  {
+    source_ref: "isle-of-anglesey-swimming-club", type: "sports_club", name: "Isle of Anglesey Swimming Club", name_cy: "Clwb Nofio Ynys Môn",
+    address: "Plas Arthur Leisure Centre, Glanhwfa Road, Llangefni", postcode: "LL77 7QX", lat: 53.25606, lon: -4.31803,
+    website: "https://www.facebook.com/IOASC", source_url: councilClubs,
+  },
+  {
+    source_ref: "llangefni-juniors-football-club", type: "football", name: "Llangefni Juniors Football Club", name_cy: "Clwb Pêl-droed Ieuenctid Llangefni",
+    address: "Llangefni", postcode: "LL77 7RP", lat: 53.2613, lon: -4.3007, facilities: { juniors: true },
+    website: "https://www.facebook.com/clwb.pel.droed.ieuenctid.llangefni.juniors.fc", source_url: councilClubs,
+  },
+  {
+    source_ref: "amlwch-town-juniors-football-club", type: "football", name: "Amlwch Town Juniors Football Club", name_cy: "Clwb Pêl-droed Ieuenctid Tref Amlwch",
+    address: "Amlwch", postcode: "LL68 9BL", lat: 53.409388, lon: -4.3530829, facilities: { juniors: true },
+    website: "https://www.facebook.com/ATJFootballClub", source_url: councilClubs,
+  },
+  {
+    source_ref: "llanerchymedd-juniors-football-club", type: "football", name: "Llannerch-y-medd Juniors Football Club", name_cy: "Clwb Pêl-droed Ieuenctid Llannerch-y-medd",
+    address: "Llannerch-y-medd", postcode: "LL71 7BN", lat: 53.3279, lon: -4.3846, facilities: { juniors: true },
+    website: "https://www.facebook.com/CpdLlannerchymeddJuniorFc/", source_url: councilClubs,
+  },
+  {
+    source_ref: "holyhead-rugby-club", type: "rugby", name: "Holyhead Rugby Club", name_cy: "Clwb Rygbi Caergybi",
+    address: "Valley", postcode: "LL65 3EY", lat: 53.2792, lon: -4.576, facilities: { juniors: true },
+    website: "https://holyhead.rfc.wales/", source_url: "https://holyhead.rfc.wales/",
   },
 ];
 
