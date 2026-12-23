@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
+import { LetterSheet, type Letter } from "@/components/admin/resident-letters";
 import { inputClass } from "@/components/auth/field";
 import { AddressInputs, emptyAddress, isAddressFilled } from "@/components/pass/fields";
 import { isValidReason } from "@/lib/admin/access";
-import { format, getDictionary } from "@/lib/i18n";
-import { formatPrice, isCardName, isResidentPostcode, localName, longDate, poundsToPence, type PassCatalogue } from "@/lib/pass";
-import { publicEnv } from "@/lib/env";
+import { format } from "@/lib/i18n";
+import { formatPrice, isCardName, isResidentPostcode, localName, poundsToPence, type PassCatalogue } from "@/lib/pass";
 
 interface DesignRow { code: string; name_en: string; name_cy: string; active: boolean }
 type Status = "awaiting_proof" | "approved" | "declined";
@@ -17,7 +17,6 @@ interface ApplicationRow {
   town: string | null; postcode: string | null; plastic: boolean; no_smartphone: boolean; amount_pence: number; letter_sent_at: string | null;
   decision_note: string | null; created_at: string; member: string | null; order_status: string | null; card_number: string | null; same_postcode: number;
 }
-interface Letter { id: string; name: string; address_line1: string; address_line2: string | null; town: string; postcode: string; code: string; expires: string }
 interface Stats { residents: number; plastic: number; waiting: number; letters_to_send: number; businesses: number; offers: number }
 
 /** Admin: the resident card's settings, address checks, letters and cards for people without an account. */
@@ -299,42 +298,5 @@ function AddResident({ designs, areas, onAdded }: { designs: DesignRow[]; areas:
       </form>
       {feedback.node}
     </section>
-  );
-}
-
-/** One bilingual A4 letter each, with the address placed for a DL window envelope. Codes can't be shown again. */
-function LetterSheet({ letters, onClose }: { letters: Letter[]; onClose: () => void }) {
-  const { t } = useAdmin();
-  const a = t.pass.admin.residents;
-  const site = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2 print:hidden">
-        <button type="button" className={buttonPrimary} onClick={() => window.print()}>{a.printNow}</button>
-        <button type="button" className={buttonSecondary} onClick={onClose}>{a.closeLetters}</button>
-      </div>
-      <p className="text-slate-700 print:hidden">{a.printLettersIntro}</p>
-      <div className="pass-print-sheet bg-white">
-        {letters.map((l) => (
-          <article key={l.id} className="pass-print-page w-[190mm] p-[10mm] text-[11pt] leading-snug text-black" data-resident-letter>
-            <address className="mb-[18mm] mt-[30mm] whitespace-pre-line not-italic">
-              {[l.name, l.address_line1, l.address_line2, l.town, l.postcode].filter(Boolean).join("\n")}
-            </address>
-            <p className="my-[8mm] rounded border-2 border-black p-[4mm] text-center font-mono text-[24pt] font-bold tracking-widest">{l.code}</p>
-            {(["cy", "en"] as const).map((lang) => {
-              const x = getDictionary(lang).pass.letter;
-              return (
-                <div key={lang} lang={lang} className="mt-[8mm] space-y-[2mm]">
-                  <p className="text-[14pt] font-bold">{x.title}</p>
-                  <p>{format(x.body, { url: `${site}/${lang}/account/puffin-card/` })}</p>
-                  <p>{format(x.expires, { date: longDate(l.expires, lang) })}</p>
-                  <p>{x.notYou}</p>
-                </div>
-              );
-            })}
-          </article>
-        ))}
-      </div>
-    </div>
   );
 }

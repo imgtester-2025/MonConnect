@@ -1,3 +1,4 @@
+import { siteNames } from "./config";
 import type { passEn } from "./pass-en";
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
@@ -126,6 +127,9 @@ export const passCy: Widen<typeof passEn> = {
     toPrint: "Yn aros i gael ei argraffu",
   },
   letter: {
+    greeting: "Annwyl {name},",
+    codeLabel: "Eich cod",
+    independent: `Gwefan gymunedol annibynnol i Ynys Môn yw ${siteNames.cy}. Nid yw'n rhan o'r cyngor sir.`,
     title: "Eich cod Cerdyn Pâl",
     body: "Gwnaeth rhywun gais am Gerdyn Pâl preswylydd yn y cyfeiriad hwn. Os mai chi oedd hynny, mewngofnodwch yn {url} a rhowch y cod uchod.",
     expires: "Mae'r cod yn gweithio tan {date}.",
@@ -317,6 +321,7 @@ export const passCy: Widen<typeof passEn> = {
       added: "Wedi'i ychwanegu. Mae'r cerdyn yn y rhestr archebion, yn barod i'w argraffu.",
       printNow: "Argraffu'r llythyrau",
       closeLetters: "Cau",
+      letterheadMissing: "Nid oes manylion cyswllt ar y pennawd llythyr eto. Ychwanegwch eich enw, cyfeiriad ac e-bost yn Gosodiadau, o dan \"Pwy sy'n rhedeg y safle\", yna argraffwch lythyr newydd.",
       printLettersIntro: "Argraffwch y rhain nawr: ni ellir dangos y codau eto ar ôl i chi gau'r dudalen hon. Mae argraffu llythyr newydd yn disodli'r hen god. Mae'r llythyrau'n A4, un i bob tudalen.",
     },
   },

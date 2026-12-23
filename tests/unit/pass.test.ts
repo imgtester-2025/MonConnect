@@ -54,7 +54,7 @@ describe("pass helpers", () => {
   });
 });
 
-import { canRenew, isResidentPostcode, poundsToPence, residentFee, scannerUrl, tokenFromQr } from "@/lib/pass";
+import { canRenew, isResidentPostcode, longDate, poundsToPence, residentFee, scannerUrl, tokenFromQr } from "@/lib/pass";
 
 describe("resident card helpers", () => {
   it("accepts only the listed postcode areas", () => {
@@ -72,6 +72,10 @@ describe("resident card helpers", () => {
   it("reads prices typed in pounds", () => {
     expect([poundsToPence("2.50"), poundsToPence("2"), poundsToPence(""), poundsToPence("abc"), poundsToPence("-1"), poundsToPence("1.999")])
       .toEqual([250, 200, 0, null, null, null]);
+  });
+  it("writes dates in each language, whatever the browser supports", () => {
+    expect(longDate("2027-02-03", "cy")).toBe("3 Chwefror 2027");
+    expect(longDate("2027-02-03", "en")).toBe("3 February 2027");
   });
   it("offers renewal only near the end date", () => {
     expect(canRenew("2027-12-31", 30, "2027-12-01")).toBe(true);
