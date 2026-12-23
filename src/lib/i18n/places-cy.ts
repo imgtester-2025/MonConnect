@@ -4,15 +4,15 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 
 // Draft Welsh for Eat & Drink and Places to Visit; to be reviewed by a fluent Welsh speaker.
 export const placesCy: Widen<typeof placesEn> = {
-  unavailable: "Dydy'r adran hon ddim ar gael yn yr amgylchedd hwn eto.",
+  unavailable: "Nid yw'r adran hon ar gael ar hyn o bryd.",
   loading: "Wrthi'n llwytho…",
   eat: {
     title: "Bwyd a Diod",
-    intro: "Caffis, tafarndai, bwytai a siopau cludfwyd ar draws Ynys Môn, gyda'u sgôr hylendid bwyd swyddogol.",
+    intro: "Caffis, tafarndai, bwytai a siopau cludfwyd ar draws Ynys Môn, gyda sgoriau hylendid bwyd swyddogol.",
   },
   visit: {
     title: "Llefydd i Ymweld â Nhw",
-    intro: "Traethau, cestyll, safleoedd hynafol, gwarchodfeydd natur a mwy, gan Cadw, Cyfoeth Naturiol Cymru ac OpenStreetMap.",
+    intro: "Traethau, cestyll, safleoedd hynafol, gwarchodfeydd natur ac atyniadau eraill ar draws Ynys Môn.",
   },
   types: {
     restaurant: "Bwytai", cafe: "Caffis", pub: "Tafarndai", takeaway: "Siopau cludfwyd", bar: "Bariau", ice_cream: "Hufen iâ",
@@ -43,7 +43,7 @@ export const placesCy: Widen<typeof placesEn> = {
   ratingAtLeast: "{rating} neu uwch",
   count: "{count} lle",
   countOne: "1 lle",
-  none: "Does dim yn cyfateb. Rhowch gynnig ar fath neu gymuned arall.",
+  none: "Does dim llefydd yn cyfateb i'ch chwiliad. Rhowch gynnig ar fath neu gymuned arall.",
   more: "Dangos rhagor",
   hygiene: {
     label: "Sgôr hylendid bwyd",
@@ -67,7 +67,7 @@ export const placesCy: Widen<typeof placesEn> = {
     website: "Gwefan",
     map: "Map a chyfarwyddiadau",
     hours: "Oriau agor",
-    hoursNote: "O OpenStreetMap, a gallai fod yn hen. Holwch y busnes cyn teithio.",
+    hoursNote: "Gall oriau agor fod wedi newid. Holwch y busnes cyn teithio.",
     facilities: "Cyfleusterau",
     cuisine: "Bwyd",
     about: "Amdano",
@@ -81,7 +81,7 @@ export const placesCy: Widen<typeof placesEn> = {
     metres: "{distance} m",
     km: "{distance} km",
     business: "Gweld tudalen fusnes {name}",
-    claim: "Ai eich busnes chi yw hwn? Ychwanegwch eich manylion, lluniau a bwydlen eich hun gyda thudalen fusnes.",
+    claim: "Ai eich busnes chi yw hwn? Ychwanegwch eich manylion, lluniau a bwydlen gyda thudalen fusnes.",
     claimLink: "Rhestru eich busnes",
     sources: "Ffynonellau",
     sourceNames: {
@@ -91,7 +91,7 @@ export const placesCy: Widen<typeof placesEn> = {
     },
     checked: "Gwiriwyd {date}",
     verified: "Manylion wedi'u gwirio gan Môn Connect ar {date}",
-    correction: "Rhywbeth o'i le? Rhowch wybod i ni drwy'r dudalen Help.",
+    correction: "I roi gwybod am wall, cysylltwch â ni drwy'r dudalen Help.",
   },
   facilityYes: {
     wheelchair: "Hygyrch i gadeiriau olwyn", dogs: "Croeso i gŵn", outdoor_seating: "Seddi y tu allan", vegetarian: "Dewisiadau llysieuol",

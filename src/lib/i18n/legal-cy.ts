@@ -87,7 +87,7 @@ export const legalCy: typeof legalEn = {
   },
   terms: {
     title: "Telerau defnyddio",
-    intro: "Dyma'r rheolau ar gyfer defnyddio Môn Connect. Maen nhw wedi'u hysgrifennu i'w darllen, a dydyn nhw ddim yn cymryd dim o'ch hawliau cyfreithiol oddi arnoch.",
+    intro: "Dyma'r rheolau ar gyfer defnyddio Môn Connect. Nid ydynt yn effeithio ar eich hawliau cyfreithiol.",
     sections: {
       account: {
         title: "Eich cyfrif",
@@ -163,7 +163,7 @@ export const legalCy: typeof legalEn = {
   },
   help: {
     title: "Help a chysylltu",
-    intro: "Atebion cyflym, a sut i gysylltu â ni.",
+    intro: "Atebion i gwestiynau cyffredin, a sut i gysylltu â ni.",
     contactTitle: "Cysylltu â ni",
     contactMember: "Anfonwch neges at y tîm o'ch cyfrif",
     contactNote: "Gall aelodau anfon neges at y tîm o'u cyfrif. Gall unrhyw un ddefnyddio'r manylion cyswllt isod.",

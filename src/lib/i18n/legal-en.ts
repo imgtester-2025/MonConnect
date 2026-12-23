@@ -86,7 +86,7 @@ export const legalEn = {
   },
   terms: {
     title: "Terms of use",
-    intro: "These are the rules for using Môn Connect. They're written to be read, and they don't take away any of your legal rights.",
+    intro: "These are the rules for using Môn Connect. They do not affect your legal rights.",
     sections: {
       account: {
         title: "Your account",
@@ -162,7 +162,7 @@ export const legalEn = {
   },
   help: {
     title: "Help and contact",
-    intro: "Quick answers, and how to reach us.",
+    intro: "Answers to common questions, and how to contact us.",
     contactTitle: "Contact us",
     contactMember: "Message the team from your account",
     contactNote: "Members can message the team from their account. Anyone can use the contact details below.",

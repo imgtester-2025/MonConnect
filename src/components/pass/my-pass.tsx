@@ -170,7 +170,7 @@ function Wallets({ pass, catalogue, t }: { pass: PassRow; catalogue: PassCatalog
   const m = t.pass.mine;
   const supabase = getSupabase();
   const [failed, setFailed] = useState(false);
-  if (!catalogue.wallet_google && !catalogue.wallet_apple) return <p className="mt-4 text-sm text-slate-600">{m.walletSoon}</p>;
+  if (!catalogue.wallet_google && !catalogue.wallet_apple) return null;
   const base = `${publicEnv.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")}/functions/v1/pass-wallet`;
   async function google() {
     const { data, error } = await supabase!.functions.invoke("pass-wallet", { body: { type: "google", token: pass.verify_token } });

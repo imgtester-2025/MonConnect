@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.1 — 2026-12-23 — More professional wording
+
+### Changed
+- Public wording in English and Welsh is shorter and more formal. Notes about how a section works behind the scenes have gone from the travel, news, map, saved searches, Puffin Card and footer text.
+- Search says that it covers towns and villages, which is what it returns.
+- "This section isn't available in this environment yet" now reads "This section is currently unavailable".
+- The Welsh footer no longer says the wording is awaiting review. The review is still a launch check in Admin → Launch.
+
 ## 0.21.0 — 2026-12-22 — Business tiers and the founding offer
 
 ### Added

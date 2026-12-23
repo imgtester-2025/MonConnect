@@ -62,7 +62,6 @@ export function SavedItems({ locale, t }: { locale: Locale; t: Dictionary }) {
       </section>
       <section aria-labelledby="searches-heading">
         <h2 id="searches-heading" className="text-lg font-bold text-sea-900">{s.searches}</h2>
-        <p className="mt-1 text-sm text-slate-600">{s.alertsOff}</p>
         {searches.length === 0 ? (
           <p className="mt-2 text-slate-600">{s.noSearches}</p>
         ) : (

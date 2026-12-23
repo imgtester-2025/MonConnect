@@ -59,7 +59,6 @@ function TravelAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <section id="alerts" className={sectionCard} aria-labelledby="travel-alerts-heading">
       <h2 id="travel-alerts-heading" className="text-xl font-bold text-sea-900">{t.travel.sections.alerts}</h2>
-      <p className="mt-1 text-sm text-slate-600">{t.travel.alertsSource}</p>
       {items === null ? <p className="mt-3 text-slate-600">{t.travel.loading}</p> : failed ? (
         <p className="mt-3 font-semibold text-alert-700" data-travel-alerts="failed">{t.travel.alertsFailed}</p>
       ) : items.length === 0 ? (
@@ -198,10 +197,6 @@ function StopFinder({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <section id="buses" className={sectionCard} aria-labelledby="stops-heading">
       <h2 id="stops-heading" className="text-xl font-bold text-sea-900">{b.title}</h2>
-      <p className="mt-2 text-sm text-slate-600">
-        <span className="mr-2 rounded bg-slate-700 px-1.5 py-0.5 text-xs font-semibold text-white">{t.travel.status.scheduled}</span>
-        {b.liveNote}
-      </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-[2fr_1fr]">
         <label className="block text-sm font-medium" htmlFor="st-q">
           {b.search}
@@ -343,7 +338,6 @@ export function StopPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                 {sp.timetable}<span className="sr-only"> (opens in a new tab)</span>
               </a>
               <Link href={`${href(locale, "travel")}#live`} className="ml-3 inline-block font-semibold text-teal-700 underline" data-live-link>{sp.liveMap}</Link>
-              <p className="text-sm text-slate-600">{sp.noLive}</p>
             </>
           )}
         </div>

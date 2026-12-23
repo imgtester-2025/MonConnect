@@ -1,13 +1,13 @@
 export const placesEn = {
-  unavailable: "This section isn't available in this environment yet.",
+  unavailable: "This section is currently unavailable.",
   loading: "Loading…",
   eat: {
     title: "Eat & Drink",
-    intro: "Cafés, pubs, restaurants and takeaways across Anglesey, with their official food hygiene rating.",
+    intro: "Cafés, pubs, restaurants and takeaways across Anglesey, with official food hygiene ratings.",
   },
   visit: {
     title: "Places to Visit",
-    intro: "Beaches, castles, ancient sites, nature reserves and more, from Cadw, Natural Resources Wales and OpenStreetMap.",
+    intro: "Beaches, castles, ancient sites, nature reserves and other attractions across Anglesey.",
   },
   types: {
     restaurant: "Restaurants", cafe: "Cafés", pub: "Pubs and inns", takeaway: "Takeaways", bar: "Bars", ice_cream: "Ice cream",
@@ -38,7 +38,7 @@ export const placesEn = {
   ratingAtLeast: "{rating} or above",
   count: "{count} places",
   countOne: "1 place",
-  none: "Nothing matches. Try another type or community.",
+  none: "No places match your search. Try another type or community.",
   more: "Show more",
   hygiene: {
     label: "Food hygiene rating",
@@ -62,7 +62,7 @@ export const placesEn = {
     website: "Website",
     map: "Map and directions",
     hours: "Opening hours",
-    hoursNote: "From OpenStreetMap and may be out of date. Check with the business before you travel.",
+    hoursNote: "Opening hours may have changed. Please check with the business before travelling.",
     facilities: "Facilities",
     cuisine: "Food",
     about: "About",
@@ -76,7 +76,7 @@ export const placesEn = {
     metres: "{distance} m",
     km: "{distance} km",
     business: "See {name}'s business page",
-    claim: "Is this your business? Add your own details, photos and menu with a business page.",
+    claim: "Is this your business? Add your details, photos and menu with a business page.",
     claimLink: "List your business",
     sources: "Sources",
     sourceNames: {
@@ -86,7 +86,7 @@ export const placesEn = {
     },
     checked: "Checked {date}",
     verified: "Details checked by Môn Connect on {date}",
-    correction: "Something wrong? Let us know through the Help page.",
+    correction: "To report an error, contact us through the Help page.",
   },
   facilityYes: {
     wheelchair: "Wheelchair accessible", dogs: "Dogs welcome", outdoor_seating: "Outdoor seating", vegetarian: "Vegetarian options",
