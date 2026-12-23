@@ -3,7 +3,7 @@ import type { legalEn } from "./legal-en";
 export const legalCy: typeof legalEn = {
   updated: "Diweddarwyd ddiwethaf 22 Rhagfyr 2026",
   operator: {
-    title: "Pwy sy'n rhedeg Môn Connect",
+    title: "Pwy sy'n rhedeg Cyswllt Môn",
     name: "Enw",
     company: "Rhif cwmni",
     address: "Cyfeiriad",
@@ -42,7 +42,7 @@ export const legalCy: typeof legalEn = {
           "I roi'r gwasanaeth y gwnaethoch chi gofrestru ar ei gyfer: eich cyfrif, postiadau, negeseuon ac unrhyw beth rydych chi'n ei archebu (ein contract gyda chi).",
           "I gadw'r safle'n ddiogel, atal twyll a delio ag adroddiadau (ein buddiannau dilys a'n dyletswyddau cyfreithiol).",
           "I gadw cofnodion taliadau ar gyfer treth (dyletswydd gyfreithiol).",
-          "I anfon newyddion am Môn Connect atoch, dim ond os gwnaethoch chi ofyn amdano (eich caniatâd, y gallwch ei dynnu'n ôl unrhyw bryd).",
+          "I anfon newyddion am Cyswllt Môn atoch, dim ond os gwnaethoch chi ofyn amdano (eich caniatâd, y gallwch ei dynnu'n ôl unrhyw bryd).",
         ],
       },
       share: {
@@ -89,7 +89,7 @@ export const legalCy: typeof legalEn = {
   },
   terms: {
     title: "Telerau defnyddio",
-    intro: "Dyma'r rheolau ar gyfer defnyddio Môn Connect. Nid ydynt yn effeithio ar eich hawliau cyfreithiol.",
+    intro: "Dyma'r rheolau ar gyfer defnyddio Cyswllt Môn. Nid ydynt yn effeithio ar eich hawliau cyfreithiol.",
     sections: {
       account: {
         title: "Eich cyfrif",
@@ -103,7 +103,7 @@ export const legalCy: typeof legalEn = {
         title: "Yr hyn rydych chi'n ei bostio",
         points: [
           "Chi sy'n gyfrifol am yr hyn rydych chi'n ei bostio. Rhaid iddo fod yn wir, yn gyfreithlon ac yn eiddo i chi ei rannu.",
-          "Chi sy'n dal i fod yn berchen arno, ac rydych chi'n gadael i ni ei ddangos ar Môn Connect tra bydd wedi'i bostio.",
+          "Chi sy'n dal i fod yn berchen arno, ac rydych chi'n gadael i ni ei ddangos ar Cyswllt Môn tra bydd wedi'i bostio.",
           "Peidiwch â phostio dim sy'n anghyfreithlon, yn fygythiol, yn atgas, yn rhywiol, yn gamarweiniol neu'n dwyllodrus, na manylion preifat rhywun arall.",
           "Mae rhai pethau na ellir eu hysbysebu o gwbl, fel arfau, meddyginiaethau, alcohol, tybaco ac anifeiliaid.",
           "Rhaid i adolygiadau ddisgrifio profiad go iawn a gawsoch chi. All busnesau ddim talu i'w newid na'u tynnu.",

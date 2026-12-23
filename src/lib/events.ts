@@ -1,4 +1,5 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { siteNames } from "@/lib/i18n/config";
 
 export const eventCategories = [
   "music", "festival", "market", "sport", "charity", "community", "school", "culture", "family", "outdoors", "arts", "food", "other",
@@ -52,6 +53,12 @@ export interface UpdateItem extends Bilingual {
   ends_at: string | null;
   community?: CommunityBrief | null;
   origin: "genuine" | "demo";
+}
+
+/** A publisher's name. The team's own notices are saved under the site's name, which differs by language. */
+export function sourceName(name: string | null, locale: Locale): string {
+  if (!name) return "";
+  return Object.values(siteNames).includes(name) ? siteNames[locale] : name;
 }
 
 /** The text in the reader's language, falling back to the other language when only one exists. */

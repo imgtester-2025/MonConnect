@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.0 — 2026-12-23 — Welsh site name
+
+### Changed
+- The site is called Cyswllt Môn on the Welsh pages and in Welsh emails, and Môn Connect in English. The name changes with the language switch.
+- Notices published by the team show the site's name in the reader's language.
+- The installable app is described with both names. Its Android icon label stays Môn Connect, because an app has one label for all languages.
+
 ## 0.28.0 — 2026-12-23 — Sport & Leisure
 
 ### Added

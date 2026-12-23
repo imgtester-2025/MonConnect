@@ -26,7 +26,7 @@ export const passCy: Widen<typeof passEn> = {
     how1: "Dewiswch beth mae eich cerdyn yn ei gynnwys: siopa a bwyta, diodydd, lleoedd i ymweld â nhw, neu bopeth.",
     how2: "Dewiswch gynllun a thalu unwaith. Mae eich cerdyn yn ddilys am {months} mis ac nid yw'n adnewyddu'n awtomatig.",
     how3: "Rydym yn argraffu ac yn postio eich cerdyn. Dangoswch ef, neu'r fersiwn yn eich cyfrif, mewn unrhyw fusnes sy'n cymryd rhan.",
-    charity: "Mae chwarter popeth y mae Môn Connect yn ei ennill, gan gynnwys gwerthiant cardiau, yn mynd i elusen leol a ddewisir bob blwyddyn.",
+    charity: "Mae chwarter popeth y mae Cyswllt Môn yn ei ennill, gan gynnwys gwerthiant cardiau, yn mynd i elusen leol a ddewisir bob blwyddyn.",
     optionsTitle: "Dewiswch beth mae'n ei gynnwys",
     priceTbc: "Pris i ddod yn fuan",
     perYear: "{price} y flwyddyn",
