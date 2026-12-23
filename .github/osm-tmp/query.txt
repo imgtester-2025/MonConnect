@@ -1,0 +1,10 @@
+[out:json][timeout:150];
+area["ISO3166-2"="GB-AGY"]->.a;
+nwr["leisure"="playground"](area.a)->.p;
+.p out geom tags;
+way(around.p:150)["highway"]["name"]; out geom tags;
+nwr(around.p:120)[~"^(amenity|tourism|leisure|landuse|shop|building)$"~"^(school|kindergarten|pub|restaurant|cafe|camp_site|caravan_site|park|recreation_ground|holiday_park|resort|garden|attraction|hotel|community_centre|military|place_of_worship|farm)$"]; out geom tags;
+node["place"~"^(town|village|hamlet|suburb|neighbourhood|locality)$"]["name"](area.a); out tags center;
+nwr["leisure"~"^(indoor_play|trampoline_park|water_park|miniature_golf|bowling_alley|dance)$"](area.a); out center tags;
+nwr["indoor_play"](area.a); out center tags;
+nwr["name"~"zoo|farm park|play|maze|adventure|zip|tacla|foel|model village|gelliniog|transport museum",i](area.a); out center tags;
