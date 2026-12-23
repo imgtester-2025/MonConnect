@@ -27,8 +27,12 @@ export function WeatherNow({ locale, t, now, spot }: { locale: Locale; t: Dictio
     const load = async () => {
       if (document.visibilityState !== "visible" || Date.now() - last < refreshMs) return;
       last = Date.now();
-      const { data, error } = await supabase.functions.invoke("weather", { body: { lat, lon } });
+      const ask = () => supabase.functions.invoke("weather", { body: { lat, lon }, signal: AbortSignal.timeout(12_000) });
+      let { data, error } = await ask();
+      // One dropped request shouldn't cost the visitor the weather: ask again now, then every minute.
+      if (error && !gone) ({ data, error } = await ask());
       if (gone) return;
+      if (error || (data as Weather).status !== "live") last = 0;
       // A failed refresh keeps the forecast already shown; hoursToShow drops it once it runs out.
       setLoaded((old) => (error && old?.lat === lat && old.lon === lon ? old : { lat, lon, weather: error ? null : (data as Weather) }));
     };

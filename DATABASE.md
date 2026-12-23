@@ -246,6 +246,11 @@ date, `checked_on`); times checked more than `travel.ferry_check_days` ago are n
 boards are not stored: the `rail-board` Edge Function fetches and caches them. Live bus
 positions, journey planning and travel alerts by subscription come later.
 
+`place_bookings` holds the website and booking page of Eat & Drink places. The public reads only confirmed
+links, through `bookable_places()`. The `check-bookings` Edge Function reads each business's own website weekly
+(never the booking services) and reports through `booking_save`; a link needs the place's postcode on the site or
+a match made by hand. `mode = 'manual'` is an administrator's choice and is never changed by a check.
+
 ### Reputation (Phase 8, built)
 
 `reviews` (`target` place / organisation / operator / member; exactly one of `place_id`,

@@ -61,3 +61,7 @@ verify_jwt = false
 # Public weather forecast for the home page; no key needed.
 [functions.weather]
 verify_jwt = false
+
+# Called by pg_cron with a database-generated secret, or by an administrator's "Check now".
+[functions.check-bookings]
+verify_jwt = false
