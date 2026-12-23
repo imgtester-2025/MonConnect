@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardFromLdb, fromNaptan, indicatorText, naptanUrl, unavailableBoard } from "../../supabase/functions/_shared/transport";
+import { boardFromLdb, cleanRailKey, fromNaptan, indicatorText, naptanUrl, railReasonFor, unavailableBoard } from "../../supabase/functions/_shared/transport";
 import { boardState, stationFor, stopLabel, type Board, type RailStation } from "../../src/lib/travel";
 
 const stop = (p: Record<string, unknown>, coordinates: unknown = [[-4.3105, 53.2565]]) => ({ geometry: { type: "MultiPoint", coordinates }, properties: p });
@@ -57,8 +57,20 @@ describe("live departure boards", () => {
     const at = Date.parse("2026-12-20T14:02:11.000Z");
     expect(boardState(b, at + 60_000, 300)).toBe("live");
     expect(boardState(b, at + 600_000, 300)).toBe("stale");
-    expect(boardState(unavailableBoard() as Board, at, 300)).toBe("unavailable");
+    expect(boardState(unavailableBoard("no_key") as Board, at, 300)).toBe("unavailable");
     expect(boardState(null, at, 300)).toBe("unavailable");
+  });
+  it("says why a board is unavailable", () => {
+    expect(unavailableBoard("no_key")).toMatchObject({ status: "unavailable", departures: [], reason: "no_key" });
+    expect(railReasonFor(401)).toBe("key_refused");
+    expect(railReasonFor(403)).toBe("key_refused");
+    expect(railReasonFor(429)).toBe("too_many_requests");
+    expect(railReasonFor(503)).toBe("source_error");
+    expect(railReasonFor(null)).toBe("source_unreachable");
+  });
+  it("tidies a pasted consumer key", () => {
+    expect(cleanRailKey(' "abc123"\n')).toBe("abc123");
+    expect(cleanRailKey("x-apikey: abc123")).toBe("abc123");
   });
 });
 

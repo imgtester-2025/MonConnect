@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- `rail-board` gives a `reason` code when live train times are unavailable (`no_key`, `key_refused`, `too_many_requests`, `source_error`, `source_unreachable`), and ignores spaces, quotes or a header name pasted with the key.
+
 ## 0.21.0 — 2026-12-22 — Business tiers and the founding offer
 
 ### Added
