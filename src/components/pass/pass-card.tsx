@@ -155,11 +155,13 @@ export interface PassCardProps {
   /** Accessible description of the whole card. */
   label: string;
   demo?: boolean;
+  /** Marks a resident card on its face. */
+  resident?: boolean;
   className?: string;
 }
 
 /** One Puffin Card face, drawn as a single SVG so it scales cleanly to print size. */
-export function PassCard({ design, name, detail, chip, label, demo = false, className }: PassCardProps) {
+export function PassCard({ design, name, detail, chip, label, demo = false, resident = false, className }: PassCardProps) {
   const d: PassDesign = isPassDesign(design) ? design : "puffin_island";
   const theme = themes[d];
   const gid = useId().replace(/:/g, "");
@@ -175,8 +177,16 @@ export function PassCard({ design, name, detail, chip, label, demo = false, clas
         <Artwork design={d} gid={gid} />
         <text x="26" y={theme.welshFirst ? 62 : 54} fill={theme.title} fontSize={theme.welshFirst ? 40 : 30} fontWeight="600" style={display}>{first}</text>
         <text x="26" y={theme.welshFirst ? 86 : 78} fill={theme.subtitle} fontSize="17" fontWeight="500" style={display}>{second}</text>
+        {resident && (
+          <g data-pass-resident>
+            <rect x="26" y="96" width="150" height="22" rx="11" fill={theme.chipBg} />
+            <text x="101" y="111.5" textAnchor="middle" fill={theme.chipText} fontSize="12" fontWeight="800" style={body}>
+              {theme.welshFirst ? "Preswylydd · Resident" : "Resident · Preswylydd"}
+            </text>
+          </g>
+        )}
         {demo && (
-          <g>
+          <g transform={resident ? "translate(0 28)" : undefined}>
             <rect x="26" y="96" width="52" height="20" rx="10" fill="#7a3b00" />
             <text x="52" y="110" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800" style={body}>DEMO</text>
           </g>

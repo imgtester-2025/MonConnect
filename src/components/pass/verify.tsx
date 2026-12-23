@@ -5,13 +5,13 @@ import { Notice } from "@/components/auth/field";
 import { PassCard } from "@/components/pass/pass-card";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
-import { categoryList, isPassToken, longDate, SCANNER_STORAGE_KEY } from "@/lib/pass";
+import { categoryList, isPassToken, longDate, SCANNER_STORAGE_KEY, type CardKind } from "@/lib/pass";
 import { ScanResult, type ScanResultData } from "@/components/pass/scan-result";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Result {
   found: boolean; valid?: boolean; status?: string; name?: string; card_end?: string; valid_until?: string;
-  categories?: string[]; design?: string; demo?: boolean;
+  categories?: string[]; design?: string; demo?: boolean; kind?: CardKind;
 }
 
 /** What staff at a business see after scanning a card's QR code. */
@@ -66,7 +66,7 @@ export function PassVerify({ locale, t }: { locale: Locale; t: Dictionary }) {
         {valid ? v.valid : v.invalid}
       </p>
       {result.demo && <Notice tone="info">{v.demo}</Notice>}
-      <PassCard design={result.design ?? ""} name={result.name ?? ""} detail="" chip={`•••• ${result.card_end ?? ""}`} demo={result.demo}
+      <PassCard design={result.design ?? ""} name={result.name ?? ""} detail="" chip={`•••• ${result.card_end ?? ""}`} demo={result.demo} resident={result.kind === "resident"}
         label={format(v.holder, { name: result.name ?? "" })} className="w-full max-w-sm drop-shadow-md" />
       <ul className="space-y-1 text-lg text-slate-800">
         <li>{format(v.holder, { name: result.name ?? "" })}</li>

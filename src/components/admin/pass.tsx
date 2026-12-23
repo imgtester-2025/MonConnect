@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
+import { AdminResidents } from "@/components/admin/residents";
 import { inputClass } from "@/components/auth/field";
 import { PassCard } from "@/components/pass/pass-card";
 import { QrCode } from "@/components/pass/qr";
@@ -11,12 +12,13 @@ import { publicEnv } from "@/lib/env";
 import { format, getDictionary } from "@/lib/i18n";
 import {
   categoryList, formatPrice, localName, monthYear, passOrderStatuses, printCsv, printLocale, verifyUrl,
-  type PassCategory, type PassOrderStatus,
+  type CardKind, type PassCategory, type PassOrderStatus,
 } from "@/lib/pass";
 
 interface OptionRow { code: string; name_en: string; name_cy: string; categories: string[]; amount_pence: number | null; active: boolean; position: number }
 interface DesignRow { code: string; name_en: string; name_cy: string; active: boolean; position: number }
 interface OrderRow {
+  kind: CardKind; plastic: boolean; added_by_admin: boolean;
   id: string; status: PassOrderStatus; option_code: string; categories: string[]; design_code: string; name_on_card: string;
   address_line1: string | null; address_line2: string | null; town: string | null; postcode: string | null; address_cleared_at: string | null;
   amount_pence: number; cancel_reason: string | null; paid_at: string | null; created_at: string; origin: string; member: string | null;
@@ -38,7 +40,7 @@ export function AdminPass() {
 
   const loadConfig = useCallback(async () => {
     const [o, d, c] = await Promise.all([
-      supabase.from("pass_options").select("code, name_en, name_cy, categories, amount_pence, active, position").order("position"),
+      supabase.from("pass_options").select("code, name_en, name_cy, categories, amount_pence, active, position").eq("kind", "visitor").order("position"),
       supabase.from("pass_designs").select("code, name_en, name_cy, active, position").order("position"),
       supabase.from("pass_categories").select("code, name_en, name_cy, description_en, description_cy").order("position"),
     ]);
@@ -80,6 +82,8 @@ export function AdminPass() {
     <div className="space-y-6">
       <p className="text-slate-700">{a.intro}</p>
       {feedback.node}
+
+      <AdminResidents designs={designs} onCardsChanged={loadOrders} />
 
       <section className={card} aria-labelledby="pp-a-options">
         <h2 id="pp-a-options" className="text-lg font-bold text-sea-900">{a.optionsTitle}</h2>
@@ -218,10 +222,10 @@ function OrderCard({ row, categories, onChanged }: { row: OrderRow; categories: 
     <li className="rounded-lg border border-slate-200 p-3" data-admin-pass-order={row.status}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-semibold">{row.name_on_card} · {row.card_number ?? "—"} {row.origin === "demo" && <span className="ml-1 rounded bg-sand-100 px-1.5 text-xs">{t.demo.badge}</span>}</p>
-        <span className="text-sm font-semibold text-teal-700">{t.pass.mine.orderStatus[row.status]}</span>
+        <span className="text-sm font-semibold text-teal-700">{row.status === "paid" && row.amount_pence === 0 ? t.pass.resident.toPrint : t.pass.mine.orderStatus[row.status]}</span>
       </div>
       <p className="text-sm text-slate-600">
-        {a.member}: {row.member ?? t.market.inbox.deletedMember} · {categoryList(row.categories, categories, locale)} · {row.design_code}
+        {a.member}: {row.added_by_admin ? a.addedByAdmin : row.member ?? t.market.inbox.deletedMember} · {row.kind === "resident" ? t.pass.landing.residentTitle : categoryList(row.categories, categories, locale)} · {row.design_code}
         {row.amount_pence > 0 && ` · ${formatPrice(row.amount_pence, locale)}`}
         {row.paid_at && ` · ${format(a.paidOn, { date: formatDate(row.paid_at, locale) })}`}
       </p>
@@ -274,7 +278,7 @@ function PrintSheet({ rows, onClose }: { rows: OrderRow[]; onClose: () => void }
                 {page.map((r) => (
                   <PassCard key={r.id} design={r.design_code} name={r.name_on_card}
                     detail={format(t.pass.validTo, { date: r.valid_until ? monthYear(r.valid_until, printLocale(r.design_code)) : "" })}
-                    chip={r.card_number ?? ""} demo={r.origin === "demo"} label={r.name_on_card} className="pass-print-card" />
+                    chip={r.card_number ?? ""} demo={r.origin === "demo"} resident={r.kind === "resident"} label={r.name_on_card} className="pass-print-card" />
                 ))}
               </div>
               <div className="pass-print-page grid w-fit grid-cols-2 gap-[4mm] p-[2mm]" data-print-backs>

@@ -77,7 +77,7 @@ body {
 /* A live bus drawn over its own route line. */
 .bus-now { background: #b91c1c; }
 
-/* Puffin Card print sheet: only the sheet prints, cards at real size (ISO/IEC 7810 ID-1). */
+/* Puffin Card print sheets (cards and address letters): only the sheet prints, cards at real size (ISO/IEC 7810 ID-1). */
 .pass-print-card {
   width: 85.6mm;
   height: 53.98mm;
@@ -87,17 +87,17 @@ body {
     size: A4;
     margin: 10mm;
   }
-  body:has(.pass-print-sheet) * {
-    visibility: hidden;
+  /* Drop everything that is neither the sheet, inside it, nor one of its ancestors. */
+  body:has(.pass-print-sheet) *:not(:has(.pass-print-sheet)):not(.pass-print-sheet, .pass-print-sheet *) {
+    display: none !important;
   }
-  .pass-print-sheet,
-  .pass-print-sheet * {
-    visibility: visible;
-  }
-  .pass-print-sheet {
-    position: absolute;
-    top: 0;
-    left: 0;
+  body:has(.pass-print-sheet),
+  body *:has(.pass-print-sheet) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    background: none;
   }
   .pass-print-page {
     break-after: page;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { useMemberId } from "@/components/marketplace/shared";
+import { AddressInputs, DesignPicker, emptyAddress, isAddressFilled } from "@/components/pass/fields";
 import { pillPrimary } from "@/components/pass/landing";
 import { PassCard } from "@/components/pass/pass-card";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
@@ -24,10 +25,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
   const [option, setOption] = useState("");
   const [design, setDesign] = useState("");
   const [name, setName] = useState("");
-  const [line1, setLine1] = useState("");
-  const [line2, setLine2] = useState("");
-  const [town, setTown] = useState("");
-  const [postcode, setPostcode] = useState("");
+  const [address, setAddress] = useState(emptyAddress);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +54,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
   const until = new Date();
   until.setUTCMonth(until.getUTCMonth() + catalogue.valid_months);
   const validText = format(t.pass.validTo, { date: monthYear(until.toISOString().slice(0, 10), locale) });
-  const ready = !!chosen && !!chosenDesign && priced && isCardName(name) && line1.trim().length >= 3 && town.trim().length >= 2 && isUkPostcode(postcode);
+  const ready = !!chosen && !!chosenDesign && priced && isCardName(name) && isAddressFilled(address) && isUkPostcode(address.postcode);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,7 +62,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
     setBusy(true);
     setError(null);
     const { data: orderId, error: err } = await supabase.rpc("pass_create_order", {
-      p_option: option, p_design: design, p_name: name, p_line1: line1, p_line2: line2, p_town: town, p_postcode: postcode,
+      p_option: option, p_design: design, p_name: name, p_line1: address.line1, p_line2: address.line2, p_town: address.town, p_postcode: address.postcode,
     });
     if (err || !orderId) {
       setBusy(false);
@@ -99,18 +97,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
           {!priced && <p className="mt-2 text-sm text-alert-700">{o.noPrice}</p>}
         </fieldset>
 
-        <fieldset>
-          <legend className="text-xl font-semibold text-sea-900">{o.designLegend}</legend>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {catalogue.designs.map((d) => (
-              <label key={d.code} className={`cursor-pointer rounded-2xl border-2 bg-white p-2 ${design === d.code ? "border-teal-600" : "border-transparent"}`}>
-                <input type="radio" name="design" value={d.code} checked={design === d.code} onChange={() => setDesign(d.code)} className="sr-only" />
-                <PassCard design={d.code} name="" detail="" chip="PC" label="" className="w-full" />
-                <span className="mt-1 block text-center text-sm font-semibold text-sea-900">{localName(d, locale)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <DesignPicker designs={catalogue.designs} value={design} onChange={setDesign} locale={locale} t={t} />
 
         <fieldset className="space-y-3">
           <legend className="text-xl font-semibold text-sea-900">{o.detailsLegend}</legend>
@@ -122,20 +109,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
 
         <fieldset className="space-y-3">
           <legend className="text-xl font-semibold text-sea-900">{o.addressLegend}</legend>
-          <label className="block text-sm font-medium">{o.line1}
-            <input className={inputClass} value={line1} onChange={(e) => setLine1(e.target.value)} maxLength={100} autoComplete="address-line1" required />
-          </label>
-          <label className="block text-sm font-medium">{o.line2}
-            <input className={inputClass} value={line2} onChange={(e) => setLine2(e.target.value)} maxLength={100} autoComplete="address-line2" />
-          </label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm font-medium">{o.town}
-              <input className={inputClass} value={town} onChange={(e) => setTown(e.target.value)} maxLength={60} autoComplete="address-level2" required />
-            </label>
-            <label className="block text-sm font-medium">{o.postcode}
-              <input className={inputClass} value={postcode} onChange={(e) => setPostcode(e.target.value)} maxLength={10} autoComplete="postal-code" required />
-            </label>
-          </div>
+          <AddressInputs value={address} onChange={setAddress} t={t} />
           <p className="text-sm text-slate-600">{o.addressNote}</p>
         </fieldset>
       </div>

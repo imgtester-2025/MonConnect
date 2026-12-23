@@ -33,6 +33,7 @@ export const legalCy: typeof legalEn = {
           "Cofnodion cymedroli: adroddiadau, penderfyniadau a'r rhesymau drostyn nhw.",
         ],
         cardPoints: [
+          "Ceisiadau am Gerdyn Pâl preswylydd: eich enw a'ch cyfeiriad cartref, a sut y gwnaethoch ei brofi. Os ydych chi'n dangos dogfen i ni, rydyn ni'n edrych arni ac yn ei rhoi yn ôl. Dydyn ni byth yn ei chopïo nac yn ei storio.",
           "Archebion Cerdyn Pâl: yr enw ar gyfer y cerdyn a'r cyfeiriad i'w bostio iddo. Pan fydd busnes yn sganio eich cerdyn ac yn cofnodi gostyngiad, rydyn ni'n cadw'r dyddiad a'r busnes.",
         ],
       },
@@ -74,6 +75,7 @@ export const legalCy: typeof legalEn = {
           "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd.",
         ],
         cardPoints: [
+          "Ceisiadau am gerdyn preswylydd: mae eich cyfeiriad llawn yn cael ei ddileu ar ôl i ni benderfynu. Rydyn ni'n cadw eich cod post fel nad oes rhaid i chi ei brofi eto wrth adnewyddu. Mae ceisiadau heb eu gorffen yn cael eu dileu ar ôl ychydig fisoedd.",
           "Cyfeiriadau danfon cardiau: yn cael eu clirio ar ôl i'ch cerdyn gael ei bostio ac i unrhyw broblem gael ei datrys.",
         ],
       },
@@ -138,7 +140,9 @@ export const legalCy: typeof legalEn = {
       card: {
         title: "Cerdyn Pâl",
         points: [
-          "Rydych chi'n talu unwaith, a dydy'r cerdyn ddim yn adnewyddu ar ei ben ei hun.",
+          "Mae'r cerdyn preswylydd i bobl sydd â'u cartref ar Ynys Môn. Rydyn ni'n gwirio eich cyfeiriad yn gyntaf, a gallwn ganslo cerdyn os oedd y manylion yn anghywir neu os byddwch chi'n symud i ffwrdd.",
+          "Mae cerdyn i un person a does dim modd ei fenthyg na'i werthu.",
+          "Os oes pris neu ffi, mae'n cael ei ddangos cyn i chi archebu neu wneud cais. Rydych chi'n talu unwaith, a dydy'r cerdyn ddim yn adnewyddu ar ei ben ei hun.",
           "Gallwch ganslo o fewn 14 diwrnod i archebu am ad-daliad llawn, cyn belled nad yw'ch cerdyn wedi'i argraffu eto. Mae cardiau'n cael eu hargraffu gyda'ch enw, felly allwn ni ddim ad-dalu un am newid meddwl ar ôl hynny.",
           "Os yw'ch cerdyn yn ddiffygiol, yn anghywir neu ddim yn cyrraedd, byddwn ni'n ei amnewid neu'n ei ad-dalu.",
           "Mae ad-daliadau'n mynd yn ôl i'r cerdyn y gwnaethoch chi dalu ag ef, o fewn 14 diwrnod i ni gytuno arnyn nhw.",

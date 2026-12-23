@@ -7,12 +7,28 @@ export interface PassOption {
 }
 export interface PassDesignRow { code: string; name_en: string; name_cy: string }
 export type OrderingMode = "checkout" | "closed";
+export type CardKind = "visitor" | "resident";
+export interface ResidentCardState {
+  /** payments_off: there is a fee, but payments are switched off, so nobody can apply. */
+  state: "open" | "closed" | "payments_off";
+  fee_pence: number;
+  plastic_fee_pence: number;
+  postcodes: string[];
+  renewal_days: number;
+  letter: boolean;
+  place_en: string | null;
+  place_cy: string | null;
+}
 export interface PassCatalogue {
   categories: PassCategory[];
   options: PassOption[];
   designs: PassDesignRow[];
   valid_months: number;
   ordering: OrderingMode;
+  /** Whether the visitor card is offered at all, and whether any card payment can be taken. */
+  visitor: boolean;
+  payments: boolean;
+  resident: ResidentCardState;
   wallet_google: boolean;
   wallet_apple: boolean;
 }
@@ -57,6 +73,20 @@ export function normalisePostcode(input: string): string {
 export function isUkPostcode(input: string): boolean {
   return /^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$/.test(normalisePostcode(input));
 }
+/** Whether a postcode is in one of the areas ("LL77") that can apply for a resident card. */
+export function isResidentPostcode(input: string, areas: string[]): boolean {
+  return isUkPostcode(input) && areas.includes(normalisePostcode(input).split(" ")[0]);
+}
+/** What a resident pays, mirroring app.resident_fee: plastic is free for anyone without a smartphone. */
+export function residentFee(card: Pick<ResidentCardState, "fee_pence" | "plastic_fee_pence">, plastic: boolean, noSmartphone: boolean): number {
+  return card.fee_pence + (plastic && !noSmartphone ? card.plastic_fee_pence : 0);
+}
+/** "2.50" to 250; an empty box is 0; null when it isn't a price. */
+export function poundsToPence(input: string): number | null {
+  const v = input.trim();
+  if (v === "") return 0;
+  return /^\d{1,3}(\.\d{1,2})?$/.test(v) ? Math.round(Number(v) * 100) : null;
+}
 export function isCardName(input: string): boolean {
   const n = input.trim().length;
   return n >= 2 && n <= 26;
@@ -66,6 +96,11 @@ export function isCardName(input: string): boolean {
 export function passState(pass: { status: string; valid_from: string; valid_until: string }, today: string = new Date().toISOString().slice(0, 10)): "active" | "expired" | "cancelled" {
   if (pass.status !== "active") return "cancelled";
   return today >= pass.valid_from && today <= pass.valid_until ? "active" : "expired";
+}
+
+/** Whether a resident card is close enough to its end date to renew. */
+export function canRenew(validUntil: string, renewalDays: number, today: string = new Date().toISOString().slice(0, 10)): boolean {
+  return Date.parse(`${validUntil}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`) <= renewalDays * 86_400_000;
 }
 
 /** Address of the public check page a card's QR code opens. */

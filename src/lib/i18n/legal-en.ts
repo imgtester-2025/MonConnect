@@ -32,6 +32,7 @@ export const legalEn = {
           "Moderation records: reports, decisions and the reasons for them.",
         ],
         cardPoints: [
+          "Resident Puffin Card applications: your name and home address, and how you proved it. If you show us a document, we look at it and hand it back. We never copy or store it.",
           "Puffin Card orders: the name for the card and the address to post it to. When a business scans your card and records a discount, we keep the date and the business.",
         ],
       },
@@ -73,6 +74,7 @@ export const legalEn = {
           "Records of moderation decisions and staff actions: up to six years.",
         ],
         cardPoints: [
+          "Resident card applications: your full address is deleted once we decide. We keep your postcode so that you needn't prove it again when you renew. Unfinished applications are deleted after a few months.",
           "Delivery addresses for cards: cleared after your card has been posted and any problem with it is settled.",
         ],
       },
@@ -137,7 +139,9 @@ export const legalEn = {
       card: {
         title: "Puffin Card",
         points: [
-          "You pay once, and the card doesn't renew by itself.",
+          "The resident card is for people whose home is on Anglesey. We check your address first, and can cancel a card if the details were wrong or you move away.",
+          "Cards are for one person and can't be lent or sold.",
+          "If there is a price or a fee, it is shown before you order or apply. You pay once, and the card doesn't renew by itself.",
           "You can cancel within 14 days of ordering for a full refund, as long as your card hasn't been printed yet. Cards are printed with your name, so we can't refund one for a change of mind after that.",
           "If your card is faulty, wrong or never arrives, we'll replace or refund it.",
           "Refunds go back to the card you paid with, within 14 days of us agreeing them.",

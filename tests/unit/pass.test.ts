@@ -54,7 +54,30 @@ describe("pass helpers", () => {
   });
 });
 
-import { scannerUrl, tokenFromQr } from "@/lib/pass";
+import { canRenew, isResidentPostcode, poundsToPence, residentFee, scannerUrl, tokenFromQr } from "@/lib/pass";
+
+describe("resident card helpers", () => {
+  it("accepts only the listed postcode areas", () => {
+    expect(isResidentPostcode("ll777aa", ["LL77"])).toBe(true);
+    expect(isResidentPostcode("LL57 1AA", ["LL77"])).toBe(false);
+    expect(isResidentPostcode("LL77", ["LL77"])).toBe(false);
+  });
+  it("adds the plastic fee except without a smartphone", () => {
+    const fees = { fee_pence: 200, plastic_fee_pence: 300 };
+    expect(residentFee(fees, false, false)).toBe(200);
+    expect(residentFee(fees, true, false)).toBe(500);
+    expect(residentFee(fees, true, true)).toBe(200);
+    expect(residentFee({ fee_pence: 0, plastic_fee_pence: 0 }, true, false)).toBe(0);
+  });
+  it("reads prices typed in pounds", () => {
+    expect([poundsToPence("2.50"), poundsToPence("2"), poundsToPence(""), poundsToPence("abc"), poundsToPence("-1"), poundsToPence("1.999")])
+      .toEqual([250, 200, 0, null, null, null]);
+  });
+  it("offers renewal only near the end date", () => {
+    expect(canRenew("2027-12-31", 30, "2027-12-01")).toBe(true);
+    expect(canRenew("2027-12-31", 30, "2027-11-30")).toBe(false);
+  });
+});
 
 describe("scanner helpers", () => {
   const t = "ab".repeat(16);
