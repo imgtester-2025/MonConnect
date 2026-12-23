@@ -92,7 +92,7 @@ export function businessActions(status: DirectoryStatus): ("submit" | "withdraw"
 
 export function campaignActions(status: CampaignStatus): ("edit" | "submit" | "delete")[] {
   if (status === "draft") return ["edit", "submit", "delete"];
-  if (status === "rejected") return ["edit", "submit"];
+  if (status === "rejected") return ["edit", "submit", "delete"];
   return [];
 }
 

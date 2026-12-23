@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
+import { AdvertFields, advertLink, useAdvertSpaces } from "@/components/business/advert-maker";
 import type { OrgContext } from "@/components/business/dashboard";
 import {
-  BUSINESS_IMAGES_BUCKET, businessImageUrl, CategorySelect, loadBusinessOptions, manageHref, type CategoryOption, type Option,
+  AD_CREATIVES_BUCKET, BUSINESS_IMAGES_BUCKET, businessImageUrl, CategorySelect, loadBusinessOptions, manageHref, type CategoryOption, type Option,
 } from "@/components/business/shared";
 import { fieldLabel, localName } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
@@ -15,6 +17,7 @@ import {
 } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { imageExtension, imageProblem } from "@/lib/marketplace/model";
+import { emptyAdvert, maxHeadline, sendAdvert, type AdvertChoice } from "@/lib/business/advert-maker";
 import { cleanImage } from "@/lib/images";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -97,6 +100,10 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
   const [errors, setErrors] = useState<string[]>([]);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // A new business can choose its advert here. It's made once the business exists.
+  const [wantsAdvert, setWantsAdvert] = useState(false);
+  const [advert, setAdvert] = useState<AdvertChoice>(emptyAdvert);
+  const spaces = useAdvertSpaces(!ctx);
   const e = t.business.editor;
   const ent = ctx?.ent ?? {};
   const canManage = !ctx || ctx.role !== "editor";
@@ -127,6 +134,9 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
       ];
       return setErrors(keyed.filter(([k]) => fields.has(k)).map(([, msg]) => msg));
     }
+    if (!ctx && wantsAdvert && advert.headline.trim().length < 3) {
+      return setErrors([format(t.adverts.errors.headline, { count: maxHeadline })]);
+    }
     setErrors([]);
     const v = parsed.data;
     // Only send paid fields the plan includes, so a lapsed plan never blocks saving the rest.
@@ -141,10 +151,19 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
     setBusy(true);
     if (!ctx) {
       const { data: auth } = await supabase.auth.getUser();
-      const { data, error } = await supabase.from("organisations").insert({ ...row, created_by: auth.user?.id }).select("id").single();
+      const { data, error } = await supabase.from("organisations").insert({ ...row, created_by: auth.user?.id }).select("id, slug").single();
+      if (error || !data) {
+        setBusy(false);
+        return setStatus({ ok: false, text: errorText(error) });
+      }
+      let made = "";
+      if (wantsAdvert) {
+        const sent = await sendAdvert(supabase, AD_CREATIVES_BUCKET,
+          { id: data.id, name: v.name, link: advertLink(locale, { slug: data.slug, website: v.website }) }, advert, spaces ?? []);
+        made = sent.error ? "&advert=failed" : "&advert=saved";
+      }
       setBusy(false);
-      if (error || !data) return setStatus({ ok: false, text: errorText(error) });
-      router.replace(`${manageHref(locale, data.id)}&created=1`);
+      router.replace(`${manageHref(locale, data.id)}&created=1${made}`);
       return;
     }
     const { error } = await supabase.from("organisations").update(row).eq("id", ctx.org.id);
@@ -174,7 +193,8 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
   const locked = (feature: Feature) => (
     <p className="mt-1 text-xs text-slate-500">{format(e.locked, { plan: ctx?.planFor(feature) ?? "" })}</p>
   );
-  const created = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("created") === "1";
+  const query = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+  const created = query.get("created") === "1";
 
   return (
     <form
@@ -186,6 +206,13 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
     >
       {!ctx && <h2 className="text-xl font-bold text-sea-900">{t.business.dashboard.createTitle}</h2>}
       {created && ctx?.org.directory_status === "draft" && <Notice tone="info">{e.created}</Notice>}
+      {ctx && query.get("advert") === "saved" && ctx.org.directory_status === "draft" && (
+        <Notice tone="info">
+          {t.adverts.savedNoBusiness}{" "}
+          {!has(ent, "banner_placements") && <Link href={manageHref(locale, ctx.org.id, "plan")} className="font-semibold underline">{t.adverts.seePlans}</Link>}
+        </Notice>
+      )}
+      {ctx && query.get("advert") === "failed" && <Notice tone="error">{t.adverts.signUpFailed}</Notice>}
       {suspended && <Notice tone="error">{e.suspended}</Notice>}
       <fieldset disabled={suspended || !canManage} className="space-y-4">
         <label className={fieldLabel}>
@@ -285,6 +312,18 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
           </div>
         </fieldset>
       </fieldset>
+
+      {!ctx && spaces && spaces.length > 0 && (
+        <fieldset className="space-y-4 rounded-xl bg-sand-100 p-4" data-sign-up-advert>
+          <legend className="float-left mb-2 w-full text-lg font-bold text-sea-900">{t.adverts.signUpTitle}</legend>
+          <label className="clear-both flex items-start gap-2 font-medium text-slate-800">
+            <input type="checkbox" className="mt-1" checked={wantsAdvert} onChange={(ev) => setWantsAdvert(ev.target.checked)} aria-describedby="advert-ask-hint" />
+            {t.adverts.signUpAsk}
+          </label>
+          <p id="advert-ask-hint" className="text-sm text-slate-700">{t.adverts.signUpHint}</p>
+          {wantsAdvert && <AdvertFields t={t} locale={locale} name={form.name} website={form.website} spaces={spaces} value={advert} onChange={setAdvert} />}
+        </fieldset>
+      )}
 
       {errors.length > 0 && (
         <ul role="alert" className="list-disc rounded-md bg-alert-100 p-3 pl-8 text-sm text-alert-700">

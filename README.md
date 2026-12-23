@@ -233,6 +233,17 @@ affects new subscribers only.
 
 Administrators can also grant complimentary plans (Admin → Businesses and adverts).
 
+### Adverts run themselves
+
+A business makes its banner while adding itself to the directory, or later under Adverts. An administrator checks
+each one once (Admin → Businesses and adverts). `app.run_campaigns` does the rest: it sends a saved advert for
+checking when the plan and the listing are ready, gives approved adverts a place, keeps a first-come queue when a
+space is full, and stops adverts when the plan or their dates end. It runs through `pg_cron` every ten minutes, and
+at once when a plan, a business, a space or a decision changes. `placements.max_active` sets how many adverts share a space.
+
+Header, homepage and category spaces are still sold separately: the business makes a dated campaign, and an
+administrator marks it as a standalone booking once it's paid.
+
 ## Discount codes
 
 Administrators create codes in Admin → Businesses and adverts → Discount codes. The page

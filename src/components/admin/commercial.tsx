@@ -11,6 +11,7 @@ import { businessHref, creativeStorageUrl, DirectoryStatusBadge } from "@/compon
 import { DemoBadge } from "@/components/marketplace/shared";
 import { isValidReason } from "@/lib/admin/access";
 import { adminCampaignActions, creativeSrc, formatPence, ilikeTerm, isoFromLocal, isPlanLive, type CampaignStatus, type DirectoryStatus } from "@/lib/business/model";
+import { advertState } from "@/lib/business/advert-maker";
 import { format, type Locale } from "@/lib/i18n";
 
 /** Administrator tools for claims, campaigns, complimentary plans and duplicates. Every RPC re-checks admin + MFA. */
@@ -111,6 +112,10 @@ interface CampaignRow {
   starts_at: string;
   ends_at: string;
   booked_by_admin: boolean;
+  automatic: boolean;
+  any_space: boolean;
+  ready_at: string | null;
+  waiting_since: string | null;
   origin: "genuine" | "demo";
   organisation: { name: string; slug: string } | null;
   ads: { id: string; image_path: string; width: number; height: number; alt_text: string; destination_url: string }[];
@@ -126,7 +131,7 @@ function Campaigns() {
   const load = useCallback(async () => {
     const statuses = filter === "pending" ? ["pending_review"] : ["approved", "paused"];
     const { data, error } = await supabase.from("advertising_campaigns")
-      .select("id, name, placement_code, status, starts_at, ends_at, booked_by_admin, origin, organisation:organisations(name, slug), ads:advertisements(id, image_path, width, height, alt_text, destination_url)")
+      .select("id, name, placement_code, status, starts_at, ends_at, booked_by_admin, automatic, any_space, ready_at, waiting_since, origin, organisation:organisations(name, slug), ads:advertisements(id, image_path, width, height, alt_text, destination_url)")
       .in("status", statuses).order("starts_at");
     if (error) feedback.fail(error);
     setRows((data ?? []) as unknown as CampaignRow[]);
@@ -138,7 +143,7 @@ function Campaigns() {
   }, [load]);
 
   return (
-    <section className={card}>
+    <section className={card} id="adverts">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-sea-900">{c.campaignsTitle}</h2>
         <div className="flex gap-1" role="group">
@@ -150,6 +155,7 @@ function Campaigns() {
           ))}
         </div>
       </div>
+      <p className="mt-1 text-sm text-slate-700">{t.adverts.admin.intro}</p>
       {feedback.node}
       {rows === null ? <p className="mt-2 text-slate-600">{t.admin.common.loading}</p> : rows.length === 0 ? (
         <p className="mt-2 text-slate-600">{c.noCampaigns}</p>
@@ -177,12 +183,14 @@ function CampaignItem({ row, onDone, onFail }: { row: CampaignRow; onDone: () =>
       <p className="flex flex-wrap items-center gap-2 font-semibold">
         {row.origin === "demo" && <DemoBadge t={t} />}
         {row.name}
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">{t.business.campaigns.statuses[row.status]}</span>
+        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">{t.adverts.states[advertState(row) as keyof typeof t.adverts.states]}</span>
+        {row.automatic && <span className="rounded bg-mint-100 px-1.5 py-0.5 text-xs text-sea-900">{t.adverts.admin.automatic}</span>}
         {row.booked_by_admin && <span className="rounded bg-sea-100 px-1.5 py-0.5 text-xs text-sea-800">{c.booked}</span>}
       </p>
       <p className="text-sm text-slate-600">
         {row.organisation && <Link className="text-teal-700 underline" href={businessHref(locale, row.organisation.slug)}>{row.organisation.name}</Link>}
-        {" · "}{c.placement}: {row.placement_code} · {format(c.dates, { start: formatDate(row.starts_at, locale), end: formatDate(row.ends_at, locale) })}
+        {" · "}{c.placement}: {row.any_space && (row.status === "pending_review" || row.waiting_since) ? t.adverts.admin.anySpace : row.placement_code}
+        {!row.automatic && <> · {format(c.dates, { start: formatDate(row.starts_at, locale), end: formatDate(row.ends_at, locale) })}</>}
       </p>
       <ul className="mt-2 flex flex-wrap gap-3">
         {row.ads.map((ad) => (
@@ -203,7 +211,7 @@ function CampaignItem({ row, onDone, onFail }: { row: CampaignRow; onDone: () =>
               {c.actions[a]}
             </button>
           ))}
-          {!row.booked_by_admin && (
+          {!row.booked_by_admin && !row.automatic && (
             <button type="button" className={buttonSecondary} disabled={!isValidReason(note)} onClick={() => void act("book")}>{c.book}</button>
           )}
         </div>
