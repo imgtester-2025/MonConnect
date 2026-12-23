@@ -2,7 +2,7 @@
 export const exploreEn = {
   finder: {
     title: "Find places and events",
-    kinds: { visit: "Somewhere to go", eat: "Somewhere to eat", on: "Something on" },
+    kinds: { visit: "Somewhere to go", eat: "Somewhere to eat", sport: "Sport and leisure", on: "Something on" },
     what: "What",
     where: "Where",
     freeEntry: "Free entry only",
@@ -87,6 +87,7 @@ export const exploreEn = {
       beaches: "Beaches",
       map: "Map of places to visit",
       food: "Places to eat and drink",
+      sport: "Sports clubs and leisure centres",
       travel: "Trains, buses and ferries",
       card: "Offers with the Puffin Card",
     },

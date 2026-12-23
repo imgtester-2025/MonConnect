@@ -1770,6 +1770,37 @@ try {
     if (JSON.stringify(list.rows[0].refs) !== '["9001","node/1"]') throw new Error(`refs: ${JSON.stringify(list.rows[0].refs)}`);
   });
 
+  await test("Sport & Leisure is filled by the migration, lists each venue once and is reviewed like an attraction", async () => {
+    await as("anon", null);
+    const list = async (type, filter = null) => (await db.query("select places_list('sport', $1, null, null, $2, null, 200) r", [type, filter])).rows[0].r;
+    const greens = (await list("bowls")).rows.map((r) => r.name);
+    for (const name of ["Trearddur Bay Bowling Green", "Rhosneigr Tennis and Bowling Club", "Llangefni Crown Green Bowls Club"]) if (!greens.includes(name)) throw new Error(`${name} missing from ${greens}`);
+    const centres = (await list("leisure_centre")).rows;
+    const holyhead = centres.filter((r) => /Holyhead|Caergybi/.test(r.name));
+    // On both the checked list and OpenStreetMap: one entry, with the details of the first and both references.
+    if (holyhead.length !== 1 || holyhead[0].name !== "Holyhead Leisure Centre" || holyhead[0].name_cy !== "Canolfan Hamdden Caergybi" || holyhead[0].refs.length !== 2) throw new Error(JSON.stringify(holyhead));
+    if ((await list(null, "swimming_pool")).total !== 3) throw new Error("swimming pools");
+    if ((await list(null)).rows.some((r) => !r.community || /RAF|Prince of Wales/.test(r.name))) throw new Error("a venue has no community, or isn't open to the public");
+    const page = (await db.query("select place_page($1) r", [holyhead[0].id])).rows[0].r;
+    if (!page.sources.includes("mon_connect") || page.telephone !== "01407 764111") throw new Error(JSON.stringify(page));
+    await expectError("select app.import_places('mon_connect', '[]')", [], /permission denied/);
+    const member = await createUser();
+    await as("authenticated", member);
+    if ((await db.query("select review_mine('place', $1) r", [holyhead[0].id])).rows[0].r.criteria_set !== "attraction") throw new Error("criteria");
+    await db.query("select review_submit('place', $1, 4, '{\"facilities\": 5}', 'Good pool', 'The pool was clean and the staff were helpful.')", [holyhead[0].id]);
+    await expectError("select app.import_places('mon_connect', '[]')", [], /permission denied/);
+    await expectError("select admin_import_places('mon_connect', '[]')", [], /Administrator/);
+    await expectError("update places set listed_ref = 'x' where id = $1", [holyhead[0].id], /permission denied/);
+    // An administrator's later import of the same list updates it, and dropping a venue retires it only if no other source has it.
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const s = (await db.query("select admin_places_summary() r")).rows[0].r;
+    if (s.sport < 60 || s.mon_connect !== 10) throw new Error(JSON.stringify(s));
+    const r = (await db.query("select admin_import_places('mon_connect', '[]', array['anglesey-riding-centre']) r")).rows[0].r;
+    if (r.retired !== 6) throw new Error(JSON.stringify(r));
+    if (!(await db.query("select active from places where id = $1", [holyhead[0].id])).rows[0].active) throw new Error("retired despite OpenStreetMap");
+  });
+
   await test("locked places keep their wording, hygiene still updates, hidden places leave the public list, and closed places retire", async () => {
     const admin = await makeStaff("admin");
     await as("authenticated", admin, "aal2");

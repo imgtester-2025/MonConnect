@@ -9,16 +9,18 @@ import { format, type Locale } from "@/lib/i18n";
 import type { PlaceKind, PlaceType } from "@/lib/places";
 import { href } from "@/lib/routes";
 
-type Source = "datamap_wales" | "fsa" | "openstreetmap";
-const sourceOrder: Source[] = ["datamap_wales", "fsa", "openstreetmap"];
+type Source = "datamap_wales" | "fsa" | "openstreetmap" | "mon_connect";
+const sourceOrder: Source[] = ["datamap_wales", "fsa", "mon_connect", "openstreetmap"];
 
 interface Summary {
   eat_drink: number;
   visit: number;
+  sport: number;
   hidden: number;
   fsa: number;
   datamap_wales: number;
   openstreetmap: number;
+  mon_connect: number;
   last_import: string | null;
 }
 interface ImportResult {
@@ -47,11 +49,12 @@ interface Row {
   fsa_ref: string | null;
   datamap_ref: string | null;
   osm_ref: string | null;
+  listed_ref: string | null;
 }
 
 const pageSize = 25;
 
-/** Administrator tools for Eat & Drink and Places to Visit. */
+/** Administrator tools for Eat & Drink, Places to Visit and Sport & Leisure. */
 export function AdminPlaces() {
   const { t } = useAdmin();
   const [tick, setTick] = useState(0);
@@ -108,7 +111,7 @@ function SummaryAndImport({ tick, onImported }: { tick: number; onImported: () =
       {summary && (
         <div className="mt-2 text-sm text-slate-700" data-places-summary>
           <p>
-            <strong>{a.eat}</strong> {summary.eat_drink} · <strong>{a.visit}</strong> {summary.visit} · <strong>{a.hidden}</strong> {summary.hidden}
+            <strong>{a.eat}</strong> {summary.eat_drink} · <strong>{a.visit}</strong> {summary.visit} · <strong>{a.sport}</strong> {summary.sport} · <strong>{a.hidden}</strong> {summary.hidden}
           </p>
           <p>{sourceOrder.map((s) => `${format(a.fromSource, { source: a.sources[s] })}: ${summary[s]}`).join(" · ")}</p>
           <p>{summary.last_import ? format(a.lastImport, { date: formatDate(summary.last_import, locale) }) : a.noImport}</p>
@@ -146,7 +149,7 @@ function PlaceList({ tick }: { tick: number }) {
   useEffect(() => {
     const timer = setTimeout(async () => {
       let q = supabase.from("places")
-        .select("id, kind, type, name, name_cy, summary_en, summary_cy, hidden, hidden_reason, locked, verified_at, active, fsa_ref, datamap_ref, osm_ref")
+        .select("id, kind, type, name, name_cy, summary_en, summary_cy, hidden, hidden_reason, locked, verified_at, active, fsa_ref, datamap_ref, osm_ref, listed_ref")
         .order("name").limit(limit + 1);
       const term = query.trim().replace(/[%_,()]/g, " ");
       if (term) q = q.ilike("name", `%${term}%`);
@@ -174,6 +177,7 @@ function PlaceList({ tick }: { tick: number }) {
             <option value="">{a.allKinds}</option>
             <option value="eat_drink">{a.eat}</option>
             <option value="visit">{a.visit}</option>
+            <option value="sport">{a.sport}</option>
           </select>
         </label>
         <label className="block text-sm font-medium">{a.show}
@@ -215,7 +219,7 @@ function PlaceRow({ row, onChanged }: { row: Row; onChanged: () => void }) {
     onChanged();
   }
   const n = (v: string) => v.trim() || null;
-  const sources = [row.datamap_ref && a.sources.datamap_wales, row.fsa_ref && a.sources.fsa, row.osm_ref && a.sources.openstreetmap].filter(Boolean).join(", ");
+  const sources = [row.datamap_ref && a.sources.datamap_wales, row.fsa_ref && a.sources.fsa, row.osm_ref && a.sources.openstreetmap, row.listed_ref && a.sources.mon_connect].filter(Boolean).join(", ");
 
   return (
     <li className="py-3" data-place={row.name}>

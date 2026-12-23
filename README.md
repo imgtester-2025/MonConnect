@@ -160,10 +160,11 @@ so it can never be mistaken for, or mixed with, the live service.
   link to the full article and the source named on every item. Met Office warnings
   are from the Met Office RSS feed.
 
-- **Eat & Drink and Places to Visit**: food hygiene ratings from the Food Standards Agency
+- **Eat & Drink, Places to Visit and Sport & Leisure**: food hygiene ratings from the Food Standards Agency
   ratings API (OGL v3.0); Cadw guardianship monuments, bathing waters, coastal awards,
   nature reserves and country parks from DataMapWales (OGL v3.0, contains Natural
-  Resources Wales and Cadw data); other details from OpenStreetMap (ODbL). Every place
+  Resources Wales and Cadw data); sports venues and other details from OpenStreetMap (ODbL),
+  plus a short list of sports venues checked against official pages. Every place
   page names its sources and the date they were checked.
 
 - **Travel**: stops and stations from NaPTAN as published on DataMapWales (OGL v3.0).

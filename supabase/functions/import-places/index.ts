@@ -1,16 +1,18 @@
-// Supabase Edge Function: fills Eat & Drink and Places to Visit from open data.
+// Supabase Edge Function: fills Eat & Drink, Places to Visit and Sport & Leisure from open data.
 // Administrators only: it runs with the caller's own token, so the database checks
 // administrator access with two-factor sign-in before anything is stored.
 //   * Food Standards Agency: food businesses and hygiene ratings (Open Government Licence)
 //   * DataMapWales: Cadw sites, bathing waters, coastal awards, nature reserves, country parks (OGL)
-//   * OpenStreetMap via Overpass: cafés, pubs, attractions, beaches, websites, opening hours (ODbL)
+//   * OpenStreetMap via Overpass: cafés, pubs, attractions, beaches, sports venues, websites, opening hours (ODbL)
+//   * Môn Connect's own short list of sports venues, each checked against an official page
 // Each source is imported on its own, so one failing source doesn't stop the others.
 // Deploy: merged to main (supabase/config.toml). Secrets: ALLOWED_ORIGINS
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  chunk, datamapLayers, mergeBeachAwards, datamapUrl, fromDatamap, fromFsa, fromOsm, overpassPlacesQuery,
+  chunk, datamapLayers, mergeBeachAwards, datamapUrl, fromDatamap, fromFsa, osmPlaces, overpassPlacesQuery,
   type DatamapLayer, type FsaEstablishment, type OsmElement, type PlaceRow, type PlaceSource, type WfsFeature,
 } from "../_shared/places.ts";
+import { listedRows } from "../_shared/sport.ts";
 import { cors, env, json } from "../_shared/http.ts";
 
 const userAgent = "MonConnect-places-import/1.0";
@@ -51,19 +53,35 @@ async function datamapRows(): Promise<PlaceRow[]> {
   return mergeBeachAwards(rows);
 }
 
+// Public Overpass servers with the same data. The main one refuses some cloud networks.
+const overpassServers = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+
 async function osmRows(): Promise<PlaceRow[]> {
-  const data = await getJson<{ elements: OsmElement[] }>("https://overpass-api.de/api/interpreter", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ data: overpassPlacesQuery() }),
-  });
-  return data.elements.map(fromOsm).filter(notNull);
+  const failures: string[] = [];
+  for (const url of overpassServers) {
+    try {
+      const data = await getJson<{ elements: OsmElement[]; remark?: string }>(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ data: overpassPlacesQuery() }),
+        signal: AbortSignal.timeout(40_000),
+      });
+      // A query that ran out of time answers 200 with a remark and part of the data.
+      if (data.remark) throw new Error(data.remark);
+      if (data.elements.length === 0) throw new Error("no places returned");
+      return osmPlaces(data.elements);
+    } catch (err) {
+      failures.push(`${new URL(url).host}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  throw new Error(failures.join("; "));
 }
 
 // Official sources first, so OpenStreetMap details merge into places that already exist.
 const sources: { source: PlaceSource; load: () => Promise<PlaceRow[]> }[] = [
   { source: "datamap_wales", load: datamapRows },
   { source: "fsa", load: fsaRows },
+  { source: "mon_connect", load: async () => listedRows() },
   { source: "openstreetmap", load: osmRows },
 ];
 

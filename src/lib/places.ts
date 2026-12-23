@@ -1,14 +1,21 @@
 import type { CommunityBrief } from "@/lib/events";
 
-export type PlaceKind = "eat_drink" | "visit";
+export type PlaceKind = "eat_drink" | "visit" | "sport";
 export const eatTypes = ["restaurant", "cafe", "pub", "takeaway", "bar", "ice_cream"] as const;
 export const visitTypes = [
   "beach", "castle", "historic_site", "museum", "gallery", "nature_reserve", "country_park", "viewpoint", "attraction", "park", "garden", "zoo",
 ] as const;
-export type PlaceType = (typeof eatTypes)[number] | (typeof visitTypes)[number];
+export const sportTypes = [
+  "leisure_centre", "bowls", "golf", "football", "rugby", "cricket", "watersports", "fitness", "climbing", "riding", "motorsport",
+  "skate_park", "cinema_arts", "hall",
+] as const;
+export type PlaceType = (typeof eatTypes)[number] | (typeof visitTypes)[number] | (typeof sportTypes)[number];
 export const eatFilters = ["vegetarian", "vegan", "dogs", "wheelchair", "outdoor_seating"] as const;
 export const visitFilters = ["free_entry", "dogs", "wheelchair"] as const;
-export type PlaceFilter = (typeof eatFilters)[number] | (typeof visitFilters)[number];
+export const sportFilters = ["swimming_pool", "gym", "sports_hall", "wheelchair"] as const;
+export type PlaceFilter = (typeof eatFilters)[number] | (typeof visitFilters)[number] | (typeof sportFilters)[number];
+/** Each section's page. */
+export const placePages = { eat_drink: "eat-drink", visit: "places", sport: "sport-leisure" } as const satisfies Record<PlaceKind, string>;
 export type HygieneRating = "0" | "1" | "2" | "3" | "4" | "5" | "Exempt" | "AwaitingInspection" | "AwaitingPublication";
 
 export interface PlaceCard {
@@ -44,7 +51,7 @@ export interface PlaceDetail extends PlaceCard {
   details: Record<string, unknown>;
   verified_at: string | null;
   checked_at: string;
-  sources: ("fsa" | "datamap_wales" | "openstreetmap")[];
+  sources: ("fsa" | "datamap_wales" | "openstreetmap" | "mon_connect")[];
   business: { slug: string; name: string } | null;
   nearby: { id: string; name: string; name_cy: string | null; type: PlaceType; kind: PlaceKind; distance_m: number }[];
 }
@@ -54,6 +61,8 @@ export const placeSymbol: Record<PlaceType, string> = {
   restaurant: "🍽️", cafe: "☕", pub: "🍺", takeaway: "🥡", bar: "🍸", ice_cream: "🍦",
   beach: "🏖️", castle: "🏰", historic_site: "🏛️", museum: "🏺", gallery: "🎨", nature_reserve: "🌿", country_park: "🌳",
   viewpoint: "🔭", attraction: "⭐", park: "🌳", garden: "🌷", zoo: "🦊",
+  leisure_centre: "🏊", bowls: "🎳", golf: "⛳", football: "⚽", rugby: "🏉", cricket: "🏏", watersports: "⛵", fitness: "🏋️",
+  climbing: "🧗", riding: "🐎", motorsport: "🏁", skate_park: "🛹", cinema_arts: "🎭", hall: "🏠",
 };
 
 export const placeName = (p: { name: string; name_cy: string | null }, locale: string) => (locale === "cy" && p.name_cy ? p.name_cy : p.name);

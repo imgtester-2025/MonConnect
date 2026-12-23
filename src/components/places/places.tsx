@@ -11,7 +11,7 @@ import { illustration, placeTheme } from "@/lib/illustrations";
 import type { CommunityBrief } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import {
-  cuisineLabel, directionsLink, distanceLabel, eatFilters, eatTypes, hygieneTone, placeName, visitFilters, visitTypes,
+  cuisineLabel, directionsLink, distanceLabel, eatFilters, eatTypes, hygieneTone, placeName, placePages, sportFilters, sportTypes, visitFilters, visitTypes,
   type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
 } from "@/lib/places";
 import { href } from "@/lib/routes";
@@ -66,7 +66,6 @@ export function PlaceListCard({ p, t, locale }: { p: PlaceCard; t: Dictionary; l
   );
 }
 
-/** Eat & Drink or Places to Visit: filters, search and cards. */
 /** Best-rated places, only once enough genuine reviews exist; nothing is shown before that. */
 function BestRated({ kind, type, locale, t }: { kind: PlaceKind; type: PlaceType | ""; locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
@@ -96,11 +95,19 @@ function BestRated({ kind, type, locale, t }: { kind: PlaceKind; type: PlaceType
   );
 }
 
+const sections = {
+  eat_drink: { types: eatTypes, filters: eatFilters, hint: "searchHintEat", back: "backEat", sources: ["fsa", "openstreetmap"] },
+  visit: { types: visitTypes, filters: visitFilters, hint: "searchHintVisit", back: "backVisit", sources: ["datamap_wales", "openstreetmap"] },
+  sport: { types: sportTypes, filters: sportFilters, hint: "searchHintSport", back: "backSport", sources: ["mon_connect", "openstreetmap"] },
+} as const;
+
+/** One section (Eat & Drink, Places to Visit or Sport & Leisure): filters, search and cards. */
 export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const pl = t.places;
-  const types = (kind === "eat_drink" ? eatTypes : visitTypes) as readonly PlaceType[];
-  const filters = (kind === "eat_drink" ? eatFilters : visitFilters) as readonly PlaceFilter[];
+  const section = sections[kind];
+  const types: readonly PlaceType[] = section.types;
+  const filters: readonly PlaceFilter[] = section.filters;
   // A link can open the list already filtered: ?type=beach or ?q=Llanddwyn.
   const params = useSearchParams();
   const wanted = params.get("type");
@@ -181,7 +188,7 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
         <label className="block text-sm font-medium" htmlFor="pl-q">
           {pl.search}
           <input id="pl-q" type="search" className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder={kind === "eat_drink" ? pl.searchHintEat : pl.searchHintVisit} autoComplete="off" />
+            placeholder={pl[section.hint]} autoComplete="off" />
         </label>
         <label className="block text-sm font-medium" htmlFor="pl-community">
           {pl.community}
@@ -235,7 +242,7 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
         </>
       )}
       <p className="text-xs text-slate-500">
-        {kind === "eat_drink" ? `${pl.place.sourceNames.fsa} · ${pl.place.sourceNames.openstreetmap}` : `${pl.place.sourceNames.datamap_wales} · ${pl.place.sourceNames.openstreetmap}`}
+        {section.sources.map((s) => pl.place.sourceNames[s]).join(" · ")}
       </p>
     </div>
   );
@@ -259,8 +266,8 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
   if (!supabase) return <Notice tone="info">{pl.unavailable}</Notice>;
   if (p === undefined) return <p className="text-slate-600">{pl.loading}</p>;
   const backTo = (k: PlaceKind) => (
-    <Link href={href(locale, k === "eat_drink" ? "eat-drink" : "places")} className="text-sm font-semibold text-teal-700 underline">
-      ← {k === "eat_drink" ? pp.backEat : pp.backVisit}
+    <Link href={href(locale, placePages[k])} className="text-sm font-semibold text-teal-700 underline">
+      ← {pp[sections[k].back]}
     </Link>
   );
   if (p === null) return <div className="space-y-4">{backTo("visit")}<Notice tone="info">{pp.notFound}</Notice></div>;
@@ -334,8 +341,8 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
         </dl>
         {p.business ? (
           <Link href={`${href(locale, "business")}?slug=${p.business.slug}`} className="mt-4 inline-block font-semibold text-teal-700 underline">{format(pp.business, { name: p.business.name })}</Link>
-        ) : p.kind === "eat_drink" ? (
-          <p className="mt-4 rounded-md bg-sand-100 p-3 text-sm">{pp.claim} <Link href={href(locale, "advertise")} className="font-semibold text-teal-700 underline">{pp.claimLink}</Link></p>
+        ) : p.kind !== "visit" ? (
+          <p className="mt-4 rounded-md bg-sand-100 p-3 text-sm">{p.kind === "sport" ? pp.claimSport : pp.claim} <Link href={href(locale, "advertise")} className="font-semibold text-teal-700 underline">{pp.claimLink}</Link></p>
         ) : null}
       </div>
 

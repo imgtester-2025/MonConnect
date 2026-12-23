@@ -51,7 +51,7 @@ const bySeason = {
 } as const satisfies Record<Season, readonly unknown[]>;
 export const ideasFor = (season: Season) => bySeason[season];
 
-export type FinderKind = "visit" | "eat" | "on";
+export type FinderKind = "visit" | "eat" | "sport" | "on";
 /** Where the finder sends someone: a list page with its filters already set. */
 export function finderPath(home: string, q: { kind: FinderKind; what: string; where: string; free: boolean }): string {
   const p = new URLSearchParams();
@@ -59,7 +59,7 @@ export function finderPath(home: string, q: { kind: FinderKind; what: string; wh
   if (q.where) p.set("community", q.where);
   if (q.free && q.kind === "visit") p.set("filter", "free_entry");
   if (q.free && q.kind === "on") p.set("free", "1");
-  const page = { visit: "places", eat: "eat-drink", on: "whats-on" }[q.kind];
+  const page = { visit: "places", eat: "eat-drink", sport: "sport-leisure", on: "whats-on" }[q.kind];
   return `${home}${page}/${p.size ? `?${p}` : ""}`;
 }
 

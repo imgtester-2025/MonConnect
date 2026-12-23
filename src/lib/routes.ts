@@ -6,6 +6,7 @@ export const moduleRoutes = [
   { slug: "travel", key: "travel", nav: "travel", phase: 7, photo: "holyhead-breakwater" },
   { slug: "eat-drink", key: "eatDrink", nav: "eatDrink", phase: 6, photo: "cemaes-harbour" },
   { slug: "places", key: "places", nav: "places", phase: 6, photo: "beaumaris-castle" },
+  { slug: "sport-leisure", key: "sport", nav: "sport", phase: 6, photo: "rhosneigr" },
   { slug: "freebay", key: "freebay", nav: "freebay", phase: 4, photo: "beaumaris-moorings" },
   { slug: "for-sale", key: "forSale", nav: "forSale", phase: 4, photo: "rhosneigr" },
   { slug: "businesses", key: "businesses", nav: "businesses", phase: 5, photo: "beaumaris-seafront" },
@@ -17,7 +18,7 @@ export const moduleRoutes = [
 ] as const satisfies readonly { slug: string; key: string; nav: string; phase: number; photo: PhotoKey }[];
 
 export type ModuleRoute = (typeof moduleRoutes)[number];
-export const primaryNav = moduleRoutes.slice(0, 9);
+export const primaryNav = moduleRoutes.slice(0, 10);
 
 /** The subfolder the site is served from ("" at a domain's root). Next.js adds it to <Link>s itself. */
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
