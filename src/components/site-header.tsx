@@ -86,13 +86,13 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
         {open && search("menu-search", "px-4 pt-3 lg:hidden")}
         <ul
           id={menuId}
-          className={`${open ? "flex" : "hidden"} mx-auto max-w-6xl flex-col px-2 py-2 lg:flex lg:py-1.5 lg:flex-row lg:flex-wrap lg:gap-1`}
+          className={`${open ? "flex" : "hidden"} mx-auto max-w-6xl flex-col px-2 py-2 lg:flex lg:py-1.5 lg:flex-row lg:flex-wrap lg:gap-x-0.5`}
         >
           <li>
             <Link
               href={href(locale)}
               aria-current={pathname === `/${locale}/` || pathname === `/${locale}` ? "page" : undefined}
-              className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900"
+              className="block rounded-full px-4 py-2 lg:px-2.5 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900"
             >
               {t.nav.home}
             </Link>
@@ -102,7 +102,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
               <Link
                 href={href(locale, item.slug)}
                 aria-current={isActive(item.slug) ? "page" : undefined}
-                className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900"
+                className="block rounded-full px-4 py-2 lg:px-2.5 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900"
               >
                 {t.nav[item.nav]}
               </Link>
