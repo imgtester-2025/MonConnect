@@ -171,6 +171,8 @@ so it can never be mistaken for, or mixed with, the live service.
   Rail Data Marketplace (needs a free key in the `RAIL_DATA_KEY` Supabase secret). Each
   board names National Rail Enquiries and the time it was generated.
 
+- **Book a table links**: the `check-bookings` function follows each website's robots.txt. Admin → Eat, drink and
+  visit → Book a table links switches the weekly checks on or off and sets links by hand.
 - **Weather**: forecasts from MET Norway's Locationforecast service (CC BY 4.0), through the `weather`
   Edge Function. No key is needed. MET Norway requires callers to identify themselves: the function
   sends `SITE_URL`, or the first of `ALLOWED_ORIGINS`.
