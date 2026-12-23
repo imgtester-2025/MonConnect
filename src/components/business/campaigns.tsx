@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary, formatDate } from "@/components/admin/ui";
+import { AdvertMaker, useAdvertSpaces } from "@/components/business/advert-maker";
 import type { OrgContext } from "@/components/business/dashboard";
 import {
   AD_CREATIVES_BUCKET, CategorySelect, creativeStorageUrl, loadBusinessOptions, type CategoryOption, type Option,
@@ -12,6 +13,7 @@ import { errorText } from "@/lib/admin/access";
 import {
   campaignActions, creativeFits, creativeProblem, creativeSrc, has, isoFromLocal, type CampaignStatus, type PlacementSize,
 } from "@/lib/business/model";
+import { advertState } from "@/lib/business/advert-maker";
 import { format } from "@/lib/i18n";
 import { imageExtension } from "@/lib/marketplace/model";
 import { getSupabase } from "@/lib/supabase/client";
@@ -29,6 +31,10 @@ interface Campaign {
   ends_at: string;
   moderation_note: string | null;
   booked_by_admin: boolean;
+  automatic: boolean;
+  any_space: boolean;
+  ready_at: string | null;
+  waiting_since: string | null;
   origin: "genuine" | "demo";
   ads: { id: string; image_path: string; width: number; height: number; alt_text: string; destination_url: string }[];
 }
@@ -43,12 +49,17 @@ export function CampaignsPanel({ ctx }: { ctx: OrgContext }) {
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [localities, setLocalities] = useState<Option[]>([]);
   const [rows, setRows] = useState<Campaign[] | null>(null);
+  const spaces = useAdvertSpaces(true);
+  const [own, setOwn] = useState(false);
   const c = ctx.t.business.campaigns;
   const canManage = ctx.role !== "editor";
+  const suspended = ctx.org.directory_status === "suspended";
+  // One advert is made at a time: a new form shows once the last one has finished or been cleared away.
+  const busyWithOne = (rows ?? []).some((r) => r.automatic && r.status !== "ended");
 
   const load = useCallback(async () => {
     const { data } = await supabase.from("advertising_campaigns")
-      .select("id, name, placement_code, status, starts_at, ends_at, moderation_note, booked_by_admin, origin, ads:advertisements(id, image_path, width, height, alt_text, destination_url)")
+      .select("id, name, placement_code, status, starts_at, ends_at, moderation_note, booked_by_admin, automatic, any_space, ready_at, waiting_since, origin, ads:advertisements(id, image_path, width, height, alt_text, destination_url)")
       .eq("organisation_id", ctx.org.id).order("created_at", { ascending: false });
     setRows((data ?? []) as Campaign[]);
   }, [supabase, ctx.org.id]);
@@ -68,8 +79,10 @@ export function CampaignsPanel({ ctx }: { ctx: OrgContext }) {
   return (
     <div className="space-y-5">
       <p className="text-slate-700">{c.intro}</p>
-      {!has(ctx.ent, "banner_placements") && <Notice tone="info">{c.needPlan}</Notice>}
-      {canManage && (
+      {own && !has(ctx.ent, "banner_placements") && <Notice tone="info">{c.needPlan}</Notice>}
+      {canManage && !suspended && !busyWithOne && spaces && <AdvertMaker ctx={ctx} spaces={spaces} onSent={load} />}
+      {canManage && !own && <button type="button" className={buttonSecondary} onClick={() => setOwn(true)}>{ctx.t.adverts.own}</button>}
+      {canManage && own && (
         <NewCampaign ctx={ctx} placements={placements} categories={categories} localities={localities} onCreated={load} />
       )}
       {rows.length === 0 ? (
@@ -163,6 +176,9 @@ function CampaignItem({ ctx, campaign, placement, canManage, onChange }: {
   const c = ctx.t.business.campaigns;
   const actions = canManage ? campaignActions(campaign.status) : [];
   const editable = actions.includes("submit");
+  const a = ctx.t.adverts;
+  const state = advertState(campaign) as keyof typeof a.states;
+  const canTakeDown = canManage && !campaign.booked_by_admin && (["pending_review", "approved", "paused"].includes(campaign.status) || state === "ready");
 
   async function run(op: PromiseLike<{ error: unknown }>, ok?: string) {
     setError(null);
@@ -174,15 +190,18 @@ function CampaignItem({ ctx, campaign, placement, canManage, onChange }: {
   }
 
   return (
-    <li className="rounded-xl bg-white p-5 shadow-sm">
+    <li className="rounded-xl bg-white p-5 shadow-sm" data-advert-state={state}>
       <div className="flex flex-wrap items-center gap-2">
         {campaign.origin === "demo" && <DemoBadge t={ctx.t} />}
         <h3 className="text-lg font-bold text-sea-900">{campaign.name}</h3>
-        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">{c.statuses[campaign.status]}</span>
+        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">{a.states[state]}</span>
       </div>
       <p className="mt-1 text-sm text-slate-600">
-        {placement ? localName(placement, ctx.locale) : campaign.placement_code} · {formatDate(campaign.starts_at, ctx.locale)} – {formatDate(campaign.ends_at, ctx.locale)}
+        {campaign.any_space && state !== "running" ? a.anySpace : placement ? localName(placement, ctx.locale) : campaign.placement_code}
+        {" · "}
+        {campaign.automatic ? a.whileRunning : `${formatDate(campaign.starts_at, ctx.locale)} – ${formatDate(campaign.ends_at, ctx.locale)}`}
       </p>
+      {(state === "waiting" || state === "ready") && <p className="mt-2 text-sm text-slate-700">{a.waitingNote}</p>}
       {campaign.moderation_note && <p className="mt-2 text-sm text-amber-900">{format(c.moderationNote, { note: campaign.moderation_note })}</p>}
 
       <h4 className="mt-4 font-semibold text-sea-900">{c.creatives}</h4>
@@ -193,7 +212,7 @@ function CampaignItem({ ctx, campaign, placement, canManage, onChange }: {
             <img src={creativeSrc(ad.image_path, (p) => creativeStorageUrl(supabase, p))} alt={ad.alt_text} width={ad.width} height={ad.height}
               className="h-auto max-w-full rounded ring-1 ring-slate-200" style={{ maxHeight: 120, width: "auto" }} />
             <p className="text-xs text-slate-600">{ad.width}×{ad.height} · {ad.destination_url}</p>
-            {editable && (
+            {editable && !campaign.automatic && (
               <button type="button" className={buttonSecondary} onClick={async () => {
                 await run(supabase.from("advertisements").delete().eq("id", ad.id));
                 if (!ad.image_path.startsWith("demo:")) await supabase.storage.from(AD_CREATIVES_BUCKET).remove([ad.image_path]);
@@ -202,20 +221,30 @@ function CampaignItem({ ctx, campaign, placement, canManage, onChange }: {
           </li>
         ))}
       </ul>
-      {editable && placement && <CreativeForm ctx={ctx} campaign={campaign} placement={placement} onDone={onChange} onError={setError} />}
+      {editable && !campaign.automatic && placement && <CreativeForm ctx={ctx} campaign={campaign} placement={placement} onDone={onChange} onError={setError} />}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {actions.includes("submit") && (
-          <button type="button" className={buttonPrimary} onClick={() => void run(supabase.rpc("campaign_submit", { p_campaign: campaign.id }), c.submitted)}>
+        {actions.includes("submit") && state !== "ready" && (
+          <button type="button" className={buttonPrimary} onClick={() => void run(supabase.rpc("campaign_submit", { p_campaign: campaign.id }), campaign.automatic ? undefined : c.submitted)}>
             {c.submit}
           </button>
         )}
         {actions.includes("delete") && (
-          <button type="button" className={buttonSecondary} onClick={() => void run(supabase.from("advertising_campaigns").delete().eq("id", campaign.id))}>
+          <button type="button" className={buttonSecondary} onClick={async () => {
+            await run(supabase.from("advertising_campaigns").delete().eq("id", campaign.id));
+            const files = campaign.ads.map((ad) => ad.image_path).filter((path) => !path.startsWith("demo:"));
+            if (files.length) await supabase.storage.from(AD_CREATIVES_BUCKET).remove(files);
+          }}>
             {c.delete}
           </button>
         )}
+        {canTakeDown && (
+          <button type="button" className={buttonSecondary} onClick={() => void run(supabase.rpc("campaign_withdraw", { p_campaign: campaign.id }), a.takenDown)}>
+            {a.takeDown}
+          </button>
+        )}
       </div>
+      {canTakeDown && <p className="mt-2 text-xs text-slate-600">{a.takeDownNote}</p>}
       {error && <p role="alert" className="mt-2 text-sm text-alert-700">{error}</p>}
       {notice && <p role="status" className="mt-2 text-sm text-teal-700">{notice}</p>}
 
