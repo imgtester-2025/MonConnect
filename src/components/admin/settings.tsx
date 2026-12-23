@@ -80,7 +80,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${PUFFIN_FLAG},founding.open)`).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${PUFFIN_FLAG},pass.resident_card,pass.visitor_card,founding.open)`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps

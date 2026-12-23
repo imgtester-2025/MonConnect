@@ -47,6 +47,10 @@ async function expectError(sql, params, pattern) {
   }
   throw new Error(`Expected an error from: ${sql}`);
 }
+async function expectErrorAs(admin, sql, pattern) {
+  await as("authenticated", admin, "aal2");
+  await expectError(sql, [], pattern);
+}
 async function as(role, uid, aal = "aal1") {
   await db.query("reset role");
   await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid ?? ""]);
@@ -2180,6 +2184,148 @@ try {
     await db.query("update launch_state set environment = 'live', stage = 'private_beta'");
     await as("authenticated", m);
     await expectError("select pass_create_order('everything', 'cymraeg', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /not open yet/);
+  });
+
+  const residentApply = (over = {}) => {
+    const a = { name: "Ann Jones", postcode: "LL77 7AA", proof: "letter", plastic: false, noPhone: false, ...over };
+    return ["select resident_apply($1, 'clifftop', '1 High St', null, 'Llangefni', $2, $3, $4, $5, true) s", [a.name, a.postcode, a.proof, a.plastic, a.noPhone]];
+  };
+  async function openResidentCards(adminId, { fee = 0, plasticFee = 0, visitor = true, place = "" } = {}) {
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_set_resident_card(true, $1, $2, $3, true, $4, $4, '{LL77,LL65}', 'Pilot')", [visitor, fee, plasticFee, place]);
+  }
+
+  await test("resident card: free after a posted code, no fee or payments needed, and the address is wiped", async () => {
+    const adminId = await makeStaff("admin");
+    const m = await createUser();
+    const other = await createUser();
+    await as("anon");
+    const cat = (await db.query("select pass_catalogue() c")).rows[0].c;
+    if (cat.resident.state !== "closed" || cat.resident.fee_pence !== 0) throw new Error(JSON.stringify(cat.resident));
+    await expectError(...residentApply(), /permission denied/);
+    await as("authenticated", m);
+    await expectError(...residentApply(), /not open/);
+    await expectError("select admin_set_resident_card(true, true, 0, 0, true, '', '', '{LL77}', 'Pilot')", [], /Administrator/);
+    await openResidentCards(adminId);
+    await as("authenticated", m);
+    await expectError(...residentApply({ postcode: "LL57 1AA" }), /not available for that postcode/);
+    await expectError(...residentApply({ proof: "in_person" }), /how to prove/);
+    if ((await db.query(...residentApply())).rows[0].s !== "awaiting_proof") throw new Error("should need proof");
+    await expectError(...residentApply(), /already applied/);
+    if ((await db.query("select 1 from passes")).rowCount) throw new Error("card issued before proof");
+    await expectError("select code_hash from resident_applications", [], /permission denied/);
+    await expectError("update resident_applications set status = 'approved'", [], /permission denied/);
+    if ((await db.query("select resident_confirm_code('AAAA AAAA') r")).rows[0].r !== "no_code") throw new Error("no letter yet");
+    const id = (await db.query("select id from resident_applications")).rows[0].id;
+    await expectError("select admin_resident_letters($1)", [[id]], /Administrator/);
+    await as("authenticated", other);
+    if ((await db.query("select id from resident_applications")).rowCount) throw new Error("another member saw the application");
+    await as("authenticated", adminId, "aal2");
+    const old = (await db.query("select admin_resident_letters($1) l", [[id]])).rows[0].l[0];
+    const letter = (await db.query("select admin_resident_letters($1) l", [[id]])).rows[0].l[0];
+    if (!/^[A-Z2-9]{4} [A-Z2-9]{4}$/.test(letter.code) || letter.postcode !== "LL77 7AA") throw new Error(JSON.stringify(letter));
+    await as("authenticated", m);
+    if ((await db.query("select resident_confirm_code($1) r", [old.code])).rows[0].r !== "wrong") throw new Error("the replaced code still worked");
+    if ((await db.query("select resident_confirm_code($1) r", [letter.code.toLowerCase().replace(" ", "-")])).rows[0].r !== "approved") throw new Error("code refused");
+    const a = (await db.query("select status, address_line1, town, postcode from resident_applications")).rows[0];
+    if (a.status !== "approved" || a.address_line1 || a.town || a.postcode !== "LL77 7AA") throw new Error(JSON.stringify(a));
+    const o = (await db.query("select status, amount_pence, plastic, address_line1, postcode from pass_orders")).rows[0];
+    if (o.status !== "paid" || o.amount_pence || o.plastic || o.address_line1 || o.postcode) throw new Error(JSON.stringify(o));
+    const card = (await db.query("select kind, verify_token, categories from passes")).rows[0];
+    if (card.kind !== "resident" || card.categories.length !== 3) throw new Error(JSON.stringify(card));
+    await expectError(...residentApply(), /already have a resident card/);
+    await as("anon");
+    const v = (await db.query("select pass_verify($1) v", [card.verify_token])).rows[0].v;
+    if (!v.valid || v.kind !== "resident") throw new Error(JSON.stringify(v));
+    // Digital cards never reach the print queue.
+    await as("authenticated", adminId, "aal2");
+    if ((await db.query("select admin_pass_orders() r")).rows[0].r.length) throw new Error("digital card in the print queue");
+    if ((await db.query("select admin_resident_stats() s")).rows[0].s.residents !== 1) throw new Error("stats wrong");
+  });
+
+  await test("resident card: codes run out after too many wrong tries or when they expire", async () => {
+    const adminId = await makeStaff("admin");
+    const m = await createUser();
+    await openResidentCards(adminId);
+    await as("authenticated", m);
+    await db.query(...residentApply());
+    const id = (await db.query("select id from resident_applications")).rows[0].id;
+    await as("authenticated", adminId, "aal2");
+    const code = (await db.query("select admin_resident_letters($1) l", [[id]])).rows[0].l[0].code;
+    await as("authenticated", m);
+    for (let i = 0; i < 10; i += 1) await db.query("select resident_confirm_code('WRONG')");
+    if ((await db.query("select resident_confirm_code($1) r", [code])).rows[0].r !== "too_many") throw new Error("unlimited guesses");
+    await asOwner();
+    await db.query("update resident_applications set code_attempts = 0, code_expires_at = now() - interval '1 day' where id = $1", [id]);
+    await as("authenticated", m);
+    if ((await db.query("select resident_confirm_code($1) r", [code])).rows[0].r !== "expired") throw new Error("expired code worked");
+    await db.query("select resident_withdraw()");
+    if ((await db.query("select 1 from resident_applications where postcode is not null or address_line1 is not null")).rowCount) throw new Error("address kept");
+  });
+
+  await test("resident card: an optional fee is asked for after the check, and is fixed when someone applies", async () => {
+    const adminId = await makeStaff("admin");
+    const m = await createUser();
+    const late = await createUser();
+    await expectErrorAs(adminId, "select admin_set_resident_card(true, true, 10, 0, true, '', '', '{LL77}', 'Pilot')", /at least 30p/);
+    await openResidentCards(adminId, { fee: 200, plasticFee: 300, place: "Town Hall, Tuesdays" });
+    await as("anon");
+    if ((await db.query("select pass_catalogue() c")).rows[0].c.resident.state !== "payments_off") throw new Error("fee without payments should close applications");
+    await openCardOrders();
+    await as("authenticated", m);
+    await db.query(...residentApply({ proof: "in_person", plastic: true }));
+    const id = (await db.query("select id from resident_applications")).rows[0].id;
+    await openResidentCards(adminId, { fee: 900, plasticFee: 300, visitor: false });
+    await db.query("select admin_resident_decide($1, true, 'Council tax bill seen')", [id]);
+    await as("authenticated", m);
+    const o = (await db.query("select id, status, amount_pence, address_line1 from pass_orders")).rows[0];
+    if (o.status !== "awaiting_payment" || o.amount_pence !== 500 || o.address_line1 !== "1 High St") throw new Error(JSON.stringify(o));
+    if ((await db.query("select 1 from passes")).rowCount) throw new Error("card issued before payment");
+    await asOwner();
+    const ctx = (await db.query("select pass_checkout_context($1, $2) c", [o.id, m])).rows[0].c;
+    if (!ctx.billing_enabled || ctx.order.name_en !== "Resident card") throw new Error("resident fee needs the visitor card: " + JSON.stringify(ctx));
+    await payForCard(o.id, 500);
+    await as("authenticated", m);
+    if ((await db.query("select 1 from passes where kind = 'resident'")).rowCount !== 1) throw new Error("no card after paying");
+    // The visitor card is off, so it can't be bought, and the resident option can't be bought through it.
+    await expectError("select pass_create_order('everything', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /not open yet/);
+    await openResidentCards(adminId, { fee: 0, plasticFee: 300 });
+    await as("authenticated", late);
+    await expectError("select pass_create_order('resident', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /not available/);
+    await db.query(...residentApply({ plastic: true, noPhone: true }));
+    if ((await db.query("select amount_pence a from resident_applications")).rows[0].a !== 0) throw new Error("plastic must be free without a smartphone");
+  });
+
+  await test("resident card: renewal skips the check and adds a year; a card can be withdrawn; staff can add someone without an account", async () => {
+    const adminId = await makeStaff("admin");
+    const m = await createUser();
+    await openResidentCards(adminId, { place: "Town Hall" });
+    await as("authenticated", m);
+    await db.query(...residentApply({ proof: "in_person" }));
+    const id = (await db.query("select id from resident_applications")).rows[0].id;
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_resident_decide($1, true, 'Bill seen')", [id]);
+    await asOwner();
+    await db.query("update passes set valid_until = current_date + 10 where user_id = $1", [m]);
+    await as("authenticated", m);
+    if ((await db.query(...residentApply())).rows[0].s !== "approved") throw new Error("renewal needed proof again");
+    const days = (await db.query("select max(valid_until) - current_date d from passes")).rows[0].d;
+    if (days < 374) throw new Error(`renewal lost the remaining days: ${days}`);
+    const second = (await db.query("select id from resident_applications where id <> $1", [id])).rows[0].id;
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_resident_decide($1, false, 'Moved away')", [second]);
+    await as("authenticated", m);
+    if ((await db.query("select 1 from passes where status = 'active'")).rowCount) throw new Error("withdrawn card still active");
+    if ((await db.query(...residentApply())).rows[0].s !== "awaiting_proof") throw new Error("proof should be needed after a withdrawal");
+    await as("authenticated", adminId, "aal2");
+    const oid = (await db.query("select admin_resident_add('Mair Hughes', 'cymraeg', '2 High St', null, 'Holyhead', 'LL65 1AA', 'Council tax bill seen') id")).rows[0].id;
+    const queue = (await db.query("select admin_pass_orders() r")).rows[0].r;
+    if (queue.length !== 1 || queue[0].id !== oid || !queue[0].added_by_admin || !queue[0].card_number) throw new Error(JSON.stringify(queue));
+    await db.query("select admin_pass_set_status($1, 'printing', 'Batch one')", [oid]);
+    await db.query("update feature_flags set enabled = false where key = 'module.puffin_card'");
+    await as("anon");
+    if ((await db.query("select pass_catalogue() c")).rows[0].c.resident.state !== "closed") throw new Error("section switch ignored");
+    if (!(await db.query("select pass_verify((select $1::text)) v", [queue[0].verify_token])).rows[0].v.valid) throw new Error("issued card stopped working");
   });
 
   await test("puffin pass: businesses manage their own card offers, shown only when published", async () => {

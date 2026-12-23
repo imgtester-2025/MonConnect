@@ -266,12 +266,22 @@ partial indexes). Public columns exclude the author, flags and moderator notes; 
 Staff use `moderation_decide`, `moderation_set_review`, `moderation_hide_response` and `admin_reviews`.
 `top_rated_places` ranks by a Bayesian average above `reviews.min_sample`.
 
+### Puffin Card: residents (built)
+
+| Table | Key / uniqueness | Notes | Access |
+| --- | --- | --- | --- |
+| `resident_applications` | PK `id`; partial unique (user) while `awaiting_proof` | Proof by posted code (`code_hash`, limited tries, expiry) or in person; fee fixed when applying; address lines wiped on every decision (check constraint), postcode kept for renewals | Applicant and admins read (never the code columns); written only by functions |
+| `pass_options`, `pass_orders`, `passes` | `kind` visitor / resident | A resident order starts unpaid if there is a fee, otherwise the card is issued at once; `plastic = false` never enters the print queue; `user_id` is null only for residents added by an admin | Unchanged |
+
+Settings: `pass.resident_*`. Flags: `pass.resident_card` (applications), `pass.visitor_card`, and `module.puffin_card` for the whole section.
+
 ## Retention
 
 | Data | Retention |
 | --- | --- |
 | Vehicle positions | 24 hours |
 | Messages | Life of the conversation; deleted with the account (counterparty keeps a "deleted member" placeholder) |
+| Resident card applications | Address lines until decided; unfinished applications closed and wiped by "Clear old addresses" 90 days after the code expires |
 | Audit logs | 6 years, append-only |
 | Interest registrations | Until unsubscribe + deletion request, or 12 months after launch without activation |
 | Ad events | Raw 13 months, then aggregated |
