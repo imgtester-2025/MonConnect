@@ -30,6 +30,7 @@ export const botName = "monconnect";
 /** Services that take restaurant table bookings, with the paths that open one venue's booking page. */
 const providers: { host: RegExp; path: RegExp }[] = [
   { host: /^booking\.resdiary\.com$/, path: /^\/widget\/\w+\/[^/]+/i },
+  { host: /^(www\.)?resdiary\.com$/, path: /^\/restaurant\/[^/]+/i },
   { host: /(^|\.)dishcult\.com$/, path: /^\/restaurant\/[^/]+/i },
   { host: /(^|\.)sevenrooms\.com$/, path: /^\/(explore|reservations)\/[^/]+/i },
   { host: /(^|\.)opentable\.(com|co\.uk)$/, path: /^\/(r|restaurant\/profile|restref|booking)\/[^/]+/i },
@@ -207,6 +208,8 @@ export async function checkPlace(place: BookingPlace, get: GetPage): Promise<Boo
     const page = await open(l.url);
     if (page && takesBookings(page.html)) taking.push({ url: l.url, html: page.html });
   }
+  // Some small sites have one page, with the booking form on it.
+  if (taking.length === 0 && providerUrls(home.html).length === 0 && takesBookings(home.html)) taking.push(home);
 
   const allText = () => [...read.values()].map((p) => visibleText(p.html)).join(" ");
   if (!postcodeOnSite(place.postcode, allText())) {

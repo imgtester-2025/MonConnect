@@ -17,6 +17,7 @@ describe("booking pages", () => {
   it("recognises table booking services, not vouchers, rooms or takeaway orders", () => {
     expect(isProviderUrl(resdiary)).toBe(true);
     expect(isProviderUrl("https://www.sevenrooms.com/explore/lantern/reservations/create/search")).toBe(true);
+    expect(isProviderUrl("https://www.resdiary.com/restaurant/lantern")).toBe(true);
     expect(isProviderUrl("https://vouchers.resdiary.com/Lantern")).toBe(false);
     expect(isProviderUrl("https://booking.eu.guestline.app/X/availability?hotel=Y")).toBe(false);
     expect(isProviderUrl("https://order.toasttab.com/online/lantern")).toBe(false);
@@ -68,6 +69,10 @@ describe("checking a place", () => {
   });
   it("uses the booking service when the site links straight to it", async () => {
     expect(await checkPlace(place(), pages({ [home]: `${address}<a href="${resdiary}">Reserve</a>` }))).toMatchObject({ result: "found", url: resdiary });
+  });
+  it("finds a booking form on a one-page site", async () => {
+    const form = '<form><input type="date" name="d"><select name="guests"></select></form>';
+    expect(await checkPlace(place(), pages({ [home]: `${address}${form}` }))).toMatchObject({ result: "found", url: home });
   });
   it("finds the postcode on the contact page", async () => {
     const r = await checkPlace(place(), pages({ [home]: `Harbour Lantern <a href="${resdiary}">Book</a><a href="/contact">Contact us</a>`, [`${home}contact`]: address }));
