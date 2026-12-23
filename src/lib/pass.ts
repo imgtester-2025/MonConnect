@@ -53,9 +53,13 @@ export function monthYear(date: string, locale: Locale): string {
     .format(new Date(`${date}T00:00:00Z`));
 }
 
+const welshMonths = ["Ionawr", "Chwefror", "Mawrth", "Ebrill", "Mai", "Mehefin", "Gorffennaf", "Awst", "Medi", "Hydref", "Tachwedd", "Rhagfyr"];
+
+/** "23 December 2026". Many browsers have no Welsh month names and would show English, so ours are built in. */
 export function longDate(date: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "cy" ? ["cy-GB", "en-GB"] : "en-GB", { dateStyle: "long", timeZone: "UTC" })
-    .format(new Date(`${date}T00:00:00Z`));
+  const d = new Date(`${date}T00:00:00Z`);
+  if (locale === "cy") return `${d.getUTCDate()} ${welshMonths[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(d);
 }
 
 export function categoryList(codes: string[], categories: PassCategory[], locale: Locale): string {
