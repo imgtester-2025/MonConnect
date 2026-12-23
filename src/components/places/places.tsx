@@ -97,10 +97,11 @@ function BestRated({ kind, type, locale, t }: { kind: PlaceKind; type: PlaceType
   );
 }
 
+/** `family` is the filter that has its own button beside the types: places for children, or clubs that take them. */
 const sections = {
-  eat_drink: { types: eatTypes, filters: eatFilters, hint: "searchHintEat", back: "backEat", sources: ["fsa", "openstreetmap"] },
-  visit: { types: visitTypes, filters: visitFilters, hint: "searchHintVisit", back: "backVisit", sources: ["datamap_wales", "openstreetmap"] },
-  sport: { types: sportTypes, filters: sportFilters, hint: "searchHintSport", back: "backSport", sources: ["mon_connect", "openstreetmap"] },
+  eat_drink: { types: eatTypes, filters: eatFilters, hint: "searchHintEat", back: "backEat", sources: ["fsa", "openstreetmap"], family: null },
+  visit: { types: visitTypes, filters: visitFilters, hint: "searchHintVisit", back: "backVisit", sources: ["datamap_wales", "mon_connect", "openstreetmap"], family: "children" },
+  sport: { types: sportTypes, filters: sportFilters, hint: "searchHintSport", back: "backSport", sources: ["mon_connect", "openstreetmap"], family: "juniors" },
 } as const;
 
 /** One section (Eat & Drink, Places to Visit or Sport & Leisure): filters, search and cards. */
@@ -175,13 +176,22 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
 
   if (!supabase) return <Notice tone="info">{pl.unavailable}</Notice>;
   const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const family = section.family;
+  const familyOnly = !!family && filter === family;
+  // Choosing a type leaves the children's list, and the children's list covers every type.
+  const pickType = (k: PlaceType | "") => { setType(k); if (familyOnly) setFilter(""); };
+  const chips = [
+    { key: "all", label: pl.allTypes, on: !type && !familyOnly, pick: () => pickType("") },
+    ...(family ? [{ key: family, label: pl.filters[family], on: familyOnly, pick: () => { setType(""); setFilter(family); } }] : []),
+    ...types.map((k) => ({ key: k as string, label: pl.types[k], on: type === k && !familyOnly, pick: () => pickType(k) })),
+  ];
   return (
     <div className="space-y-5">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={pl.allTypes}>
-        {(["", ...types] as (PlaceType | "")[]).map((k) => (
-          <button key={k || "all"} type="button" aria-pressed={type === k} onClick={() => setType(k)}
-            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${type === k ? "bg-sea-900 text-white ring-sea-900" : "bg-white text-sea-900 ring-slate-300 hover:ring-teal-600"}`}>
-            {k ? pl.types[k] : pl.allTypes}
+        {chips.map((c) => (
+          <button key={c.key} type="button" aria-pressed={c.on} onClick={c.pick}
+            className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${c.on ? "bg-sea-900 text-white ring-sea-900" : "bg-white text-sea-900 ring-slate-300 hover:ring-teal-600"}`}>
+            {c.label}
           </button>
         ))}
       </div>
@@ -201,9 +211,9 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
         </label>
         <label className="block text-sm font-medium" htmlFor="pl-filter">
           {pl.filter}
-          <select id="pl-filter" className={inputClass} value={filter} onChange={(e) => setFilter(e.target.value as PlaceFilter | "")}>
+          <select id="pl-filter" className={inputClass} value={familyOnly ? "" : filter} onChange={(e) => setFilter(e.target.value as PlaceFilter | "")}>
             <option value="">{pl.anything}</option>
-            {filters.map((f) => <option key={f} value={f}>{pl.filters[f]}</option>)}
+            {filters.filter((f) => f !== family).map((f) => <option key={f} value={f}>{pl.filters[f]}</option>)}
           </select>
         </label>
         {kind === "eat_drink" && (
@@ -276,7 +286,8 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   const d = p.details as Record<string, string | boolean | null | undefined>;
   const summary = locale === "cy" ? p.summary_cy || p.summary_en : p.summary_en || p.summary_cy;
-  const description = summary || (typeof d.description === "string" ? d.description : null);
+  const described = locale === "cy" && d.description_cy ? d.description_cy : d.description;
+  const description = summary || (typeof described === "string" ? described : null);
   const award = locale === "cy" ? p.award_cy || p.award_en : p.award_en;
   const facilities = Object.entries(p.facilities).filter(([, v]) => v).map(([k]) => k as keyof typeof pl.facilityYes).filter((k) => k in pl.facilityYes);
   const otherName = locale === "cy" ? (p.name_cy ? p.name : null) : p.name_cy;

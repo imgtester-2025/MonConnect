@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.30.0 — 2026-12-23 — Places for children
+
+### Added
+- Places to Visit: a "For children" list with two play centres, 53 playgrounds and six family attractions.
+- Sport & Leisure: a "Children's sports clubs" list of 14 clubs, eight of them new to the site. The Isle of Anglesey Swimming Club is also added.
+
+### Not included
+- Playgrounds at schools, caravan parks, pubs and RAF housing.
+- Clubs whose venue, or whether they take children, could not be confirmed.
+
 ## 0.29.0 — 2026-12-23 — Welsh site name
 
 ### Changed

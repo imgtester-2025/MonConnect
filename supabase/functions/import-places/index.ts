@@ -4,7 +4,7 @@
 //   * Food Standards Agency: food businesses and hygiene ratings (Open Government Licence)
 //   * DataMapWales: Cadw sites, bathing waters, coastal awards, nature reserves, country parks (OGL)
 //   * OpenStreetMap via Overpass: cafés, pubs, attractions, beaches, sports venues, websites, opening hours (ODbL)
-//   * Môn Connect's own short list of sports venues, each checked against an official page
+//   * Môn Connect's own short lists of sports venues, clubs, play centres and family attractions, each checked against a page
 // Each source is imported on its own, so one failing source doesn't stop the others.
 // Deploy: merged to main (supabase/config.toml). Secrets: ALLOWED_ORIGINS
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -12,6 +12,7 @@ import {
   chunk, datamapLayers, mergeBeachAwards, datamapUrl, fromDatamap, fromFsa, osmPlaces, overpassPlacesQuery,
   type DatamapLayer, type FsaEstablishment, type OsmElement, type PlaceRow, type PlaceSource, type WfsFeature,
 } from "../_shared/places.ts";
+import { familyRows } from "../_shared/children.ts";
 import { listedRows } from "../_shared/sport.ts";
 import { cors, env, json } from "../_shared/http.ts";
 
@@ -81,7 +82,7 @@ async function osmRows(): Promise<PlaceRow[]> {
 const sources: { source: PlaceSource; load: () => Promise<PlaceRow[]> }[] = [
   { source: "datamap_wales", load: datamapRows },
   { source: "fsa", load: fsaRows },
-  { source: "mon_connect", load: async () => listedRows() },
+  { source: "mon_connect", load: async () => [...listedRows(), ...familyRows()] },
   { source: "openstreetmap", load: osmRows },
 ];
 

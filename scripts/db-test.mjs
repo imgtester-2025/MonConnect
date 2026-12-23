@@ -1795,10 +1795,25 @@ try {
     const admin = await makeStaff("admin");
     await as("authenticated", admin, "aal2");
     const s = (await db.query("select admin_places_summary() r")).rows[0].r;
-    if (s.sport < 60 || s.mon_connect !== 10) throw new Error(JSON.stringify(s));
+    if (s.sport < 60 || s.mon_connect !== 27) throw new Error(JSON.stringify(s));
     const r = (await db.query("select admin_import_places('mon_connect', '[]', array['anglesey-riding-centre']) r")).rows[0].r;
-    if (r.retired !== 6) throw new Error(JSON.stringify(r));
+    if (r.retired !== 23) throw new Error(JSON.stringify(r));
     if (!(await db.query("select active from places where id = $1", [holyhead[0].id])).rows[0].active) throw new Error("retired despite OpenStreetMap");
+  });
+
+  await test("children's places and clubs that take children can be listed on their own", async () => {
+    await as("anon", null);
+    const list = async (kind, type, filter) => (await db.query("select places_list($1, $2, null, null, $3, null, 200) r", [kind, type, filter])).rows[0].r;
+    const playgrounds = await list("visit", "playground", null);
+    if (playgrounds.total < 50 || playgrounds.rows.some((r) => !r.community || !r.name_cy)) throw new Error(`${playgrounds.total} playgrounds`);
+    const children = await list("visit", null, "children");
+    if (children.total !== playgrounds.total + 8) throw new Error(`${children.total} places for children`);
+    const cubs = children.rows.filter((r) => /Cubs/.test(r.name));
+    if (cubs.length !== 1 || cubs[0].type !== "play_centre" || cubs[0].community?.slug !== "llangefni") throw new Error(JSON.stringify(cubs));
+    const clubs = (await list("sport", null, "juniors")).rows.map((r) => r.name);
+    for (const name of ["Ynys Môn Gymnastics Club", "Llangefni Juniors Football Club", "Menai Bridge Cricket Club", "Llangefni Rugby Club"]) if (clubs.filter((c) => c === name).length !== 1) throw new Error(`${name} in ${clubs}`);
+    if (clubs.includes("Isle of Anglesey Swimming Club") || (await list("sport", "sports_club", null)).total !== 5) throw new Error("clubs");
+    await expectError("select places_list('visit', null, null, null, 'anything')", [], /Unknown filter/);
   });
 
   await test("locked places keep their wording, hygiene still updates, hidden places leave the public list, and closed places retire", async () => {

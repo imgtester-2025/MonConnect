@@ -128,7 +128,9 @@ moderation row and consent records. Roles are never read from sign-up metadata.
 (geography), `community_id` (set by trigger), cuisine, facilities (JSON booleans),
 `opening_hours` (OpenStreetMap text, shown as published), FSA hygiene rating and date, and one
 reference per source (`fsa_ref`, `datamap_ref`, `osm_ref`, and `listed_ref` for the short
-list of sports venues checked by hand in `supabase/functions/_shared/sport.ts`). Administrators may update only the
+lists checked by hand in `supabase/functions/_shared/sport.ts` and `children.ts`). In `facilities`,
+`children` marks a place with something for children to do and `juniors` a club with children's sessions.
+Administrators may update only the
 wording and the `locked`, `verified_at` and `hidden` flags; hiding needs a reason. Imports go
 through `admin_import_places`, which checks for an administrator and calls `app.import_places`, and the public reads through `places_list` and `place_page`.
 A claimed business links through `organisation_id`.
