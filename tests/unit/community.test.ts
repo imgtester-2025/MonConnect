@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   boundaryPolygon, datamapWfsUrl, dedupeBusRoutes, fromGp, fromOsmBusRoute, fromOsmService, fromPolice, overpassServicesQuery,
 } from "../../supabase/functions/_shared/community";
-import { formatKm, isStale, matchCommunities, osmMapLink } from "@/lib/community";
+import { formatKm, isStale, matchCommunities, osmMapLink, placeIndex, placesIn } from "@/lib/community";
 
 describe("community data import mapping", () => {
   it("maps DataMapWales GP sites for Anglesey only", () => {
@@ -49,9 +49,20 @@ describe("community page helpers", () => {
     { slug: "llanfaelog", name_en: "Llanfaelog", name_cy: "Llanfaelog", wards: [] },
     { slug: "holyhead", name_en: "Holyhead", name_cy: "Caergybi", wards: [] },
   ];
+  const places = {
+    llanfaelog: [
+      { name_en: "Rhosneigr", name_cy: "Rhosneigr", aliases: [] },
+      { name_en: "Llanfaelog", name_cy: "Llanfaelog", aliases: [] },
+      { name_en: "Bryn Du", name_cy: "Bryn-du", aliases: [] },
+    ],
+  };
+  it("lists the villages in a community and marks the one searched for", () => {
+    expect(placesIn(list[0], places.llanfaelog, "bryndu", "cy")).toEqual([{ name: "Bryn-du", found: true }, { name: "Rhosneigr", found: false }]);
+    expect(placeIndex(list, places, "en").map((p) => [p.name, p.community])).toEqual([["Bryn Du", "Llanfaelog"], ["Llanfaelog", null], ["Rhosneigr", "Llanfaelog"]]);
+  });
   it("finds a community by Welsh name or by a village inside it", () => {
     expect(matchCommunities(list, "caergybi").map((c) => c.slug)).toEqual(["holyhead"]);
-    expect(matchCommunities(list, "Rhosneigr", { llanfaelog: ["Rhosneigr"] }).map((c) => c.slug)).toEqual(["llanfaelog"]);
+    expect(matchCommunities(list, "Rhosneigr", places).map((c) => c.slug)).toEqual(["llanfaelog"]);
     expect(matchCommunities(list, "  ")).toHaveLength(2);
   });
   it("formats distances, staleness and map links", () => {

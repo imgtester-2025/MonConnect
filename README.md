@@ -153,6 +153,8 @@ so it can never be mistaken for, or mixed with, the live service.
 
 - **Communities**: boundaries from DataMapWales "Community and Town Councils" (contains OS
   data © Crown copyright and database right, OGL v3.0); wards from S.I. 2021/1112 (OGL);
+  village names from the Welsh Government's Standard Welsh Place-names and RCAHMW's List of
+  Historic Place Names in Wales, both on DataMapWales (OGL v3.0);
   GP surgeries from DataMapWales (OGL); police teams from police.uk (OGL); other services
   and bus routes from OpenStreetMap (ODbL). Pages show the source on every item.
 

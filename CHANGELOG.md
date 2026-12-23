@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.37.0 — 2026-12-23 — Every village on the map
+
+### Added
+- 146 more villages and hamlets, 166 places in all, each filed under the community that serves it. Communities cards list them, the search highlights them, and there is an A to Z.
+- The same villages can be chosen wherever the site asks for a town or village, such as business pages, listings and local help.
+
+### Changed
+- News is filed by village name too, except for names shared with places off the island.
+
 ## 0.36.0 — 2026-12-23 — Simpler menu
 
 ### Changed
