@@ -15,7 +15,7 @@ describe("defibrillator import", () => {
     const row = el({ "defibrillator:code": "C1234X", "defibrillator:location": "Outside the hall", indoor: "no", opening_hours: "24/7" });
     expect(row).toMatchObject({ kind: "defibrillator", source_ref: "node/5", details: { location_en: "Outside the hall", opening_hours: "24/7" } });
     expect(JSON.stringify(row)).not.toContain("C1234X");
-    const seeded = readFileSync("supabase/migrations/20261223001600_local_help_places.sql", "utf8");
+    const seeded = readFileSync("supabase/migrations/20261223002300_local_help_places.sql", "utf8");
     expect(seeded).not.toMatch(/cabinet code|:code|"code/i);
   });
   it("skips private ones and says indoors only when the device is inside a building", () => {
