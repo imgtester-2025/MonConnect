@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { format } from "@/lib/i18n";
+import { href } from "@/lib/routes";
 
 interface Counts {
   generated_at: string;
@@ -85,6 +87,9 @@ export function AdminDashboard() {
             <div key={label} className={card}>
               <dt className="text-sm text-slate-500">{label}</dt>
               <dd className="mt-1 text-3xl font-bold text-sea-900">{Number(value).toLocaleString(locale === "cy" ? ["cy-GB", "en-GB"] : "en-GB")}</dd>
+              {label === a.campaignsPending && Number(value) > 0 && (
+                <dd><Link href={`${href(locale, "admin/commercial")}#adverts`} className="text-sm font-semibold text-teal-700 underline">{t.adverts.admin.check}</Link></dd>
+              )}
             </div>
           ))}
       </dl>
