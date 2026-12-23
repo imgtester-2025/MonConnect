@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.24.0 — 2026-12-23 — Holyhead ferry times
+## 0.25.0 — 2026-12-23 — Holyhead ferry times
 
 ### Added
 - Ferries section on the Travel page, in English and Welsh: Irish Ferries' timetable between Holyhead and Dublin for any date, including the Christmas break and the new times from 5 January 2027, marked "Timetable only". Buttons open Stena Line's and Irish Ferries' own live updates.
@@ -8,6 +8,16 @@
 
 ### Not included
 - Live ferry status on the site: neither operator offers a licensed feed. Stena Line's times need its written consent, so its section links to its own page.
+
+## 0.24.0 — 2026-12-23 — A free banner for founding businesses
+
+### Changed
+- The founding offer gives the Island Advertiser plan free, not Premium: the same page, plus one banner advert and its statistics. Administrators can still change the plan in Admin → Commercial.
+- The five standard advert spaces hold 10 adverts each, up from 3 or 4, so all 50 founding businesses fit.
+
+### Fixed
+- The founding page listed what happens after the free months in the wrong order.
+- In a busy space, a phone could be sent only wide banners. All sizes of an advert now arrive together.
 
 ## 0.23.2 — 2026-12-23 — Why train times are unavailable
 

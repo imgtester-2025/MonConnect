@@ -2477,14 +2477,14 @@ try {
   const offerNow = async () => (await db.query("select founding_offer() o")).rows[0].o;
   const planNow = async (org) => (await db.query("select app.org_has($1, 'offers') h", [org])).rows[0].h;
 
-  await test("founding offer: a business takes a real place once, gets Premium for six months, then Basic", async () => {
+  await test("founding offer: a business takes a real place once, gets the plan for six months, then Basic", async () => {
     const owner = await createUser();
     const stranger = await createUser();
     const org = await publishedBusiness(owner);
     const draft = await createBusiness(owner);
     await as("anon");
     let o = await offerNow();
-    if (!o.open || o.places !== 50 || o.taken !== 0 || o.left !== 50 || o.months !== 6 || o.plan !== "premium") throw new Error(JSON.stringify(o));
+    if (!o.open || o.places !== 50 || o.taken !== 0 || o.left !== 50 || o.months !== 6 || o.plan !== "island_advertiser") throw new Error(JSON.stringify(o));
     await expectError("select founding_join($1)", [org], /permission denied/);
     await as("authenticated", stranger);
     await expectError("select founding_join($1)", [org], /owner or a manager/);
@@ -2497,7 +2497,7 @@ try {
     await asOwner();
     if (!(await db.query("select abs(extract(epoch from $1::timestamptz - (now() + interval '6 months'))) < 1 ok", [until])).rows[0].ok) throw new Error(`ends ${until}`);
     if (!(await planNow(org))) throw new Error("Premium not given");
-    if (await db.query("select app.org_has($1, 'banner_placements') h", [org]).then((r) => r.rows[0].h)) throw new Error("banners should not be included");
+    if (!(await db.query("select app.org_has($1, 'banner_placements') h", [org]).then((r) => r.rows[0].h))) throw new Error("the banner should be included");
     await as("anon");
     o = await offerNow();
     if (o.taken !== 1 || o.left !== 49) throw new Error(JSON.stringify(o));
@@ -2574,7 +2574,7 @@ try {
     await endsIn(6);
     if ((await run()).reminded !== 1 || (await run()).reminded !== 0) throw new Error("7-day reminder should go once");
     let m = await mail();
-    if (m.length !== 2 || !m[0].includes("Premiwm") || !m[0].includes("ddim ar werth eto")) throw new Error(JSON.stringify(m));
+    if (m.length !== 2 || !m[0].includes("Hysbysebwr yr Ynys") || !m[0].includes("ddim ar werth eto")) throw new Error(JSON.stringify(m));
     await as("authenticated", owner);
     if ((await db.query("select (my_unread_messages() ->> 'team')::int n")).rows[0].n !== 2) throw new Error("no header badge");
     await expectError("select app.run_plan_endings()", [], /permission denied/);
@@ -2592,9 +2592,38 @@ try {
     if ((await run()).reminded !== 0 || (await mail()).length !== 4) throw new Error("paying business was chased");
   });
 
+  await test("a founding business gets a banner that runs by itself, with room for all fifty", async () => {
+    const owner = await createUser();
+    const admin = await makeStaff("admin");
+    const org = await publishedBusiness(owner);
+    const c = await autoAdvert(owner, org);
+    await takePlace(org);
+    if ((await advert(c)).status !== "pending_review") throw new Error("taking a place didn't send the advert for checking");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [c]);
+    if (!(await advert(c)).serving) throw new Error("founder's advert not running");
+    const room = (await db.query("select sum(max_active)::int n from placements where active and not premium")).rows[0].n;
+    if (room < 50) throw new Error(`room for ${room}`);
+    // In a busy space every pick still includes a size for phones.
+    const fill = await campaign(owner, org, "footer", 30, [728, 90]);
+    await asOwner();
+    await db.query("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, 320, 50, 'Our winter offer', 'https://example.com/offer')", [fill, `${org}/m.png`]);
+    await db.query("update advertising_campaigns set booked_by_admin = true, status = 'approved' where id = $1", [fill]);
+    for (let i = 0; i < 8; i += 1) {
+      const { rows: [n] } = await db.query("insert into advertising_campaigns (organisation_id, name, placement_code, starts_at, ends_at, status, booked_by_admin) select organisation_id, name, placement_code, starts_at, ends_at, status, true from advertising_campaigns where id = $1 returning id", [fill]);
+      await db.query("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) select $1, image_path, width, height, alt_text, destination_url from advertisements where campaign_id = $2", [n.id, fill]);
+    }
+    for (let i = 0; i < 40; i += 1) {
+      const { rows } = await db.query("select width from ads_for_placement('footer', null, null, 4)");
+      if (!rows.some((r) => r.width === 320) || !rows.some((r) => r.width === 728)) throw new Error("a size was missing");
+    }
+  });
+
   await test("choosing a plan early keeps the free months, but not for a bigger plan", async () => {
     const owner = await createUser();
     const org = await publishedBusiness(owner);
+    await asOwner();
+    await db.query("update site_settings set value = '\"premium\"' where key = 'founding.plan'");
     await as("authenticated", owner);
     await takePlace(org);
     await expectError("select billing_free_until($1, 'premium')", [org], /permission denied/);
