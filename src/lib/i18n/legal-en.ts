@@ -50,6 +50,7 @@ export const legalEn = {
           "Supabase stores the database, accounts and uploaded photos. IONOS hosts the website.",
           "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
           "Maps load from OpenStreetMap, which sees your internet address when you open one.",
+          "For the weather, we send your chosen place, or your location to within about a kilometre, to MET Norway without anything that identifies you.",
           "Some of these companies may handle data outside the UK. When they do, the law requires safeguards for it.",
           "We share details with the police or a regulator only when the law requires or allows it.",
         ],
@@ -58,6 +59,7 @@ export const legalEn = {
         title: "What we keep on your device",
         points: [
           "Your sign-in, your language, the places you save to My guide, whether you've dismissed the install message, and recently viewed pages for when you're offline.",
+          "The place you choose for the weather. If you use your location, we keep it to within about a kilometre.",
           "These make the site work as you asked, so there is no cookie banner. You can clear them in your browser settings.",
           "We count how often adverts are seen and clicked without storing anything on your device or linking it to you.",
         ],

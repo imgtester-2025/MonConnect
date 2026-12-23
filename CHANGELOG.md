@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.22.0 — 2026-12-23 — Live local weather
+
+### Added
+- Weather in the home page's Today panel: temperature, conditions, wind and rain for this hour, and three, six and nine hours ahead. Visitors use their own location or pick a town or village; the choice stays on their device until they change it. Sunrise and sunset follow it.
+- `weather` Edge Function: MET Norway forecasts (CC BY 4.0, no key), cached until the next one is due. Locations are rounded to about a kilometre.
+
+### Changed
+- Shorter wording in the Today panel. The privacy notice covers the weather.
+
 ## 0.21.0 — 2026-12-22 — Business tiers and the founding offer
 
 ### Added

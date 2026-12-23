@@ -51,6 +51,7 @@ export const legalCy: typeof legalEn = {
           "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. IONOS sy'n cynnal y wefan.",
           "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
           "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd pan fyddwch chi'n agor un.",
+          "Ar gyfer y tywydd, rydyn ni'n anfon y lle a ddewiswch, neu eich lleoliad o fewn tua chilometr, at MET Norway heb ddim sy'n eich adnabod.",
           "Gall rhai o'r cwmnïau hyn drin data y tu allan i'r DU. Pan fyddan nhw, mae'r gyfraith yn gofyn am fesurau diogelu.",
           "Dim ond pan fydd y gyfraith yn gofyn neu'n caniatáu y byddwn ni'n rhannu manylion gyda'r heddlu neu reoleiddiwr.",
         ],
@@ -59,6 +60,7 @@ export const legalCy: typeof legalEn = {
         title: "Beth rydyn ni'n ei gadw ar eich dyfais",
         points: [
           "Eich mewngofnodiad, eich iaith, y llefydd rydych chi'n eu cadw yn Fy nghanllaw, a ydych chi wedi cau'r neges osod, a thudalennau a welwyd yn ddiweddar ar gyfer pan fyddwch chi all-lein.",
+          "Y lle a ddewiswch ar gyfer y tywydd. Os ydych chi'n defnyddio eich lleoliad, rydyn ni'n ei gadw o fewn tua chilometr.",
           "Mae'r rhain yn gwneud i'r safle weithio fel y gofynnoch chi, felly does dim baner cwcis. Gallwch eu clirio yng ngosodiadau eich porwr.",
           "Rydyn ni'n cyfrif pa mor aml mae hysbysebion yn cael eu gweld a'u clicio heb storio dim ar eich dyfais na'i gysylltu â chi.",
         ],

@@ -18,7 +18,7 @@ export const newsEn = {
   },
   home: {
     alertsSource: "From {source}",
-    alertsNone: "No weather warnings or island notices right now. Road and bridge alerts will be added once an official feed is connected.",
+    alertsNone: "No current weather warnings or island notices.",
     alertsMore: "All island updates",
     eventsMore: "See What's On",
   },

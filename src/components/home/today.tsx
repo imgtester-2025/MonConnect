@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { WeatherNow } from "@/components/home/weather";
 import { HomeAlerts } from "@/components/news/updates";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { longDay } from "@/lib/long-day";
 import { href } from "@/lib/routes";
 import { sunTimes } from "@/lib/sun";
+import { useWeatherSpot } from "@/lib/weather";
 
-/** The date, daylight, official alerts and ways to get about, together at the top of the page. */
+/** The date, daylight, local weather, official alerts and ways to get about, together at the top of the page. */
 export function TodayPanel({ locale, t }: { locale: Locale; t: Dictionary }) {
   const d = t.explore.today;
   // Set in the browser: the page itself is built ahead of time, on another day.
@@ -19,22 +21,25 @@ export function TodayPanel({ locale, t }: { locale: Locale; t: Dictionary }) {
     return () => clearInterval(timer);
   }, []);
   const time = (x: Date) => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }).format(x);
-  const sun = now && sunTimes(now);
+  const spot = useWeatherSpot();
+  const sun = now && sunTimes(now, spot ?? undefined);
   const link = "font-semibold text-teal-700 underline underline-offset-2";
   return (
-    <section aria-labelledby="today-heading" className="grid overflow-hidden rounded-2xl bg-white shadow-sm lg:grid-cols-[17rem_1fr_15rem]">
-      <div className="bg-sun-400 p-6 text-sea-950">
-        <h2 id="today-heading" className="text-2xl">{d.title}</h2>
-        <p className="mt-1 min-h-6 font-semibold">{now && longDay(now, locale)}</p>
-        <dl className="mt-3 grid min-h-14 grid-cols-2 gap-2" data-sun>
-          {sun && ([[d.sunrise, sun.sunrise], [d.sunset, sun.sunset]] as const).map(([label, at]) => (
-            <div key={label}>
-              <dt className="text-sm">{label}</dt>
-              <dd className="font-display text-2xl font-semibold tabular-nums">{time(at)}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-1 text-xs">{d.sunNote}</p>
+    <section aria-labelledby="today-heading" className="grid overflow-hidden rounded-2xl bg-white shadow-sm lg:grid-cols-[32rem_1fr_14rem]">
+      <div className="bg-sun-400 p-6 text-sea-950 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-6">
+        <div>
+          <h2 id="today-heading" className="text-2xl">{d.title}</h2>
+          <p className="mt-1 min-h-6 font-semibold">{now && longDay(now, locale)}</p>
+          <dl className="mt-3 grid min-h-14 grid-cols-2 gap-2" data-sun>
+            {sun && ([[d.sunrise, sun.sunrise], [d.sunset, sun.sunset]] as const).map(([label, at]) => (
+              <div key={label}>
+                <dt className="text-sm">{label}</dt>
+                <dd className="font-display text-2xl font-semibold tabular-nums">{time(at)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        {now && spot && <WeatherNow locale={locale} t={t} now={now} spot={spot} />}
       </div>
       <div className="border-coral-500 p-6 max-lg:border-t-8 lg:border-l-8">
         <h3 className="text-xl text-sea-900">{t.home.alertsTitle}</h3>
