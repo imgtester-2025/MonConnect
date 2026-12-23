@@ -12,6 +12,7 @@ import { PhotoBackground } from "@/components/photo-background";
 import { Wave } from "@/components/wave";
 import { JoinBand } from "@/components/home/join-band";
 import { PuffinCardOnly } from "@/components/site-state";
+import { RadioBand } from "@/components/radio/home-band";
 import { PassCard } from "@/components/pass/pass-card";
 import { format, getDictionary, isLocale } from "@/lib/i18n";
 import { heroSlides } from "@/lib/home";
@@ -58,6 +59,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-12">
         <IslandLife locale={locale} t={t} />
+
+        <RadioBand locale={locale} t={t} />
 
         <PuffinCardOnly>
           <section aria-labelledby="pass-heading" className="grid items-center gap-8 overflow-hidden rounded-3xl bg-sun-400 p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_24rem]">

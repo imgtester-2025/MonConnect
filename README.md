@@ -215,6 +215,12 @@ Defibrillators come from OpenStreetMap with **Refresh now**. The British Heart F
 register (The Circuit) can't be used without its written consent, so the page links to its
 DefibFinder instead. Cabinet codes are never stored.
 
+**Radio** (`/radio/`) plays one local station and is off until an administrator turns it on
+(Admin → Radio or Admin → Settings). It is set up for MônFM, whose terms don't allow its audio
+to be distributed without written permission, so the stream address starts empty and the page links to
+MônFM's own player. Once they agree, paste the direct MP3 or AAC address they give you, test it
+and save. Playlist files (`.m3u`, `.m3u8`, `.pls`) are refused.
+
 ## Island Updates, What's On and the feed bots
 
 Feeds live in `feed_sources`, managed under Admin → News and events. **Fetch now** runs the

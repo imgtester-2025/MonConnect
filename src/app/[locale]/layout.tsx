@@ -5,6 +5,7 @@ import "../globals.css";
 import { SiteAdSlot } from "@/components/business/site-ad-slot";
 import { InstallPrompt } from "@/components/app/install-prompt";
 import { OfflineNotice } from "@/components/app/offline-notice";
+import { RadioBar } from "@/components/radio/radio-bar";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -79,6 +80,7 @@ export default async function LocaleLayout({
         </main>
         <SiteAdSlot placement="footer" t={t} />
         <SiteFooter locale={locale} t={t} />
+        <RadioBar locale={locale} t={t} />
         <ServiceWorkerRegistration />
         <InstallPrompt locale={locale} t={t.app} />
       </body>

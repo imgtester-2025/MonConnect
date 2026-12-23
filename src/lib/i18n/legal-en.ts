@@ -54,6 +54,7 @@ export const legalEn = {
           "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
           "Maps load from OpenStreetMap, which sees your internet address when you open one.",
           "For the weather, we send your chosen place, or your location to within about a kilometre, to MET Norway without anything that identifies you.",
+          "If you play the radio, the audio comes from the station's streaming service, which sees your internet address while you listen.",
           "Some of these companies may handle data outside the UK. When they do, the law requires safeguards for it.",
           "We share details with the police or a regulator only when the law requires or allows it.",
         ],

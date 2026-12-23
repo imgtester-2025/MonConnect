@@ -1889,6 +1889,33 @@ try {
     if ((await db.query("update places set name = 'Mine now' where id = $1", [id]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Error("member edited a place");
   });
 
+  await test("radio is hidden until an administrator turns it on, and only takes a direct https stream", async () => {
+    const seen = async () => (await db.query("select name, stream_url from radio_station")).rows;
+    const setStream = "update radio_station set stream_url = $1 where id = 1";
+    await as("anon", null);
+    if ((await seen()).length) throw new Error("station readable while the section is off");
+    const member = await createUser();
+    await as("authenticated", member);
+    if ((await seen()).length) throw new Error("member read the station while the section is off");
+    if ((await db.query(setStream, ["https://radio.example/live"])).rowCount) throw new Error("member changed the stream");
+    if ((await db.query("update feature_flags set enabled = true where key = 'module.radio'")).rowCount) throw new Error("member turned the radio on");
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    const [station] = await seen();
+    if (station?.name !== "MônFM" || station.stream_url !== null) throw new Error("station should start as MônFM without a stream");
+    for (const bad of ["http://radio.example/live", "https://radio.example/live.m3u8", "https://radio.example/listen.pls?x=1", "https://user:pw@radio.example/live"]) {
+      await expectError(setStream, [bad], /check constraint/);
+    }
+    if ((await db.query(setStream, ["https://radio.example/live.mp3"])).rowCount !== 1) throw new Error("admin couldn't set the stream");
+    if ((await db.query("update feature_flags set enabled = true where key = 'module.radio'")).rowCount !== 1) throw new Error("admin couldn't turn the radio on");
+    await expectError("insert into radio_station (id, name) values (2, 'Second')", [], /permission denied/);
+    await as("anon", null);
+    if ((await seen())[0]?.stream_url !== "https://radio.example/live.mp3") throw new Error("visitors can't read the station while the section is on");
+    await expectError(setStream, [null], /permission denied/);
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'radio_station' and actor_id = $1", [admin])).rowCount) throw new Error("station change not audited");
+  });
+
   await test("ferry times are public to read and admin-edited, and hold only the published Irish Ferries timetable", async () => {
     const running = async (day) => (await db.query(
       `select count(*)::int n from ferry_sailings s join transport_operators o on o.id = s.operator_id

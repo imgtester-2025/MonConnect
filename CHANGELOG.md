@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.34.0 — 2026-12-23 — Radio
+
+### Added
+- Radio section with a live player that keeps playing as people move around the site, in English and Welsh. It starts switched off: turn it on in Admin → Radio or Admin → Settings.
+- Set up for MônFM. Until a stream address is added, the page links to MônFM's own player.
+
+## 0.33.0 — 2026-12-23 — Local help
+
+### Added
+- Local help: helplines, food banks, Citizens Advice, and defibrillators near you, with directions, in English and Welsh. Pharmacies, libraries and post offices now show on the community pages.
+
+## 0.32.0 — 2026-12-23 — Hello Anglesey
+
+### Changed
+- The site is now called Hello Anglesey, or Helo Môn in Welsh.
+
 ## 0.31.0 — 2026-12-23 — Resident Puffin Card
 
 ### Added

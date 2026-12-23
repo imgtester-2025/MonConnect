@@ -63,7 +63,7 @@ Isolation is enforced in four places, not only by labels:
 follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. `robots.txt`, page
 metadata, the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches
 before each deploy (every merge, every morning, or by hand). The Puffin Card section works the same
-way through the `module.puffin_card` flag.
+way through the `module.puffin_card` flag, and Radio through `module.radio` (off to start with).
 
 Genuine interest registrations collected on the demo site are the only records migrated
 to live, through an explicit, logged `migration_runs` job (Phase 3/10).
@@ -131,6 +131,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/advertise/` | 5 | Plans, campaign management |
 | `/{locale}/eat-drink/`, `/{locale}/places/`, `/{locale}/sport-leisure/`, `/{locale}/whats-on/`, `/{locale}/updates/` | 6 | Discovery and events, list and map views |
 | `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |
+| `/{locale}/radio/` | – | Live player for one local station; hidden until an administrator turns it on |
 | `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required) |
 | `/{locale}/help/` | 9 | Help, safe exchange and scam guidance |
 

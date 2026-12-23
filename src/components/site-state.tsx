@@ -2,17 +2,18 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import type { LaunchStage } from "@/lib/admin/access";
-import { isPuffinCardInBuild } from "@/lib/env";
+import { isPuffinCardInBuild, isRadioInBuild } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface SiteState {
   status: "loading" | "ready" | "error";
   stage: LaunchStage | null;
   puffinCard: boolean;
+  radio: boolean;
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild, radio: isRadioInBuild };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -23,14 +24,16 @@ export async function refreshSiteState(): Promise<void> {
   if (!supabase) {
     state = { ...state, status: "error" };
   } else {
-    const [launch, flag] = await Promise.all([
+    const [launch, flags] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
-      supabase.from("feature_flags").select("enabled").eq("key", "module.puffin_card").maybeSingle(),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.radio"]),
     ]);
+    const flag = (key: string, before: boolean) => flags.data?.find((f) => f.key === key)?.enabled ?? before;
     state = {
       status: launch.error || !launch.data ? "error" : "ready",
       stage: (launch.data?.stage as LaunchStage | undefined) ?? null,
-      puffinCard: flag.error || !flag.data ? state.puffinCard : Boolean(flag.data.enabled),
+      puffinCard: flag("module.puffin_card", state.puffinCard),
+      radio: flag("module.radio", state.radio),
     };
   }
   listeners.forEach((l) => l());
@@ -56,4 +59,9 @@ export function useSiteState(): SiteState {
 /** Shows its children only while the Puffin Card section is switched on. */
 export function PuffinCardOnly({ children, fallback = null }: { children: React.ReactNode; fallback?: React.ReactNode }) {
   return useSiteState().puffinCard ? <>{children}</> : <>{fallback}</>;
+}
+
+/** Shows its children only while the Radio section is switched on. */
+export function RadioOnly({ children }: { children: React.ReactNode }) {
+  return useSiteState().radio ? <>{children}</> : null;
 }
