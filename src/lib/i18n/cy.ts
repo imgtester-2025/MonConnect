@@ -15,13 +15,14 @@ import { adminCy } from "./admin-cy";
 import { businessCy } from "./business-cy";
 import { advertsCy } from "./adverts-cy";
 import { foundingCy } from "./founding-cy";
+import { siteNames } from "./config";
 import type { Dictionary } from "./en";
 
 // Welsh interface wording. Draft translations: every string must be reviewed by a
 // fluent Welsh speaker before launch (spec §1.1). Admins can override any key.
 export const cy: Dictionary = {
   meta: {
-    siteName: "Môn Connect",
+    siteName: siteNames.cy,
     tagline: "Teithio, bywyd lleol a hysbysebion cymunedol i Ynys Môn",
     description:
       "Teithio byw, llefydd i fwyta ac ymweld â nhw, beth sydd ymlaen, Am Ddim, Ar Werth a busnesau lleol Ynys Môn, yn Gymraeg ac yn Saesneg.",
@@ -71,7 +72,7 @@ export const cy: Dictionary = {
     comingSoon: "Bydd yr adran hon ar gael yn fuan.",
     unavailable: "Ddim ar gael",
     lastUpdated: "Diweddarwyd {time}",
-    maintenance: "Mae gwaith cynnal a chadw ar Môn Connect. Efallai na fydd rhai nodweddion ar gael.",
+    maintenance: "Mae gwaith cynnal a chadw ar Cyswllt Môn. Efallai na fydd rhai nodweddion ar gael.",
   },
   home: {
     heroTitle: "Popeth am Ynys Môn, mewn un lle",
@@ -99,9 +100,9 @@ export const cy: Dictionary = {
     featuredEvents: "Beth sydd ymlaen cyn bo hir",
     featuredEventsEmpty: "Dim digwyddiadau i ddod ar hyn o bryd.",
     registerInterestTitle: "Cofrestrwch eich diddordeb",
-    registerInterestBody: "Cewch wybod pan fydd Môn Connect yn agor, neu hawliwch restriad sefydlu am ddim i'ch busnes.",
+    registerInterestBody: "Cewch wybod pan fydd Cyswllt Môn yn agor, neu hawliwch restriad sefydlu am ddim i'ch busnes.",
     registerInterestCta: "Cofrestru diddordeb",
-    joinTitle: "Ymunwch â Môn Connect",
+    joinTitle: "Ymunwch â Cyswllt Môn",
     joinBody: "Crëwch gyfrif am ddim i hysbysebu ar Am Ddim ac Ar Werth, anfon neges at aelodau eraill a rhestru eich busnes.",
     joinCta: "Creu cyfrif",
   },
@@ -116,7 +117,7 @@ export const cy: Dictionary = {
     communities: { title: "Cymunedau", body: "Eich meddygfa, fferyllfa, tîm heddlu, bysiau a chynghorwyr agosaf, ar gyfer pob cymuned ar yr ynys." },
     whatsOn: { title: "Beth Sydd Ymlaen", body: "Sioeau, gwyliau, cerddoriaeth, marchnadoedd, chwaraeon a digwyddiadau diwylliant Cymreig." },
     updates: { title: "Newyddion yr Ynys", body: "Hysbysiadau, rhybuddion tywydd swyddogol a phenawdau newyddion lleol." },
-    help: { title: "Help", body: "Sut mae Môn Connect yn gweithio, cyfnewid yn ddiogel a chysylltu â ni." },
+    help: { title: "Help", body: "Sut mae Cyswllt Môn yn gweithio, cyfnewid yn ddiogel a chysylltu â ni." },
     advertise: { title: "Hysbysebu", body: "Cynlluniau busnes a hysbysebu i fusnesau Ynys Môn." },
   },
   auth: {
@@ -175,24 +176,24 @@ export const cy: Dictionary = {
   bookings: bookingsCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
-    intro: "Gadewch eich cyfeiriad e-bost i gael gwybod pan fydd Môn Connect yn agor. Nid yw cofrestru'n creu cyfrif.",
+    intro: "Gadewch eich cyfeiriad e-bost i gael gwybod pan fydd Cyswllt Môn yn agor. Nid yw cofrestru'n creu cyfrif.",
     email: "Cyfeiriad e-bost",
     locality: "Eich tref neu bentref",
     interestType: "Mae gen i ddiddordeb fel",
     types: { resident: "Preswylydd neu ymwelydd", business: "Busnes", both: "Y ddau", organisation: "Elusen neu grŵp cymunedol" },
     topics: "Beth fyddech chi'n ei ddefnyddio? (dewisol)",
-    earlyAccess: "Gwahoddwch fi i roi cynnig ar Môn Connect yn gynnar (beta preifat)",
-    marketing: "Anfonwch ddiweddariadau achlysurol am Môn Connect ataf",
+    earlyAccess: "Gwahoddwch fi i roi cynnig ar Cyswllt Môn yn gynnar (beta preifat)",
+    marketing: "Anfonwch ddiweddariadau achlysurol am Cyswllt Môn ataf",
     privacy: "Rwy'n deall sut y bydd fy manylion yn cael eu defnyddio, fel y disgrifir uchod",
     privacyNote:
-      "Rydym yn cadw eich e-bost, eich ardal, eich dewisiadau a'r dyddiad y gwnaethoch gofrestru er mwyn rhoi gwybod i chi am lansiad Môn Connect. Nid ydym byth yn eu rhannu na'u gwerthu. Mae gan bob e-bost ddolen i ddad-danysgrifio neu ddileu eich manylion.",
+      "Rydym yn cadw eich e-bost, eich ardal, eich dewisiadau a'r dyddiad y gwnaethoch gofrestru er mwyn rhoi gwybod i chi am lansiad Cyswllt Môn. Nid ydym byth yn eu rhannu na'u gwerthu. Mae gan bob e-bost ddolen i ddad-danysgrifio neu ddileu eich manylion.",
     submit: "Cofrestru diddordeb",
     sent: "Gwiriwch eich e-bost a dewiswch y ddolen i gadarnhau eich cofrestriad. Gall gymryd ychydig funudau i gyrraedd.",
     unavailable: "Nid yw cofrestru ar gael ar hyn o bryd. Rhowch gynnig arall arni yn nes ymlaen.",
     rateLimited: "Gormod o ymdrechion. Arhoswch am ychydig a rhowch gynnig arall arni.",
     invalid: "Gwiriwch eich cyfeiriad e-bost a'ch bod wedi ticio'r blwch preifatrwydd.",
     verifyTitle: "Yn cadarnhau eich e-bost",
-    verified: "Diolch, mae eich e-bost wedi'i gadarnhau. Byddwn mewn cysylltiad pan fydd Môn Connect yn agor.",
+    verified: "Diolch, mae eich e-bost wedi'i gadarnhau. Byddwn mewn cysylltiad pan fydd Cyswllt Môn yn agor.",
     expired: "Mae'r ddolen hon wedi dod i ben. Cofrestrwch eto i gael un newydd.",
     invalidLink: "Nid yw'r ddolen hon yn ddilys, neu mae wedi'i defnyddio'n barod.",
     manageTitle: "Eich cofrestriad diddordeb",

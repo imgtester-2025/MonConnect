@@ -8,7 +8,7 @@ import { inputClass } from "@/components/auth/field";
 import { localName } from "@/components/marketplace/shared";
 import { isValidReason } from "@/lib/admin/access";
 import { publicEnv } from "@/lib/env";
-import { eventCategories, pick, ukLocalToIso, type CommunityBrief, type EventCategory, type EventOccurrence } from "@/lib/events";
+import { eventCategories, pick, sourceName, ukLocalToIso, type CommunityBrief, type EventCategory, type EventOccurrence } from "@/lib/events";
 import { format, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 
@@ -433,7 +433,7 @@ function LiveItems({ tick }: { tick: number }) {
           <HideRow key={r.id} id={r.id} rpc="moderation_hide_update" param="p_id" done={a.hidden} label={a.hide} onDone={() => setReload((n) => n + 1)}>
             <p className="font-medium">{pick(r, "title", locale as Locale)}</p>
             <p className="text-xs text-slate-500">
-              {t.news.updates.kinds[r.kind]} · {r.source_name} · {formatDate(r.published_at, locale)}
+              {t.news.updates.kinds[r.kind]} · {sourceName(r.source_name, locale as Locale)} · {formatDate(r.published_at, locale)}
               {r.link_url && <> · <a className="underline" href={r.link_url} target="_blank" rel="noopener noreferrer">{t.admin.moderation.readItem}</a></>}
             </p>
           </HideRow>

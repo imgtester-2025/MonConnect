@@ -6,8 +6,8 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 export const appCy: Widen<typeof appEn> = {
   nav: "Cael yr ap",
   prompt: {
-    title: "Ychwanegu Môn Connect at eich sgrin gartref",
-    body: "Agorwch Môn Connect ar sgrin lawn o'i eicon ei hun. Am ddim, heb lawrlwytho o siop apiau.",
+    title: "Ychwanegu Cyswllt Môn at eich sgrin gartref",
+    body: "Agorwch Cyswllt Môn ar sgrin lawn o'i eicon ei hun. Am ddim, heb lawrlwytho o siop apiau.",
     install: "Ychwanegu at y sgrin gartref",
     iosBody: "Ar iPhone neu iPad: tapiwch y botwm Rhannu, yna Ychwanegu at y Sgrin Gartref.",
     howTo: "Dangos i mi sut",
@@ -15,11 +15,11 @@ export const appCy: Widen<typeof appEn> = {
     close: "Cau",
   },
   page: {
-    title: "Cael ap Môn Connect",
-    intro: "Ychwanegwch Môn Connect at eich sgrin gartref i gael mynediad cyflym ar sgrin lawn. Mae am ddim, does dim angen lawrlwytho o siop apiau ac mae'n diweddaru'n awtomatig.",
-    installed: "Mae Môn Connect wedi'i osod ar y ddyfais hon.",
+    title: "Cael ap Cyswllt Môn",
+    intro: "Ychwanegwch Cyswllt Môn at eich sgrin gartref i gael mynediad cyflym ar sgrin lawn. Mae am ddim, does dim angen lawrlwytho o siop apiau ac mae'n diweddaru'n awtomatig.",
+    installed: "Mae Cyswllt Môn wedi'i osod ar y ddyfais hon.",
     installNow: "Ychwanegu at y sgrin gartref nawr",
-    installedDone: "Mae Môn Connect wedi'i ychwanegu at eich sgrin gartref.",
+    installedDone: "Mae Cyswllt Môn wedi'i ychwanegu at eich sgrin gartref.",
     iphoneTitle: "iPhone ac iPad",
     iphoneSteps: "Agorwch y dudalen hon yn Safari.|Tapiwch y botwm Rhannu (y sgwâr gyda saeth yn pwyntio i fyny).|Sgroliwch i lawr a thapio Ychwanegu at y Sgrin Gartref.|Tapiwch Ychwanegu.",
     androidTitle: "Android",

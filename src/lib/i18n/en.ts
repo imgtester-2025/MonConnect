@@ -1,3 +1,4 @@
+import { siteNames } from "./config";
 import { communityEn } from "./community-en";
 import { exploreEn } from "./explore-en";
 import { legalEn } from "./legal-en";
@@ -21,7 +22,7 @@ import { foundingEn } from "./founding-en";
 // translations table take precedence at runtime once the admin centre ships.
 export const en = {
   meta: {
-    siteName: "Môn Connect",
+    siteName: siteNames.en,
     tagline: "Travel, local life and community classifieds for Anglesey",
     description:
       "Live travel, places to eat and visit, what's on, Freebay, For Sale and local businesses for the Isle of Anglesey, in English and Welsh.",
