@@ -31,6 +31,10 @@ export const en = {
   },
   nav: {
     home: "Home",
+    explore: "Explore",
+    buySell: "Buy & Sell",
+    localInfo: "Local Info",
+    directory: "Business directory",
     travel: "Travel",
     eatDrink: "Eat & Drink",
     places: "Places to Visit",

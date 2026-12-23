@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.0 — 2026-12-23 — Simpler menu
+
+### Changed
+- The main menu goes from eleven items to six: Explore, What's On, Travel, Buy & Sell, Local Info and Businesses. Four of them open to show the sections inside. Advertise and Radio move from the top row into the menu, and Local help and Help join it.
+- On phones the same groups fold away, and the menu opens on the group you are in.
+
 ## 0.35.0 — 2026-12-23 — Community radio
 
 ### Added

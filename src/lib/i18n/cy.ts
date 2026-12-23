@@ -31,6 +31,10 @@ export const cy: Dictionary = {
   },
   nav: {
     home: "Hafan",
+    explore: "Crwydro",
+    buySell: "Prynu a Gwerthu",
+    localInfo: "Gwybodaeth Leol",
+    directory: "Cyfeiriadur busnesau",
     travel: "Teithio",
     eatDrink: "Bwyta ac Yfed",
     places: "Llefydd i Ymweld â Nhw",

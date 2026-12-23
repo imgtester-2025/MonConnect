@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AccountLink } from "@/components/account-link";
 import { GuideLink } from "@/components/places/save-button";
 import { LogoMark } from "@/components/logo";
 import { useSiteState } from "@/components/site-state";
 import { switchLocalePath, type Dictionary, type Locale } from "@/lib/i18n";
-import { href, primaryNav, withBase } from "@/lib/routes";
+import { href, inSection, mainNav, withBase, type NavItem } from "@/lib/routes";
+
+const topItem = "block rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const pathname = usePathname() ?? `/${locale}/`;
@@ -17,9 +19,39 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const { radio } = useSiteState();
   const otherLocale: Locale = locale === "en" ? "cy" : "en";
 
-  useEffect(() => setOpen(false), [pathname]);
+  const [group, setGroup] = useState<string | null>(null);
+  const menuRef = useRef<HTMLElement>(null);
 
-  const isActive = (slug: string) => pathname.startsWith(`/${locale}/${slug}`);
+  useEffect(() => {
+    setOpen(false);
+    setGroup(null);
+  }, [pathname]);
+
+  // An open group closes on Escape, and on wide screens on a click or a move of focus elsewhere.
+  useEffect(() => {
+    if (!group) return;
+    const nav = menuRef.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setGroup(null);
+      nav?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+    };
+    const onLeave = (e: Event) => {
+      if (window.matchMedia("(min-width: 64rem)").matches && !nav?.contains(e.target as Node)) setGroup(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onLeave);
+    document.addEventListener("focusin", onLeave);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onLeave);
+      document.removeEventListener("focusin", onLeave);
+    };
+  }, [group]);
+
+  const isActive = (slug: string) => inSection(pathname, locale, slug);
+  const label = (nav: Exclude<NavItem["nav"], "myGuide">) =>
+    nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : t.nav[nav];
 
   const search = (id: string, className: string) => (
     <form action={withBase(href(locale, "search"))} method="get" role="search" className={className}>
@@ -58,16 +90,6 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             {t.language.switchTo}
           </Link>
           <GuideLink locale={locale} t={t} />
-          {/* The menu row below is full, so on wide screens Radio sits up here. */}
-          {radio && (
-            <Link href={href(locale, "radio")} aria-current={isActive("radio") ? "page" : undefined}
-              className="hidden rounded-full px-3 py-1.5 hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:font-semibold aria-[current=page]:text-sea-900 lg:inline-block">
-              {t.radio.title}
-            </Link>
-          )}
-          <Link href={href(locale, "advertise")} className="hidden rounded-full px-3 py-1.5 hover:bg-sea-800 lg:inline-block">
-            {t.nav.advertise}
-          </Link>
           <Link
             href={href(locale, "account/listings/edit")}
             className="hidden rounded-full bg-sun-400 px-4 py-1.5 font-bold text-sea-900 hover:bg-sun-300 md:inline-block"
@@ -80,7 +102,12 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             className="flex h-10 items-center gap-2 rounded-full px-2 hover:bg-sea-800 lg:hidden"
             aria-expanded={open}
             aria-controls={menuId}
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              // Opens on the group the visitor is already in.
+              const here = mainNav.find((e) => "group" in e && e.items.some((i) => isActive(i.slug)));
+              setGroup(!open && here && "group" in here ? here.group : null);
+              setOpen(!open);
+            }}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
               <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
@@ -91,54 +118,68 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
 
       </div>
 
-      <nav aria-label={t.nav.primary} className={`border-t border-sea-800/70 ${open ? "" : "max-lg:border-t-0"}`}>
+      <nav ref={menuRef} aria-label={t.nav.primary} className={`border-t border-sea-800/70 ${open ? "" : "max-lg:border-t-0"}`}>
         {open && search("menu-search", "px-4 pt-3 lg:hidden")}
         <ul
           id={menuId}
-          className={`${open ? "flex" : "hidden"} mx-auto max-w-6xl flex-col px-2 py-2 lg:flex lg:py-1.5 lg:flex-row lg:flex-wrap lg:gap-x-0.5`}
+          className={`${open ? "flex" : "hidden"} mx-auto max-w-6xl flex-col px-2 py-2 lg:flex lg:flex-row lg:gap-x-1 lg:py-1.5`}
         >
-          <li>
-            <Link
-              href={href(locale)}
-              aria-current={pathname === `/${locale}/` || pathname === `/${locale}` ? "page" : undefined}
-              className="block rounded-full px-4 py-2 lg:px-2.5 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900"
-            >
+          <li className="lg:hidden">
+            <Link href={href(locale)} aria-current={pathname === `/${locale}/` || pathname === `/${locale}` ? "page" : undefined} className={topItem}>
               {t.nav.home}
             </Link>
           </li>
-          {primaryNav.map((item) => (
-            <li key={item.slug}>
-              <Link
-                href={href(locale, item.slug)}
-                aria-current={isActive(item.slug) ? "page" : undefined}
-                className="block rounded-full px-4 py-2 lg:px-2.5 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900"
-              >
-                {t.nav[item.nav]}
-              </Link>
-            </li>
-          ))}
-          {radio && (
-            <li className="lg:hidden">
-              <Link href={href(locale, "radio")} aria-current={isActive("radio") ? "page" : undefined}
-                className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900">
-                {t.radio.title}
-              </Link>
-            </li>
-          )}
-          <li className="md:hidden">
-            <Link href={href(locale, "account/listings/edit")} className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800">{t.nav.postListing}</Link>
-          </li>
-          <li className="lg:hidden"><GuideLink locale={locale} t={t} onMenu /></li>
-          <li className="lg:hidden">
-            <Link href={href(locale, "advertise")} className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800">
-              {t.nav.advertise}
-            </Link>
-          </li>
-          <li className="lg:hidden">
-            <Link href={href(locale, "help")} className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800">
-              {t.nav.help}
-            </Link>
-          </li>
+          {mainNav.map((entry) => {
+            if (!("group" in entry)) {
+              return (
+                <li key={entry.slug}>
+                  <Link href={href(locale, entry.slug)} aria-current={isActive(entry.slug) ? "page" : undefined} className={topItem}>
+                    {t.nav[entry.nav]}
+                  </Link>
+                </li>
+              );
+            }
+            const items = entry.items.filter((item) => item.only !== "radio" || radio);
+            const expanded = group === entry.group;
+            const current = items.some((item) => isActive(item.slug));
+            const panelId = `${menuId}-${entry.group}`;
+            return (
+              <li key={entry.group} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={panelId}
+                  onClick={() => setGroup(expanded ? null : entry.group)}
+                  className={`${topItem} flex w-full items-center justify-between gap-1.5 lg:w-auto ${current ? "lg:bg-sun-400 lg:text-sea-900 lg:hover:bg-sun-300" : ""} ${expanded && !current ? "lg:bg-sea-800" : ""}`}
+                >
+                  {t.nav[entry.group]}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+                <ul
+                  id={panelId}
+                  className={`${expanded ? "block" : "hidden"} mb-1 ml-4 border-l-2 border-sea-700 pl-2 lg:absolute lg:left-0 lg:top-full lg:z-40 lg:mb-0 lg:ml-0 lg:mt-2 lg:min-w-56 lg:rounded-2xl lg:border-0 lg:bg-white lg:p-2 lg:text-sea-900 lg:shadow-xl`}
+                >
+                  {items.map((item) => (
+                    <li key={item.slug} className={item.only === "phone" ? "lg:hidden" : undefined}>
+                      {item.nav === "myGuide" ? (
+                        <GuideLink locale={locale} t={t} onMenu />
+                      ) : (
+                        <Link
+                          href={href(locale, item.slug)}
+                          aria-current={isActive(item.slug) ? "page" : undefined}
+                          className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900 lg:whitespace-nowrap lg:rounded-xl lg:hover:bg-sea-100"
+                        >
+                          {label(item.nav)}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </header>
