@@ -67,7 +67,7 @@ export function PlacesMap({ places, locale, t }: { places: PlaceCard[]; locale: 
     <div>
       {/* "isolate" keeps Leaflet's own layers beneath the page's menus. */}
       <div ref={box} role="region" aria-label={m.label} className="isolate h-[60vh] min-h-80 w-full overflow-hidden rounded-md bg-sea-100 shadow-sm" data-places-map />
-      <p className="mt-2 text-sm text-slate-600">{state === "loading" ? m.loading : m.hint}</p>
+      {state === "loading" && <p className="mt-2 text-sm text-slate-600">{m.loading}</p>}
     </div>
   );
 }

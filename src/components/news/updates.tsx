@@ -106,7 +106,6 @@ export function UpdatesList({ locale, t }: { locale: Locale; t: Dictionary }) {
           {t.news.loadMore}
         </button>
       )}
-      <p className="text-sm text-slate-600">{n.newsNote}</p>
     </div>
   );
 }

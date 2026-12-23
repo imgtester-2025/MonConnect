@@ -13,7 +13,6 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
         <div>
           <p className="font-display text-2xl font-semibold text-white">{t.meta.siteName}</p>
           <p className="mt-2 text-sm">{t.footer.about}</p>
-          {locale === "cy" && <p className="mt-2 text-xs text-sea-100/80">{t.footer.translationNote}</p>}
         </div>
         <nav aria-label={t.meta.siteName}>
           <ul className="grid grid-cols-2 gap-2 text-sm">

@@ -1,6 +1,5 @@
 import { PhotoBackground } from "@/components/photo-background";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { format } from "@/lib/i18n";
 import type { PhotoKey } from "@/lib/photos";
 
 /**
@@ -12,14 +11,12 @@ export function ComingSoon({
   locale,
   title,
   body,
-  phase,
   photo,
 }: {
   t: Dictionary;
   locale: Locale;
   title: string;
   body: string;
-  phase: number;
   photo: PhotoKey;
 }) {
   return (
@@ -28,8 +25,7 @@ export function ComingSoon({
         <h1 className="max-w-2xl text-4xl font-bold text-white drop-shadow sm:text-5xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-lg text-sea-50 drop-shadow">{body}</p>
         <div className="mt-10 max-w-xl rounded-xl bg-white/95 p-6 shadow-xl backdrop-blur">
-          <p className="font-semibold text-sea-900">{t.status.noDataYet}</p>
-          <p className="mt-1 text-slate-700">{format(t.status.comingInPhase, { phase })}</p>
+          <p className="font-semibold text-sea-900">{t.status.comingSoon}</p>
         </div>
       </div>
     </PhotoBackground>
