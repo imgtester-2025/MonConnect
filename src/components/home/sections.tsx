@@ -135,7 +135,7 @@ export function NameStories({ locale, t }: Props) {
 export function HandyToKnow({ locale, t }: Props) {
   const h = t.explore.handy;
   const lists = [
-    { title: h.live, edge: "border-coral-500", links: [["community", "communities"], ["business", "businesses"], ["free", "freebay"], ["sell", "for-sale"], ["news", "updates"]] },
+    { title: h.live, edge: "border-coral-500", links: [["localHelp", "local-help"], ["community", "communities"], ["business", "businesses"], ["free", "freebay"], ["sell", "for-sale"], ["news", "updates"]] },
     { title: h.visiting, edge: "border-mint-300", links: [["map", "places/?view=map"], ["beaches", "places/?type=beach"], ["food", "eat-drink"], ["sport", "sport-leisure"], ["travel", "travel"], ["card", "puffin-card"]] },
   ] as const;
   const card = "rounded-2xl border-t-8 bg-white p-6 shadow-sm";

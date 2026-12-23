@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { HelpLinesAdmin, HelpPlacesAdmin } from "@/components/admin/local-help";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -39,6 +40,8 @@ export function AdminCommunities() {
     <div className="space-y-8">
       <p className="text-slate-700">{t.admin.communities.intro}</p>
       <ImportServices />
+      <HelpLinesAdmin />
+      <HelpPlacesAdmin />
       <Councillors />
       <CouncilContacts />
     </div>

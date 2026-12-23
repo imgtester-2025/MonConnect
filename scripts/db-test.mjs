@@ -1559,6 +1559,36 @@ try {
     if (!(await db.query("select 1 from audit_logs where action = 'community_services_import'")).rowCount) throw new Error("import not audited");
   });
 
+  await test("local help is public, complete in both languages and changed only by administrators", async () => {
+    await as("anon", null);
+    const lines = (await db.query("select * from help_lines")).rows;
+    if (lines.length < 15) throw new Error(`${lines.length} helplines`);
+    const sam = lines.find((l) => l.slug === "samaritans");
+    if (sam?.telephone !== "116 123") throw new Error(JSON.stringify(sam));
+    for (const l of lines) if (!l.hours_en !== !l.hours_cy || !l.notice_en !== !l.notice_cy || (l.notice_en && !l.notice_until)) throw new Error(`${l.slug} is half translated or has an endless notice`);
+    await expectError("update help_lines set telephone = '0900 000000'", [], /permission denied/);
+    const page = (await db.query("select community_page('beaumaris') p")).rows[0].p;
+    const count = (k) => page.nearby.filter((x) => x.kind === k).length;
+    if (count("advice") !== 3 || count("food_bank") !== 2 || count("defibrillator") !== 5) throw new Error(JSON.stringify(page.nearby.map((x) => x.kind)));
+    const member = await createUser();
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    const insert = "insert into help_lines (slug, topic, name_en, name_cy, about_en, about_cy, telephone, source_url) values ('test-line', 'talk', 'Test', 'Prawf', 'a', 'b', '0100 000', 'https://example.org')";
+    for (const [who, aal] of [[member, "aal1"], [mod, "aal2"], [admin, "aal1"]]) {
+      await as("authenticated", who, aal);
+      await expectError(insert, [], /row-level security/);
+      if ((await db.query("update help_lines set telephone = '0900 000000'")).rowCount) throw new Error("a non-administrator changed a helpline");
+    }
+    await as("authenticated", admin, "aal2");
+    await db.query(insert);
+    await db.query("update help_lines set active = false where slug = 'test-line'");
+    await expectError("insert into help_lines (slug, topic, name_en, name_cy, about_en, about_cy, source_url) values ('no-way', 'talk', 'Test', 'Prawf', 'a', 'b', 'https://example.org')", [], /help_line_reachable/);
+    await as("anon", null);
+    if ((await db.query("select 1 from help_lines where slug = 'test-line'")).rowCount) throw new Error("hidden helpline is public");
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'help_lines' and action = 'update'")).rowCount) throw new Error("helpline change not audited");
+  });
+
   await test("police teams count only where their area really overlaps the community", async () => {
     const admin = await makeStaff("admin");
     await as("authenticated", admin, "aal2");

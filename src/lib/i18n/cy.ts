@@ -1,4 +1,5 @@
 import { communityCy } from "./community-cy";
+import { helpNearCy } from "./help-near-cy";
 import { exploreCy } from "./explore-cy";
 import { legalCy } from "./legal-cy";
 import { newsCy } from "./news-cy";
@@ -163,6 +164,7 @@ export const cy: Dictionary = {
   adverts: advertsCy,
   founding: foundingCy,
   community: communityCy,
+  helpNear: helpNearCy,
   news: newsCy,
   travel: travelCy,
   reviews: reviewsCy,

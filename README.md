@@ -207,6 +207,14 @@ deployment and then every month or so. County councillors are entered by hand wi
 "checked on" date, because names change at elections and by-elections. The next county
 council elections are due in May 2027.
 
+**Local help** (`/local-help/`) lists helplines, food banks, Citizens Advice offices and
+defibrillators. Helplines, food banks and advice offices are edited under Admin →
+Communities; check each one on the provider's own page, then update its checked date.
+Christmas notices hide themselves after their last day, so review them each December.
+Defibrillators come from OpenStreetMap with **Refresh now**. The British Heart Foundation's
+register (The Circuit) can't be used without its written consent, so the page links to its
+DefibFinder instead. Cabinet codes are never stored.
+
 ## Island Updates, What's On and the feed bots
 
 Feeds live in `feed_sources`, managed under Admin → News and events. **Fetch now** runs the

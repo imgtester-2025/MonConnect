@@ -1,5 +1,6 @@
 import { siteNames } from "./config";
 import { communityEn } from "./community-en";
+import { helpNearEn } from "./help-near-en";
 import { exploreEn } from "./explore-en";
 import { legalEn } from "./legal-en";
 import { newsEn } from "./news-en";
@@ -163,6 +164,7 @@ export const en = {
   adverts: advertsEn,
   founding: foundingEn,
   community: communityEn,
+  helpNear: helpNearEn,
   news: newsEn,
   travel: travelEn,
   reviews: reviewsEn,

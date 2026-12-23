@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CommunityList } from "@/components/community/list";
+import { LocalHelpCard } from "@/components/community/local-help";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 
@@ -27,7 +28,8 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <PageHero photo="benllech" locale={locale} title={t.community.title} intro={t.community.intro} />
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+        <LocalHelpCard locale={locale} t={t} />
         <CommunityList locale={locale} t={t} />
       </div>
     </>
