@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.28.0 — 2026-12-23 — Sport & Leisure
+
+### Added
+- Sport & Leisure section, in English and Welsh: 68 venues, including the four council leisure centres, 10 bowling greens, golf, football, rugby, sailing, skate parks and halls. It has the same list, map, reviews and administrator controls as Eat & Drink, and appears in the menu, on the home page and in "Find places and events".
+- The OpenStreetMap import tries two other public servers when the first does not answer.
+
+### Not included
+- Unnamed tennis courts, pitches and play areas: the open data does not say whether they are open to the public.
+- Opening times and prices, unless OpenStreetMap lists the times.
+
+## 0.27.0 — 2026-12-23 — Book a table links
+
+### Added
+- "Book a table" on Eat & Drink listings whose own website takes online bookings, rechecked weekly, with administrator controls.
+
 ## 0.26.0 — 2026-12-23 — Book train tickets
 
 ### Added
