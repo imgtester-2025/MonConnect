@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildIcs, draftProblems, formatEventWhen, groupByDay, hostOf, isoToUkLocal, localDay, osmSearchLink, pick, ukLocalToIso } from "@/lib/events";
+import { buildIcs, draftProblems, formatEventWhen, groupByDay, hostOf, isoToUkLocal, localDay, osmSearchLink, pick, sourceName, ukLocalToIso } from "@/lib/events";
+import { cy } from "@/lib/i18n/cy";
 import { en } from "@/lib/i18n/en";
 
 describe("What's On helpers", () => {
@@ -36,6 +37,14 @@ describe("What's On helpers", () => {
     expect(draftProblems(base, en.news.form)).toEqual([]);
     expect(draftProblems({ ...base, title_en: "", starts: "" }, en.news.form)).toEqual([en.news.form.needTitle, en.news.form.needStart]);
     expect(draftProblems({ ...base, ends: "2027-07-15T18:00", ticket_url: "http://x" }, en.news.form)).toEqual([en.news.form.endBeforeStart, en.news.form.badUrl]);
+  });
+
+  it("shows the team's own notices under the site's name in the reader's language", () => {
+    const [enName, cyName] = [en.meta.siteName, cy.meta.siteName];
+    expect(sourceName(enName, "cy")).toBe(cyName);
+    expect(sourceName(cyName, "en")).toBe(enName);
+    expect(sourceName("BBC News", "cy")).toBe("BBC News");
+    expect(sourceName(null, "cy")).toBe("");
   });
 
   it("names publishers and venues safely", () => {

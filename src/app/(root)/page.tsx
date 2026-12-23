@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { LocaleRedirect } from "@/components/locale-redirect";
+import { siteNames } from "@/lib/i18n/config";
 import { withBase } from "@/lib/routes";
 
 export const metadata: Metadata = {
-  title: "Môn Connect",
+  title: `${siteNames.en} / ${siteNames.cy}`,
   robots: { index: false },
 };
 

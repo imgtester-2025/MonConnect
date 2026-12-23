@@ -2,6 +2,9 @@ export const locales = ["en", "cy"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
+/** The site's name in each language. It is a name, so the Welsh stays unmutated ("i Cyswllt Môn"). */
+export const siteNames: Record<Locale, string> = { en: "Môn Connect", cy: "Cyswllt Môn" };
+
 export function isLocale(value: string | undefined | null): value is Locale {
   return value === "en" || value === "cy";
 }

@@ -45,6 +45,8 @@ describe("tokens and email", () => {
     expect(links.verify).toBe(`https://demo.example.co.uk/cy/register-interest/verify/?token=${"v".repeat(64)}`);
     const mail = verificationEmail("cy", { verify: 'https://x.test/?a="b"', manage: links.manage });
     expect(mail.subject).toContain("Cadarnhewch");
+    expect(mail.text).toContain("Cyswllt Môn");
+    expect(mail.text).not.toContain("Môn Connect");
     expect(mail.html).toContain("&quot;b&quot;");
     expect(mail.text).toContain(links.manage);
   });
