@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminFerries } from "@/components/admin/ferries";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { format } from "@/lib/i18n";
@@ -33,6 +34,7 @@ export function AdminTravel() {
       <p className="text-slate-700">{t.admin.travel.intro}</p>
       <Stops />
       <Stations />
+      <AdminFerries />
       <Links />
     </div>
   );

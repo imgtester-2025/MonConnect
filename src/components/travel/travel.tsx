@@ -9,6 +9,7 @@ import { UpdateCard } from "@/components/news/updates";
 import { OperatorList } from "@/components/reviews/pages";
 import { LiveBusMap } from "@/components/travel/bus-map";
 import { BusRouteList, StopRoutes } from "@/components/travel/bus-routes";
+import { FerryTimes } from "@/components/travel/ferries";
 import type { UpdateItem } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsLink, distanceLabel } from "@/lib/places";
@@ -30,12 +31,13 @@ export function TravelHub({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <div className="space-y-6">
       <nav aria-label={t.travel.title} className="flex flex-wrap gap-2 text-sm font-semibold">
-        {(["alerts", "trains", "live", "routes", "buses", "links"] as const).map((s) => (
+        {(["alerts", "trains", "ferries", "live", "routes", "buses", "links"] as const).map((s) => (
           <a key={s} href={`#${s}`} className="rounded-full bg-white px-3 py-1.5 text-sea-900 ring-1 ring-slate-300 hover:ring-teal-600">{t.travel.sections[s]}</a>
         ))}
       </nav>
       <TravelAlerts locale={locale} t={t} />
       <TrainBoard locale={locale} t={t} />
+      <FerryTimes locale={locale} t={t} />
       <LiveBusMap locale={locale} t={t} />
       <BusRouteList locale={locale} t={t} />
       <StopFinder locale={locale} t={t} />

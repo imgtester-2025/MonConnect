@@ -152,7 +152,7 @@ a clear unavailable/stale state instead of breaking a page.
 | NaPTAN | Stops and stations | Open Government Licence |
 | Bus Open Data Service | Live bus positions where available | **Not guaranteed for Anglesey**; test real coverage first |
 | Traffic Wales | Roads, A55, Britannia Bridge | Feed access and terms |
-| Ferry operators (Holyhead) | Schedules/status | Official links only unless a feed is licensed |
+| Ferry operators (Holyhead) | Schedules/status | No licensed feed found (Dec 2026). Irish Ferries' published timetable is kept by hand in `ferry_sailings`; live status is a link to each operator. Stena Line's website terms need its written consent before its times are reused |
 | Met Office / licensed tide provider | Forecast, warnings, tides | Licence and fees |
 | OpenStreetMap, Wikidata, Visit Wales, council data | Places, attractions, eateries | Attribution; ODbL obligations for OSM |
 

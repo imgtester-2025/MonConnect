@@ -20,7 +20,7 @@ export const exploreCy: Widen<typeof exploreEn> = {
     aboutTitle: "Mynd o gwmpas",
     trains: "Amseroedd trenau",
     buses: "Bysiau",
-    ferries: "Fferïau, ffyrdd a mwy",
+    ferries: "Amseroedd fferi",
     whatsOn: "Beth sydd ymlaen yr wythnos hon",
   },
   weather: {
