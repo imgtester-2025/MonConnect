@@ -79,6 +79,7 @@ export const exploreEn = {
     live: "For residents",
     visiting: "For visitors",
     links: {
+      localHelp: "Food banks, advice, defibrillators and someone to talk to",
       community: "Local surgeries, pharmacies and councillors",
       free: "Free items",
       sell: "Items for sale",

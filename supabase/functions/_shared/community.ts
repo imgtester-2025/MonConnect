@@ -2,7 +2,7 @@
 // Sources: DataMapWales GP sites (OGL), police.uk neighbourhoods (OGL), OpenStreetMap via
 // Overpass (ODbL). Shared with unit tests.
 
-export type ServiceKind = "gp_surgery" | "pharmacy" | "dentist" | "police_team" | "library" | "post_office" | "hospital" | "bus_route";
+export type ServiceKind = "gp_surgery" | "pharmacy" | "dentist" | "police_team" | "library" | "post_office" | "hospital" | "bus_route" | "defibrillator";
 
 export interface ServiceRow {
   kind: ServiceKind;
@@ -115,7 +115,7 @@ export function fromPolice(n: PoliceNeighbourhood, boundary: GeoJsonGeometry | n
 }
 
 // ---------------------------------------------------------------------------
-// OpenStreetMap: pharmacies, dentists, libraries, post offices, hospitals, bus routes
+// OpenStreetMap: pharmacies, dentists, libraries, post offices, hospitals, defibrillators, bus routes
 // ---------------------------------------------------------------------------
 export interface OsmElement {
   type: "node" | "way" | "relation";
@@ -132,6 +132,7 @@ export function overpassServicesQuery(): string {
 area["ISO3166-2"="GB-AGY"]->.a;
 (
   nwr["amenity"~"^(pharmacy|dentist|library|post_office|hospital)$"](area.a);
+  nwr["emergency"="defibrillator"](area.a);
 );
 out center tags;
 relation["type"="route"]["route"="bus"](area.a);
@@ -180,6 +181,34 @@ export function fromOsmService(el: OsmElement): ServiceRow | null {
     email: email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : null,
     lat, lon,
     details: tags.opening_hours ? { opening_hours: clean(tags.opening_hours, 200) } : {},
+    source_url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+  };
+}
+
+/** A defibrillator open to the public. The cabinet code is dropped even if someone mapped it: 999 gives it out. */
+export function fromOsmDefibrillator(el: OsmElement): ServiceRow | null {
+  const tags = el.tags ?? {};
+  if (tags.emergency !== "defibrillator" || ["private", "no"].includes(tags.access ?? "")) return null;
+  const lat = el.lat ?? el.center?.lat ?? null;
+  const lon = el.lon ?? el.center?.lon ?? null;
+  if (lat === null || lon === null) return null;
+  const where = clean(tags["defibrillator:location"] ?? tags["defibrillator:location:en"] ?? tags.location_description, 160);
+  const whereCy = clean(tags["defibrillator:location:cy"], 160);
+  const hours = clean(tags.opening_hours, 200);
+  // Mappers mark phone boxes and outside walls "indoor" too; only a device inside a building counts.
+  const indoor = tags.indoor === "yes" && !tags.booth && !/outside|outer|exterior|external/i.test(where ?? "");
+  return {
+    kind: "defibrillator",
+    source_ref: `${el.type}/${el.id}`,
+    name: "Defibrillator",
+    name_cy: "Diffibriliwr",
+    lat, lon,
+    details: {
+      ...(where ? { location_en: where } : {}),
+      ...(whereCy ? { location_cy: whereCy } : {}),
+      ...(indoor ? { indoor } : {}),
+      ...(hours ? { opening_hours: hours } : {}),
+    },
     source_url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
   };
 }

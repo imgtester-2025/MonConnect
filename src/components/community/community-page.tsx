@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
+import { DefibAdvice, HelpPlaceEntry, LocalHelpCard } from "@/components/community/local-help";
 import { PhotoFigure } from "@/components/content-photo";
 import { DemoBadge, formatDay, localName, type Named } from "@/components/marketplace/shared";
 import {
@@ -11,10 +12,11 @@ import {
 } from "@/lib/community";
 import { communityPhoto } from "@/lib/content-photos";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { directionsUrl, type HelpDetails } from "@/lib/local-help";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 
-type NearbyKind = "gp_surgery" | "pharmacy" | "dentist" | "hospital" | "library" | "post_office" | "other";
+type NearbyKind = "gp_surgery" | "pharmacy" | "dentist" | "hospital" | "library" | "post_office" | "other" | "defibrillator" | "food_bank" | "advice";
 
 interface Sourced {
   source: string;
@@ -30,7 +32,7 @@ interface Nearby extends Sourced {
   postcode: string | null;
   telephone: string | null;
   website: string | null;
-  details: { branch?: boolean; main_practice?: string; opening_hours?: string };
+  details: HelpDetails & { branch?: boolean; main_practice?: string };
   lat: number;
   lon: number;
   inside: boolean;
@@ -130,7 +132,7 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
       {isStale(s.checked_at, data.stale_days) && <> <strong className="text-amber-800">{c.stale}</strong></>}
     </p>
   );
-  const nearbyList = (k: NearbyKind) => {
+  const nearbyList = (k: keyof typeof c.kinds) => {
     const rows = byKind(k);
     return (
       <div key={k}>
@@ -145,6 +147,7 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
                 <p className="text-slate-600">
                   {n.inside ? c.inside : format(c.away, { km: formatKm(n.distance_m, locale) })}
                   {" · "}<a className={link} href={osmMapLink(n.lat, n.lon)} target="_blank" rel="noopener noreferrer">{c.map}</a>
+                  {" · "}<a className={link} href={directionsUrl(n)} target="_blank" rel="noopener noreferrer" aria-label={format(t.helpNear.directionsTo, { name: n.name })}>{t.helpNear.directions}</a>
                   {n.telephone && <> · <a className={link} href={tel(n.telephone)}>{n.telephone}</a></>}
                   {n.website && <> · <a className={link} href={n.website} target="_blank" rel="noopener noreferrer nofollow">{n.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a></>}
                 </p>
@@ -179,6 +182,22 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
           ) : <p className="mt-1 text-slate-600">{c.councilMissing}</p>}
         </div>
       </header>
+
+      <LocalHelpCard locale={locale} t={t} />
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        {(["defibrillator", "food_bank", "advice"] as const).map((k) => (
+          <section key={k} className={card} aria-labelledby={k} data-help-kind={k}>
+            <h2 id={k} className="text-xl font-bold text-sea-900">{t.helpNear.kinds[k]}</h2>
+            {k === "defibrillator" && <DefibAdvice t={t} listed={byKind(k).length > 0} />}
+            {byKind(k).length === 0 && <p className="mt-2 text-sm text-slate-600">{k === "defibrillator" ? format(c.noneNearby, { km: nearbyKm }) : t.helpNear.none}</p>}
+            <ul className="mt-2 divide-y divide-slate-100">
+              {byKind(k).map((n) => (
+                <li key={`${n.name}-${n.lat}-${n.lon}`} className="py-3"><HelpPlaceEntry place={n} metres={n.distance_m} locale={locale} t={t} /></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={card} aria-labelledby="health">

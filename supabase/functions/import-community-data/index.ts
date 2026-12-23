@@ -3,12 +3,12 @@
 // administrator access with two-factor sign-in before anything is stored.
 //   * GP surgeries: DataMapWales (Open Government Licence)
 //   * Police neighbourhood teams: police.uk (Open Government Licence)
-//   * Pharmacies, dentists, libraries, post offices, hospitals, bus routes: OpenStreetMap (ODbL)
+//   * Pharmacies, dentists, libraries, post offices, hospitals, defibrillators, bus routes: OpenStreetMap (ODbL)
 // Each source is imported on its own, so one failing feed doesn't stop the others.
 // Deploy: merged to main (supabase/config.toml). Secrets: ALLOWED_ORIGINS
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  ANGLESEY_POLICE_PREFIX, boundaryPolygon, datamapWfsUrl, dedupeBusRoutes, fromGp, fromOsmBusRoute, fromOsmService,
+  ANGLESEY_POLICE_PREFIX, boundaryPolygon, datamapWfsUrl, dedupeBusRoutes, fromGp, fromOsmBusRoute, fromOsmDefibrillator, fromOsmService,
   fromPolice, overpassServicesQuery, type GpFeature, type OsmElement, type PoliceNeighbourhood, type PoliceOfficer,
   type ServiceKind, type ServiceRow,
 } from "../_shared/community.ts";
@@ -51,21 +51,39 @@ async function policeRows(): Promise<ServiceRow[]> {
   return rows;
 }
 
+// The main public server, then two mirrors, as in import-places.
+const overpassServers = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+
+async function osmElements(): Promise<OsmElement[]> {
+  const errors: string[] = [];
+  for (const url of overpassServers) {
+    try {
+      const data = await getJson<{ elements: OsmElement[] }>(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ data: overpassServicesQuery() }),
+        signal: AbortSignal.timeout(45_000),
+      });
+      if (data.elements.length) return data.elements;
+      errors.push(`${new URL(url).host} returned nothing`);
+    } catch (e) {
+      errors.push(`${new URL(url).host}: ${String((e as Error).message ?? e)}`);
+    }
+  }
+  throw new Error(errors.join("; "));
+}
+
 async function osmRows(): Promise<ServiceRow[]> {
-  const data = await getJson<{ elements: OsmElement[] }>("https://overpass-api.de/api/interpreter", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ data: overpassServicesQuery() }),
-  });
-  const services = data.elements.map(fromOsmService).filter(notNull);
-  const buses = dedupeBusRoutes(data.elements.map(fromOsmBusRoute).filter(notNull));
+  const elements = await osmElements();
+  const services = [...elements.map(fromOsmService), ...elements.map(fromOsmDefibrillator)].filter(notNull);
+  const buses = dedupeBusRoutes(elements.map(fromOsmBusRoute).filter(notNull));
   return [...services, ...buses];
 }
 
 const sources: { source: string; kinds: ServiceKind[]; load: () => Promise<ServiceRow[]> }[] = [
   { source: "datamap_wales", kinds: ["gp_surgery"], load: gpRows },
   { source: "police_uk", kinds: ["police_team"], load: policeRows },
-  { source: "openstreetmap", kinds: ["pharmacy", "dentist", "library", "post_office", "hospital", "bus_route"], load: osmRows },
+  { source: "openstreetmap", kinds: ["pharmacy", "dentist", "library", "post_office", "hospital", "bus_route", "defibrillator"], load: osmRows },
 ];
 
 Deno.serve(async (req) => {
