@@ -7,6 +7,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { formatDay, localName } from "@/components/marketplace/shared";
 import { UpdateCard } from "@/components/news/updates";
 import { OperatorList } from "@/components/reviews/pages";
+import { BoardPanel, trainColumns, TrainRow } from "@/components/travel/board";
 import { LiveBusMap } from "@/components/travel/bus-map";
 import { BusRouteList, StopRoutes } from "@/components/travel/bus-routes";
 import { FerryTimes } from "@/components/travel/ferries";
@@ -19,8 +20,8 @@ import {
   boardState, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode,
 } from "@/lib/travel";
 
-const timeOf = (iso: string, locale: Locale) =>
-  new Date(iso).toLocaleTimeString(locale === "cy" ? "cy-GB" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+const timeOf = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
 
 const sectionCard = "rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6";
 
@@ -105,6 +106,12 @@ function TrainBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
     return () => clearInterval(timer);
   }, [load]);
 
+  // The board's clock.
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 10_000);
+    return () => clearInterval(tick);
+  }, []);
+
   const state = board === undefined ? null : boardState(board ?? null, now, staleAfter);
   const name = (s: RailStation) => (locale === "cy" && s.name_cy ? s.name_cy : s.name_en);
   return (
@@ -138,10 +145,10 @@ function TrainBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
       )}
       {board && state && state !== "unavailable" && (
         <div className="mt-3" data-board={state}>
-          <p className={`text-sm ${state === "stale" ? "rounded-lg bg-amber-100 p-2 font-semibold text-amber-900" : "text-slate-600"}`}>
+          {(state === "stale" || board.departures.length === 0) && <p className={`text-sm ${state === "stale" ? "rounded-lg bg-amber-100 p-2 font-semibold text-amber-900" : "text-slate-600"}`}>
             {state === "live" && <span className="mr-2 rounded bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white">{t.travel.status.live}</span>}
-            {format(state === "live" ? tr.live : tr.stale, { source: board.source, time: timeOf(board.generated_at!, locale) })}
-          </p>
+            {format(state === "live" ? tr.live : tr.stale, { source: board.source, time: timeOf(board.generated_at!) })}
+          </p>}
           {board.messages.length > 0 && (
             <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-semibold">{tr.messages}</p>
@@ -149,25 +156,11 @@ function TrainBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
             </div>
           )}
           {board.departures.length === 0 ? <p className="mt-3 text-slate-700">{tr.none}</p> : (
-            <ul className="mt-3 divide-y divide-slate-100">
-              {board.departures.map((d, i) => (
-                <li key={i} className="grid grid-cols-[4rem_1fr_auto] gap-x-3 py-3" data-departure>
-                  <span className="text-lg font-bold tabular-nums text-sea-900">{d.scheduled}</span>
-                  <span>
-                    <span className="block font-semibold text-sea-900">{d.destination}{d.via && <span className="font-normal text-slate-600"> {d.via}</span>}</span>
-                    {d.calling_at.length > 0 && <span className="block text-sm text-slate-600">{format(tr.callingAt, { stops: d.calling_at.join(", ") })}</span>}
-                    {d.reason && <span className="block text-sm text-alert-700">{d.reason}</span>}
-                    {d.operator && <span className="block text-xs text-slate-500">{d.operator}</span>}
-                  </span>
-                  <span className="text-right text-sm">
-                    <span className={`block font-semibold ${d.cancelled ? "text-alert-700" : d.delayed ? "text-amber-900" : "text-teal-800"}`}>
-                      {d.cancelled ? tr.cancelled : d.expected === "On time" ? tr.onTime : d.expected === "Delayed" ? tr.delayed : `${tr.expected} ${d.expected}`}
-                    </span>
-                    {d.platform && <span className="block text-slate-600">{tr.platform} {d.platform}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <BoardPanel title={stations.filter((x) => x.crs === crs).map(name)[0] ?? ""} now={now} columns={trainColumns}
+              note={<>{state === "live" && <span className="mr-2 rounded bg-mint-300 px-1.5 py-0.5 text-xs font-bold text-sea-950">{t.travel.status.live}</span>}{format(state === "live" ? tr.live : tr.stale, { source: board.source, time: timeOf(board.generated_at!) })}</>}
+              head={[tr.due, tr.destination, tr.platform, tr.status]}>
+              {board.departures.map((d, i) => <TrainRow key={`${crs}-${d.scheduled}-${i}`} d={d} t={t} />)}
+            </BoardPanel>
           )}
         </div>
       )}
