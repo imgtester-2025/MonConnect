@@ -1,3 +1,4 @@
+import { siteNames } from "./config";
 import type { placesEn } from "./places-en";
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
@@ -103,10 +104,10 @@ export const placesCy: Widen<typeof placesEn> = {
       fsa: "Yr Asiantaeth Safonau Bwyd (Trwydded Llywodraeth Agored)",
       datamap_wales: "MapDataCymru: Cadw a Cyfoeth Naturiol Cymru (Trwydded Llywodraeth Agored)",
       openstreetmap: "© Cyfranwyr OpenStreetMap (ODbL)",
-      mon_connect: "Gwiriwyd gan Cyswllt Môn yn erbyn tudalennau swyddogol",
+      mon_connect: `Gwiriwyd gan ${siteNames.cy} yn erbyn tudalennau swyddogol`,
     },
     checked: "Gwiriwyd {date}",
-    verified: "Manylion wedi'u gwirio gan Cyswllt Môn ar {date}",
+    verified: `Manylion wedi'u gwirio gan ${siteNames.cy} ar {date}`,
     correction: "I roi gwybod am wall, cysylltwch â ni drwy'r dudalen Help.",
   },
   facilityYes: {

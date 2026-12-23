@@ -31,7 +31,7 @@ export function MfaGate({ supabase, t, onVerified }: { supabase: SupabaseClient;
 
   async function startEnrolment() {
     setError(null);
-    const { data, error: err } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Môn Connect ${Date.now()}` });
+    const { data, error: err } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `${t.meta.siteName} ${Date.now()}` });
     if (err || !data) return setError(err?.message ?? t.auth.genericError);
     setEnrolment({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
   }

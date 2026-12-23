@@ -1,9 +1,11 @@
 // Strings for the installable app: the install prompt, the "Get the app" page and the offline notice.
+import { siteNames } from "./config";
+
 export const appEn = {
   nav: "Get the app",
   prompt: {
-    title: "Add Môn Connect to your home screen",
-    body: "Open Môn Connect full screen from its own icon. Free, with no app store download.",
+    title: `Add ${siteNames.en} to your home screen`,
+    body: `Open ${siteNames.en} full screen from its own icon. Free, with no app store download.`,
     install: "Add to home screen",
     iosBody: "On iPhone or iPad: tap the Share button, then Add to Home Screen.",
     howTo: "Show me how",
@@ -11,11 +13,11 @@ export const appEn = {
     close: "Close",
   },
   page: {
-    title: "Get the Môn Connect app",
-    intro: "Add Môn Connect to your home screen for quick, full-screen access. It is free, needs no app store download and updates automatically.",
-    installed: "Môn Connect is installed on this device.",
+    title: `Get the ${siteNames.en} app`,
+    intro: `Add ${siteNames.en} to your home screen for quick, full-screen access. It is free, needs no app store download and updates automatically.`,
+    installed: `${siteNames.en} is installed on this device.`,
     installNow: "Add to home screen now",
-    installedDone: "Môn Connect has been added to your home screen.",
+    installedDone: `${siteNames.en} has been added to your home screen.`,
     iphoneTitle: "iPhone and iPad",
     iphoneSteps: "Open this page in Safari.|Tap the Share button (the square with an arrow pointing up).|Scroll down and tap Add to Home Screen.|Tap Add.",
     androidTitle: "Android",

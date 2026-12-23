@@ -1,4 +1,6 @@
 // Adverts that run themselves: making one at sign-up, and what it's doing afterwards.
+import { siteNames } from "./config";
+
 export const advertsEn = {
   title: "Create your advert",
   signUpTitle: "Your banner advert",
@@ -18,7 +20,7 @@ export const advertsEn = {
   preview: "Preview",
   previewName: "Your business",
   linkSite: "Links to your website.",
-  linkPage: "Links to your Môn Connect page.",
+  linkPage: `Links to your ${siteNames.en} page.`,
   steps: "Each advert is reviewed once. It then runs automatically for as long as your plan includes it.",
   send: "Submit advert",
   sending: "Submitting…",
@@ -38,7 +40,7 @@ export const advertsEn = {
     scheduled: "Approved, not started yet",
     waiting: "Approved, waiting to start",
     rejected: "Needs a change",
-    paused: "Paused by the Môn Connect team",
+    paused: `Paused by the ${siteNames.en} team`,
     ended: "Finished",
   },
   whileRunning: "Runs while your plan includes it",

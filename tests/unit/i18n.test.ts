@@ -36,10 +36,12 @@ describe("dictionaries", () => {
     expect(placeholders(cy)).toEqual(placeholders(en));
   });
   it("uses each language's own site name throughout", () => {
-    expect(en.meta.siteName).toBe("Môn Connect");
-    expect(cy.meta.siteName).toBe("Cyswllt Môn");
+    expect(en.meta.siteName).toBe("Hello Anglesey");
+    expect(cy.meta.siteName).toBe("Helo Môn");
     expect(JSON.stringify(cy)).not.toContain(en.meta.siteName);
     expect(JSON.stringify(en)).not.toContain(cy.meta.siteName);
+    // Earlier names must not come back through new wording.
+    expect(JSON.stringify([en, cy])).not.toMatch(/Môn Connect|Cyswllt Môn/);
   });
   it("uses the spec's navigation wording", () => {
     expect(cy.nav.home).toBe("Hafan");

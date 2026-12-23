@@ -4,7 +4,7 @@
 //   * Food Standards Agency: food businesses and hygiene ratings (Open Government Licence)
 //   * DataMapWales: Cadw sites, bathing waters, coastal awards, nature reserves, country parks (OGL)
 //   * OpenStreetMap via Overpass: cafés, pubs, attractions, beaches, sports venues, websites, opening hours (ODbL)
-//   * Môn Connect's own short lists of sports venues, clubs, play centres and family attractions, each checked against a page
+//   * Hello Anglesey's own short lists of sports venues, clubs, play centres and family attractions, each checked against a page
 // Each source is imported on its own, so one failing source doesn't stop the others.
 // Deploy: merged to main (supabase/config.toml). Secrets: ALLOWED_ORIGINS
 import { createClient } from "npm:@supabase/supabase-js@2";

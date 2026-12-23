@@ -1,3 +1,4 @@
+import { siteNames } from "./config";
 import type { marketEn } from "./market-en";
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
@@ -9,7 +10,7 @@ export const marketCy: Widen<typeof marketEn> = {
     freebay: "Rhowch eitemau nad oes eu hangen arnoch mwyach a dewch o hyd i eitemau am ddim yn agos atoch.",
     for_sale: "Prynu a gwerthu eitemau ail-law ar draws Ynys Môn.",
   },
-  noPayments: "Trefnir taliadau'n uniongyrchol rhwng aelodau. Nid yw Cyswllt Môn yn trin taliadau nac yn cynnig diogelwch i brynwyr, felly gwelwch yr eitem cyn talu.",
+  noPayments: `Trefnir taliadau'n uniongyrchol rhwng aelodau. Nid yw ${siteNames.cy} yn trin taliadau nac yn cynnig diogelwch i brynwyr, felly gwelwch yr eitem cyn talu.`,
   unavailable: "Nid yw'r adran hon ar gael ar hyn o bryd.",
   loadError: "Doedd dim modd llwytho hysbysebion ar hyn o bryd. Rhowch gynnig arall arni.",
   post: "Rhoi hysbyseb",
@@ -240,7 +241,7 @@ export const marketCy: Widen<typeof marketEn> = {
       pay: {
         title: "Talu",
         points: [
-          "Dydy Cyswllt Môn ddim yn trin taliadau ac nid yw'n cynnig diogelwch i brynwyr.",
+          `Dydy ${siteNames.cy} ddim yn trin taliadau ac nid yw'n cynnig diogelwch i brynwyr.`,
           "Gwiriwch yr eitem cyn talu. Peidiwch byth â thalu blaendal nac anfon arian am eitem nad ydych wedi'i gweld.",
           "Byddwch yn ofalus gyda throsglwyddiadau banc i ddieithriaid. Arian parod wrth gasglu sydd symlaf ar gyfer symiau bach.",
         ],
@@ -248,7 +249,7 @@ export const marketCy: Widen<typeof marketEn> = {
       scams: {
         title: "Adnabod sgamiau",
         points: [
-          "Byddwch yn ofalus os oes rhywun eisiau symud y sgwrs oddi ar Cyswllt Môn yn gyflym, neu'n anfon dolenni i dalu neu i ‘wirio’.",
+          `Byddwch yn ofalus os oes rhywun eisiau symud y sgwrs oddi ar ${siteNames.cy} yn gyflym, neu'n anfon dolenni i dalu neu i ‘wirio’.`,
           "Peidiwch byth â rhannu codau a anfonir i'ch ffôn, cyfrineiriau na manylion banc.",
           "Mae prisiau sy'n edrych yn rhy dda i fod yn wir fel arfer yn rhy dda i fod yn wir.",
           "Mae ceisiadau am gludwyr a gordaliadau gan bobl na allant gyfarfod yn sgamiau cyffredin.",

@@ -1,11 +1,13 @@
 // Marketplace wording (Freebay, For Sale, messages, member dashboard).
+import { siteNames } from "./config";
+
 export const marketEn = {
   kinds: { freebay: "Freebay", for_sale: "For Sale" },
   intro: {
     freebay: "Give away items you no longer need and find free items near you.",
     for_sale: "Buy and sell second-hand items across Anglesey.",
   },
-  noPayments: "Payment is arranged directly between members. Môn Connect does not handle payments or offer buyer protection, so please see the item before you pay.",
+  noPayments: `Payment is arranged directly between members. ${siteNames.en} does not handle payments or offer buyer protection, so please see the item before you pay.`,
   unavailable: "This section is currently unavailable.",
   loadError: "We couldn't load listings just now. Please try again.",
   post: "Post a listing",
@@ -236,7 +238,7 @@ export const marketEn = {
       pay: {
         title: "Paying",
         points: [
-          "Môn Connect doesn't handle payments and offers no buyer protection.",
+          `${siteNames.en} doesn't handle payments and offers no buyer protection.`,
           "Check the item before you pay. Never pay a deposit or send money for an item you haven't seen.",
           "Be wary of bank transfers to strangers. Cash on collection is simplest for small amounts.",
         ],
@@ -244,7 +246,7 @@ export const marketEn = {
       scams: {
         title: "Spotting scams",
         points: [
-          "Be cautious if someone wants to move the conversation off Môn Connect quickly, or sends links to pay or ‘verify’.",
+          `Be cautious if someone wants to move the conversation off ${siteNames.en} quickly, or sends links to pay or ‘verify’.`,
           "Never share codes sent to your phone, passwords or bank details.",
           "Prices that look too good to be true usually are.",
           "Courier and overpayment requests from people who can't meet are common scams.",

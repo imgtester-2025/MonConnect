@@ -1,12 +1,14 @@
-// Strings for messages between members and the Môn Connect team, and the Messages hub.
+// Strings for messages between members and the Hello Anglesey team, and the Messages hub.
+import { siteNames } from "./config";
+
 export const supportEn = {
   headerLink: "Messages",
   headerUnread: "Messages, {count} unread",
   tabs: {
     market: "Buying and selling",
-    team: "Môn Connect team",
+    team: `${siteNames.en} team`,
   },
-  team: "Môn Connect team",
+  team: `${siteNames.en} team`,
   you: "You",
   intro: "Contact the team about your account, a listing, a business page or your Puffin Card.",
   newConversation: "Message the team",
@@ -26,9 +28,9 @@ export const supportEn = {
   sentNote: "Message sent. We usually reply within two working days.",
   privacy: "Please don't send passwords or bank details. The team will never ask for them.",
   loadFailed: "We couldn't load your messages. Check your connection and try again.",
-  contactLink: "Contact the Môn Connect team",
+  contactLink: `Contact the ${siteNames.en} team`,
   admin: {
-    intro: "Messages from members to the Môn Connect team. Members see replies as coming from the team, not from you by name.",
+    intro: `Messages from members to the ${siteNames.en} team. Members see replies as coming from the team, not from you by name.`,
     open: "Open",
     closed: "Closed",
     all: "All",
@@ -37,7 +39,7 @@ export const supportEn = {
     choose: "Choose a conversation.",
     member: "Member: {name}",
     memberStatus: "Account status: {status}",
-    reply: "Reply as the Môn Connect team",
+    reply: `Reply as the ${siteNames.en} team`,
     send: "Send reply",
     close: "Close conversation",
     reopen: "Reopen",

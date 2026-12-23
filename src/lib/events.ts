@@ -152,7 +152,7 @@ const icsEscape = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").r
 const icsUtc = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
 export function buildIcs(e: { id: string; title: string; start: string; end: string | null; allDay: boolean; location?: string | null; url: string; description?: string | null }): string {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mon Connect//What's On//EN", "BEGIN:VEVENT", `UID:${e.id}@monconnect`, `DTSTAMP:${icsUtc(new Date().toISOString())}`];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hello Anglesey//What's On//EN", "BEGIN:VEVENT", `UID:${e.id}@monconnect`, `DTSTAMP:${icsUtc(new Date().toISOString())}`];
   if (e.allDay) {
     const d = localDay(e.start).replace(/-/g, "");
     const endDay = new Date(`${localDay(e.end ?? e.start)}T12:00:00Z`);

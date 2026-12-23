@@ -1,3 +1,5 @@
+import { siteNames } from "./config";
+
 export const placesEn = {
   unavailable: "This section is currently unavailable.",
   loading: "Loading…",
@@ -98,10 +100,10 @@ export const placesEn = {
       fsa: "Food Standards Agency (Open Government Licence)",
       datamap_wales: "DataMapWales: Cadw and Natural Resources Wales (Open Government Licence)",
       openstreetmap: "© OpenStreetMap contributors (ODbL)",
-      mon_connect: "Checked by Môn Connect against official pages",
+      mon_connect: `Checked by ${siteNames.en} against official pages`,
     },
     checked: "Checked {date}",
-    verified: "Details checked by Môn Connect on {date}",
+    verified: `Details checked by ${siteNames.en} on {date}`,
     correction: "To report an error, contact us through the Help page.",
   },
   facilityYes: {

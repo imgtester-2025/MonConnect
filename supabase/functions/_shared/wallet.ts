@@ -77,7 +77,7 @@ export function applePassJson(pass: WalletPass, opts: { passTypeId: string; team
     passTypeIdentifier: opts.passTypeId,
     teamIdentifier: opts.teamId,
     serialNumber: pass.id,
-    organizationName: "Môn Connect",
+    organizationName: "Hello Anglesey",
     description: pass.demo ? "Puffin Card (Demo)" : "Puffin Card",
     logoText: pass.demo ? "Puffin Card · Demo" : "Puffin Card",
     backgroundColor: rgb(c.bg),

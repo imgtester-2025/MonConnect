@@ -1,4 +1,6 @@
 // Business directory, business dashboard, plans and advertising wording.
+import { siteNames } from "./config";
+
 export const businessEn = {
   directory: {
     title: "Local businesses",
@@ -180,7 +182,7 @@ export const businessEn = {
     renews: "Renews {date}",
     ends: "Ends {date}",
     pastDue: "Your last payment didn't go through. Your plan stays on for 7 days while you update your card.",
-    complimentary: "Granted by the Môn Connect team.",
+    complimentary: `Granted by the ${siteNames.en} team.`,
     choose: "Choose a plan",
     perMonth: "{price} a month",
     perYear: "{price} a year",
@@ -201,7 +203,7 @@ export const businessEn = {
     codeAppliesTo: { advertising: "advertising plans", directory: "directory plans", any: "any plan" },
     codeDuration: { once: "first payment", repeating: "{months} months", forever: "every payment" },
     codeUntil: "until {date}",
-    codeHint: "Enter the code when you choose a plan. For standalone advertising, quote it to the Môn Connect team.",
+    codeHint: `Enter the code when you choose a plan. For standalone advertising, quote it to the ${siteNames.en} team.`,
     upTo: "up to {count}",
     features: {
       listing: "Directory listing",
@@ -273,7 +275,7 @@ export const businessEn = {
     delete: "Delete",
     save: "Save campaign",
     created: "Campaign saved as a draft. Add an advert image, then submit it.",
-    needPlan: "Banner adverts come with the Island Advertiser plan, one at a time in the standard spaces. The header, homepage and category spaces need a standalone booking arranged with the Môn Connect team.",
+    needPlan: `Banner adverts come with the Island Advertiser plan, one at a time in the standard spaces. The header, homepage and category spaces need a standalone booking arranged with the ${siteNames.en} team.`,
     moderationNote: "Note from the reviewer: {note}",
     stats: "Results",
     impressions: "Views",
@@ -296,7 +298,7 @@ export const businessEn = {
     by: "Advert from {name}",
   },
   advertise: {
-    title: "Advertise on Môn Connect",
+    title: `Advertise on ${siteNames.en}`,
     intro: "List your business in the directory for free, or choose a plan for a full page, enquiries and image adverts.",
     plansTitle: "Directory plans",
     advertisingTitle: "Standalone advertising",
@@ -317,8 +319,8 @@ export const businessEn = {
   },
   transparency: {
     title: "Our charity commitment",
-    intro: "Môn Connect is free for residents. A share of any income from business plans and advertising goes to charity.",
-    pledge: "{percent}% of all Môn Connect revenue goes to a charity, chosen each year.",
+    intro: `${siteNames.en} is free for residents. A share of any income from business plans and advertising goes to charity.`,
+    pledge: `{percent}% of all ${siteNames.en} revenue goes to a charity, chosen each year.`,
     rest: "The rest pays for hosting, maintenance and the future development of the site.",
     thisYear: "Our charity for {year}",
     notChosen: "The charity for {year} hasn't been announced yet.",
@@ -399,7 +401,7 @@ export const businessEn = {
     },
   },
   preview: {
-    banner: "Sample page prepared for {name}. Only people with this link can see it: it isn't listed on Môn Connect.",
+    banner: `Sample page prepared for {name}. Only people with this link can see it: it isn't listed on ${siteNames.en}.`,
     sampleNote: "Sections marked Example show what this page could include. The business adds its own content.",
     bannerSample: "Your own banner photo goes here, with your logo beside your name.",
     aboutSample: "Example: a few lines about the business, its history and what makes it special.",

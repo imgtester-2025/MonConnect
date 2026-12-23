@@ -1,3 +1,5 @@
+import { siteNames } from "./config";
+
 export const travelEn = {
   title: "Travel",
   intro: "Trains, buses, ferries, roads and bridges for Anglesey and Bangor.",
@@ -26,7 +28,7 @@ export const travelEn = {
     operator: "Operator",
     messages: "Station messages",
     book: "Book train tickets",
-    bookNote: "Opens Transport for Wales' website, where you choose your journey and pay. Môn Connect does not sell tickets.",
+    bookNote: `Opens Transport for Wales' website, where you choose your journey and pay. ${siteNames.en} does not sell tickets.`,
     newTab: "(opens in a new tab)",
   },
   ferries: {

@@ -1,3 +1,4 @@
+import { siteNames } from "./config";
 import type { advertsEn } from "./adverts-en";
 
 export const advertsCy: typeof advertsEn = {
@@ -19,7 +20,7 @@ export const advertsCy: typeof advertsEn = {
   preview: "Rhagolwg",
   previewName: "Eich busnes",
   linkSite: "Yn cysylltu â'ch gwefan.",
-  linkPage: "Yn cysylltu â'ch tudalen Cyswllt Môn.",
+  linkPage: `Yn cysylltu â'ch tudalen ${siteNames.cy}.`,
   steps: "Caiff pob hysbyseb ei hadolygu unwaith. Yna mae'n rhedeg yn awtomatig cyhyd ag y mae eich cynllun yn ei chynnwys.",
   send: "Cyflwyno'r hysbyseb",
   sending: "Yn cyflwyno…",
@@ -39,7 +40,7 @@ export const advertsCy: typeof advertsEn = {
     scheduled: "Wedi'i derbyn, heb ddechrau eto",
     waiting: "Wedi'i derbyn, yn aros i ddechrau",
     rejected: "Angen newid",
-    paused: "Wedi'i hoedi gan dîm Cyswllt Môn",
+    paused: `Wedi'i hoedi gan dîm ${siteNames.cy}`,
     ended: "Wedi gorffen",
   },
   whileRunning: "Yn rhedeg tra bydd eich cynllun yn ei chynnwys",

@@ -1121,6 +1121,14 @@ try {
     if (!(await db.query("select app.org_has($1, 'enquiries') h", [org])).rows[0].h) throw new Error("old price no longer grants the plan");
   });
 
+  await test("the site's current name is the one in the settings and in database messages", async () => {
+    const { value } = (await db.query("select value from site_settings where key = 'brand.name'")).rows[0];
+    if (value.en !== "Hello Anglesey" || value.cy !== "Helo Môn") throw new Error(`brand.name is ${JSON.stringify(value)}`);
+    const old = await db.query(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname in ('app', 'public') and (p.prosrc like '%Môn Connect%' or p.prosrc like '%Cyswllt Môn%')`);
+    if (old.rowCount) throw new Error(`an earlier name is still used by ${old.rows.map((r) => r.proname).join(", ")}`);
+  });
+
   await test("the operator details are public, checked and changed only by an administrator", async () => {
     await as("anon");
     if ((await db.query("select value from site_settings where key = 'legal.operator'")).rowCount !== 1) throw new Error("operator details not public");

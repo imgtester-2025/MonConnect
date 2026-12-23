@@ -1,3 +1,4 @@
+import { siteNames } from "./config";
 import type { supportEn } from "./support-en";
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
@@ -8,9 +9,9 @@ export const supportCy: Widen<typeof supportEn> = {
   headerUnread: "Negeseuon, {count} heb eu darllen",
   tabs: {
     market: "Prynu a gwerthu",
-    team: "Tîm Cyswllt Môn",
+    team: `Tîm ${siteNames.cy}`,
   },
-  team: "Tîm Cyswllt Môn",
+  team: `Tîm ${siteNames.cy}`,
   you: "Chi",
   intro: "Cysylltwch â'r tîm am eich cyfrif, hysbyseb, tudalen busnes neu eich Cerdyn Pâl.",
   newConversation: "Anfon neges at y tîm",
@@ -30,9 +31,9 @@ export const supportCy: Widen<typeof supportEn> = {
   sentNote: "Neges wedi'i hanfon. Rydym fel arfer yn ateb o fewn dau ddiwrnod gwaith.",
   privacy: "Peidiwch ag anfon cyfrineiriau na manylion banc. Fydd y tîm byth yn gofyn amdanynt.",
   loadFailed: "Doedd dim modd llwytho eich negeseuon. Gwiriwch eich cysylltiad a rhowch gynnig arall arni.",
-  contactLink: "Cysylltu â thîm Cyswllt Môn",
+  contactLink: `Cysylltu â thîm ${siteNames.cy}`,
   admin: {
-    intro: "Negeseuon gan aelodau i dîm Cyswllt Môn. Mae aelodau'n gweld atebion fel rhai gan y tîm, nid gennych chi wrth eich enw.",
+    intro: `Negeseuon gan aelodau i dîm ${siteNames.cy}. Mae aelodau'n gweld atebion fel rhai gan y tîm, nid gennych chi wrth eich enw.`,
     open: "Ar agor",
     closed: "Wedi cau",
     all: "Pob un",
@@ -41,7 +42,7 @@ export const supportCy: Widen<typeof supportEn> = {
     choose: "Dewiswch sgwrs.",
     member: "Aelod: {name}",
     memberStatus: "Statws y cyfrif: {status}",
-    reply: "Ateb fel tîm Cyswllt Môn",
+    reply: `Ateb fel tîm ${siteNames.cy}`,
     send: "Anfon ateb",
     close: "Cau'r sgwrs",
     reopen: "Ailagor",

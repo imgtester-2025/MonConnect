@@ -1,8 +1,10 @@
+import { siteNames } from "./config";
+
 /** Privacy notice, terms and help. When the meaning changes, also change `legal.terms_version` in site_settings. */
 export const legalEn = {
   updated: "Last updated 22 December 2026",
   operator: {
-    title: "Who runs Môn Connect",
+    title: `Who runs ${siteNames.en}`,
     name: "Name",
     company: "Company number",
     address: "Address",
@@ -42,7 +44,7 @@ export const legalEn = {
           "To give you the service you signed up for: your account, posts, messages and anything you order (our contract with you).",
           "To keep the site safe, prevent fraud and deal with reports (our legitimate interests and our legal duties).",
           "To keep payment records for tax (legal duty).",
-          "To send you news about Môn Connect, only if you asked for it (your consent, which you can withdraw at any time).",
+          `To send you news about ${siteNames.en}, only if you asked for it (your consent, which you can withdraw at any time).`,
         ],
       },
       share: {
@@ -90,7 +92,7 @@ export const legalEn = {
   },
   terms: {
     title: "Terms of use",
-    intro: "These are the rules for using Môn Connect. They do not affect your legal rights.",
+    intro: `These are the rules for using ${siteNames.en}. They do not affect your legal rights.`,
     sections: {
       account: {
         title: "Your account",
@@ -104,7 +106,7 @@ export const legalEn = {
         title: "What you post",
         points: [
           "You're responsible for what you post. It must be true, legal and yours to share.",
-          "You keep ownership of it, and you let us show it on Môn Connect for as long as it's posted.",
+          `You keep ownership of it, and you let us show it on ${siteNames.en} for as long as it's posted.`,
           "Don't post anything illegal, threatening, hateful, sexual, misleading or fraudulent, or someone else's private details.",
           "Some things can't be listed at all, such as weapons, medicines, alcohol, tobacco and animals.",
           "Reviews must describe a real experience of your own. Businesses can't pay to change or remove them.",

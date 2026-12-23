@@ -1,4 +1,6 @@
 // Tier prices and the founding business offer: the public page, the dashboard and the admin tools.
+import { siteNames } from "./config";
+
 export const foundingEn = {
   badge: "Founding business",
   months: "{count} months",
@@ -6,7 +8,7 @@ export const foundingEn = {
   page: {
     title: "Become a founding business",
     firstPlaces: "For the first {places} businesses to join",
-    intro: "The first Anglesey businesses to join Môn Connect receive a free business page.",
+    intro: `The first Anglesey businesses to join ${siteNames.en} receive a free business page.`,
     left: "places left",
     leftOne: "place left",
     ofPlaces: "out of {places}",
@@ -20,7 +22,7 @@ export const foundingEn = {
     step2: "Add your business, or claim it if it's already listed, and submit it to the directory.",
     step3: "Take your founding place. Your {months} start when your business appears in the directory.",
     afterTitle: "What happens after {months}",
-    after1: "We remind you in your Môn Connect messages before your free time ends.",
+    after1: `We remind you in your ${siteNames.en} messages before your free time ends.`,
     after2: "To stay on {plan}, choose it and pay from then on. Other plans are also available.",
     after3: "Otherwise, your business moves to the free Basic listing. Your photos, services and offers are kept in case you upgrade later.",
     fairNote: "Founding status and paid plans have no effect on search results, reviews or ratings.",
@@ -31,7 +33,7 @@ export const foundingEn = {
     full: "All {places} founding places have been taken. You can still list your business for free.",
     loadError: "We couldn't load the offer just now. Please try again.",
     joinTitle: "Take your place",
-    notOpenYet: "Business sign-up opens when Môn Connect launches. Register your interest and we'll let you know.",
+    notOpenYet: `Business sign-up opens when ${siteNames.en} launches. Register your interest and we'll let you know.`,
     signUp: "Create a free account",
     signIn: "I already have an account",
     noBusiness: "Add your business first, then come back here to take your place.",
@@ -71,7 +73,7 @@ export const foundingEn = {
     separate: "Booked separately",
     notOnSale: "Paid plans and adverts are not yet on sale. The prices shown will apply when they are. Basic listings are free.",
     spacesIntro: "Each space holds a limited number of adverts at a time, subject to availability.",
-    book: "To book a space, message the Môn Connect team.",
+    book: `To book a space, message the ${siteNames.en} team.`,
     bookLink: "Message the team",
     atATime: "{count} at a time",
   },
@@ -84,7 +86,7 @@ export const foundingEn = {
     plan: "Plan given free",
     reminders: "Remind this many days before the end",
     remindersHint: "Up to five numbers, with commas between them. For example: 30, 7",
-    remindersNote: "Reminders go to the owner's Môn Connect messages and are also sent for complimentary plans. They aren't emailed yet, so contact anyone who doesn't sign in.",
+    remindersNote: `Reminders go to the owner's ${siteNames.en} messages and are also sent for complimentary plans. They aren't emailed yet, so contact anyone who doesn't sign in.`,
     invalid: "Check the numbers: places 1 to 1,000, months 1 to 24, reminders 1 to 90 days.",
     counter: "{taken} of {places} places taken, {left} left",
     pageLink: "Open the page to send to businesses",

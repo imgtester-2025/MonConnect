@@ -1,8 +1,10 @@
+import { siteNames } from "./config";
+
 /** "Book a table" links on Eat & Drink, and their administrator tools. */
 export const bookingsEn = {
   book: "Book a table",
   bookAt: "Book a table at {name}",
-  opens: "Opens {site}. Your booking is made there, not with Môn Connect.",
+  opens: `Opens {site}. Your booking is made there, not with ${siteNames.en}.`,
   admin: {
     title: "Book a table links",
     intro: "Each Eat & Drink business's own website is checked for online table booking, and a \"Book a table\" link is shown when the page is confirmed as theirs. Links you set yourself are kept.",
