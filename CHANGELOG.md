@@ -12,6 +12,7 @@
 - Search says that it covers towns and villages, which is what it returns.
 - "This section isn't available in this environment yet" now reads "This section is currently unavailable".
 - The Welsh footer no longer says the wording is awaiting review. The review is still a launch check in Admin → Launch.
+- The advert maker's wording matches the rest of the site.
 
 ## 0.23.0 — 2026-12-23 — Live local weather
 
