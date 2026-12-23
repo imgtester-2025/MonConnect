@@ -63,7 +63,8 @@ Isolation is enforced in four places, not only by labels:
 follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. `robots.txt`, page
 metadata, the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches
 before each deploy (every merge, every morning, or by hand). The Puffin Card section works the same
-way through the `module.puffin_card` flag.
+way through the `module.puffin_card` flag. The Local radio card on Communities follows
+`module.local_radio` in the browser only.
 
 Genuine interest registrations collected on the demo site are the only records migrated
 to live, through an explicit, logged `migration_runs` job (Phase 3/10).

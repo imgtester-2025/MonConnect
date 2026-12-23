@@ -1,4 +1,10 @@
 export const communityEn = {
+  radio: {
+    title: "Local radio",
+    body: "{station}, the island's community radio station, in Welsh and English.",
+    listen: "Listen on {station}'s website",
+    newTab: "opens in a new tab",
+  },
   title: "Communities",
   intro: "Local services, policing teams, bus routes, councillors and businesses for every community council area on Anglesey.",
   search: "Find your community",

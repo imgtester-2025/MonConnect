@@ -1889,6 +1889,17 @@ try {
     if ((await db.query("update places set name = 'Mine now' where id = $1", [id]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Error("member edited a place");
   });
 
+  await test("the Local radio link starts off and only an administrator can turn it on", async () => {
+    const flip = "update feature_flags set enabled = true where key = 'module.local_radio'";
+    await as("anon", null);
+    if ((await db.query("select enabled from feature_flags where key = 'module.local_radio'")).rows[0]?.enabled !== false) throw new Error("should start off and be readable");
+    await as("authenticated", await createUser());
+    if ((await db.query(flip)).rowCount) throw new Error("a member turned it on");
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    if ((await db.query(flip)).rowCount !== 1) throw new Error("admin couldn't turn it on");
+  });
+
   await test("ferry times are public to read and admin-edited, and hold only the published Irish Ferries timetable", async () => {
     const running = async (day) => (await db.query(
       `select count(*)::int n from ferry_sailings s join transport_operators o on o.id = s.operator_id

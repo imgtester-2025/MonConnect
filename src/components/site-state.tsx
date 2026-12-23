@@ -9,10 +9,11 @@ interface SiteState {
   status: "loading" | "ready" | "error";
   stage: LaunchStage | null;
   puffinCard: boolean;
+  localRadio: boolean;
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild, localRadio: false };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -23,14 +24,16 @@ export async function refreshSiteState(): Promise<void> {
   if (!supabase) {
     state = { ...state, status: "error" };
   } else {
-    const [launch, flag] = await Promise.all([
+    const [launch, flags] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
-      supabase.from("feature_flags").select("enabled").eq("key", "module.puffin_card").maybeSingle(),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.local_radio"]),
     ]);
+    const flag = (key: string, before: boolean) => flags.data?.find((f) => f.key === key)?.enabled ?? before;
     state = {
       status: launch.error || !launch.data ? "error" : "ready",
       stage: (launch.data?.stage as LaunchStage | undefined) ?? null,
-      puffinCard: flag.error || !flag.data ? state.puffinCard : Boolean(flag.data.enabled),
+      puffinCard: flag("module.puffin_card", state.puffinCard),
+      localRadio: flag("module.local_radio", state.localRadio),
     };
   }
   listeners.forEach((l) => l());
