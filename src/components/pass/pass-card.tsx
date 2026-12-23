@@ -12,7 +12,7 @@ const display = { fontFamily: "var(--font-fredoka), Fredoka, system-ui, sans-ser
 const body = { fontFamily: "var(--font-body), Nunito, system-ui, sans-serif" };
 
 /** A puffin, drawn facing right, 100 × 130 units before scaling. */
-function Puffin({ x, y, scale, silhouette = false }: { x: number; y: number; scale: number; silhouette?: boolean }) {
+export function Puffin({ x, y, scale, silhouette = false }: { x: number; y: number; scale: number; silhouette?: boolean }) {
   const dark = silhouette ? "#000" : "#14213d";
   const light = silhouette ? "#000" : "#ffffff";
   const face = silhouette ? "#000" : "#e8edf1";

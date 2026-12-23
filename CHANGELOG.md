@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.31.0 — 2026-12-23 — Resident Puffin Card
+
+### Added
+- Resident Puffin Card: free by default with an optional fee, one address check, a plastic card on request, and administrator controls. The paid card is now the visitor card.
+- Address code letters have a letterhead with the logo, both site names and the contact details from Admin → Settings.
+
+### Fixed
+- Puffin Card print sheets came out blank.
+
 ## 0.30.0 — 2026-12-23 — Places for children
 
 ### Added

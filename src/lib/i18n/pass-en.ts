@@ -1,3 +1,5 @@
+import { siteNames } from "./config";
+
 export const passEn = {
   name: "Puffin Card",
   otherName: "Cerdyn Pâl",
@@ -121,6 +123,9 @@ export const passEn = {
     toPrint: "Waiting to be printed",
   },
   letter: {
+    greeting: "Dear {name},",
+    codeLabel: "Your code",
+    independent: `${siteNames.en} is an independent community website for Anglesey. It is not part of the county council.`,
     title: "Your Puffin Card code",
     body: "Someone applied for a resident Puffin Card at this address. If it was you, sign in at {url} and enter the code above.",
     expires: "The code works until {date}.",
@@ -312,6 +317,7 @@ export const passEn = {
       added: "Added. The card is in the orders list, ready to print.",
       printNow: "Print letters",
       closeLetters: "Close",
+      letterheadMissing: "The letterhead has no contact details yet. Add your name, address and email in Settings, under \"Who runs the site\", then print a new letter.",
       printLettersIntro: "Print these now: the codes can't be shown again after you close this page. Printing a new letter replaces the old code. Letters are A4, one to a page.",
     },
   },
