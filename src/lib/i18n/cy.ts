@@ -9,6 +9,7 @@ import { supportCy } from "./support-cy";
 import { passCy } from "./pass-cy";
 import { photosCy } from "./photos-cy";
 import { placesCy } from "./places-cy";
+import { bookingsCy } from "./bookings-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
 import { businessCy } from "./business-cy";
@@ -169,6 +170,7 @@ export const cy: Dictionary = {
   legal: legalCy,
   support: supportCy,
   places: placesCy,
+  bookings: bookingsCy,
   interest: {
     title: "Cofrestrwch eich diddordeb",
     intro: "Gadewch eich cyfeiriad e-bost i gael gwybod pan fydd Môn Connect yn agor. Nid yw cofrestru'n creu cyfrif.",

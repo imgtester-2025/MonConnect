@@ -15,6 +15,7 @@ import {
   type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
 } from "@/lib/places";
 import { href } from "@/lib/routes";
+import { BookTable } from "@/components/places/book-table";
 import { PlacesMap } from "@/components/places/places-map";
 import { SaveButton } from "@/components/places/save-button";
 import { RatingLine, Reviews } from "@/components/reviews/reviews";
@@ -60,6 +61,7 @@ export function PlaceListCard({ p, t, locale }: { p: PlaceCard; t: Dictionary; l
           {[p.community && localName(p.community, locale), p.cuisine.slice(0, 3).map(cuisineLabel).join(", ")].filter(Boolean).join(" · ")}
         </span>
       </Link>
+      {p.kind === "eat_drink" && <BookTable id={p.id} name={placeName(p, locale)} t={t} className="px-4 pb-3" />}
       <SaveButton id={p.id} name={placeName(p, locale)} t={t} className="absolute right-3 top-3" />
       <PhotoCreditLine photo={photo} t={t} className="block truncate px-4 pb-2 text-[11px] text-slate-500" />
     </li>
@@ -296,6 +298,7 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
         </div>
         {otherName && otherName !== placeName(p, locale) && <p className="text-lg text-slate-600" lang={locale === "cy" ? "en" : "cy"}>{otherName}</p>}
         {description && <p className="mt-3 text-slate-800">{description}</p>}
+        {p.kind === "eat_drink" && <BookTable id={p.id} name={placeName(p, locale)} t={t} detail className="mt-4" />}
 
         {p.hygiene_rating && (
           <div className={`mt-4 rounded-lg p-3 ${hygieneTone(p.hygiene_rating)}`} data-hygiene={p.hygiene_rating}>

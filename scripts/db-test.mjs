@@ -2632,6 +2632,99 @@ try {
     if (!(await free("premium")) || !(await free("enhanced"))) throw new Error("free time lost");
     if (await free("island_advertiser")) throw new Error("free time given for a bigger plan");
   });
+
+  // "Book a table" links
+  const bookingPlace = async (over = {}) => {
+    await asOwner();
+    const { rows } = await db.query(
+      `insert into places (kind, type, name, postcode, point, website, fsa_ref)
+       values ('eat_drink', 'restaurant', 'Harbour Lantern', 'LL59 5AB', extensions.st_setsrid(extensions.st_makepoint(-4.17, 53.22), 4326)::extensions.geography, $1, $2) returning id`,
+      ["website" in over ? over.website : "https://lantern.example.com/", `test-${Math.random()}`]);
+    return rows[0].id;
+  };
+  const shownLink = async (id) => {
+    await as("anon", null);
+    return (await db.query("select bookable_places() ->> $1 as u", [id])).rows[0].u;
+  };
+  const bookingResult = (result, more = {}) => JSON.stringify({ website: "https://lantern.example.com/", result, candidates: [], ...more });
+
+  await test("booking links: only administrators and the scheduled check can read or change them", async () => {
+    const id = await bookingPlace();
+    const member = await createUser();
+    await as("anon", null);
+    await expectError("select * from place_bookings", [], /permission denied/);
+    await expectError("select bookings_due()", [], /Not allowed/);
+    await expectError("select booking_save($1, $2, 'guess')", [id, bookingResult("none")], /Not allowed/);
+    await expectError("select admin_set_booking($1, 'never')", [id], /permission denied/);
+    await as("authenticated", member);
+    if ((await db.query("select 1 from place_bookings")).rowCount) throw new Error("member can read booking checks");
+    for (const sql of ["select admin_set_booking($1, 'never')", "select booking_save($1, '{}')"]) await expectError(sql, [id], /Administrator|Not allowed/);
+    await expectError("select admin_bookings_status()", [], /Administrator/);
+    await expectError("select admin_bookings_list()", [], /Administrator/);
+    await expectError("select admin_set_booking_schedule(true, 'https://x.example/functions/v1/check-bookings')", [], /Administrator/);
+    await expectError("insert into place_bookings (place_id) values ($1)", [id], /permission denied/);
+    // An administrator without two-factor sign-in is refused too.
+    await as("authenticated", await makeStaff("admin"), "aal1");
+    await expectError("select admin_set_booking($1, 'never')", [id], /Administrator|two-factor/);
+  });
+
+  await test("booking links: shown when confirmed, dropped after repeated misses or a changed site", async () => {
+    const id = await bookingPlace();
+    await db.query("update app.booking_schedule set enabled = true, secret = 's3cret' where id");
+    const save = async (result, more) => {
+      await as("anon", null);
+      return (await db.query("select booking_save($1, $2, 's3cret') s", [id, bookingResult(result, more)])).rows[0].s;
+    };
+    await as("anon", null);
+    const due = (await db.query("select bookings_due('s3cret') d")).rows[0].d;
+    if (!due.some((d) => d.id === id && d.postcode === "LL59 5AB")) throw new Error("not due");
+    await save("unsure", { candidates: ["https://book.example.com/x"] });
+    if (await shownLink(id)) throw new Error("unconfirmed link shown");
+    await expectError("select booking_save($1, $2, 's3cret')", [id, bookingResult("found", { url: "javascript:alert(1)" })], /https/);
+    await save("found", { url: "https://book.example.com/x", matched: "postcode" });
+    if ((await shownLink(id)) !== "https://book.example.com/x") throw new Error("confirmed link not shown");
+    await save("unreachable");
+    if (!(await shownLink(id))) throw new Error("dropped after one miss");
+    await save("unreachable");
+    if (await shownLink(id)) throw new Error("still shown after two misses");
+    await save("found", { url: "https://book.example.com/x", matched: "postcode" });
+    await save("changed");
+    if (await shownLink(id)) throw new Error("shown after the site changed");
+    await save("found", { url: "https://book.example.com/x", matched: "postcode" });
+    await asOwner();
+    await db.query("update feature_flags set enabled = false where key = 'eat_drink.book_a_table'");
+    if (await shownLink(id)) throw new Error("shown with the switch off");
+    await asOwner();
+    await db.query("update feature_flags set enabled = true where key = 'eat_drink.book_a_table'");
+    await db.query("update places set hidden = true, hidden_reason = 'Closed down' where id = $1", [id]);
+    if (await shownLink(id)) throw new Error("shown for a hidden place");
+  });
+
+  await test("booking links: an administrator's choice survives later checks", async () => {
+    const id = await bookingPlace();
+    const admin = await makeStaff("admin");
+    const run = async (sql, params) => { await as("authenticated", admin, "aal2"); return db.query(sql, params); };
+    const site = "https://lantern.example.com/";
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_set_booking($1, 'link', $2, 'http://plain.example.com')", [id, site], /https/);
+    await run("select admin_set_booking($1, 'link', $2, 'https://mine.example.com/book')", [id, site]);
+    await run("select booking_save($1, $2)", [id, bookingResult("found", { url: "https://other.example.com/" })]);
+    await run("select booking_save($1, $2)", [id, bookingResult("none")]);
+    await run("select booking_save($1, $2)", [id, bookingResult("none")]);
+    if ((await shownLink(id)) !== "https://mine.example.com/book") throw new Error("manual link overwritten");
+    await run("select admin_set_booking($1, 'never', $2)", [id, site]);
+    await run("select booking_save($1, $2)", [id, bookingResult("found", { url: "https://other.example.com/" })]);
+    if (await shownLink(id)) throw new Error("shown although set to never");
+    await run("select admin_set_booking($1, 'auto', $2)", [id, site]);
+    const stale = (await run("select booking_save($1, $2) s", [id, JSON.stringify({ website: "https://old.example.com/", result: "found", url: "https://old.example.com/b" })])).rows[0].s;
+    if (stale !== "stale") throw new Error("result for an old website accepted");
+    await run("select booking_save($1, $2)", [id, bookingResult("found", { url: "https://other.example.com/" })]);
+    if (!(await shownLink(id))) throw new Error("automatic checks didn't resume");
+    if ((await run("select admin_bookings_list('shown', 'lantern') l")).rows[0].l.length !== 1) throw new Error("list");
+    if ((await run("select admin_bookings_status() s")).rows[0].s.shown !== 1) throw new Error("status");
+    await asOwner();
+    if ((await db.query("select 1 from audit_logs where action = 'set_booking_link'")).rowCount !== 3) throw new Error("audit");
+  });
 } catch (err) {
   failures += 1;
   results.push(`  ✗ setup failed: ${err.message}`);

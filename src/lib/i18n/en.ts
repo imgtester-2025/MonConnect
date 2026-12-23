@@ -9,6 +9,7 @@ import { supportEn } from "./support-en";
 import { passEn } from "./pass-en";
 import { photosEn } from "./photos-en";
 import { placesEn } from "./places-en";
+import { bookingsEn } from "./bookings-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 import { businessEn } from "./business-en";
@@ -169,6 +170,7 @@ export const en = {
   legal: legalEn,
   support: supportEn,
   places: placesEn,
+  bookings: bookingsEn,
   interest: {
     title: "Register your interest",
     intro: "Leave your email address to be notified when Môn Connect opens. Registering does not create an account.",
