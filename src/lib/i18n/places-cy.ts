@@ -101,10 +101,10 @@ export const placesCy: Widen<typeof placesEn> = {
       fsa: "Yr Asiantaeth Safonau Bwyd (Trwydded Llywodraeth Agored)",
       datamap_wales: "MapDataCymru: Cadw a Cyfoeth Naturiol Cymru (Trwydded Llywodraeth Agored)",
       openstreetmap: "© Cyfranwyr OpenStreetMap (ODbL)",
-      mon_connect: "Gwiriwyd gan Môn Connect yn erbyn tudalennau swyddogol",
+      mon_connect: "Gwiriwyd gan Cyswllt Môn yn erbyn tudalennau swyddogol",
     },
     checked: "Gwiriwyd {date}",
-    verified: "Manylion wedi'u gwirio gan Môn Connect ar {date}",
+    verified: "Manylion wedi'u gwirio gan Cyswllt Môn ar {date}",
     correction: "I roi gwybod am wall, cysylltwch â ni drwy'r dudalen Help.",
   },
   facilityYes: {

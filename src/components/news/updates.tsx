@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { AdSlot } from "@/components/business/ad-slot";
 import { DemoBadge, formatDay, localName } from "@/components/marketplace/shared";
-import { hostOf, pick, pickLang, type UpdateItem, type UpdateKind } from "@/lib/events";
+import { hostOf, pick, pickLang, sourceName, type UpdateItem, type UpdateKind } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
@@ -23,7 +23,8 @@ export function kindTone(kind: UpdateKind, priority: number): string {
 export function UpdateCard({ item, t, locale, showCommunity = true }: { item: UpdateItem; t: Dictionary; locale: Locale; showCommunity?: boolean }) {
   const n = t.news.updates;
   const lang = pickLang(item, locale);
-  const source = item.source_name || hostOf(item.link_url);
+  const publisher = sourceName(item.source_name, locale);
+  const source = publisher || hostOf(item.link_url);
   const body = locale === "cy" ? item.body_cy || item.body_en : item.body_en || item.body_cy;
   return (
     <li className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200" data-update={item.kind}>
@@ -48,7 +49,7 @@ export function UpdateCard({ item, t, locale, showCommunity = true }: { item: Up
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         )}
-        {!item.link_url && item.source_name && <span className="text-slate-600">{format(n.source, { source: item.source_name })}</span>}
+        {!item.link_url && publisher && <span className="text-slate-600">{format(n.source, { source: publisher })}</span>}
         {item.ends_at && item.kind !== "news" && <span className="text-slate-600">{format(n.until, { date: formatDay(item.ends_at, locale) })}</span>}
       </div>
     </li>
@@ -145,9 +146,9 @@ export function HomeAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
               <p className="font-semibold">{pick(a, "title", locale)}</p>
               {pick(a, "summary", locale) && <p className="mt-1 text-sm">{pick(a, "summary", locale)}</p>}
               <p className="mt-1 text-xs">
-                {a.source_name && format(t.news.home.alertsSource, { source: a.source_name })}
+                {a.source_name && format(t.news.home.alertsSource, { source: sourceName(a.source_name, locale) })}
                 {a.link_url && (
-                  <> · <a href={a.link_url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{format(t.news.updates.readOn, { source: a.source_name || hostOf(a.link_url) })}</a></>
+                  <> · <a href={a.link_url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{format(t.news.updates.readOn, { source: sourceName(a.source_name, locale) || hostOf(a.link_url) })}</a></>
                 )}
               </p>
             </li>

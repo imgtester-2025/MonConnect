@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { isPuffinCardInBuild } from "@/lib/env";
+import { siteNames } from "@/lib/i18n/config";
 import { withBase } from "@/lib/routes";
 
 export const dynamic = "force-static";
@@ -12,8 +13,8 @@ export const dynamic = "force-static";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: withBase("/"),
-    name: "Môn Connect",
-    short_name: "Môn Connect",
+    name: `${siteNames.en} / ${siteNames.cy}`,
+    short_name: siteNames.en,
     description: "Travel, local life and community for Anglesey. Teithio, bywyd lleol a chymuned i Ynys Môn.",
     lang: "en-GB",
     dir: "ltr",
