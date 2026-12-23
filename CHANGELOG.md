@@ -1,10 +1,9 @@
 # Changelog
 
-## 0.34.0 — 2026-12-23 — Radio
+## 0.34.0 — 2026-12-23 — Local radio
 
 ### Added
-- Radio section with a live player that keeps playing as people move around the site, in English and Welsh. It starts switched off: turn it on in Admin → Radio or Admin → Settings.
-- Set up for MônFM. Until a stream address is added, the page links to MônFM's own player.
+- Local radio card on Communities, linking to MônFM's own player on its website. It starts switched off: turn it on in Admin → Settings.
 
 ## 0.33.0 — 2026-12-23 — Local help
 

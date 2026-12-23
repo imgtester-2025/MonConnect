@@ -4,6 +4,12 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 
 // Draft Welsh for the Communities pages; to be reviewed by a fluent Welsh speaker.
 export const communityCy: Widen<typeof communityEn> = {
+  radio: {
+    title: "Radio lleol",
+    body: "{station}, gorsaf radio gymunedol yr ynys, yn Gymraeg ac yn Saesneg.",
+    listen: "Gwrando ar wefan {station}",
+    newTab: "yn agor mewn tab newydd",
+  },
   title: "Cymunedau",
   intro: "Gwasanaethau lleol, timau plismona, llwybrau bws, cynghorwyr a busnesau ar gyfer pob ardal cyngor cymuned ar Ynys Môn.",
   search: "Dewch o hyd i'ch cymuned",

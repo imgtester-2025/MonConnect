@@ -11,7 +11,6 @@ import { passCy } from "./pass-cy";
 import { photosCy } from "./photos-cy";
 import { placesCy } from "./places-cy";
 import { bookingsCy } from "./bookings-cy";
-import { radioCy } from "./radio-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
 import { businessCy } from "./business-cy";
@@ -166,7 +165,6 @@ export const cy: Dictionary = {
   founding: foundingCy,
   community: communityCy,
   helpNear: helpNearCy,
-  radio: radioCy,
   news: newsCy,
   travel: travelCy,
   reviews: reviewsCy,

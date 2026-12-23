@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { OperatorSettings } from "@/components/admin/operator-settings";
-import { RADIO_FLAG, RadioSwitch } from "@/components/admin/radio";
 import { SectionSwitch } from "@/components/admin/section-switch";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -29,6 +28,7 @@ export function AdminSettings() {
 }
 
 const PUFFIN_FLAG = "module.puffin_card";
+const RADIO_FLAG = "module.local_radio";
 
 /** The switches the owner uses most, with what each one does. */
 function MainSwitches() {
@@ -39,9 +39,7 @@ function MainSwitches() {
       <SectionSwitch flag={PUFFIN_FLAG} name="puffin" title={s.puffinTitle} label={s.puffinSwitch} onText={s.puffinOn} offText={s.puffinOff}>
         <p className="mt-2 text-sm text-slate-600">{s.puffinCards}</p>
       </SectionSwitch>
-      <RadioSwitch>
-        <p className="mt-2"><Link className="font-semibold text-teal-700 underline" href={href(locale, "admin/radio")}>{t.admin.radio.stationTitle}</Link></p>
-      </RadioSwitch>
+      <SectionSwitch flag={RADIO_FLAG} name="radio" title={s.radioTitle} label={s.radioSwitch} onText={s.radioOn} offText={s.radioOff} />
       <section aria-labelledby="site-live-heading" className={card}>
         <h2 id="site-live-heading" className="text-xl font-bold text-sea-900">{s.siteLiveTitle}</h2>
         <p className="mt-3"><Link className="font-semibold text-teal-700 underline" href={href(locale, "admin/launch")}>{s.siteLiveLink}</Link></p>

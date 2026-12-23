@@ -5,15 +5,13 @@
 // Usage: SUPABASE_URL=… SUPABASE_PUBLISHABLE_KEY=… node scripts/site-state.mjs >> "$GITHUB_ENV"
 import { pathToFileURL } from "node:url";
 
-export function buildSettings(launch, flags) {
+export function buildSettings(launch, puffinFlag) {
   if (!launch?.[0]?.stage) throw new Error("launch_state has no row");
-  const flag = (key) => flags?.find((f) => f.key === key)?.enabled;
   return {
     // Only a public launch is open to search engines; private beta and soft launch stay hidden.
     NEXT_PUBLIC_APP_ENVIRONMENT: launch[0].stage === "public_live" ? "live" : "demo",
-    // A switch may not exist yet on the deploy that introduces it.
-    NEXT_PUBLIC_PUFFIN_CARD: flag("module.puffin_card") === false ? "off" : "on",
-    NEXT_PUBLIC_RADIO: flag("module.radio") === true ? "on" : "off",
+    // The switch may not exist yet on the deploy that introduces it.
+    NEXT_PUBLIC_PUFFIN_CARD: puffinFlag?.[0]?.enabled === false ? "off" : "on",
   };
 }
 
@@ -33,10 +31,10 @@ async function read(path) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const [launch, flags] = await Promise.all([
-      read("launch_state?select=stage"), read("feature_flags?select=key,enabled&key=in.(module.puffin_card,module.radio)"),
+    const [launch, flag] = await Promise.all([
+      read("launch_state?select=stage"), read("feature_flags?select=enabled&key=eq.module.puffin_card"),
     ]);
-    for (const [k, v] of Object.entries(buildSettings(launch, flags))) {
+    for (const [k, v] of Object.entries(buildSettings(launch, flag))) {
       console.log(`${k}=${v}`);
       console.error(`${k}=${v}`);
     }

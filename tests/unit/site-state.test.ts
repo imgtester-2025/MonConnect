@@ -21,12 +21,7 @@ describe("site state", () => {
   });
   it("keeps the Puffin Card on unless it was switched off", () => {
     expect(buildSettings([{ stage: "demo" }], []).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
-    expect(buildSettings([{ stage: "demo" }], [{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
-    expect(buildSettings([{ stage: "demo" }], [{ key: "module.puffin_card", enabled: false }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("off");
-  });
-  it("keeps the radio off unless it was switched on", () => {
-    expect(buildSettings([{ stage: "demo" }], []).NEXT_PUBLIC_RADIO).toBe("off");
-    expect(buildSettings([{ stage: "demo" }], [{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_RADIO).toBe("off");
-    expect(buildSettings([{ stage: "demo" }], [{ key: "module.radio", enabled: true }]).NEXT_PUBLIC_RADIO).toBe("on");
+    expect(buildSettings([{ stage: "demo" }], [{ enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
+    expect(buildSettings([{ stage: "demo" }], [{ enabled: false }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("off");
   });
 });

@@ -256,12 +256,6 @@ links, through `bookable_places()`. The `check-bookings` Edge Function reads eac
 (never the booking services) and reports through `booking_save`; a link needs the place's postcode on the site or
 a match made by hand. `mode = 'manual'` is an administrator's choice and is never changed by a check.
 
-### Radio (built)
-
-`radio_station` holds the one station on the Radio page. The public can read it only while the `module.radio`
-flag is on. `stream_url` is the direct https address of the live audio and is added only with the station's
-permission; while it is empty the page links to the station's own player (`listen_url`).
-
 ### Reputation (Phase 8, built)
 
 `reviews` (`target` place / organisation / operator / member; exactly one of `place_id`,
