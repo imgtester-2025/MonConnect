@@ -118,17 +118,3 @@ body {
   line-height: 1;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
 }
-
-/* Station-style boards: lit lettering, and rows that turn over once as they arrive. */
-.board-text {
-  letter-spacing: 0.02em;
-  text-shadow: 0 0 10px rgb(255 201 60 / 0.18);
-}
-.board-row { animation: board-turn 0.35s ease-out both; transform-origin: top; }
-.board-row:nth-child(2) { animation-delay: 0.06s; }
-.board-row:nth-child(3) { animation-delay: 0.12s; }
-.board-row:nth-child(n + 4) { animation-delay: 0.18s; }
-@keyframes board-turn {
-  from { opacity: 0; transform: perspective(600px) rotateX(-70deg); }
-}
-.board :focus-visible { outline-color: var(--color-sun-400); }
