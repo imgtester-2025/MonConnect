@@ -1,0 +1,18 @@
+[out:json][timeout:150];
+area["ISO3166-2"="GB-AGY"]->.a;
+(
+  nwr["leisure"~"^(sports_centre|sports_hall|swimming_pool|golf_course|miniature_golf|fitness_centre|pitch|track|stadium|bowling_alley|horse_riding|marina|sailing_club|water_park|skatepark|dance|escape_game|amusement_arcade|trampoline_park|indoor_play|disc_golf_course|playground|fitness_station|fishing|ice_rink|bandstand|adult_gaming_centre|resort)$"](area.a);
+  nwr["club"](area.a);
+  nwr["sport"](area.a);
+  nwr["amenity"~"^(cinema|theatre|arts_centre|dive_centre|community_centre|boat_rental|public_bath|bicycle_rental|kayak_rental|leisure_centre)$"](area.a);
+  nwr["shop"~"^(scuba_diving|water_sports|surf|sports|golf|bicycle)$"](area.a);
+  nwr["landuse"="recreation_ground"](area.a);
+  nwr["tourism"="theme_park"](area.a);
+  nwr["amenity"~"^(restaurant|cafe|pub|bar|fast_food|ice_cream)$"]["name"](area.a);
+  nwr["tourism"~"^(attraction|museum|gallery|viewpoint|zoo)$"]["name"](area.a);
+  nwr["historic"~"^(castle|monument|ruins|archaeological_site|fort|lighthouse)$"]["name"](area.a);
+  nwr["man_made"="lighthouse"]["name"](area.a);
+  nwr["natural"="beach"]["name"](area.a);
+  nwr["leisure"~"^(nature_reserve|park|garden)$"]["name"](area.a);
+);
+out center tags;
