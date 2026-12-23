@@ -6,7 +6,7 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 export const exploreCy: Widen<typeof exploreEn> = {
   finder: {
     title: "Dod o hyd i lefydd a digwyddiadau",
-    kinds: { visit: "Rhywle i fynd", eat: "Rhywle i fwyta", on: "Rhywbeth ymlaen" },
+    kinds: { visit: "Rhywle i fynd", eat: "Rhywle i fwyta", sport: "Chwaraeon a hamdden", on: "Rhywbeth ymlaen" },
     what: "Beth",
     where: "Ble",
     freeEntry: "Mynediad am ddim yn unig",
@@ -91,6 +91,7 @@ export const exploreCy: Widen<typeof exploreEn> = {
       beaches: "Traethau",
       map: "Map o lefydd i ymweld â nhw",
       food: "Llefydd i fwyta ac yfed",
+      sport: "Clybiau chwaraeon a chanolfannau hamdden",
       travel: "Trenau, bysiau a fferïau",
       card: "Cynigion gyda'r Cerdyn Pâl",
     },

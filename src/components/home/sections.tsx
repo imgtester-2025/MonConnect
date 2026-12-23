@@ -13,13 +13,14 @@ type Slug = (typeof moduleRoutes)[number]["slug"];
 const route = (slug: Slug) => moduleRoutes.find((m) => m.slug === slug)!;
 const shade = "absolute inset-0 bg-gradient-to-t from-sea-950/85 via-sea-950/20 to-transparent";
 
-/** The four things people come for first, with Places to Visit given the most room. */
+/** The five things people come for first, with Places to Visit given the most room. */
 export function OutAndAbout({ locale, t }: Props) {
   const tiles = [
     { ...route("places"), span: "sm:col-span-2 lg:row-span-2", big: true },
     { ...route("eat-drink"), span: "", big: false },
     { ...route("whats-on"), span: "", big: false },
-    { ...route("travel"), span: "sm:col-span-2", big: false },
+    { ...route("sport-leisure"), span: "", big: false },
+    { ...route("travel"), span: "", big: false },
   ];
   return (
     <section aria-labelledby="out-heading">
@@ -135,7 +136,7 @@ export function HandyToKnow({ locale, t }: Props) {
   const h = t.explore.handy;
   const lists = [
     { title: h.live, edge: "border-coral-500", links: [["community", "communities"], ["business", "businesses"], ["free", "freebay"], ["sell", "for-sale"], ["news", "updates"]] },
-    { title: h.visiting, edge: "border-mint-300", links: [["map", "places/?view=map"], ["beaches", "places/?type=beach"], ["food", "eat-drink"], ["travel", "travel"], ["card", "puffin-card"]] },
+    { title: h.visiting, edge: "border-mint-300", links: [["map", "places/?view=map"], ["beaches", "places/?type=beach"], ["food", "eat-drink"], ["sport", "sport-leisure"], ["travel", "travel"], ["card", "puffin-card"]] },
   ] as const;
   const card = "rounded-2xl border-t-8 bg-white p-6 shadow-sm";
   return (

@@ -3600,6 +3600,96 @@
     1280
    ],
    "ratio": 1.86
+  },
+  "trac-mon-circuit": {
+   "title": "Trac-Mon Caterhams 1",
+   "author": "mattbuck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trac-Mon_Caterhams_1.JPG",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.501
+  },
+  "ucheldre-centre": {
+   "title": "Ucheldre Centre 2",
+   "author": "Mx. Granger",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ucheldre_Centre_2.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.798
+  },
+  "illustration-bowls-1": {
+   "title": "Crown-green bowling greens South Park Macclesfield",
+   "author": "Peter Turner",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Crown-green_bowling_greens_South_Park_Macclesfield_-_geograph.org.uk_-_2730788.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.333
+  },
+  "illustration-swimming-1": {
+   "title": "Dulwich Leisure Centre pool",
+   "author": "Fæ",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dulwich_Leisure_Centre_pool.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.368
+  },
+  "illustration-climbing-1": {
+   "title": "Climbing wall 20211103 145408",
+   "author": "Ka23 13",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Climbing_wall_20211103_145408.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.778
+  },
+  "illustration-motorsport-1": {
+   "title": "Go-kart on a race track (Unsplash)",
+   "author": "Goh Rhy Yan gryshoots",
+   "license": "CC0 1.0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Go-kart_on_a_race_track_(Unsplash).jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.333
+  },
+  "illustration-gym-1": {
+   "title": "Gym Dumbbells For Working Out (193383405)",
+   "author": "Sterling",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gym_Dumbbells_For_Working_Out_(193383405).jpeg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.333
+  },
+  "illustration-cinema-1": {
+   "title": "Auditorium at Maxim in May 2024",
+   "author": "JIP",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Auditorium_at_Maxim_in_May_2024.jpg",
+   "widths": [
+    640
+   ],
+   "ratio": 1.333
   }
  },
  "places": {
@@ -3762,7 +3852,9 @@
   "1911603": "anglesey-golf-club",
   "1922839": "bull-bay-golf-club",
   "1970903": "beaumaris-golf-course",
-  "1985745": "breeze-hill-hotel"
+  "1985745": "breeze-hill-hotel",
+  "way/264840724": "trac-mon-circuit",
+  "way/793320576": "ucheldre-centre"
  },
  "communities": {
   "aberffraw": "aberffraw-2",
@@ -4071,6 +4163,24 @@
    "church-bay",
    "llanddwyn",
    "traeth-lligwy"
+  ],
+  "bowls": [
+   "illustration-bowls-1"
+  ],
+  "swimming": [
+   "illustration-swimming-1"
+  ],
+  "climbing": [
+   "illustration-climbing-1"
+  ],
+  "motorsport": [
+   "illustration-motorsport-1"
+  ],
+  "gym": [
+   "illustration-gym-1"
+  ],
+  "cinema": [
+   "illustration-cinema-1"
   ]
  }
 }

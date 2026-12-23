@@ -51,8 +51,15 @@ const foodTypes: Partial<Record<PlaceCard["type"], Theme>> = {
   pub: "pub", bar: "pub", cafe: "cafe", restaurant: "restaurant", takeaway: "takeaway", ice_cream: "ice_cream",
 };
 
+/** What a sports venue is for. Types left out (halls, riding, skate parks) show their community instead. */
+const sportThemes: Partial<Record<PlaceCard["type"], Theme>> = {
+  leisure_centre: "swimming", fitness: "gym", golf: "golf", bowls: "bowls", football: "football", rugby: "rugby", cricket: "cricket",
+  watersports: "sailing", climbing: "climbing", motorsport: "motorsport", cinema_arts: "cinema",
+};
+
 /** Null for places to visit, where a photo of somewhere else would mislead: show the community instead. */
 export function placeTheme(p: Pick<PlaceCard, "kind" | "type" | "name" | "cuisine">): Theme | null {
+  if (p.kind === "sport") return sportThemes[p.type] ?? null;
   if (p.kind !== "eat_drink") return null;
   const text = [...p.cuisine, p.name].join(" ").toLowerCase().replace(/_/g, " ");
   return foodThemes.find(([re]) => re.test(text))?.[1] ?? foodTypes[p.type] ?? "restaurant";

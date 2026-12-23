@@ -121,15 +121,16 @@ moderation row and consent records. Roles are never read from sign-up metadata.
 - Phase 6 adds `data_sources`, `data_import_logs`, `source_records` (provider, provider
   record ID, licence, fetched_at, payload, match status, field overrides).
 
-### Eat & Drink and Places to Visit (built)
+### Eat & Drink, Places to Visit and Sport & Leisure (built)
 
-`places` holds every venue and attraction from open data: `kind` (eat_drink/visit) and
+`places` holds every venue and attraction from open data: `kind` (eat_drink/visit/sport) and
 `type`, names and summaries in both languages, address, `point` and optional `area`
 (geography), `community_id` (set by trigger), cuisine, facilities (JSON booleans),
 `opening_hours` (OpenStreetMap text, shown as published), FSA hygiene rating and date, and one
-reference per source (`fsa_ref`, `datamap_ref`, `osm_ref`). Administrators may update only the
+reference per source (`fsa_ref`, `datamap_ref`, `osm_ref`, and `listed_ref` for the short
+list of sports venues checked by hand in `supabase/functions/_shared/sport.ts`). Administrators may update only the
 wording and the `locked`, `verified_at` and `hidden` flags; hiding needs a reason. Imports go
-through `admin_import_places`, and the public reads through `places_list` and `place_page`.
+through `admin_import_places`, which checks for an administrator and calls `app.import_places`, and the public reads through `places_list` and `place_page`.
 A claimed business links through `organisation_id`.
 
 ### Discovery (original plan)

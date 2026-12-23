@@ -75,7 +75,7 @@ src/
   app/
     (root)/            "/" — picks English or Welsh in the browser and redirects
     [locale]/          every public page, statically generated for en and cy
-      [module]/        travel, eat-drink, places, freebay, for-sale, businesses, whats-on, updates, help, advertise, privacy, terms
+      [module]/        travel, eat-drink, places, sport-leisure, freebay, for-sale, businesses, whats-on, updates, help, advertise, privacy, terms
       account/         sign-in, sign-up, overview (client-side, Supabase Auth)
       search/          island-wide search (place names now; listings etc. as modules ship)
       offline/         PWA offline fallback
@@ -129,7 +129,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/businesses/`, `/{locale}/businesses/view/?slug=` | 5 | Directory, claims |
 | `/{locale}/business/` | 5 | Business dashboard |
 | `/{locale}/advertise/` | 5 | Plans, campaign management |
-| `/{locale}/eat-drink/`, `/{locale}/places/`, `/{locale}/whats-on/`, `/{locale}/updates/` | 6 | Discovery and events, list and map views |
+| `/{locale}/eat-drink/`, `/{locale}/places/`, `/{locale}/sport-leisure/`, `/{locale}/whats-on/`, `/{locale}/updates/` | 6 | Discovery and events, list and map views |
 | `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |
 | `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required) |
 | `/{locale}/help/` | 9 | Help, safe exchange and scam guidance |

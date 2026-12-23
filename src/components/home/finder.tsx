@@ -7,11 +7,11 @@ import { localName } from "@/components/marketplace/shared";
 import { eventCategories, type CommunityBrief } from "@/lib/events";
 import { finderPath, type FinderKind } from "@/lib/home";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { eatTypes, visitTypes } from "@/lib/places";
+import { eatTypes, sportTypes, visitTypes } from "@/lib/places";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 
-const kinds: FinderKind[] = ["visit", "eat", "on"];
+const kinds: FinderKind[] = ["visit", "eat", "sport", "on"];
 
 /** One question under the opening photo; the answer is a list page, already filtered. */
 export function Finder({ locale, t }: { locale: Locale; t: Dictionary }) {
@@ -28,8 +28,9 @@ export function Finder({ locale, t }: { locale: Locale; t: Dictionary }) {
     void supabase.rpc("community_list").then(({ data }) => setCommunities((data ?? []) as CommunityBrief[]));
   }, [supabase]);
 
-  const options: [string, string][] =
-    kind === "visit" ? visitTypes.map((k) => [k, t.places.types[k]]) : kind === "eat" ? eatTypes.map((k) => [k, t.places.types[k]]) : eventCategories.map((k) => [k, t.news.categories[k]]);
+  const options: [string, string][] = kind === "on"
+    ? eventCategories.map((k) => [k, t.news.categories[k]])
+    : { visit: visitTypes, eat: eatTypes, sport: sportTypes }[kind].map((k) => [k, t.places.types[k]]);
   const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
 
   return (
@@ -64,7 +65,7 @@ export function Finder({ locale, t }: { locale: Locale; t: Dictionary }) {
         </label>
         <button type="submit" className="rounded-full bg-sun-400 px-8 py-2.5 text-lg font-bold text-sea-900 hover:bg-sun-300">{f.go}</button>
       </div>
-      {kind !== "eat" && (
+      {(kind === "visit" || kind === "on") && (
         <label className="mt-3 inline-flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" className="h-4 w-4" checked={free} onChange={(e) => setFree(e.target.checked)} />
           {kind === "visit" ? f.freeEntry : f.freeEvents}
