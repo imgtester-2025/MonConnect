@@ -14,7 +14,7 @@ const typeOf = (tags: Record<string, string>) => shared.fromOsm(el(1, { name: "X
 describe("sport and leisure", () => {
   it("has the same types in the website, the importer and the database", () => {
     expect([...sportTypes].sort()).toEqual([...shared.sportTypes].sort());
-    const added = ["20261223000600_sport_types", "20261223000800_children_types"].flatMap((file) =>
+    const added = ["20261223000600_sport_types", "20261223001000_children_types"].flatMap((file) =>
       [...readFileSync(new URL(`../../supabase/migrations/${file}.sql`, import.meta.url), "utf8").matchAll(/place_type add value if not exists '([a-z_]+)'/g)].map((m) => m[1]));
     expect(added.sort()).toEqual([...sportTypes, "play_centre", "playground"].sort());
   });
