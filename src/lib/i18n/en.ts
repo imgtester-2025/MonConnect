@@ -12,6 +12,7 @@ import { placesEn } from "./places-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 import { businessEn } from "./business-en";
+import { advertsEn } from "./adverts-en";
 import { foundingEn } from "./founding-en";
 
 // English interface wording. Welsh lives in cy.ts and must define every key here
@@ -159,6 +160,7 @@ export const en = {
   admin: adminEn,
   market: marketEn,
   business: businessEn,
+  adverts: advertsEn,
   founding: foundingEn,
   community: communityEn,
   news: newsEn,

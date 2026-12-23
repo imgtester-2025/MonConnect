@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.22.0 — 2026-12-23 — Live local weather
+## 0.23.2 — 2026-12-23 — Why train times are unavailable
+
+### Changed
+- `rail-board` gives a `reason` code when live train times are unavailable (`no_key`, `key_refused`, `too_many_requests`, `source_error`, `source_unreachable`), and ignores spaces, quotes or a header name pasted with the key.
+
+## 0.23.1 — 2026-12-23 — More professional wording
+
+### Changed
+- Public wording in English and Welsh is shorter and more formal. Notes about how a section works behind the scenes have gone from the travel, news, map, saved searches, Puffin Card and footer text.
+- Search says that it covers towns and villages, which is what it returns.
+- "This section isn't available in this environment yet" now reads "This section is currently unavailable".
+- The Welsh footer no longer says the wording is awaiting review. The review is still a launch check in Admin → Launch.
+
+## 0.23.0 — 2026-12-23 — Live local weather
 
 ### Added
 - Weather in the home page's Today panel: temperature, conditions, wind and rain for this hour, and three, six and nine hours ahead. Visitors use their own location or pick a town or village; the choice stays on their device until they change it. Sunrise and sunset follow it.
@@ -8,6 +21,19 @@
 
 ### Changed
 - Shorter wording in the Today panel. The privacy notice covers the weather.
+
+## 0.22.0 — 2026-12-23 — Adverts that run themselves
+
+### Added
+- A business can make its banner advert while adding itself to the directory: a few words, a colour, an optional photo and a space, or "wherever there's room". The site draws it at every size needed.
+- After one check by an administrator, adverts start, keep running while the plan includes them, and stop by themselves (`app.run_campaigns`). A choice saved before the plan or listing is ready goes for checking when they are.
+- A queue for full spaces, longest waiting first. Before, approving an advert for a full space was refused.
+- Businesses can take their own advert down, and get a message when it's approved, waiting, turned down or finished.
+- A link from the admin dashboard to adverts waiting to be checked.
+
+### Changed
+- An advert that comes with a plan needs its business to be published in the directory.
+- An advert whose plan ends gives up its place at once, and returns without a second check if the plan does.
 
 ## 0.21.0 — 2026-12-22 — Business tiers and the founding offer
 

@@ -12,6 +12,7 @@ import { placesCy } from "./places-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
 import { businessCy } from "./business-cy";
+import { advertsCy } from "./adverts-cy";
 import { foundingCy } from "./founding-cy";
 import type { Dictionary } from "./en";
 
@@ -159,6 +160,7 @@ export const cy: Dictionary = {
   admin: adminCy,
   market: marketCy,
   business: businessCy,
+  adverts: advertsCy,
   founding: foundingCy,
   community: communityCy,
   news: newsCy,

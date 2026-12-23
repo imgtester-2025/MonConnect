@@ -185,7 +185,9 @@ under pg_cron; visibility already honours `expires_at` without it.
 (`stripe_price_id` per interval); `plan_entitlements`; `subscriptions` written **only**
 by the Stripe webhook function; `payments`; `promo_codes`; `placements`,
 `advertising_campaigns`, `advertisements`, `ad_events` (impression/click with dedupe hash
-and bot flag). No commercial table is referenced by review or moderation logic.
+and bot flag). A campaign with `automatic` has no end date of its own; `ready_at` marks one saved until
+the plan and listing are ready, and `waiting_since` an approved one without a place. Only
+`app.run_campaigns` and the campaign functions write those. No commercial table is referenced by review or moderation logic.
 `organisations` gained directory fields (slug, category, area served, mainland flag,
 paid fields, `directory_status`); `business_images`, `business_services`,
 `business_offers`, `business_enquiries`, `business_claims`; `billing_customers` and
