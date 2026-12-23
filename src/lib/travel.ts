@@ -125,3 +125,10 @@ export function ageParts(seconds: number): { unit: "now" | "s" | "min"; n: numbe
   if (seconds < 60) return { unit: "s", n: Math.round(seconds) };
   return { unit: "min", n: Math.floor(seconds / 60) };
 }
+
+/**
+ * "17:31" on the island's clock, in either language. Times are written the same way in Welsh,
+ * and browsers without Welsh date support would otherwise fall back to "05:31 PM".
+ */
+export const clockTime = (iso: string): string =>
+  new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });

@@ -16,11 +16,8 @@ import { directionsLink, distanceLabel } from "@/lib/places";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 import {
-  boardState, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode,
+  boardState, clockTime, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode,
 } from "@/lib/travel";
-
-const timeOf = (iso: string, locale: Locale) =>
-  new Date(iso).toLocaleTimeString(locale === "cy" ? "cy-GB" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
 
 const sectionCard = "rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6";
 
@@ -140,7 +137,7 @@ function TrainBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
         <div className="mt-3" data-board={state}>
           <p className={`text-sm ${state === "stale" ? "rounded-lg bg-amber-100 p-2 font-semibold text-amber-900" : "text-slate-600"}`}>
             {state === "live" && <span className="mr-2 rounded bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white">{t.travel.status.live}</span>}
-            {format(state === "live" ? tr.live : tr.stale, { source: board.source, time: timeOf(board.generated_at!, locale) })}
+            {format(state === "live" ? tr.live : tr.stale, { source: board.source, time: clockTime(board.generated_at!) })}
           </p>
           {board.messages.length > 0 && (
             <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">

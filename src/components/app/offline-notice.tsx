@@ -17,7 +17,7 @@ export function OfflineNotice({ t }: { t: Dictionary["app"] }) {
     if (saved) {
       const when = new Date(saved);
       const locale = document.documentElement.lang || "en-GB";
-      setSavedAt(Number.isNaN(when.getTime()) ? "" : when.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }));
+      setSavedAt(Number.isNaN(when.getTime()) ? "" : when.toLocaleString(locale === "cy" ? ["cy-GB", "en-GB"] : "en-GB", { dateStyle: "medium", timeStyle: "short" }));
     }
     setOffline(!navigator.onLine);
     const goOffline = () => {
