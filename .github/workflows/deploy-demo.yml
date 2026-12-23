@@ -88,8 +88,13 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
           # Uploads new and changed files only. Nothing outside SFTP_DIR is touched, and old files
           # are left in place (deleting is avoided in case the folder setting is ever wrong).
+          # Styles, scripts and pictures go first and the pages that use them second, so a visitor
+          # never gets a new page before its styles. The old files keep pages already open working.
           lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; \
-            mkdir -p -f '$SFTP_DIR'; mirror --reverse --only-newer --parallel=4 --verbose=1 out/ '$SFTP_DIR'; bye" \
+            set cmd:fail-exit yes; mkdir -p -f '$SFTP_DIR'; \
+            mirror --reverse --only-newer --parallel=4 --verbose=1 \
+              --exclude-glob '*.html' --exclude-glob '*.txt' --exclude-glob sw.js --exclude-glob .htaccess out/ '$SFTP_DIR'; \
+            mirror --reverse --only-newer --parallel=4 --verbose=1 out/ '$SFTP_DIR'; bye" \
             --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST"
       - name: Send the old address to the new one
         if: steps.settings.outputs.ready == 'true' && vars.IONOS_OLD_SFTP_DIR != ''
