@@ -76,9 +76,8 @@ export const cy: Dictionary = {
     heroTitle: "Popeth am Ynys Môn, mewn un lle",
     heroBody:
       "Newyddion teithio, llefydd i fwyta ac ymweld â nhw, digwyddiadau, eitemau am ddim ac ar werth, a busnesau lleol dibynadwy, yn Gymraeg ac yn Saesneg.",
-    alertsTitle: "Tywydd, ffyrdd a phontydd",
-    alertsEmpty:
-      "Bydd rhybuddion tywydd a rhybuddion ffyrdd a phontydd byw yn ymddangos yma unwaith y bydd ffrydiau swyddogol wedi'u cysylltu. Ni fyddwn yn dangos rhybuddion na allwn eu cyrchu.",
+    alertsTitle: "Rhybuddion a hysbysiadau",
+    alertsEmpty: "Dydy rhybuddion ddim ar gael ar hyn o bryd.",
     slideshow: "Lluniau o Ynys Môn",
     slideOf: "{n} o {total}",
     slidePrevious: "Llun blaenorol",

@@ -1,9 +1,8 @@
 /**
- * Sunrise and sunset for the middle of Anglesey, worked out from the date (NOAA's solar
+ * Sunrise and sunset for the middle of Anglesey, or another place given, worked out from the date (NOAA's solar
  * equations, good to a minute or two for a flat horizon). Nothing is fetched.
  */
-const lat = 53.28;
-const lon = -4.38;
+const middle = { lat: 53.28, lon: -4.38 };
 const rad = Math.PI / 180;
 
 /** The UK calendar day, as year, month and day numbers. */
@@ -14,7 +13,7 @@ function ukDay(now: Date): [number, number, number] {
   return [p.year, p.month, p.day];
 }
 
-export function sunTimes(now: Date): { sunrise: Date; sunset: Date } {
+export function sunTimes(now: Date, { lat, lon }: { lat: number; lon: number } = middle): { sunrise: Date; sunset: Date } {
   const [y, m, d] = ukDay(now);
   const midnight = Date.UTC(y, m - 1, d);
   const century = (midnight / 86400000 + 0.5 + 2440587.5 - 2451545) / 36525;

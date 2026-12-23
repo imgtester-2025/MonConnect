@@ -171,6 +171,10 @@ so it can never be mistaken for, or mixed with, the live service.
   Rail Data Marketplace (needs a free key in the `RAIL_DATA_KEY` Supabase secret). Each
   board names National Rail Enquiries and the time it was generated.
 
+- **Weather**: forecasts from MET Norway's Locationforecast service (CC BY 4.0), through the `weather`
+  Edge Function. No key is needed. MET Norway requires callers to identify themselves: the function
+  sends `SITE_URL`, or the first of `ALLOWED_ORIGINS`.
+
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented
 with licence and attribution as their adapters are added.

@@ -76,9 +76,8 @@ export const en = {
     heroTitle: "Everything Anglesey, in one place",
     heroBody:
       "Travel updates, places to eat and visit, events, free and for-sale items, and trusted local businesses, in English and Welsh.",
-    alertsTitle: "Weather, roads and bridges",
-    alertsEmpty:
-      "Live weather warnings and road and bridge alerts will appear here once official feeds are connected. We won't show alerts we can't source.",
+    alertsTitle: "Alerts and notices",
+    alertsEmpty: "Alerts are currently unavailable.",
     slideshow: "Photos of Anglesey",
     slideOf: "{n} of {total}",
     slidePrevious: "Previous photo",

@@ -23,7 +23,7 @@ export const newsCy: Widen<typeof newsEn> = {
   },
   home: {
     alertsSource: "Gan {source}",
-    alertsNone: "Does dim rhybuddion tywydd na hysbysiadau ynys ar hyn o bryd. Bydd rhybuddion ffyrdd a phontydd yn cael eu hychwanegu unwaith y bydd ffrwd swyddogol wedi'i chysylltu.",
+    alertsNone: "Does dim rhybuddion tywydd na hysbysiadau ynys ar hyn o bryd.",
     alertsMore: "Holl newyddion yr ynys",
     eventsMore: "Gweld Beth Sy' Mlaen",
   },

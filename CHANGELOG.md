@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.23.2 — 2026-12-23 — Why train times are unavailable
+
+### Changed
+- `rail-board` gives a `reason` code when live train times are unavailable (`no_key`, `key_refused`, `too_many_requests`, `source_error`, `source_unreachable`), and ignores spaces, quotes or a header name pasted with the key.
+
+## 0.23.1 — 2026-12-23 — More professional wording
+
+### Changed
+- Public wording in English and Welsh is shorter and more formal. Notes about how a section works behind the scenes have gone from the travel, news, map, saved searches, Puffin Card and footer text.
+- Search says that it covers towns and villages, which is what it returns.
+- "This section isn't available in this environment yet" now reads "This section is currently unavailable".
+- The Welsh footer no longer says the wording is awaiting review. The review is still a launch check in Admin → Launch.
+- The advert maker's wording matches the rest of the site.
+
+## 0.23.0 — 2026-12-23 — Live local weather
+
+### Added
+- Weather in the home page's Today panel: temperature, conditions, wind and rain for this hour, and three, six and nine hours ahead. Visitors use their own location or pick a town or village; the choice stays on their device until they change it. Sunrise and sunset follow it.
+- `weather` Edge Function: MET Norway forecasts (CC BY 4.0, no key), cached until the next one is due. Locations are rounded to about a kilometre.
+
+### Changed
+- Shorter wording in the Today panel. The privacy notice covers the weather.
+
 ## 0.22.0 — 2026-12-23 — Adverts that run themselves
 
 ### Added
