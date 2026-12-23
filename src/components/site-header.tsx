@@ -6,6 +6,7 @@ import { useEffect, useId, useState } from "react";
 import { AccountLink } from "@/components/account-link";
 import { GuideLink } from "@/components/places/save-button";
 import { LogoMark } from "@/components/logo";
+import { useSiteState } from "@/components/site-state";
 import { switchLocalePath, type Dictionary, type Locale } from "@/lib/i18n";
 import { href, primaryNav, withBase } from "@/lib/routes";
 
@@ -13,6 +14,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const pathname = usePathname() ?? `/${locale}/`;
   const [open, setOpen] = useState(false);
   const menuId = useId();
+  const { radio } = useSiteState();
   const otherLocale: Locale = locale === "en" ? "cy" : "en";
 
   useEffect(() => setOpen(false), [pathname]);
@@ -56,6 +58,13 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             {t.language.switchTo}
           </Link>
           <GuideLink locale={locale} t={t} />
+          {/* The menu row below is full, so on wide screens Radio sits up here. */}
+          {radio && (
+            <Link href={href(locale, "radio")} aria-current={isActive("radio") ? "page" : undefined}
+              className="hidden rounded-full px-3 py-1.5 hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:font-semibold aria-[current=page]:text-sea-900 lg:inline-block">
+              {t.radio.title}
+            </Link>
+          )}
           <Link href={href(locale, "advertise")} className="hidden rounded-full px-3 py-1.5 hover:bg-sea-800 lg:inline-block">
             {t.nav.advertise}
           </Link>
@@ -108,6 +117,14 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
               </Link>
             </li>
           ))}
+          {radio && (
+            <li className="lg:hidden">
+              <Link href={href(locale, "radio")} aria-current={isActive("radio") ? "page" : undefined}
+                className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900">
+                {t.radio.title}
+              </Link>
+            </li>
+          )}
           <li className="md:hidden">
             <Link href={href(locale, "account/listings/edit")} className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800">{t.nav.postListing}</Link>
           </li>

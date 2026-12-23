@@ -12,6 +12,7 @@ import { passEn } from "./pass-en";
 import { photosEn } from "./photos-en";
 import { placesEn } from "./places-en";
 import { bookingsEn } from "./bookings-en";
+import { radioEn } from "./radio-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 import { businessEn } from "./business-en";
@@ -165,6 +166,7 @@ export const en = {
   founding: foundingEn,
   community: communityEn,
   helpNear: helpNearEn,
+  radio: radioEn,
   news: newsEn,
   travel: travelEn,
   reviews: reviewsEn,

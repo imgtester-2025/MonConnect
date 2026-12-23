@@ -132,6 +132,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/advertise/` | 5 | Plans, campaign management |
 | `/{locale}/eat-drink/`, `/{locale}/places/`, `/{locale}/sport-leisure/`, `/{locale}/whats-on/`, `/{locale}/updates/` | 6 | Discovery and events, list and map views |
 | `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |
+| `/{locale}/radio/`, `/radio/send/` | – | Community radio player, and the form artists send music with; hidden until an administrator turns it on |
 | `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required) |
 | `/{locale}/help/` | 9 | Help, safe exchange and scam guidance |
 
@@ -153,6 +154,7 @@ a clear unavailable/stale state instead of breaking a page.
 | NaPTAN | Stops and stations | Open Government Licence |
 | Bus Open Data Service | Live bus positions where available | **Not guaranteed for Anglesey**; test real coverage first |
 | Traffic Wales | Roads, A55, Britannia Bridge | Feed access and terms |
+| Community radio (AzuraCast, hosted) | Automatic playing, stream, live desk | Not signed up yet. `radio-now` reads the station's public now-playing feed; the audio goes straight to listeners |
 | Ferry operators (Holyhead) | Schedules/status | No licensed feed found (Dec 2026). Irish Ferries' published timetable is kept by hand in `ferry_sailings`; live status is a link to each operator. Stena Line's website terms need its written consent before its times are reused |
 | Met Office / licensed tide provider | Forecast, warnings, tides | Licence and fees |
 | OpenStreetMap, Wikidata, Visit Wales, council data | Places, attractions, eateries | Attribution; ODbL obligations for OSM |

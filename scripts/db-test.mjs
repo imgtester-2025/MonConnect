@@ -4,7 +4,7 @@
 // Usage: DATABASE_ADMIN_URL=postgres://postgres@localhost/postgres node scripts/db-test.mjs
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { createHash, randomBytes } from "node:crypto";
+import crypto, { createHash, randomBytes } from "node:crypto";
 import pg from "pg";
 
 const adminUrl = process.env.DATABASE_ADMIN_URL ?? "postgres://postgres@localhost:5432/postgres";
@@ -1898,6 +1898,108 @@ try {
     const admin = await makeStaff("admin");
     await as("authenticated", admin, "aal2");
     if ((await db.query(flip)).rowCount !== 1) throw new Error("admin couldn't turn it on");
+  });
+
+  // Community radio helpers.
+  const radioFile = (uid) => `${uid}/${crypto.randomUUID()}.mp3`;
+  const permission = "I own this recording and the song, and I give permission for it to be played.";
+  const radioFlag = async (on) => { await asOwner(); await db.query("update feature_flags set enabled = $1 where key = 'module.radio'", [on]); };
+  const sendSql = "select radio_submit('Test tone', 'Test artist', 'Amlwch', null, $1, false, $2, $3, 'Test Person', $4, $5) id";
+  const submitTrack = async (uid, prs = "no", ppl = "no") => {
+    await as("authenticated", uid);
+    return (await db.query(sendSql, [radioFile(uid), prs, ppl, permission, true])).rows[0].id;
+  };
+  const decideSql = "select admin_radio_decide($1, $2, 'Test reason') s";
+
+  await test("radio: off means nothing can be sent or read, and only an administrator turns it on", async () => {
+    const m = await createUser();
+    await as("authenticated", m);
+    if ((await db.query("update feature_flags set enabled = true where key = 'module.radio'")).rowCount) throw new Error("member turned it on");
+    await expectError(sendSql, [radioFile(m), "no", "no", permission, true], /isn't taking music/);
+    if ((await db.query("select app.radio_can_upload($1) u", [radioFile(m)])).rows[0].u) throw new Error("upload open while off");
+    if ((await db.query("select 1 from radio_station")).rowCount) throw new Error("member read station settings");
+    if ((await db.query("update radio_station set prs_licence = 'FAKE' where id = 1")).rowCount) throw new Error("member entered a licence");
+    await as("anon", null);
+    for (const t of ["radio_station", "radio_tracks"]) await expectError(`select 1 from ${t}`, [], /permission denied/);
+    await expectError(sendSql, ["x", "no", "no", permission, true], /permission denied/);
+  });
+
+  await test("radio: no track without recorded permission, and only an administrator approves", async () => {
+    await radioFlag(true);
+    const m = await createUser();
+    const other = await createUser();
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    await as("authenticated", m);
+    await expectError(sendSql, [radioFile(m), "no", "no", permission, false], /agree to every permission/);
+    await expectError(sendSql, [radioFile(m), "no", "no", "ok", true], /check constraint/);
+    await expectError(sendSql, [radioFile(other), "no", "no", permission, true], /isn't in your folder/);
+    const id = await submitTrack(m);
+    await expectError("update radio_tracks set status = 'approved'", [], /permission denied/);
+    await expectError(decideSql, [id, true], /Administrator access/);
+    await as("authenticated", other);
+    if ((await db.query("select 1 from radio_tracks")).rowCount) throw new Error("another member can see the submission");
+    await expectError("select radio_withdraw($1)", [id], /isn't yours/);
+    await as("authenticated", mod, "aal2");
+    await expectError(decideSql, [id, true], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_radio_on_station($1, true)", [id], /Only approved/);
+    await expectError("select admin_radio_decide($1, false, '')", [id], /reason/i);
+    await db.query(decideSql, [id, true]);
+    await db.query("select admin_radio_on_station($1, true)", [id]);
+  });
+
+  await test("radio: withdrawing, or closing the account, ends permission and leaves the track to take off the station", async () => {
+    await radioFlag(true);
+    const admin = await makeStaff("admin");
+    const [a, b] = [await createUser(), await createUser()];
+    const ids = [await submitTrack(a), await submitTrack(b)];
+    await as("authenticated", admin, "aal2");
+    for (const id of ids) {
+      await db.query(decideSql, [id, true]);
+      await db.query("select admin_radio_on_station($1, true)", [id]);
+    }
+    await radioFlag(false);
+    await as("authenticated", a);
+    await db.query("select radio_withdraw($1)", [ids[0]]);
+    await asOwner();
+    await db.query("delete from auth.users where id = $1", [b]);
+    await as("authenticated", admin, "aal2");
+    if ((await db.query("select 1 from radio_tracks where status = 'withdrawn' and on_station")).rowCount !== 2) throw new Error("not on the to-do list");
+    for (const id of ids) await expectError(decideSql, [id, true], /withdrawn/);
+    await db.query("select admin_radio_on_station($1, false)", [ids[0]]);
+    await expectError("select admin_radio_on_station($1, true)", [ids[0]], /Only approved/);
+  });
+
+  await test("radio: PRS and PPL members' tracks need the station's licence", async () => {
+    await radioFlag(true);
+    const admin = await makeStaff("admin");
+    const m = await createUser();
+    for (const [prs, ppl] of [["yes", "no"], ["unsure", "no"], ["no", "yes"], ["no", "unsure"]]) {
+      const id = await submitTrack(m, prs, ppl);
+      await as("authenticated", admin, "aal2");
+      await expectError(decideSql, [id, true], /needs a licence/);
+      await db.query(decideSql, [id, false]);
+    }
+    const id = await submitTrack(m, "yes");
+    await as("authenticated", admin, "aal2");
+    await db.query("update radio_station set prs_licence = 'TEST-1' where id = 1");
+    await db.query(decideSql, [id, true]);
+  });
+
+  await test("radio: members have a limit on waiting tracks, and station addresses are checked", async () => {
+    await radioFlag(true);
+    const m = await createUser();
+    for (let i = 0; i < 5; i += 1) await submitTrack(m);
+    await expectError(sendSql, [radioFile(m), "no", "no", permission, true], /as many tracks waiting/);
+    if ((await db.query("select app.radio_can_upload($1) u", [radioFile(m)])).rows[0].u) throw new Error("upload still open at the limit");
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    for (const bad of ["http://radio.example/public/test", "https://radio.example/", "https://user@radio.example/public/test", "https://radio.example/public/a/b"]) {
+      await expectError("update radio_station set station_page = $1 where id = 1", [bad], /check constraint/);
+    }
+    await expectError("update radio_station set stream_url = 'https://radio.example/live.m3u8' where id = 1", [], /check constraint/);
+    if ((await db.query("update radio_station set station_page = 'https://radio.example/public/test' where id = 1")).rowCount !== 1) throw new Error("admin couldn't set the station");
   });
 
   await test("ferry times are public to read and admin-edited, and hold only the published Irish Ferries timetable", async () => {

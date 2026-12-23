@@ -10,10 +10,11 @@ interface SiteState {
   stage: LaunchStage | null;
   puffinCard: boolean;
   localRadio: boolean;
+  radio: boolean;
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild, localRadio: false };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild, localRadio: false, radio: false };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -26,7 +27,7 @@ export async function refreshSiteState(): Promise<void> {
   } else {
     const [launch, flags] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
-      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.local_radio"]),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.local_radio", "module.radio"]),
     ]);
     const flag = (key: string, before: boolean) => flags.data?.find((f) => f.key === key)?.enabled ?? before;
     state = {
@@ -34,6 +35,7 @@ export async function refreshSiteState(): Promise<void> {
       stage: (launch.data?.stage as LaunchStage | undefined) ?? null,
       puffinCard: flag("module.puffin_card", state.puffinCard),
       localRadio: flag("module.local_radio", state.localRadio),
+      radio: flag("module.radio", state.radio),
     };
   }
   listeners.forEach((l) => l());
@@ -59,4 +61,9 @@ export function useSiteState(): SiteState {
 /** Shows its children only while the Puffin Card section is switched on. */
 export function PuffinCardOnly({ children, fallback = null }: { children: React.ReactNode; fallback?: React.ReactNode }) {
   return useSiteState().puffinCard ? <>{children}</> : <>{fallback}</>;
+}
+
+/** Shows its children only while the community radio is switched on. */
+export function RadioOnly({ children }: { children: React.ReactNode }) {
+  return useSiteState().radio ? <>{children}</> : null;
 }

@@ -215,6 +215,15 @@ Defibrillators come from OpenStreetMap with **Refresh now**. The British Heart F
 register (The Circuit) can't be used without its written consent, so the page links to its
 DefibFinder instead. Cabinet codes are never stored.
 
+**Community radio** (`/radio/`) is off until an administrator turns it on (Admin → Radio). The station itself runs
+on a hosted [AzuraCast](https://www.azuracast.com/) service, which plays the music, schedules information clips and
+has the presenters' live desk. To set it up:
+1. In AzuraCast, create the station, switch on its public page and AutoDJ, and turn on streamers for live shows.
+2. In Admin → Radio, paste the public page address (`https://host/public/name`), save, and press **Check the station**.
+3. Approve music in Admin → Radio, download each file and add it to the station's media library. Upload local
+   information clips to AzuraCast directly, in a playlist with its own schedule and end date.
+4. When Admin says "Take these off the station now", delete those files from AzuraCast: their permission has ended.
+
 ## Island Updates, What's On and the feed bots
 
 Feeds live in `feed_sources`, managed under Admin → News and events. **Fetch now** runs the

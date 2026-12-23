@@ -58,6 +58,10 @@ verify_jwt = false
 [functions.bus-positions]
 verify_jwt = false
 
+# Public now-playing details for the community radio station.
+[functions.radio-now]
+verify_jwt = false
+
 # Public weather forecast for the home page; no key needed.
 [functions.weather]
 verify_jwt = false
