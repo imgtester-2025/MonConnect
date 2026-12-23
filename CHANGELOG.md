@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.38.0 — 2026-12-23 — Webcams and traffic cameras
+
+### Added
+- Live Cameras, under Explore: webcams at beaches and harbours, and A55 traffic cameras from Holyhead to the Britannia Bridge. Each opens on the website that hosts it.
+- Travel links to the traffic cameras.
+- Admin → Travel: add, hide or delete cameras alongside the other links.
+
 ## 0.37.1 — 2026-12-23 — Travel tidy-up
 
 ### Fixed

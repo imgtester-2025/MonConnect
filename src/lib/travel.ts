@@ -1,5 +1,5 @@
 import type { CommunityBrief } from "@/lib/events";
-import type { Locale } from "@/lib/i18n";
+import type { Dictionary, Locale } from "@/lib/i18n";
 
 /**
  * Transport for Wales' ticket search, on its home page. Its website terms (section 13)
@@ -132,3 +132,22 @@ export function ageParts(seconds: number): { unit: "now" | "s" | "min"; n: numbe
  */
 export const clockTime = (iso: string): string =>
   new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+
+export interface TravelLink {
+  id: string;
+  category: keyof Dictionary["travel"]["links"]["categories"];
+  title_en: string;
+  title_cy: string | null;
+  description_en: string | null;
+  description_cy: string | null;
+  url: string;
+}
+/** A link's wording in the visitor's language, falling back to English. */
+export const linkText = (l: TravelLink, locale: Locale) => ({
+  title: (locale === "cy" && l.title_cy) || l.title_en,
+  description: (locale === "cy" && l.description_cy) || l.description_en,
+});
+/** Traffic Wales's own page of A55 cameras. Links to one camera add its id after "#". */
+export const trafficCamerasUrl: Record<Locale, string> = {
+  en: "https://traffic.wales/cctv-cameras/a55", cy: "https://traffig.cymru/camerau-traffig/a55",
+};

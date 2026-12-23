@@ -32,6 +32,7 @@ export const mainNav: readonly NavEntry[] = [
       { slug: "places", nav: "places" },
       { slug: "eat-drink", nav: "eatDrink" },
       { slug: "sport-leisure", nav: "sport" },
+      { slug: "cameras", nav: "cameras" },
       { slug: "my-guide", nav: "myGuide", only: "phone" },
     ],
   },

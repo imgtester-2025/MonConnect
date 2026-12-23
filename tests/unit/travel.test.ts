@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { boardFromLdb, cleanRailKey, fromNaptan, indicatorText, naptanUrl, railReasonFor, unavailableBoard } from "../../supabase/functions/_shared/transport";
-import { boardState, clockTime, stationFor, stopLabel, trainBookingUrl, type Board, type RailStation } from "../../src/lib/travel";
+import { boardState, clockTime, linkText, stationFor, stopLabel, trainBookingUrl, type Board, type RailStation } from "../../src/lib/travel";
 
 const stop = (p: Record<string, unknown>, coordinates: unknown = [[-4.3105, 53.2565]]) => ({ geometry: { type: "MultiPoint", coordinates }, properties: p });
 
@@ -106,5 +106,13 @@ describe("clockTime", () => {
     expect(clockTime("2026-12-23T17:31:00Z")).toBe("17:31");
     expect(clockTime("2026-07-01T17:31:00Z")).toBe("18:31");
     expect(clockTime("2026-12-23T00:05:00Z")).toBe("00:05");
+  });
+});
+
+describe("linkText", () => {
+  const link = { id: "1", category: "webcam" as const, title_en: "Lligwy beach", title_cy: "Traeth Lligwy", description_en: "The beach.", description_cy: null, url: "https://example.org/" };
+  it("uses Welsh where there is some, and English otherwise", () => {
+    expect(linkText(link, "cy")).toEqual({ title: "Traeth Lligwy", description: "The beach." });
+    expect(linkText(link, "en").title).toBe("Lligwy beach");
   });
 });

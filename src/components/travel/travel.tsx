@@ -9,6 +9,7 @@ import { UpdateCard } from "@/components/news/updates";
 import { OperatorList } from "@/components/reviews/pages";
 import { LiveBusMap } from "@/components/travel/bus-map";
 import { BusRouteList, StopRoutes } from "@/components/travel/bus-routes";
+import { TrafficCameraLink } from "@/components/travel/cameras";
 import { FerryTimes } from "@/components/travel/ferries";
 import type { UpdateItem } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
@@ -16,7 +17,7 @@ import { directionsLink, distanceLabel } from "@/lib/places";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 import {
-  boardState, clockTime, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode,
+  boardState, clockTime, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode, type TravelLink,
 } from "@/lib/travel";
 
 const sectionCard = "rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6";
@@ -28,13 +29,14 @@ export function TravelHub({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <div className="space-y-6">
       <nav aria-label={t.travel.title} className="flex flex-wrap gap-2 text-sm font-semibold">
-        {(["alerts", "trains", "ferries", "live", "routes", "buses", "links"] as const).map((s) => (
+        {(["alerts", "trains", "ferries", "cameras", "live", "routes", "buses", "links"] as const).map((s) => (
           <a key={s} href={`#${s}`} className="rounded-full bg-white px-3 py-1.5 text-sea-900 ring-1 ring-slate-300 hover:ring-teal-600">{t.travel.sections[s]}</a>
         ))}
       </nav>
       <TravelAlerts locale={locale} t={t} />
       <TrainBoard locale={locale} t={t} />
       <FerryTimes locale={locale} t={t} />
+      <TrafficCameraLink locale={locale} t={t} />
       <LiveBusMap locale={locale} t={t} />
       <BusRouteList locale={locale} t={t} />
       <StopFinder locale={locale} t={t} />
@@ -245,16 +247,6 @@ function StopFinder({ locale, t }: { locale: Locale; t: Dictionary }) {
   );
 }
 
-interface TravelLink {
-  id: string;
-  category: keyof Dictionary["travel"]["links"]["categories"];
-  title_en: string;
-  title_cy: string | null;
-  description_en: string | null;
-  description_cy: string | null;
-  url: string;
-}
-
 function TravelLinks({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase()!;
   const l = t.travel.links;
@@ -263,7 +255,7 @@ function TravelLinks({ locale, t }: { locale: Locale; t: Dictionary }) {
     void supabase.from("travel_links").select("id, category, title_en, title_cy, description_en, description_cy, url").order("category").order("sort")
       .then(({ data }) => setLinks((data ?? []) as TravelLink[]));
   }, [supabase]);
-  const groups = Object.keys(l.categories).map((c) => ({ c: c as TravelLink["category"], items: (links ?? []).filter((x) => x.category === c) })).filter((g) => g.items.length);
+  const groups = Object.keys(l.categories).filter((c) => c !== "traffic_camera" && c !== "webcam").map((c) => ({ c: c as TravelLink["category"], items: (links ?? []).filter((x) => x.category === c) })).filter((g) => g.items.length);
   return (
     <section id="links" className={sectionCard} aria-labelledby="links-heading">
       <h2 id="links-heading" className="text-xl font-bold text-sea-900">{l.title}</h2>

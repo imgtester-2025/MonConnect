@@ -2041,6 +2041,19 @@ try {
     await expectError(add, ["12:00", "2027-02-01"], /check/);
   });
 
+  await test("webcams and traffic cameras are public links that only administrators can change or hide", async () => {
+    await as("anon", null);
+    const count = async (c) => (await db.query("select 1 from travel_links where category = $1", [c])).rowCount;
+    if ((await count("traffic_camera")) !== 8 || (await count("webcam")) !== 7) throw new Error("camera links missing");
+    await as("authenticated", await createUser());
+    await expectError("insert into travel_links (category, title_en, url) values ('webcam', 'Mine', 'https://example.org')", [], /row-level security/);
+    if ((await db.query("update travel_links set active = false where category = 'webcam'")).rowCount) throw new Error("member hid a webcam");
+    await as("authenticated", await makeStaff("admin"), "aal2");
+    await db.query("update travel_links set active = false where category = 'webcam' and title_en = 'Lligwy beach'");
+    await as("anon", null);
+    if ((await count("webcam")) !== 6) throw new Error("hidden webcam still listed");
+  });
+
   await test("stops import is admin-only and keeps stops near the island; travel links and stations are admin-edited", async () => {
     const member = await createUser();
     await as("authenticated", member);

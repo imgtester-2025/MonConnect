@@ -579,7 +579,7 @@ export const adminCy: Widen<typeof adminEn> = {
       removed: "Hwyliad wedi'i ddileu.",
     },
     linksTitle: "Dolenni teithio",
-    linksIntro: "Gwefannau swyddogol sy'n cael eu dangos ar y dudalen Teithio. Defnyddiwch ddolenni https yn unig.",
+    linksIntro: "Gwefannau swyddogol ar y dudalen Teithio, a'r camerâu ar y dudalen Camerâu Byw. Cuddiwch gamera sy'n peidio â gweithio. Defnyddiwch ddolenni https yn unig.",
     category: "Adran",
     titleEn: "Teitl",
     titleCy: "Teitl Cymraeg (dewisol)",

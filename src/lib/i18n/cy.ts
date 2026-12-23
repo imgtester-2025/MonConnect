@@ -39,6 +39,7 @@ export const cy: Dictionary = {
     eatDrink: "Bwyta ac Yfed",
     places: "Llefydd i Ymweld â Nhw",
     sport: "Chwaraeon a Hamdden",
+    cameras: "Camerâu Byw",
     freebay: "Am Ddim",
     forSale: "Ar Werth",
     businesses: "Busnesau",
