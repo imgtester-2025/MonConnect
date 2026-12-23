@@ -31,6 +31,7 @@ export const legalCy: typeof legalEn = {
           "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",
           "Os ydych chi'n ein talu: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
+          "Os ydych chi'n anfon cerddoriaeth atom ar gyfer y radio: y recordiad, eich enw, y caniatâd a roesoch a phryd. Gall y teitl, enw'r artist, o ble rydych chi'n dod a'ch dolen fod yn gyhoeddus. Rydyn ni'n cadw cofnod o'r caniatâd ar ôl i drac gael ei dynnu'n ôl.",
           "Cofnodion cymedroli: adroddiadau, penderfyniadau a'r rhesymau drostyn nhw.",
         ],
         cardPoints: [
@@ -53,6 +54,7 @@ export const legalCy: typeof legalEn = {
           "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. IONOS sy'n cynnal y wefan.",
           "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
           "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd pan fyddwch chi'n agor un.",
+          "Os ydych chi'n chwarae'r radio, daw'r sain o'n cwmni ffrydio, sy'n gweld eich cyfeiriad rhyngrwyd tra byddwch chi'n gwrando.",
           "Ar gyfer y tywydd, rydyn ni'n anfon y lle a ddewiswch, neu eich lleoliad o fewn tua chilometr, at MET Norway heb ddim sy'n eich adnabod.",
           "Gall rhai o'r cwmnïau hyn drin data y tu allan i'r DU. Pan fyddan nhw, mae'r gyfraith yn gofyn am fesurau diogelu.",
           "Dim ond pan fydd y gyfraith yn gofyn neu'n caniatáu y byddwn ni'n rhannu manylion gyda'r heddlu neu reoleiddiwr.",

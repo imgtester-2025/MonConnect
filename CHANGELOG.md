@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.35.0 — 2026-12-23 — Community radio
+
+### Added
+- Community radio: a station page and player showing what's playing now, in English and Welsh. It starts switched off: turn it on in Admin → Radio.
+- Send us your music: artists send a track with recorded permission and can withdraw it at any time.
+- Admin → Radio: approve tracks, set the station's address and licence numbers, and open the live desk for presenters.
+
+### Not included
+- The station itself, which runs on a hosted AzuraCast service set up separately (see the README).
+
 ## 0.34.0 — 2026-12-23 — Local radio
 
 ### Added

@@ -31,6 +31,7 @@ export const legalEn = {
           "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",
           "If you pay us: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
+          "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
           "Moderation records: reports, decisions and the reasons for them.",
         ],
         cardPoints: [
@@ -53,6 +54,7 @@ export const legalEn = {
           "Supabase stores the database, accounts and uploaded photos. IONOS hosts the website.",
           "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
           "Maps load from OpenStreetMap, which sees your internet address when you open one.",
+          "If you play the radio, the audio comes from our streaming company, which sees your internet address while you listen.",
           "For the weather, we send your chosen place, or your location to within about a kilometre, to MET Norway without anything that identifies you.",
           "Some of these companies may handle data outside the UK. When they do, the law requires safeguards for it.",
           "We share details with the police or a regulator only when the law requires or allows it.",

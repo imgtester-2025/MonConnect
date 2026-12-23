@@ -256,6 +256,14 @@ links, through `bookable_places()`. The `check-bookings` Edge Function reads eac
 (never the booking services) and reports through `booking_save`; a link needs the place's postcode on the site or
 a match made by hand. `mode = 'manual'` is an administrator's choice and is never changed by a check.
 
+### Community radio (built)
+
+`radio_station` (one row, administrators only) holds the AzuraCast public page address and licence numbers.
+`radio_tracks` holds the music people send, with the exact permission they agreed to. Tracks change only through
+`radio_submit`, `radio_withdraw`, `admin_radio_decide` and `admin_radio_on_station`. Music by PRS or PPL members can't be
+approved without the matching licence number. `on_station` is set by hand; a track that is on the station
+without permission heads the administrator's list. Files live in the private `radio` bucket. Flag: `module.radio`.
+
 ### Reputation (Phase 8, built)
 
 `reviews` (`target` place / organisation / operator / member; exactly one of `place_id`,
