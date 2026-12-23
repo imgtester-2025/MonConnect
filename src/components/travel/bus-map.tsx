@@ -9,12 +9,10 @@ import { loadRoutes, onRoute, type RouteSummary } from "@/lib/bus-routes";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
-import { ageParts, type LiveBus } from "@/lib/travel";
+import { ageParts, clockTime, type LiveBus } from "@/lib/travel";
 
 interface Operator { id: string; name: string; name_cy: string | null; noc: string }
 
-const timeOf = (iso: string, locale: Locale) =>
-  new Date(iso).toLocaleTimeString(locale === "cy" ? "cy-GB" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
 /** The island's middle and a zoom that fits it on a phone. */
 const centre: [number, number] = [53.28, -4.38];
 
@@ -106,11 +104,11 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
       {live && (
         <div className="mt-3 space-y-3" data-bus-live={stale ? "stale" : "live"}>
           {stale ? (
-            <p className="rounded-lg bg-amber-100 p-2 text-sm font-semibold text-amber-900">{format(l.stale, { time: timeOf(feed.generated_at!, locale) })}</p>
+            <p className="rounded-lg bg-amber-100 p-2 text-sm font-semibold text-amber-900">{format(l.stale, { time: clockTime(feed.generated_at!) })}</p>
           ) : (
             <p className="text-sm text-slate-600">
               {format(shown.length === 1 ? l.countOne : l.count, { count: shown.length })}
-              {fetchedAt && <> · {format(l.checked, { time: timeOf(new Date(fetchedAt).toISOString(), locale) })}</>}
+              {fetchedAt && <> · {format(l.checked, { time: clockTime(new Date(fetchedAt).toISOString()) })}</>}
             </p>
           )}
           <div ref={box} role="region" aria-label={l.mapLabel} className="h-80 w-full overflow-hidden rounded-lg bg-slate-100 ring-1 ring-slate-200 sm:h-96" data-bus-map />
@@ -123,8 +121,8 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
                 const route = routes.find((r) => onRoute(v.bus, r));
                 const name = v.bus.destination ? format(l.to, { destination: v.bus.destination }) : format(l.line, { line: v.bus.line });
                 return (
-                  <li key={`${v.bus.operator}:${v.bus.vehicle}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2" data-bus={v.bus.line}>
-                    <span className={`bus-marker ${v.live ? "bus-live" : "bus-seen"}`}>{v.bus.line}</span>
+                  <li key={`${v.bus.operator}:${v.bus.vehicle}`} className="grid grid-cols-[3rem_1fr] items-center gap-x-3 gap-y-1 py-2 sm:flex" data-bus={v.bus.line}>
+                    <span className={`bus-marker justify-self-start ${v.live ? "bus-live" : "bus-seen"}`}>{v.bus.line}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-sea-900">
                         {route ? <Link href={`${href(locale, "bus-route")}?id=${route.id}`} className="underline" data-bus-route={route.id}>{name}</Link> : name}
@@ -133,7 +131,7 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
                         {o ? <Link href={`${href(locale, "operator")}?id=${o.id}`} className="underline">{opName(v.bus.operator)}</Link> : opName(v.bus.operator)}
                       </span>
                     </span>
-                    <span className={`text-sm ${v.live ? "font-semibold text-teal-800" : "text-slate-600"}`} data-bus-age={v.live ? "live" : "seen"}>
+                    <span className={`col-start-2 text-sm ${v.live ? "font-semibold text-teal-800" : "text-slate-600"}`} data-bus-age={v.live ? "live" : "seen"}>
                       {v.live && <span className="mr-1.5 rounded bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white">{t.travel.status.live}</span>}
                       {format(v.live ? l.reported : l.lastSeen, { age: ageText(v.age) })}
                     </span>

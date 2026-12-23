@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.37.1 — 2026-12-23 — Travel tidy-up
+
+### Fixed
+- The live bus list has room for its destinations on phones: each bus's last report now sits on its own line.
+- Times on the Welsh train and bus sections, and on the offline notice, use the 24-hour clock in every browser.
+
 ## 0.37.0 — 2026-12-23 — Every village on the map
 
 ### Added

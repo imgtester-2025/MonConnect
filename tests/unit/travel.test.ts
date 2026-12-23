@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { boardFromLdb, cleanRailKey, fromNaptan, indicatorText, naptanUrl, railReasonFor, unavailableBoard } from "../../supabase/functions/_shared/transport";
-import { boardState, stationFor, stopLabel, trainBookingUrl, type Board, type RailStation } from "../../src/lib/travel";
+import { boardState, clockTime, stationFor, stopLabel, trainBookingUrl, type Board, type RailStation } from "../../src/lib/travel";
 
 const stop = (p: Record<string, unknown>, coordinates: unknown = [[-4.3105, 53.2565]]) => ({ geometry: { type: "MultiPoint", coordinates }, properties: p });
 
@@ -98,5 +98,13 @@ describe("train booking", () => {
       const { protocol, pathname, search, hash } = new URL(url);
       expect([protocol, pathname, search, hash]).toEqual(["https:", "/", "", ""]);
     }
+  });
+});
+
+describe("clockTime", () => {
+  it("uses the 24-hour clock on the island's time, winter and summer", () => {
+    expect(clockTime("2026-12-23T17:31:00Z")).toBe("17:31");
+    expect(clockTime("2026-07-01T17:31:00Z")).toBe("18:31");
+    expect(clockTime("2026-12-23T00:05:00Z")).toBe("00:05");
   });
 });
