@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.24.0 — 2026-12-23 — A free banner for founding businesses
+
+### Changed
+- The founding offer gives the Island Advertiser plan free, not Premium: the same page, plus one banner advert and its statistics. Administrators can still change the plan in Admin → Commercial.
+- The five standard advert spaces hold 10 adverts each, up from 3 or 4, so all 50 founding businesses fit.
+
+### Fixed
+- The founding page listed what happens after the free months in the wrong order.
+- In a busy space, a phone could be sent only wide banners. All sizes of an advert now arrive together.
+
 ## 0.23.2 — 2026-12-23 — Why train times are unavailable
 
 ### Changed

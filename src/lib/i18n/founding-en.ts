@@ -25,6 +25,7 @@ export const foundingEn = {
     after3: "Otherwise, your business moves to the free Basic listing. Your photos, services and offers are kept in case you upgrade later.",
     fairNote: "Founding status and paid plans have no effect on search results, reviews or ratings.",
     bannersNote: "Banner adverts aren't part of the founding offer.",
+    bannerIncluded: "Your banner takes turns with other businesses in our standard advert spaces. Create it when you add your business, or later under Adverts. We check it once before it appears.",
     plansLink: "See all plans and prices",
     closed: "The founding offer isn't open at the moment.",
     full: "All {places} founding places have been taken. You can still list your business for free.",

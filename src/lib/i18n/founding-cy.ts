@@ -29,6 +29,7 @@ export const foundingCy: Widen<typeof foundingEn> = {
     after3: "Fel arall, bydd eich busnes yn symud i'r rhestriad Sylfaenol am ddim. Caiff eich lluniau, gwasanaethau a chynigion eu cadw rhag ofn i chi uwchraddio'n nes ymlaen.",
     fairNote: "Nid yw statws sefydlu na chynlluniau taledig yn effeithio ar ganlyniadau chwilio, adolygiadau na sgoriau.",
     bannersNote: "Dydy hysbysebion baner ddim yn rhan o'r cynnig sefydlu.",
+    bannerIncluded: "Bydd eich baner yn cymryd ei thro gyda busnesau eraill yn ein lleoedd hysbysebu safonol. Crëwch hi wrth ychwanegu eich busnes, neu'n nes ymlaen o dan Hysbysebion. Byddwn ni'n ei gwirio unwaith cyn iddi ymddangos.",
     plansLink: "Gweld yr holl gynlluniau a phrisiau",
     closed: "Dydy'r cynnig sefydlu ddim ar agor ar hyn o bryd.",
     full: "Mae pob un o'r {places} lle sefydlu wedi'i gymryd. Gallwch chi restru'ch busnes am ddim o hyd.",

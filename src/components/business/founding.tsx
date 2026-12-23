@@ -121,7 +121,9 @@ export function FoundingPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                 </>
               )}
               <p className="text-slate-800">{f.badgeNote}</p>
-              {plan && !plan.entitlements.some((e) => e.feature === "banner_placements") && <p className="mt-2 text-sm text-slate-600">{f.bannersNote}</p>}
+              {plan && (plan.entitlements.some((e) => e.feature === "banner_placements")
+                ? <p className="mt-2 text-slate-800" data-founding-banner-included>{f.bannerIncluded}</p>
+                : <p className="mt-2 text-sm text-slate-600">{f.bannersNote}</p>)}
             </section>
             <section className="rounded-2xl bg-white p-6 shadow-sm">
               <h2 className="text-2xl text-sea-900">{f.howTitle}</h2>
@@ -130,7 +132,7 @@ export function FoundingPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           </div>
           <section className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="text-2xl text-sea-900">{format(f.afterTitle, { months })}</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-lg text-slate-800"><li>{f.after3}</li><li>{format(f.after2, { plan: name })}</li><li>{f.after1}</li></ul>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-lg text-slate-800"><li>{f.after1}</li><li>{format(f.after2, { plan: name })}</li><li>{f.after3}</li></ul>
           </section>
         </>
       )}
