@@ -238,7 +238,10 @@ secret. `moderation_queue` gains `event_id` and `update_id`.
 `mode`, `point`, `community_id` set by trigger, `active`). Imported through
 `admin_import_stops`; stops a complete import no longer lists are switched off. Public reads
 go through `stops_search` and `stop_page`. `rail_stations` (CRS code, names, sort, active) decides
-which stations get a departure board. `travel_links` holds official links by category. Live
+which stations get a departure board. `travel_links` holds official links by category.
+`ferry_sailings` holds timetabled Holyhead sailings by operator (direction, times, first and last
+date, `checked_on`); times checked more than `travel.ferry_check_days` ago are not shown, and
+`transport_operators.status_url` is the operator's own live updates page. Live
 boards are not stored: the `rail-board` Edge Function fetches and caches them. Live bus
 positions, journey planning and travel alerts by subscription come later.
 

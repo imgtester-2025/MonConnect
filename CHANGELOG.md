@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.24.0 — 2026-12-23 — Holyhead ferry times
+
+### Added
+- Ferries section on the Travel page, in English and Welsh: Irish Ferries' timetable between Holyhead and Dublin for any date, including the Christmas break and the new times from 5 January 2027, marked "Timetable only". Buttons open Stena Line's and Irish Ferries' own live updates.
+- Admin → Travel → Ferry times: add sailings, set a last day, and confirm they are still right. Times not confirmed for `travel.ferry_check_days` (45) stop being shown.
+
+### Not included
+- Live ferry status on the site: neither operator offers a licensed feed. Stena Line's times need its written consent, so its section links to its own page.
+
 ## 0.23.2 — 2026-12-23 — Why train times are unavailable
 
 ### Changed

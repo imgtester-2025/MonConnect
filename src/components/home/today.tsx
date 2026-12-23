@@ -50,7 +50,7 @@ export function TodayPanel({ locale, t }: { locale: Locale; t: Dictionary }) {
         <ul className="mt-2 space-y-2">
           <li><Link className={link} href={`${href(locale, "travel")}#trains`}>{d.trains}</Link></li>
           <li><Link className={link} href={`${href(locale, "travel")}#buses`}>{d.buses}</Link></li>
-          <li><Link className={link} href={`${href(locale, "travel")}#links`}>{d.ferries}</Link></li>
+          <li><Link className={link} href={`${href(locale, "travel")}#ferries`}>{d.ferries}</Link></li>
           <li><Link className={link} href={`${href(locale, "whats-on")}?range=week`}>{d.whatsOn}</Link></li>
         </ul>
       </div>

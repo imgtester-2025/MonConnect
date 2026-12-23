@@ -16,7 +16,7 @@ export const exploreEn = {
     aboutTitle: "Getting about",
     trains: "Train times",
     buses: "Buses",
-    ferries: "Ferries, roads and more",
+    ferries: "Ferry times",
     whatsOn: "What's on this week",
   },
   weather: {

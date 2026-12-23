@@ -1801,6 +1801,29 @@ try {
     if ((await db.query("update places set name = 'Mine now' where id = $1", [id]).catch(() => ({ rowCount: 0 }))).rowCount) throw new Error("member edited a place");
   });
 
+  await test("ferry times are public to read and admin-edited, and hold only the published Irish Ferries timetable", async () => {
+    const running = async (day) => (await db.query(
+      `select count(*)::int n from ferry_sailings s join transport_operators o on o.id = s.operator_id
+       where first_date <= $1 and (last_date is null or last_date >= $1)`, [day])).rows[0].n;
+    await as("anon", null);
+    for (const [day, n] of [["2026-12-23", 8], ["2026-12-24", 5], ["2026-12-25", 0], ["2026-12-26", 0], ["2026-12-27", 8], ["2027-01-04", 8], ["2027-01-05", 8]]) {
+      if ((await running(day)) !== n) throw new Error(`${day}: ${await running(day)} sailings`);
+    }
+    if ((await db.query("select 1 from ferry_sailings s join transport_operators o on o.id = s.operator_id where o.name = 'Stena Line'")).rowCount) throw new Error("Stena Line times held");
+    if ((await db.query("select 1 from transport_operators where mode = 'ferry' and status_url is not null")).rowCount !== 2) throw new Error("live update links missing");
+    const add = "insert into ferry_sailings (operator_id, direction, departs, arrives, first_date, last_date) select id, 'from_holyhead', '09:00', $1, '2027-03-01', $2 from transport_operators where name = 'Irish Ferries'";
+    await expectError(add, ["12:00", null], /permission denied/);
+    await as("authenticated", await createUser());
+    await expectError(add, ["12:00", null], /row-level security/);
+    if ((await db.query("update ferry_sailings set checked_on = current_date where true")).rowCount) throw new Error("member changed ferry times");
+    if ((await db.query("delete from ferry_sailings where true")).rowCount) throw new Error("member deleted ferry times");
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await db.query(add, ["12:00", null]);
+    await expectError(add, ["09:00", null], /check/);
+    await expectError(add, ["12:00", "2027-02-01"], /check/);
+  });
+
   await test("stops import is admin-only and keeps stops near the island; travel links and stations are admin-edited", async () => {
     const member = await createUser();
     await as("authenticated", member);
