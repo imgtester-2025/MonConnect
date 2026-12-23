@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.0 — 2026-12-23 — Book train tickets
+
+### Added
+- "Book train tickets" button with the live departures on the Travel page, in English and Welsh. It opens Transport for Wales' own website, where the booking and payment happen. The link is plain: no commission and no tracking.
+
+### Not included
+- Filling in the station: Transport for Wales' website terms allow links to its home page only.
+
 ## 0.25.0 — 2026-12-23 — Holyhead ferry times
 
 ### Added

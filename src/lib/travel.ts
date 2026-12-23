@@ -1,4 +1,11 @@
 import type { CommunityBrief } from "@/lib/events";
+import type { Locale } from "@/lib/i18n";
+
+/**
+ * Transport for Wales' ticket search, on its home page. Its website terms (section 13)
+ * allow links to the home page only, and no framing, so a station can't be filled in.
+ */
+export const trainBookingUrl: Record<Locale, string> = { en: "https://tfw.wales/", cy: "https://trc.cymru/" };
 
 export type StopMode = "bus" | "coach" | "rail" | "ferry" | "taxi";
 export const stopModes: StopMode[] = ["bus", "rail", "ferry", "taxi"];

@@ -16,7 +16,7 @@ import { directionsLink, distanceLabel } from "@/lib/places";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 import {
-  boardState, stationFor, stopLabel, stopModes, type Board, type RailStation, type StopCard, type StopDetail, type StopMode,
+  boardState, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode,
 } from "@/lib/travel";
 
 const timeOf = (iso: string, locale: Locale) =>
@@ -122,6 +122,12 @@ function TrainBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
             {tr.refresh}
           </button>
         </div>
+      </div>
+      <div className="mt-4 flex flex-col items-start gap-3 rounded-lg bg-sea-100 p-3 sm:flex-row sm:items-center" data-train-booking>
+        <a href={trainBookingUrl[locale]} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800">
+          {tr.book}<span className="sr-only"> {tr.newTab}</span>
+        </a>
+        <p className="text-sm text-slate-700">{tr.bookNote}</p>
       </div>
       {state === null && <p className="mt-3 text-slate-600">{t.travel.loading}</p>}
       {state === "unavailable" && (

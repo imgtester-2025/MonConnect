@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { boardFromLdb, cleanRailKey, fromNaptan, indicatorText, naptanUrl, railReasonFor, unavailableBoard } from "../../supabase/functions/_shared/transport";
-import { boardState, stationFor, stopLabel, type Board, type RailStation } from "../../src/lib/travel";
+import { boardState, stationFor, stopLabel, trainBookingUrl, type Board, type RailStation } from "../../src/lib/travel";
 
 const stop = (p: Record<string, unknown>, coordinates: unknown = [[-4.3105, 53.2565]]) => ({ geometry: { type: "MultiPoint", coordinates }, properties: p });
 
@@ -87,5 +87,16 @@ describe("stop helpers", () => {
   it("adds the indicator to the name when it helps", () => {
     expect(stopLabel({ name: "Bulkeley Square", name_cy: null, indicator: "opposite" }, "en")).toBe("Bulkeley Square (opposite)");
     expect(stopLabel({ name: "Bangor Bus Station Stand A", name_cy: null, indicator: "Stand A" }, "en")).toBe("Bangor Bus Station Stand A");
+  });
+});
+
+describe("train booking", () => {
+  it("links to Transport for Wales' home page in each language, with no tracking or deep link", () => {
+    expect(new URL(trainBookingUrl.en).hostname).toBe("tfw.wales");
+    expect(new URL(trainBookingUrl.cy).hostname).toBe("trc.cymru");
+    for (const url of Object.values(trainBookingUrl)) {
+      const { protocol, pathname, search, hash } = new URL(url);
+      expect([protocol, pathname, search, hash]).toEqual(["https:", "/", "", ""]);
+    }
   });
 });
