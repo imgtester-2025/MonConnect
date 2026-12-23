@@ -1,3 +1,4 @@
+import { siteNames } from "./config";
 import type { foundingEn } from "./founding-en";
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
@@ -10,7 +11,7 @@ export const foundingCy: Widen<typeof foundingEn> = {
   page: {
     title: "Dewch yn fusnes sefydlu",
     firstPlaces: "I'r {places} busnes cyntaf i ymuno",
-    intro: "Bydd y busnesau cyntaf ar Ynys Môn i ymuno â Cyswllt Môn yn cael tudalen fusnes am ddim.",
+    intro: `Bydd y busnesau cyntaf ar Ynys Môn i ymuno â ${siteNames.cy} yn cael tudalen fusnes am ddim.`,
     left: "lle ar ôl",
     leftOne: "lle ar ôl",
     ofPlaces: "allan o {places}",
@@ -24,7 +25,7 @@ export const foundingCy: Widen<typeof foundingEn> = {
     step2: "Ychwanegwch eich busnes, neu ei hawlio os yw wedi'i restru'n barod, a'i gyflwyno i'r cyfeiriadur.",
     step3: "Cymerwch eich lle sefydlu. Bydd eich {months} yn dechrau pan fydd eich busnes yn ymddangos yn y cyfeiriadur.",
     afterTitle: "Beth sy'n digwydd ar ôl {months}",
-    after1: "Byddwn ni'n eich atgoffa yn eich negeseuon Cyswllt Môn cyn i'ch amser am ddim ddod i ben.",
+    after1: `Byddwn ni'n eich atgoffa yn eich negeseuon ${siteNames.cy} cyn i'ch amser am ddim ddod i ben.`,
     after2: "I aros ar {plan}, dewiswch y cynllun a thalu o hynny ymlaen. Mae cynlluniau eraill ar gael hefyd.",
     after3: "Fel arall, bydd eich busnes yn symud i'r rhestriad Sylfaenol am ddim. Caiff eich lluniau, gwasanaethau a chynigion eu cadw rhag ofn i chi uwchraddio'n nes ymlaen.",
     fairNote: "Nid yw statws sefydlu na chynlluniau taledig yn effeithio ar ganlyniadau chwilio, adolygiadau na sgoriau.",
@@ -35,7 +36,7 @@ export const foundingCy: Widen<typeof foundingEn> = {
     full: "Mae pob un o'r {places} lle sefydlu wedi'i gymryd. Gallwch chi restru'ch busnes am ddim o hyd.",
     loadError: "Doedd dim modd llwytho'r cynnig nawr. Rhowch gynnig arall arni.",
     joinTitle: "Cymerwch eich lle",
-    notOpenYet: "Bydd cofrestru busnesau'n agor pan fydd Cyswllt Môn yn lansio. Cofrestrwch eich diddordeb a rhown ni wybod i chi.",
+    notOpenYet: `Bydd cofrestru busnesau'n agor pan fydd ${siteNames.cy} yn lansio. Cofrestrwch eich diddordeb a rhown ni wybod i chi.`,
     signUp: "Creu cyfrif am ddim",
     signIn: "Mae gen i gyfrif yn barod",
     noBusiness: "Ychwanegwch eich busnes yn gyntaf, yna dewch yn ôl yma i gymryd eich lle.",
@@ -75,7 +76,7 @@ export const foundingCy: Widen<typeof foundingEn> = {
     separate: "I'w archebu ar wahân",
     notOnSale: "Nid yw cynlluniau taledig a hysbysebion ar werth eto. Bydd y prisiau a ddangosir yn berthnasol pan fyddant. Mae rhestriadau Sylfaenol am ddim.",
     spacesIntro: "Mae pob lle yn dal nifer cyfyngedig o hysbysebion ar y tro, yn amodol ar argaeledd.",
-    book: "I archebu lle, anfonwch neges at dîm Cyswllt Môn.",
+    book: `I archebu lle, anfonwch neges at dîm ${siteNames.cy}.`,
     bookLink: "Anfon neges at y tîm",
     atATime: "{count} ar y tro",
   },
@@ -88,7 +89,7 @@ export const foundingCy: Widen<typeof foundingEn> = {
     plan: "Cynllun a roddir am ddim",
     reminders: "Atgoffa hyn o ddyddiau cyn y diwedd",
     remindersHint: "Hyd at bum rhif, gyda choma rhyngddyn nhw. Er enghraifft: 30, 7",
-    remindersNote: "Mae nodiadau atgoffa'n mynd i negeseuon Cyswllt Môn y perchennog, ac yn cael eu hanfon ar gyfer cynlluniau am ddim eraill hefyd. Dydyn nhw ddim yn cael eu he-bostio eto, felly cysylltwch ag unrhyw un sydd ddim yn mewngofnodi.",
+    remindersNote: `Mae nodiadau atgoffa'n mynd i negeseuon ${siteNames.cy} y perchennog, ac yn cael eu hanfon ar gyfer cynlluniau am ddim eraill hefyd. Dydyn nhw ddim yn cael eu he-bostio eto, felly cysylltwch ag unrhyw un sydd ddim yn mewngofnodi.`,
     invalid: "Gwiriwch y rhifau: lleoedd 1 i 1,000, misoedd 1 i 24, nodiadau atgoffa 1 i 90 diwrnod.",
     counter: "{taken} o {places} lle wedi'u cymryd, {left} ar ôl",
     pageLink: "Agor y dudalen i'w hanfon at fusnesau",

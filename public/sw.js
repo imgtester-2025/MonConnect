@@ -1,4 +1,4 @@
-// Môn Connect service worker: installable app shell and a safe offline fallback (spec §1.3).
+// Hello Anglesey service worker: installable app shell and a safe offline fallback (spec §1.3).
 // - Public pages without a query string are saved as they're visited (newest 25) and shown only
 //   when the network fails, with a "saved earlier" marker the page turns into a visible notice.
 // - Account, admin, Puffin Pass check/scanner pages, query-string pages and every database or

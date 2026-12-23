@@ -1,8 +1,8 @@
-# Môn Connect
+# Hello Anglesey
 
 A bilingual (English/Welsh), mobile-first community information and classifieds
 platform for the Isle of Anglesey: travel, places to eat and visit, what's on, Freebay,
-For Sale and a local business directory. *Môn Connect is a working name.*
+For Sale and a local business directory. Called *Helo Môn* in Welsh. The names are set in `src/lib/i18n/config.ts`.
 
 **Status:** Phases 0 and 1 complete (foundation). See [ROADMAP.md](ROADMAP.md).
 
@@ -62,7 +62,7 @@ the form says sign-ups open soon.
 supabase functions deploy interest --no-verify-jwt
 supabase secrets set SITE_URL=https://demo.example.co.uk \
   ALLOWED_ORIGINS=https://demo.example.co.uk \
-  RESEND_API_KEY=re_... EMAIL_FROM="Môn Connect <hello@your-domain>" \
+  RESEND_API_KEY=re_... EMAIL_FROM="Hello Anglesey <hello@your-domain>" \
   IP_HASH_SALT=$(openssl rand -hex 32)
 ```
 

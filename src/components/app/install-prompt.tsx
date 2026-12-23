@@ -24,7 +24,7 @@ function readNumber(key: string): number | null {
 }
 
 /**
- * A small card at the foot of the screen offering to add Môn Connect to the home screen.
+ * A small card at the foot of the screen offering to add Hello Anglesey to the home screen.
  * Chrome and Android get the browser's own install dialog; Safari on iPhone and iPad gets the
  * two-tap instructions, because Apple offers no install button to websites.
  */

@@ -61,7 +61,7 @@ export function planPriceParams(price: PlanPrice) {
     currency: "gbp" as const,
     unit_amount: price.amount_pence,
     recurring: { interval: price.billing_interval },
-    product_data: { name: `Môn Connect ${price.plan_name}`, metadata: { plan_code: price.plan_code } },
+    product_data: { name: `Hello Anglesey ${price.plan_name}`, metadata: { plan_code: price.plan_code } },
     metadata: { plan_code: price.plan_code, plan_price_id: price.id },
   };
 }
@@ -178,7 +178,7 @@ export interface PromoForCheckout {
   organisation_id: string | null;
 }
 
-/** Stripe coupon and promotion-code parameters for a Môn Connect discount code. */
+/** Stripe coupon and promotion-code parameters for a Hello Anglesey discount code. */
 export function promoStripeParams(promo: PromoForCheckout, customer: string | null) {
   const remaining = promo.max_redemptions === null ? undefined : Math.max(promo.max_redemptions - promo.times_redeemed, 1);
   return {

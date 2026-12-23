@@ -1,9 +1,10 @@
+import { siteNames } from "./config";
 import type { bookingsEn } from "./bookings-en";
 
 export const bookingsCy: typeof bookingsEn = {
   book: "Archebu bwrdd",
   bookAt: "Archebu bwrdd yn {name}",
-  opens: "Yn agor {site}. Yno y gwneir yr archeb, nid gyda Cyswllt Môn.",
+  opens: `Yn agor {site}. Yno y gwneir yr archeb, nid gyda ${siteNames.cy}.`,
   admin: {
     title: "Dolenni archebu bwrdd",
     intro: "Mae gwefan pob busnes Bwyta ac Yfed yn cael ei gwirio am archebu bwrdd ar-lein, a dangosir dolen \"Archebu bwrdd\" pan gadarnheir mai eu tudalen nhw yw hi. Cedwir y dolenni rydych chi'n eu gosod.",

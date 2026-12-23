@@ -1,5 +1,5 @@
 /**
- * Môn Connect logo: the outline of Anglesey and Holy Island on a sea-blue disc.
+ * Hello Anglesey logo: the outline of Anglesey and Holy Island on a sea-blue disc.
  * Outline simplified from the ONS local authority boundary for the Isle of Anglesey
  * (W06000001). Contains OS data © Crown copyright and database right; Open Government Licence.
  */

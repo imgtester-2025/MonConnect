@@ -1,3 +1,5 @@
+import { siteNames } from "./config";
+
 export const adminEn = {
   title: "Admin centre",
   nav: {
@@ -203,7 +205,7 @@ export const adminEn = {
     },
     stageHelp: "Private beta: sign-up closed, hidden from search. Soft launch: sign-up open, hidden from search. Public live: both open. Search changes take effect at the next rebuild.",
     currentStage: "Current stage",
-    notLaunchedNote: "Môn Connect hasn't launched yet: member sign-up is closed and search engines are kept out.",
+    notLaunchedNote: `${siteNames.en} hasn't launched yet: member sign-up is closed and search engines are kept out.`,
     changeTo: "Change stage to",
     typeToConfirm: "Type {stage} to confirm",
     change: "Change stage",
@@ -351,7 +353,7 @@ export const adminEn = {
     adminTally: "{year}: revenue {revenue}, charity share {pledged}, paid {donated}",
   },
   prospects: {
-    intro: "Anglesey businesses from open data, for inviting them onto Môn Connect. This list is visible to administrators only.",
+    intro: `Anglesey businesses from open data, for inviting them onto ${siteNames.en}. This list is visible to administrators only.`,
     licence: "Sources: © OpenStreetMap contributors (ODbL) and the Food Standards Agency (Open Government Licence). Check details before you contact a business.",
     contactRules: "Before you phone or email: check the Telephone Preference Service for sole traders and partnerships, say who you are, and mark anyone who says no as Do not contact.",
     total: "{count} businesses",
@@ -510,7 +512,7 @@ export const adminEn = {
     show: "Show",
   },
   places: {
-    intro: "Eat & Drink, Places to Visit and Sport & Leisure are filled from open data: food hygiene ratings from the Food Standards Agency, Cadw monuments, beaches and nature reserves from DataMapWales, and sports venues and extra details from OpenStreetMap. Some sports venues come from a short list checked by Môn Connect. Run an import to add new places and refresh the rest. Places that close drop off when their source stops listing them.",
+    intro: `Eat & Drink, Places to Visit and Sport & Leisure are filled from open data: food hygiene ratings from the Food Standards Agency, Cadw monuments, beaches and nature reserves from DataMapWales, and sports venues and extra details from OpenStreetMap. Some sports venues come from a short list checked by ${siteNames.en}. Run an import to add new places and refresh the rest. Places that close drop off when their source stops listing them.`,
     summaryTitle: "What's listed",
     eat: "Eat & Drink",
     visit: "Places to Visit",
@@ -526,7 +528,7 @@ export const adminEn = {
     importUnavailable: "Couldn't reach the import service. Check that the Edge Functions are deployed and that ALLOWED_ORIGINS in Supabase → Edge Functions → Secrets includes this site's address.",
     importResult: "{source}: {found} found, {added} added, {updated} updated, {merged} merged with another source, {skipped} skipped (off the island or not usable), {retired} retired",
     importFailed: "{source}: {error}",
-    sources: { datamap_wales: "DataMapWales (Cadw and Natural Resources Wales)", fsa: "Food Standards Agency", openstreetmap: "OpenStreetMap", mon_connect: "Môn Connect's checked list" },
+    sources: { datamap_wales: "DataMapWales (Cadw and Natural Resources Wales)", fsa: "Food Standards Agency", openstreetmap: "OpenStreetMap", mon_connect: `${siteNames.en}'s checked list` },
     listTitle: "Find and correct a place",
     search: "Name",
     kind: "Section",

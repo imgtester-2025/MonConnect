@@ -38,7 +38,7 @@ export const passEn = {
     how1: "Choose what your card covers: shopping and dining, drinks, places to visit, or everything.",
     how2: "Choose a design and pay once. Your card is valid for {months} months and does not renew automatically.",
     how3: "We print and post your card. Show it, or the version in your account, at any participating business.",
-    charity: "A quarter of all Môn Connect revenue, including card sales, goes to a local charity chosen each year.",
+    charity: `A quarter of all ${siteNames.en} revenue, including card sales, goes to a local charity chosen each year.`,
     optionsTitle: "Choose what it covers",
     priceTbc: "Price coming soon",
     perYear: "{price} a year",

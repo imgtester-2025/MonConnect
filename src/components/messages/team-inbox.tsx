@@ -34,7 +34,7 @@ export function timeStamp(value: string, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === "cy" ? ["cy-GB", "en-GB"] : "en-GB", { dateStyle: "short", timeStyle: "short" }).format(new Date(value));
 }
 
-/** The member's conversations with the Môn Connect team ("Contact the team"). */
+/** The member's conversations with the Hello Anglesey team ("Contact the team"). */
 export function TeamInbox({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const router = useRouter();

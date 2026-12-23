@@ -74,20 +74,20 @@ export function interestLinks(siteUrl: string, locale: Locale, verifyToken: stri
 
 const copy = {
   en: {
-    subject: "Confirm your interest in Môn Connect",
-    intro: "Thanks for registering your interest in Môn Connect, a community platform being built for Anglesey.",
+    subject: "Confirm your interest in Hello Anglesey",
+    intro: "Thanks for registering your interest in Hello Anglesey, a community platform being built for Anglesey.",
     action: "Please confirm your email address:",
     button: "Confirm my email",
-    note: "This link works for 48 hours. Registering doesn't create a Môn Connect account, and the platform isn't live yet. We'll only email you about Môn Connect's launch and the choices you made.",
+    note: "This link works for 48 hours. Registering doesn't create a Hello Anglesey account, and the platform isn't live yet. We'll only email you about Hello Anglesey's launch and the choices you made.",
     manage: "Change your mind? Unsubscribe or delete your details:",
     ignore: "If you didn't sign up, ignore this email and nothing more will happen.",
   },
   cy: {
-    subject: "Cadarnhewch eich diddordeb yn Cyswllt Môn",
-    intro: "Diolch am gofrestru eich diddordeb yn Cyswllt Môn, platfform cymunedol sy'n cael ei adeiladu ar gyfer Ynys Môn.",
+    subject: "Cadarnhewch eich diddordeb yn Helo Môn",
+    intro: "Diolch am gofrestru eich diddordeb yn Helo Môn, platfform cymunedol sy'n cael ei adeiladu ar gyfer Ynys Môn.",
     action: "Cadarnhewch eich cyfeiriad e-bost:",
     button: "Cadarnhau fy e-bost",
-    note: "Mae'r ddolen hon yn gweithio am 48 awr. Nid yw cofrestru'n creu cyfrif Cyswllt Môn, ac nid yw'r platfform yn fyw eto. Byddwn ond yn anfon e-bost atoch am lansiad Cyswllt Môn a'r dewisiadau a wnaethoch.",
+    note: "Mae'r ddolen hon yn gweithio am 48 awr. Nid yw cofrestru'n creu cyfrif Helo Môn, ac nid yw'r platfform yn fyw eto. Byddwn ond yn anfon e-bost atoch am lansiad Helo Môn a'r dewisiadau a wnaethoch.",
     manage: "Wedi newid eich meddwl? Dad-danysgrifiwch neu dilëwch eich manylion:",
     ignore: "Os na wnaethoch chi gofrestru, anwybyddwch yr e-bost hwn ac ni fydd dim byd arall yn digwydd.",
   },
