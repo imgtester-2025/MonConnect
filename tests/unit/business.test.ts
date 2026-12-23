@@ -41,7 +41,7 @@ describe("actions", () => {
     expect(businessActions("draft")).toEqual(["submit"]);
     expect(businessActions("suspended")).toEqual([]);
     expect(campaignActions("draft")).toContain("delete");
-    expect(campaignActions("rejected")).not.toContain("delete");
+    expect(campaignActions("rejected")).toContain("delete");
     expect(campaignActions("approved")).toEqual([]);
     expect(adminCampaignActions("pending_review")).toEqual(["approve", "reject", "end"]);
     expect(adminCampaignActions("ended")).toEqual([]);

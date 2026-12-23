@@ -1192,7 +1192,7 @@ try {
     if ((await db.query("select 1 from ads_for_placement('sidebar')")).rowCount) throw new Error("paused campaign served");
   });
 
-  await test("a placement can't be overbooked", async () => {
+  await test("a full space makes the next advert wait, and gives it the place when one comes free", async () => {
     const admin = await makeStaff("admin");
     await asOwner();
     await db.query("update placements set max_active = 1 where code = 'sidebar'");
@@ -1210,7 +1210,12 @@ try {
     }
     await as("authenticated", admin, "aal2");
     await db.query("select admin_campaign_action($1, 'approve')", [ca]);
-    await expectError("select admin_campaign_action($1, 'approve')", [cb], /fully booked/);
+    await db.query("select admin_campaign_action($1, 'approve')", [cb]);
+    const serving = async () => (await db.query("select organisation_name n from ads_for_placement('sidebar', null, null, 4)")).rowCount;
+    const waiting = async (c) => (await db.query("select waiting_since is not null w from advertising_campaigns where id = $1", [c])).rows[0].w;
+    if (await serving() !== 1 || await waiting(ca) || !(await waiting(cb))) throw new Error("space overbooked");
+    await db.query("select admin_campaign_action($1, 'end', 'Asked to stop')", [ca]);
+    if (await serving() !== 1 || await waiting(cb)) throw new Error("the waiting advert didn't start");
   });
 
   await test("ad statistics count each visitor once an hour and leave out bots", async () => {
@@ -2316,6 +2321,133 @@ try {
     await db.query("select admin_campaign_action($1, 'approve')", [home]);
     await as("anon");
     if ((await db.query("select 1 from ads_for_placement('homepage')")).rowCount !== 1) throw new Error("booked homepage advert not served");
+  });
+
+  // An advert made at sign-up: no dates, any standard space, one image for each size.
+  async function autoAdvert(owner, org, space = null) {
+    await as("authenticated", owner);
+    const c = (await db.query("insert into advertising_campaigns (organisation_id, name, placement_code, automatic, any_space, starts_at, ends_at, ready_at, waiting_since) values ($1, 'Fresh bread daily', $2, true, $3, now(), now() + interval '9 years', now(), now()) returning id, ready_at, waiting_since, ends_at < now() + interval '1 year 1 day' ok",
+      [org, space ?? "sidebar", !space])).rows[0];
+    if (c.ready_at || c.waiting_since || !c.ok) throw new Error(`members set the running order: ${JSON.stringify(c)}`);
+    for (const [w, h] of space ? [[300, 250]] : [[300, 250], [728, 90], [320, 50]]) {
+      await db.query("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, $3, $4, 'Fresh bread daily', 'https://example.com/')", [c.id, `${org}/${w}.png`, w, h]);
+    }
+    await db.query("select campaign_submit($1)", [c.id]);
+    return c.id;
+  }
+  const advert = async (c) => {
+    await asOwner();
+    return (await db.query("select *, app.campaign_serving(a) serving from advertising_campaigns a where id = $1", [c])).rows[0];
+  };
+  const advertMail = async (uid) => {
+    await asOwner();
+    return (await db.query("select subject from support_threads where member_id = $1 order by created_at, id", [uid])).rows.map((r) => r.subject);
+  };
+
+  await test("an advert chosen at sign-up runs itself: one approval, then it starts, stops and returns with the plan", async () => {
+    const owner = await createUser();
+    const admin = await makeStaff("admin");
+    const org = await createBusiness(owner);
+    const c = await autoAdvert(owner, org);
+    let a = await advert(c);
+    if (a.status !== "draft" || !a.ready_at) throw new Error("should wait for the plan without bothering a reviewer");
+    await grantPlan(org, "island_advertiser");
+    if ((await advert(c)).status !== "draft") throw new Error("sent before the business was submitted");
+    await asOwner();
+    await db.query("update organisations set directory_status = 'pending' where id = $1", [org]);
+    if ((await advert(c)).status !== "pending_review") throw new Error("not sent for review");
+
+    await as("authenticated", owner);
+    await expectError("select admin_campaign_action($1, 'approve')", [c], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [c]);
+    a = await advert(c);
+    if (a.serving || !a.waiting_since) throw new Error("ran before the business was published");
+    await db.query("update organisations set directory_status = 'published' where id = $1", [org]);
+    a = await advert(c);
+    if (!a.serving) throw new Error("didn't start by itself");
+    const mail = await advertMail(owner);
+    if (!mail.includes("Your advert is waiting for a space") || !mail.includes("Your advert is approved")) throw new Error(JSON.stringify(mail));
+    await as("anon");
+    const shown = await db.query("select width, height from ads_for_placement($1, null, null, 4)", [a.placement_code]);
+    const space = (await db.query("select * from placements where code = $1", [a.placement_code])).rows[0];
+    if (!shown.rowCount || space.premium || shown.rows.some((r) => r.width !== space.width && r.width !== space.mobile_width)) throw new Error("wrong image for the space");
+
+    // The plan ends: it stops at once. The plan comes back: so does the advert, with no second check.
+    await asOwner();
+    await db.query("update subscriptions set status = 'cancelled' where organisation_id = $1", [org]);
+    a = await advert(c);
+    if (a.serving || !a.waiting_since || a.status !== "approved") throw new Error("kept its place without a plan");
+    await grantPlan(org, "island_advertiser");
+    if (!(await advert(c)).serving) throw new Error("didn't return with the plan");
+
+    // It never needs renewing.
+    await db.query("update advertising_campaigns set ends_at = now() + interval '1 day' where id = $1", [c]);
+    await db.query("select app.run_campaigns()");
+    if ((await db.query("select ends_at > now() + interval '300 days' ok from advertising_campaigns where id = $1", [c])).rows[0].ok !== true) throw new Error("ran out");
+  });
+
+  await test("adverts that can go anywhere spread out, and full spaces are filled in order of approval", async () => {
+    const admin = await makeStaff("admin");
+    await asOwner();
+    await db.query("update placements set max_active = 0 where code not in ('sidebar', 'footer')");
+    await db.query("update placements set max_active = 1 where code in ('sidebar', 'footer')");
+    const made = [];
+    for (let i = 0; i < 4; i += 1) {
+      const owner = await createUser();
+      const org = await publishedBusiness(owner);
+      await grantPlan(org, "island_advertiser");
+      const c = await autoAdvert(owner, org);
+      await as("authenticated", admin, "aal2");
+      await db.query("select admin_campaign_action($1, 'approve')", [c]);
+      await asOwner();
+      await db.query("update advertising_campaigns set waiting_since = waiting_since + make_interval(secs => $2) where id = $1", [c, i]);
+      made.push({ c, owner });
+    }
+    const state = [];
+    for (const m of made) state.push(await advert(m.c));
+    if (new Set(state.slice(0, 2).map((s) => s.placement_code)).size !== 2 || !state[0].serving || !state[1].serving) throw new Error("didn't spread out");
+    if (state[2].serving || state[3].serving) throw new Error("overbooked");
+    await as("anon");
+    const spaces = (await db.query("select * from ad_spaces()")).rows;
+    if (spaces.find((s) => s.code === "footer").free !== 0) throw new Error("full space shown as free");
+    await as("authenticated", made[1].owner);
+    await expectError("select campaign_withdraw($1)", [made[0].c], /not found/);
+    await db.query("select campaign_withdraw($1)", [made[1].c]);
+    if ((await advert(made[1].c)).status !== "draft") throw new Error("not taken down");
+    if (!(await advert(made[2].c)).serving || (await advert(made[3].c)).serving) throw new Error("wrong advert took the free place");
+    // More room lets the rest in straight away.
+    await db.query("update placements set max_active = 2 where code = 'footer'");
+    if (!(await advert(made[3].c)).serving) throw new Error("extra room not used");
+  });
+
+  await test("adverts between dates finish by themselves, and automatic ones can't use separately booked spaces", async () => {
+    const owner = await createUser();
+    const admin = await makeStaff("admin");
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "island_advertiser");
+    const c = await campaign(owner, org);
+    await db.query("select campaign_submit($1)", [c]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [c]);
+    await asOwner();
+    await db.query("update advertising_campaigns set ends_at = now() - interval '1 minute' where id = $1", [c]);
+    await db.query("select app.run_campaigns()");
+    if ((await advert(c)).status !== "ended" || !(await advertMail(owner)).includes("Your advert has finished")) throw new Error("didn't finish");
+    await as("authenticated", owner);
+    await expectError("select app.run_campaigns()", [], /permission denied/);
+    const next = await autoAdvert(owner, org, "in_content");
+    await expectError("update advertising_campaigns set any_space = true where id = $1", [next], /draft or rejected/);
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_campaign_action($1, 'book', 'Paid by invoice')", [next], /start and end dates/);
+    await db.query("select admin_campaign_action($1, 'reject', 'The picture is too dark')", [next]);
+    if (!(await advertMail(owner)).includes("Your advert needs a change")) throw new Error("business not told");
+    await as("authenticated", owner);
+    if ((await db.query("delete from advertising_campaigns where id = $1", [next])).rowCount !== 1) throw new Error("rejected advert can't be cleared");
+    let refused = null;
+    await db.query("savepoint h");
+    try { await autoAdvert(owner, org, "category"); } catch (err) { refused = err.message; await db.query("rollback to savepoint h"); }
+    if (!/booked separately/.test(refused ?? "")) throw new Error(`premium space: ${refused}`);
   });
 
   const takePlace = (org) => db.query("select founding_join($1) until", [org]);

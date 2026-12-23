@@ -48,7 +48,7 @@
 | Stripe: live keys accepted only while `launch_state` is live, and test keys and events refused there; webhook signature checked; each event processed once; older events can't overwrite newer state; redirect back grants nothing | Edge Functions, `billing_record_event`, `billing_apply_subscription`, DB and unit tests |
 | Founding places: only a business's owner or manager can take one, once, under a lock so the last place can't go twice; members can't set the badge, dates or plan | `founding_join`, `app.guard_founding_badge`, DB tests |
 | Billing functions run as the service role only; members can't write subscriptions or payments | Grants, DB tests |
-| Adverts: https destinations only, exact creative sizes, admin review and placement capacity; serving re-checks plan and dates | `app.check_advertisement`, `admin_campaign_action`, `app.campaign_serving`, DB tests |
+| Adverts: https destinations only, exact creative sizes, admin review of every advert, including automatic ones, and placement capacity; serving re-checks plan and dates | `app.check_advertisement`, `admin_campaign_action`, `app.campaign_serving`, DB tests |
 | Ad statistics store only a hashed per-browser token, once per hour; automated traffic kept apart | `record_ad_event`, `ad_events` unique key, DB test |
 | Discount codes created and switched only by administrators, audited; a business sees only its own; checkout re-checks business, plan type, expiry and uses, and Stripe enforces them too | `admin_create_promo_code`, `promo_business_read`, `billing_promo_for_checkout`, DB tests |
 | Charity tally hidden until switched on; counts recorded money only; demo site never reports test payments; donations and income records audited | `charity_tally`, audit triggers, DB test |

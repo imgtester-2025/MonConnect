@@ -1,9 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.22.0 — 2026-12-23 — Adverts that run themselves
+
+### Added
+- A business can make its banner advert while adding itself to the directory: a few words, a colour, an optional photo and a space, or "wherever there's room". The site draws it at every size needed.
+- After one check by an administrator, adverts start, keep running while the plan includes them, and stop by themselves (`app.run_campaigns`). A choice saved before the plan or listing is ready goes for checking when they are.
+- A queue for full spaces, longest waiting first. Before, approving an advert for a full space was refused.
+- Businesses can take their own advert down, and get a message when it's approved, waiting, turned down or finished.
+- A link from the admin dashboard to adverts waiting to be checked.
 
 ### Changed
-- `rail-board` gives a `reason` code when live train times are unavailable (`no_key`, `key_refused`, `too_many_requests`, `source_error`, `source_unreachable`), and ignores spaces, quotes or a header name pasted with the key.
+- An advert that comes with a plan needs its business to be published in the directory.
+- An advert whose plan ends gives up its place at once, and returns without a second check if the plan does.
 
 ## 0.21.0 — 2026-12-22 — Business tiers and the founding offer
 
