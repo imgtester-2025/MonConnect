@@ -86,6 +86,20 @@ export interface Board {
   messages: string[];
   departures: Departure[];
   source: string;
+  /** Only when unavailable: why, so a wrong key can be told apart from a service that is down. */
+  reason?: RailUnavailableReason;
+}
+
+export type RailUnavailableReason = "no_key" | "key_refused" | "too_many_requests" | "source_error" | "source_unreachable";
+
+/** The consumer key as it was meant: without the spaces, line breaks, quotes or "x-apikey:" a paste can bring. */
+export const cleanRailKey = (raw: string) => raw.replace(/["'\s\u200b\ufeff]/g, "").replace(/^x-apikey[:=]/i, "");
+
+/** What a failed answer from the rail service means. 401 and 403 are a wrong key, or one for another product. */
+export function railReasonFor(httpStatus: number | null): RailUnavailableReason {
+  if (httpStatus === null) return "source_unreachable";
+  if (httpStatus === 401 || httpStatus === 403) return "key_refused";
+  return httpStatus === 429 ? "too_many_requests" : "source_error";
 }
 
 interface LdbLocation { locationName?: string; via?: string | null }
@@ -126,4 +140,4 @@ export function boardFromLdb(b: LdbBoard): Board {
   };
 }
 
-export const unavailableBoard = (): Board => ({ status: "unavailable", station: null, generated_at: null, messages: [], departures: [], source: railSource });
+export const unavailableBoard = (reason: RailUnavailableReason): Board => ({ status: "unavailable", station: null, generated_at: null, messages: [], departures: [], source: railSource, reason });
