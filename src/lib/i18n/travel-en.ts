@@ -25,6 +25,9 @@ export const travelEn = {
     via: "{via}",
     operator: "Operator",
     messages: "Station messages",
+    book: "Book train tickets",
+    bookNote: "Opens Transport for Wales' website, where you choose your journey and pay. Môn Connect does not sell tickets.",
+    newTab: "(opens in a new tab)",
   },
   ferries: {
     title: "Holyhead ferry times",

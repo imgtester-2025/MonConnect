@@ -30,6 +30,9 @@ export const travelCy: Widen<typeof travelEn> = {
     via: "{via}",
     operator: "Gweithredwr",
     messages: "Negeseuon yr orsaf",
+    book: "Archebu tocynnau trên",
+    bookNote: "Yn agor gwefan Trafnidiaeth Cymru, lle byddwch yn dewis eich taith ac yn talu. Nid yw Môn Connect yn gwerthu tocynnau.",
+    newTab: "(yn agor mewn tab newydd)",
   },
   ferries: {
     title: "Amseroedd fferi Caergybi",
