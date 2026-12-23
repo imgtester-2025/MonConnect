@@ -27,6 +27,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
         </nav>
         <ul className="space-y-2 text-sm">
           <li><Link className="hover:underline" href={href(locale, "local-help")}>{t.helpNear.title}</Link></li>
+          <li><Link className="hover:underline" href={href(locale, "cameras")}>{t.nav.cameras}</Link></li>
           <RadioOnly><li><Link className="hover:underline" href={href(locale, "radio")}>{t.radio.title}</Link></li></RadioOnly>
           <PuffinCardOnly><li><Link className="hover:underline" href={href(locale, "puffin-card")}>{t.pass.nav}</Link></li></PuffinCardOnly>
           <li><Link className="hover:underline" href={href(locale, "my-guide")}>{t.explore.guide.nav}</Link></li>

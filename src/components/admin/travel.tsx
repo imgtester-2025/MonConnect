@@ -13,8 +13,8 @@ interface Summary {
   inactive: number;
   last_import: string | null;
 }
-type Category = "bus" | "rail" | "ferry" | "roads" | "parking" | "ev" | "tides" | "taxi" | "other";
-const categories: Category[] = ["bus", "rail", "ferry", "roads", "parking", "ev", "tides", "taxi", "other"];
+type Category = "bus" | "rail" | "ferry" | "roads" | "parking" | "ev" | "tides" | "taxi" | "traffic_camera" | "webcam" | "other";
+const categories: Category[] = ["bus", "rail", "ferry", "roads", "parking", "ev", "tides", "taxi", "traffic_camera", "webcam", "other"];
 interface Link {
   id: string;
   category: Category;

@@ -39,6 +39,7 @@ export const en = {
     eatDrink: "Eat & Drink",
     places: "Places to Visit",
     sport: "Sport & Leisure",
+    cameras: "Live Cameras",
     freebay: "Freebay",
     forSale: "For Sale",
     businesses: "Businesses",

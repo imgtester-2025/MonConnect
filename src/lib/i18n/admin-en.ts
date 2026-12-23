@@ -575,7 +575,7 @@ export const adminEn = {
       removed: "Sailing deleted.",
     },
     linksTitle: "Travel links",
-    linksIntro: "Official sites shown on the Travel page. Use https links only.",
+    linksIntro: "Official sites shown on the Travel page, and the cameras on the Live Cameras page. Hide a camera that stops working. Use https links only.",
     category: "Section",
     titleEn: "Title",
     titleCy: "Welsh title (optional)",
