@@ -68,5 +68,7 @@ export const communityCy: Widen<typeof communityEn> = {
   noBusinesses: "Does dim busnesau wedi'u rhestru yn y gymuned hon.",
   source: "Ffynhonnell: {licence}. Gwiriwyd {date}.",
   stale: "Gall hyn fod wedi dyddio.",
-  boundaries: "Ffiniau cymunedau: MapDataCymru, yn cynnwys data OS © Hawlfraint y Goron a hawl cronfa ddata (Trwydded Llywodraeth Agored). Wardiau: Gorchymyn Sir Ynys Môn (Trefniadau Etholiadol) 2021.",
+  villagesTitle: "Trefi a phentrefi A i Y",
+  villagesIntro: "Dewiswch le i weld y gymuned sy'n ei wasanaethu.",
+  boundaries: "Ffiniau cymunedau: MapDataCymru, yn cynnwys data OS © Hawlfraint y Goron a hawl cronfa ddata (Trwydded Llywodraeth Agored). Wardiau: Gorchymyn Sir Ynys Môn (Trefniadau Etholiadol) 2021. Enwau pentrefi: Enwau Lleoedd Cymraeg Safonol Llywodraeth Cymru a Rhestr o Enwau Lleoedd Hanesyddol Cymru, © Hawl Cronfa Ddata'r Goron: CBHC (Trwydded Llywodraeth Agored).",
 };

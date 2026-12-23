@@ -63,5 +63,7 @@ export const communityEn = {
   noBusinesses: "No businesses are listed in this community.",
   source: "Source: {licence}. Checked {date}.",
   stale: "This may be out of date.",
-  boundaries: "Community boundaries: DataMapWales, contains OS data © Crown copyright and database right (Open Government Licence). Wards: the Isle of Anglesey (Electoral Arrangements) Order 2021.",
+  villagesTitle: "Towns and villages A to Z",
+  villagesIntro: "Choose a place to see the community that serves it.",
+  boundaries: "Community boundaries: DataMapWales, contains OS data © Crown copyright and database right (Open Government Licence). Wards: the Isle of Anglesey (Electoral Arrangements) Order 2021. Village names: Welsh Government Standard Welsh Place-names and the List of Historic Place Names in Wales, © Crown Database Right: RCAHMW (Open Government Licence).",
 };

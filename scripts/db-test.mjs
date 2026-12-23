@@ -1589,6 +1589,22 @@ try {
     if (!(await db.query("select 1 from audit_logs where entity_type = 'help_lines' and action = 'update'")).rowCount) throw new Error("helpline change not audited");
   });
 
+  await test("every village is filed under the community it sits in", async () => {
+    const wrong = (await db.query(`select l.slug from locations l left join communities c on c.id = l.community_id
+      where l.on_anglesey and l.kind in ('town', 'village')
+        and (c.id is null or (l.point is not null and not extensions.st_covers(c.boundary, l.point)))`)).rows;
+    if (wrong.length) throw new Error(wrong.map((r) => r.slug).join(", "));
+    const bare = (await db.query("select slug from communities c where not exists (select 1 from locations l where l.community_id = c.id)")).rows;
+    if (bare.length) throw new Error(`no places in ${bare.map((r) => r.slug).join(", ")}`);
+    const names = (await db.query("select community_page('mechell') p")).rows[0].p.places.map((p) => p.name_en);
+    if (!names.includes("Llanfechell") || !names.includes("Carreglefn")) throw new Error(names.join(", "));
+    const terms = (await db.query("select feeds_place_terms() t")).rows[0].t;
+    if (terms.some((t) => ["Star", "Bethel", "Llantrisant"].includes(t.term))) throw new Error("a common name files news");
+    if (terms.find((t) => t.term === "Gwalchmai")?.community !== "trewalchmai") throw new Error("Gwalchmai news isn't filed");
+    await db.query("set local role anon");
+    await expectError("insert into locations (slug, name_en, name_cy, kind) values ('x', 'X', 'X', 'village')", [], /permission denied|row-level security/);
+  });
+
   await test("police teams count only where their area really overlaps the community", async () => {
     const admin = await makeStaff("admin");
     await as("authenticated", admin, "aal2");
