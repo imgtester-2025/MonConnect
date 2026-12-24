@@ -1,0 +1,91 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useState } from "react";
+import { adminPath, visibleGroups, type AdminSection } from "@/lib/admin/access";
+import type { Role } from "@/lib/auth/permissions";
+import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { href } from "@/lib/routes";
+
+const icons: Record<AdminSection, string> = {
+  dashboard: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
+  members: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.8 3.5 2.8 3.5 5.5",
+  moderation: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",
+  commercial: "M4 9l1.5-5h13L20 9M4 9h16M5.5 9v11h13V9M10 20v-6h4v6",
+  prospects: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21",
+  communities: "M3 20V10l5-4 5 4v10zM13 20h8v-8l-4-3-4 3M8 20v-5",
+  news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4",
+  places: "M12 21c4.5-5 7-8.3 7-11.5a7 7 0 0 0-14 0C5 12.7 7.5 16 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  travel: "M5 4h14v13H5zM5 11h14M7.5 17v3M16.5 17v3M8.5 14h.01M15.5 14h.01",
+  radio: "M4 9h16v11H4zM7 9l10-5M8.5 17a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14.5 13H17M14.5 16.5H17",
+  themes: "M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.7-1.5.2-3 2-3H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10zM7.5 12h.01M10 7.5h.01M15 7.5h.01",
+  reviews: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z",
+  messages: "M4 5h16v11H9l-5 4z",
+  pass: "M3 6h18v12H3zM3 10h18M6.5 14.5h4",
+  interest: "M4 6h16v12H4zM4 7l8 6 8-6",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  launch: "M12 3v9M7 6.3a8 8 0 1 0 10 0",
+  audit: "M12 21a9 9 0 1 0-9-9M3 6v6h6M12 7.5V12l3 2",
+};
+
+function Badge({ count, t }: { count: number; t: Dictionary }) {
+  return (
+    <span className="ml-auto min-w-5 rounded-full bg-coral-500 px-1.5 text-center text-xs font-bold leading-5 text-sea-950" data-admin-badge>
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only">{format(t.admin.dashboard.waitingCount, { count })}</span>
+    </span>
+  );
+}
+
+/** The admin menu: a column beside the page on wide screens, one button that opens it on small ones. */
+export function AdminNav({ locale, t, roles, section, waiting }: {
+  locale: Locale; t: Dictionary; roles: readonly Role[]; section: AdminSection; waiting: Partial<Record<AdminSection, number>>;
+}) {
+  const a = t.admin;
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const total = Object.values(waiting).reduce((sum, n) => sum + n, 0);
+
+  const item = (s: AdminSection) => (
+    <li key={s}>
+      <Link
+        href={href(locale, adminPath(s))}
+        aria-current={s === section ? "page" : undefined}
+        onClick={() => setOpen(false)}
+        className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-sea-100 hover:text-sea-900 aria-[current=page]:bg-sea-900 aria-[current=page]:text-white aria-[current=page]:hover:bg-sea-900 aria-[current=page]:hover:text-white lg:py-1.5"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[1.125rem] w-[1.125rem] shrink-0 opacity-75" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d={icons[s]} />
+        </svg>
+        {a.nav[s]}
+        {(waiting[s] ?? 0) > 0 && <Badge count={waiting[s]!} t={t} />}
+      </Link>
+    </li>
+  );
+
+  return (
+    <div className="border-b border-slate-200 bg-white lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:bg-transparent">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
+        className="flex w-full items-center gap-2.5 px-4 py-3 text-left font-semibold text-sea-900 lg:hidden">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
+        </svg>
+        {a.navGroups.menu}
+        {total > 0 && <Badge count={total} t={t} />}
+      </button>
+      <nav id={id} aria-label={a.navGroups.menu}
+        className={`${open ? "block" : "hidden"} px-3 pb-4 lg:sticky lg:top-0 lg:block lg:max-h-screen lg:overflow-y-auto lg:py-6`}>
+        <p className="hidden px-3 pb-3 font-display text-lg font-semibold text-sea-900 lg:block">{a.title}</p>
+        <ul>{item("dashboard")}</ul>
+        <div className="sm:grid sm:grid-cols-2 sm:gap-x-4 lg:block">
+          {visibleGroups(roles).map((g) => (
+            <div key={g.key} className="mt-4">
+              <h2 id={`${id}-${g.key}`} className="px-3 pb-1 font-sans text-xs font-bold tracking-normal text-slate-500">{a.navGroups[g.key]}</h2>
+              <ul aria-labelledby={`${id}-${g.key}`} className="space-y-0.5">{g.sections.map(item)}</ul>
+            </div>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+}

@@ -10,6 +10,26 @@ export function visibleSections(roles: readonly Role[]): AdminSection[] {
   return [];
 }
 
+/** The admin menu. Every section sits in one group; the dashboard stands alone above them. */
+export const adminGroups = [
+  { key: "community", sections: ["messages", "moderation", "reviews", "members"] },
+  { key: "content", sections: ["news", "places", "communities", "travel", "radio"] },
+  { key: "money", sections: ["commercial", "prospects", "interest", "pass"] },
+  { key: "site", sections: ["themes", "settings", "launch", "audit"] },
+] as const satisfies readonly { key: string; sections: readonly AdminSection[] }[];
+
+/** The menu for a staff member, leaving out groups with nothing in them for that person. */
+export function visibleGroups(roles: readonly Role[]) {
+  const visible = visibleSections(roles);
+  return adminGroups
+    .map(({ key, sections }) => ({ key, sections: sections.filter((s) => visible.includes(s)) as AdminSection[] }))
+    .filter((g) => g.sections.length > 0);
+}
+
+export function adminPath(section: AdminSection): string {
+  return section === "dashboard" ? "admin" : `admin/${section}`;
+}
+
 export function isStaffRole(roles: readonly Role[]): boolean {
   return roles.includes("admin") || roles.includes("moderator");
 }

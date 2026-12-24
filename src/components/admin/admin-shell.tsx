@@ -1,13 +1,15 @@
 "use client";
 
-import { useUnreadMessages } from "@/components/messages/use-unread";
-
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { MfaGate } from "@/components/admin/mfa-gate";
+import { ADMIN_CHANGED } from "@/components/admin/ui";
 import { Notice } from "@/components/auth/field";
+import { useUnreadMessages } from "@/components/messages/use-unread";
 import { isStaffRole, visibleSections, type AdminSection } from "@/lib/admin/access";
+import { waitingBySection, waitingItems, type AdminCounts, type Waiting } from "@/lib/admin/dashboard";
 import type { Role } from "@/lib/auth/permissions";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
@@ -20,6 +22,11 @@ interface AdminContextValue {
   isAdmin: boolean;
   t: Dictionary;
   locale: Locale;
+  /** Dashboard numbers, shared with the menu. Null until they load. */
+  counts: AdminCounts | null;
+  countsError: unknown;
+  waiting: Waiting[];
+  reloadCounts: () => Promise<void>;
 }
 
 const AdminContext = createContext<AdminContextValue | null>(null);
@@ -38,6 +45,10 @@ type State =
   | { kind: "needsMfa"; userId: string; roles: Role[] }
   | { kind: "ready"; userId: string; roles: Role[] };
 
+// Kept between admin pages so the menu stays put while each page checks access again.
+let lastReady: Extract<State, { kind: "ready" }> | null = null;
+let lastCounts: AdminCounts | null = null;
+
 /**
  * Wraps every admin page: confirms the visitor is signed in, holds a staff role and has
  * completed two-factor sign-in. This only decides what to show; the database refuses
@@ -55,22 +66,63 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const supabase = getSupabase();
-  const [state, setState] = useState<State>({ kind: supabase ? "checking" : "unconfigured" });
+  const [state, setState] = useState<State>(() => lastReady ?? { kind: supabase ? "checking" : "unconfigured" });
+  const [counts, setCounts] = useState<AdminCounts | null>(() => lastCounts);
+  const [countsError, setCountsError] = useState<unknown>(null);
 
   const check = useCallback(async () => {
     if (!supabase) return;
+    const settle = (next: State) => {
+      const ready = next.kind === "ready" ? next : null;
+      // Someone else's numbers must never carry over.
+      if (ready?.userId !== lastReady?.userId) {
+        lastCounts = null;
+        setCounts(null);
+      }
+      lastReady = ready;
+      setState(next);
+    };
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) return setState({ kind: "signedOut" });
+    if (!auth.user) return settle({ kind: "signedOut" });
     const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", auth.user.id);
     const roles = (roleRows ?? []).map((r) => r.role as Role);
-    if (!isStaffRole(roles)) return setState({ kind: "denied" });
+    if (!isStaffRole(roles)) return settle({ kind: "denied" });
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    setState({ kind: aal?.currentLevel === "aal2" ? "ready" : "needsMfa", userId: auth.user.id, roles });
+    settle({ kind: aal?.currentLevel === "aal2" ? "ready" : "needsMfa", userId: auth.user.id, roles });
   }, [supabase]);
 
   useEffect(() => {
     void check();
   }, [check]);
+
+  const ready = state.kind === "ready";
+  const reloadCounts = useCallback(async () => {
+    if (!supabase || !ready) return;
+    const { data, error } = await supabase.rpc("admin_dashboard");
+    setCountsError(error);
+    if (error) return;
+    lastCounts = data as AdminCounts;
+    setCounts(lastCounts);
+  }, [supabase, ready]);
+
+  useEffect(() => {
+    void reloadCounts();
+    const onChange = () => void reloadCounts();
+    window.addEventListener(ADMIN_CHANGED, onChange);
+    window.addEventListener("focus", onChange);
+    return () => {
+      window.removeEventListener(ADMIN_CHANGED, onChange);
+      window.removeEventListener("focus", onChange);
+    };
+  }, [reloadCounts]);
+
+  // The section isn't on the page until access is confirmed, so the browser can't jump to it itself.
+  useEffect(() => {
+    if (ready && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [ready]);
+
+  const staffUnread = useUnreadMessages(ready)?.staff ?? 0;
+  const waiting = ready ? waitingItems(counts, staffUnread) : [];
 
   const a = t.admin;
   let body: React.ReactNode;
@@ -98,7 +150,7 @@ export function AdminShell({
     case "ready":
       body = (
         <AdminContext.Provider
-          value={{ supabase: supabase!, userId: state.userId, roles: state.roles, isAdmin: state.roles.includes("admin"), t, locale }}
+          value={{ supabase: supabase!, userId: state.userId, roles: state.roles, isAdmin: state.roles.includes("admin"), t, locale, counts, countsError, waiting, reloadCounts }}
         >
           {visibleSections(state.roles).includes(section) ? children : <Notice tone="error">{a.common.adminOnly}</Notice>}
         </AdminContext.Provider>
@@ -106,33 +158,22 @@ export function AdminShell({
       break;
   }
 
-  const sections = state.kind === "ready" ? visibleSections(state.roles) : [];
-  const staffUnread = useUnreadMessages(state.kind === "ready")?.staff ?? 0;
+  if (state.kind !== "ready") {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <h1 className="text-2xl font-bold text-sea-900">{a.title}</h1>
+        <div className="mt-6">{body}</div>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-bold text-sea-900">{a.title}</h1>
-      {sections.length > 0 && (
-        <nav aria-label={a.title} className="mt-4 border-b border-slate-200">
-          <ul className="-mb-px flex flex-wrap gap-1">
-            {sections.map((s) => (
-              <li key={s}>
-                <Link
-                  href={href(locale, s === "dashboard" ? "admin" : `admin/${s}`)}
-                  aria-current={s === section ? "page" : undefined}
-                  className="block border-b-2 border-transparent px-3 py-2 text-sm font-medium text-slate-600 hover:text-sea-900 aria-[current=page]:border-teal-600 aria-[current=page]:text-sea-900"
-                >
-                  {a.nav[s]}
-                  {s === "messages" && staffUnread > 0 && (
-                    <span className="ml-1.5 rounded-full bg-coral-500 px-1.5 text-xs font-bold leading-5 text-white" data-admin-messages-badge>{staffUnread}</span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      <div className="mt-6">{body}</div>
+    <div className="mx-auto max-w-7xl lg:flex">
+      <AdminNav locale={locale} t={t} roles={state.roles} section={section} waiting={waitingBySection(waiting)} />
+      <div className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+        <h1 className="text-2xl text-sea-900 sm:text-3xl">{a.nav[section]}</h1>
+        <div className="mt-5">{body}</div>
+      </div>
     </div>
   );
 }

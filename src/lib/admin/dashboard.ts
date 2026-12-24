@@ -1,0 +1,112 @@
+import type { AdminSection, LaunchStage } from "@/lib/admin/access";
+
+/** What `admin_dashboard()` returns. Null or missing: not for this person, or not known. */
+export interface AdminCounts {
+  generated_at: string;
+  stage: LaunchStage;
+  maintenance_mode: boolean;
+  members_total: number;
+  members_new_7d: number;
+  members_restricted: number;
+  organisations_total: number;
+  reports_open: number;
+  queue_pending: number;
+  listings_live: number;
+  listings_awaiting: number;
+  exchanges_confirmed: number;
+  businesses_published?: number;
+  claims_pending?: number | null;
+  campaigns_pending?: number | null;
+  campaigns_live?: number | null;
+  subscriptions_paid?: number | null;
+  subscriptions_complimentary?: number | null;
+  interest_total: number | null;
+  interest_verified: number | null;
+  radio_waiting?: number | null;
+  residents_waiting?: number | null;
+  card_orders_waiting?: number | null;
+  feeds_failing?: number | null;
+  booking_links_waiting?: number | null;
+}
+
+export type WaitingKey = "messages" | "reports" | "queue" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "feeds" | "bookings";
+export interface Waiting {
+  key: WaitingKey;
+  section: AdminSection;
+  /** Part of the page to open at. */
+  anchor?: string;
+  count: number;
+}
+
+/** Everything waiting for a member of staff, people first. Items at zero are left out. */
+export function waitingItems(counts: AdminCounts | null, unreadMessages: number): Waiting[] {
+  const all: (Omit<Waiting, "count"> & { count: number | null | undefined })[] = [
+    { key: "messages", section: "messages", count: unreadMessages },
+    { key: "reports", section: "moderation", anchor: "reports-heading", count: counts?.reports_open },
+    { key: "queue", section: "moderation", anchor: "queue-heading", count: counts?.queue_pending },
+    { key: "claims", section: "commercial", count: counts?.claims_pending },
+    { key: "campaigns", section: "commercial", anchor: "adverts", count: counts?.campaigns_pending },
+    { key: "residents", section: "pass", count: counts?.residents_waiting },
+    { key: "cards", section: "pass", count: counts?.card_orders_waiting },
+    { key: "radio", section: "radio", count: counts?.radio_waiting },
+    { key: "feeds", section: "news", anchor: "sources-heading", count: counts?.feeds_failing },
+    { key: "bookings", section: "places", count: counts?.booking_links_waiting },
+  ];
+  return all.filter((w): w is Waiting => (w.count ?? 0) > 0);
+}
+
+/** Waiting totals per section, for the menu. */
+export function waitingBySection(items: readonly Waiting[]): Partial<Record<AdminSection, number>> {
+  const out: Partial<Record<AdminSection, number>> = {};
+  for (const { section, count } of items) out[section] = (out[section] ?? 0) + count;
+  return out;
+}
+
+const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
+  members: ["user_roles", "user_moderation_settings"],
+  messages: ["support_threads"],
+  commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
+  prospects: ["business_prospects"],
+  communities: ["communities", "councillors", "community_services", "help_lines"],
+  news: ["feed_sources", "feed_schedule", "community_updates", "events"],
+  places: ["places", "place_bookings", "booking_schedule"],
+  travel: ["transport_stops", "rail_stations", "travel_links", "ferry_sailings", "transport_operators"],
+  radio: ["radio_station", "radio_tracks"],
+  reviews: ["review_criteria"],
+  themes: ["site_themes"],
+  pass: ["pass_orders", "pass_options", "pass_designs", "resident_applications"],
+  settings: ["site_settings", "feature_flags", "categories", "translations"],
+  launch: ["launch_state", "migration_runs"],
+};
+
+/** The admin page an audit entry belongs to; the audit log itself when there's no better home. */
+export function auditSection(entityType: string): AdminSection {
+  for (const [section, tables] of Object.entries(sectionTables)) if (tables.includes(entityType)) return section as AdminSection;
+  return "audit";
+}
+
+export function auditVerb(action: string): "added" | "changed" | "removed" {
+  if (action === "insert") return "added";
+  return action === "delete" ? "removed" : "changed";
+}
+
+export interface AuditEntry {
+  id: number;
+  actor_id: string;
+  action: string;
+  entity_type: string;
+  reason: string | null;
+  created_at: string;
+}
+
+/** The newest changes, one line per action: some actions write several audit entries at the same moment. */
+export function latestChanges(entries: readonly AuditEntry[], limit = 6): AuditEntry[] {
+  const seen = new Map<string, AuditEntry>();
+  for (const e of entries) {
+    const key = `${e.actor_id} ${e.created_at} ${auditSection(e.entity_type)}`;
+    const kept = seen.get(key);
+    // Keep the entry that says why.
+    if (!kept || (!kept.reason && e.reason)) seen.set(key, e);
+  }
+  return [...seen.values()].slice(0, limit);
+}
