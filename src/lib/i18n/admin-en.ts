@@ -1,3 +1,4 @@
+import { themesEn } from "./themes-en";
 import { siteNames } from "./config";
 
 export const adminEn = {
@@ -17,6 +18,7 @@ export const adminEn = {
     places: "Eat, drink and visit",
     travel: "Travel",
     radio: "Radio",
+    themes: "Themes",
     reviews: "Reviews",
     pass: "Puffin Card",
     messages: "Messages",
@@ -728,4 +730,5 @@ export const adminEn = {
     fromFeed: "From {source}",
     byMember: "Listed by a member",
   },
+  themes: themesEn,
 };

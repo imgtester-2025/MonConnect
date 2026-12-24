@@ -30,7 +30,7 @@ export function PhotoBackground({
 }) {
   const p = photos[photo];
   return (
-    <section className={`relative isolate overflow-hidden bg-sea-900 ${className}`}>
+    <section className={`season-hero relative isolate overflow-hidden bg-sea-900 ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files */}
       <img
         src={photoSrc(photo, 1920)}
@@ -64,7 +64,7 @@ export function PhotoCredit({ photo, locale, top = false }: { photo: PhotoKey; l
   const p = photos[photo];
   const label = locale === "cy" ? "Llun" : "Photo";
   return (
-    <p className={`absolute ${top ? "top-2" : "bottom-1.5"} right-2 z-10 max-w-[90%] truncate rounded bg-sea-950/60 px-2 py-0.5 text-[11px] text-white/90`}>
+    <p className={`absolute ${top ? "season-credit top-2" : "bottom-1.5"} right-2 z-10 max-w-[90%] truncate rounded bg-sea-950/60 px-2 py-0.5 text-[11px] text-white/90`}>
       {label}: {p.place[locale]} ·{" "}
       <a className="underline hover:text-white" href={p.sourceUrl} rel="noopener" target="_blank">
         {p.author}

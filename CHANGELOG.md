@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.0 — 2026-12-24 — Seasonal themes
+
+### Added
+- Ten seasonal themes: New Year, St Dwynwen's Day, St David's Day, Easter, spring, summer, autumn, Halloween, Bonfire Night and Christmas. Each changes the site's colours and adds decorations. All start switched off.
+- Admin → Themes: show a theme every year on its dates, or show one now until a chosen date. Outside those dates the site goes back to its usual style on its own.
+
 ## 0.38.0 — 2026-12-23 — Webcams and traffic cameras
 
 ### Added

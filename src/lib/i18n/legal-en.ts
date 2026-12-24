@@ -63,7 +63,7 @@ export const legalEn = {
       device: {
         title: "What we keep on your device",
         points: [
-          "Your sign-in, your language, the places you save to My guide, whether you've dismissed the install message, and recently viewed pages for when you're offline.",
+          "Your sign-in, your language, the places you save to My guide, whether you've dismissed the install message, the site's current seasonal theme, and recently viewed pages for when you're offline.",
           "The place you choose for the weather. If you use your location, we keep it to within about a kilometre.",
           "These make the site work as you asked, so there is no cookie banner. You can clear them in your browser settings.",
           "We count how often adverts are seen and clicked without storing anything on your device or linking it to you.",

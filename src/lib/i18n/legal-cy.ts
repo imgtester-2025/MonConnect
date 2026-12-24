@@ -63,7 +63,7 @@ export const legalCy: typeof legalEn = {
       device: {
         title: "Beth rydyn ni'n ei gadw ar eich dyfais",
         points: [
-          "Eich mewngofnodiad, eich iaith, y llefydd rydych chi'n eu cadw yn Fy nghanllaw, a ydych chi wedi cau'r neges osod, a thudalennau a welwyd yn ddiweddar ar gyfer pan fyddwch chi all-lein.",
+          "Eich mewngofnodiad, eich iaith, y llefydd rydych chi'n eu cadw yn Fy nghanllaw, a ydych chi wedi cau'r neges osod, thema dymhorol bresennol y safle, a thudalennau a welwyd yn ddiweddar ar gyfer pan fyddwch chi all-lein.",
           "Y lle a ddewiswch ar gyfer y tywydd. Os ydych chi'n defnyddio eich lleoliad, rydyn ni'n ei gadw o fewn tua chilometr.",
           "Mae'r rhain yn gwneud i'r safle weithio fel y gofynnoch chi, felly does dim baner cwcis. Gallwch eu clirio yng ngosodiadau eich porwr.",
           "Rydyn ni'n cyfrif pa mor aml mae hysbysebion yn cael eu gweld a'u clicio heb storio dim ar eich dyfais na'i gysylltu â chi.",

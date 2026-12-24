@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
+import "../seasons/seasons.css";
 import { SiteAdSlot } from "@/components/business/site-ad-slot";
 import { InstallPrompt } from "@/components/app/install-prompt";
 import { OfflineNotice } from "@/components/app/offline-notice";
@@ -9,9 +10,11 @@ import { RadioBar } from "@/components/radio/radio-bar";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SiteTheme } from "@/components/site-theme";
 import { isDemoEnvironment, publicEnv } from "@/lib/env";
 import { withBase } from "@/lib/routes";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { themeBootScript } from "@/lib/themes";
 
 // Self-hosted at build time (no requests to Google from visitors). latin-ext covers ŵ and ŷ.
 const fredoka = Fredoka({ subsets: ["latin", "latin-ext"], variable: "--font-fredoka", display: "swap" });
@@ -64,8 +67,9 @@ export default async function LocaleLayout({
   const t = getDictionary(locale);
 
   return (
-    <html lang={locale === "cy" ? "cy" : "en-GB"} className={`${fredoka.variable} ${nunito.variable}`}>
+    <html lang={locale === "cy" ? "cy" : "en-GB"} className={`${fredoka.variable} ${nunito.variable}`} suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-sea-900"
@@ -75,12 +79,14 @@ export default async function LocaleLayout({
         <SiteHeader locale={locale} t={t} />
         <OfflineNotice t={t.app} />
         <SiteAdSlot placement="header" t={t} />
-        <main id="main" className="flex-1">
+        <main id="main" className="relative flex-1">
+          <div aria-hidden="true" className="season-garland" />
           {children}
         </main>
         <SiteAdSlot placement="footer" t={t} />
         <SiteFooter locale={locale} t={t} />
         <RadioBar locale={locale} t={t} />
+        <SiteTheme />
         <ServiceWorkerRegistration />
         <InstallPrompt locale={locale} t={t.app} />
       </body>

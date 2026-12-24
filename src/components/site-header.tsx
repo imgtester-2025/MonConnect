@@ -72,7 +72,10 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
     <header className="bg-sea-900 text-white">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 min-[360px]:px-4 lg:gap-5">
         <Link href={href(locale)} className="mr-auto flex shrink-0 items-center gap-1.5 font-display text-base font-semibold min-[360px]:gap-2 min-[360px]:text-xl sm:text-2xl lg:mr-0">
-          <LogoMark className="h-7 w-7 min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10" />
+          <span className="relative">
+            <LogoMark className="h-7 w-7 min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10" />
+            <span aria-hidden="true" className="season-badge" />
+          </span>
           {t.meta.siteName}
         </Link>
 

@@ -1916,6 +1916,33 @@ try {
     if ((await db.query(flip)).rowCount !== 1) throw new Error("admin couldn't turn it on");
   });
 
+  await test("seasonal themes start off, everyone can read them and only an administrator can change them", async () => {
+    const turnOn = "update site_themes set yearly = true where id = 'christmas'";
+    await as("anon", null);
+    const { rows } = await db.query("select yearly, shown_until from site_themes");
+    if (!rows.length || rows.some((r) => r.yearly || r.shown_until)) throw new Error("should be readable and start off");
+    await expectError(turnOn, [], /permission denied/);
+    await expectError("select admin_show_theme('christmas', current_date + 1)", [], /permission denied/);
+    await as("authenticated", await createUser());
+    if ((await db.query(turnOn)).rowCount) throw new Error("a member turned one on");
+    await expectError("select admin_show_theme('christmas', current_date + 1)", [], /Administrator access/);
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal1");
+    if ((await db.query(turnOn)).rowCount) throw new Error("turned on without two-factor sign-in");
+    await as("authenticated", admin, "aal2");
+    if ((await db.query(turnOn)).rowCount !== 1) throw new Error("admin couldn't turn it on");
+    await db.query("select admin_show_theme('christmas', current_date + 1)");
+    await db.query("select admin_show_theme('summer', current_date + 2)");
+    const shown = (await db.query("select id from site_themes where shown_until is not null")).rows.map((r) => r.id);
+    if (shown.join() !== "summer") throw new Error(`shown by hand: ${shown}`);
+    await expectError("select admin_show_theme('summer', current_date - 2)", [], /today or a later date/);
+    await expectError("select admin_show_theme('carnival', current_date + 1)", [], /not found/);
+    await expectError("update site_themes set start_day = '02-29' where id = 'spring'", [], /out of range/);
+    await expectError("update site_themes set start_day = null where id = 'spring'", [], /both_days/);
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'site_themes' and entity_id = 'summer' and actor_id = $1", [admin])).rowCount) throw new Error("not audited");
+  });
+
   // Community radio helpers.
   const radioFile = (uid) => `${uid}/${crypto.randomUUID()}.mp3`;
   const permission = "I own this recording and the song, and I give permission for it to be played.";
