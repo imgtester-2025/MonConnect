@@ -78,3 +78,8 @@ verify_jwt = false
 
 [functions.donation-connect]
 verify_jwt = false
+
+# The moderation bot's AI check. Called by the database; takes only what is waiting there, so the
+# request itself carries nothing to trust.
+[functions.moderate-content]
+verify_jwt = false

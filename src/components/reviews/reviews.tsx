@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { BlockedPost } from "@/components/marketplace/check-result";
 import { DemoBadge, formatDay } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import {
   cleanScores, criterionLabel, distributionShares, starShape,
   type Criterion, type MyReview, type ReviewItem, type ReviewSummary, type ReviewTarget,
 } from "@/lib/reviews";
+import type { BotCategory } from "@/lib/moderation";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -216,7 +218,7 @@ export function ReviewForm({ target, id, locale, t, criteria, signedIn, onSaved,
   const [body, setBody] = useState("");
   const [date, setDate] = useState("");
   const [route, setRoute] = useState("");
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: React.ReactNode } | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -251,7 +253,10 @@ export function ReviewForm({ target, id, locale, t, criteria, signedIn, onSaved,
     });
     setBusy(false);
     if (error) return setMessage({ ok: false, text: error.message });
-    const res = data as { status: string; visible_at: string | null };
+    const res = data as { status: string; visible_at: string | null; category?: BotCategory; matched?: string | null };
+    if (res.status === "blocked") {
+      return setMessage({ ok: false, text: <BlockedPost t={t} locale={locale} category={res.category!} matched={res.matched ?? null} /> });
+    }
     setMessage({
       ok: true,
       text: res.status === "held" ? r.savedHeld : res.status === "awaiting_other" ? format(r.savedWaiting, { date: formatDay(res.visible_at!, locale) }) : r.saved,

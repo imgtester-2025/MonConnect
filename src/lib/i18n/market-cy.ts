@@ -129,7 +129,6 @@ export const marketCy: Widen<typeof marketEn> = {
     submit: "Cyhoeddi",
     saved: "Wedi'i gadw.",
     published: "Mae eich hysbyseb yn fyw.",
-    queued: "Diolch. Mae eich hysbyseb wedi'i chyflwyno i'w chymeradwyo. Byddwn yn rhoi gwybod i chi am y canlyniad.",
     liveEditNote: "Gall newid teitl, disgrifiad neu gategori hysbyseb fyw ei hanfon yn ôl i'w chymeradwyo.",
     moderatorNote: "Nodyn y cymedrolwr: {note}",
     photos: "Lluniau",

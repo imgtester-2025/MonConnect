@@ -5,7 +5,10 @@ import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import Link from "next/link";
 import { isValidReason } from "@/lib/admin/access";
-import type { Locale } from "@/lib/i18n";
+import { inputClass } from "@/components/auth/field";
+import { imageUrl } from "@/components/marketplace/shared";
+import { format, type Locale } from "@/lib/i18n";
+import { reasonText, strikeCategories } from "@/lib/moderation";
 import { href } from "@/lib/routes";
 
 type ReportReason = "spam" | "scam" | "offensive" | "prohibited_item" | "misleading" | "safety" | "other";
@@ -30,9 +33,11 @@ interface QueueRow {
   id: string;
   content_kind: string;
   reasons: string[];
+  bot_note: string | null;
+  submitted_by: string | null;
   created_at: string;
   organisation: { name: string; slug: string; summary: string | null } | null;
-  listing: { id: string; title: string; description: string; kind: string } | null;
+  listing: { id: string; title: string; description: string; kind: string; images: { storage_path: string; alt_text: string | null; position: number }[] } | null;
   event: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; description: string | null; starts_at: string; source_name: string | null } | null;
   update: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; summary_cy: string | null; link_url: string | null; source_name: string | null } | null;
   review: { id: string; target: string; rating: number; title: string | null; body: string | null } | null;
@@ -185,7 +190,7 @@ function Queue() {
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from("moderation_queue")
-      .select("id, content_kind, reasons, created_at, organisation:organisations(name, slug, summary), listing:marketplace_listings(id, title, description, kind), " +
+      .select("id, content_kind, reasons, bot_note, submitted_by, created_at, organisation:organisations(name, slug, summary), listing:marketplace_listings(id, title, description, kind, images:listing_images(storage_path, alt_text, position)), " +
         "event:events(id, title_en, title_cy, summary_en, description, starts_at, source_name), " +
         "update:community_updates(id, title_en, title_cy, summary_en, summary_cy, link_url, source_name), " +
         "review:reviews(id, target, rating, title, body)")
@@ -208,18 +213,28 @@ function Queue() {
       {feedback.node}
       {rows && rows.length === 0 && <p className="mt-3 text-slate-600">{mo.noQueue}</p>}
       <ul className="mt-3 space-y-3">
-        {rows?.map((item) => <QueueCard key={item.id} item={item} locale={locale} onChanged={load} />)}
+        {rows?.map((item) => <QueueCard key={item.id} item={item} locale={locale} onChanged={load} onStrike={(text) => { feedback.ok(text); void load(); }} />)}
       </ul>
     </section>
   );
 }
 
-function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string; onChanged: () => void }) {
-  const { supabase, t } = useAdmin();
+function QueueCard({ item, locale, onChanged, onStrike }: { item: QueueRow; locale: string; onChanged: () => void; onStrike: (text: string) => void }) {
+  const { supabase, t, isAdmin } = useAdmin();
   const mo = t.admin.moderation;
+  const q = t.moderation.queue;
   const [note, setNote] = useState("");
+  const [rule, setRule] = useState(() => strikeCategories.find((c) => item.reasons.some((r) => r.endsWith(`:${c}`))) ?? "");
   const [busy, setBusy] = useState(false);
   const feedback = useFeedback(t);
+
+  async function rejectWithStrike() {
+    setBusy(true);
+    const { data, error } = await supabase.rpc("admin_reject_with_strike", { p_item: item.id, p_category: rule, p_note: note });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    onStrike(data ? q.strikeGiven : q.strikeNotGiven);
+  }
 
   async function decide(decision: "approved" | "rejected" | "changes_requested") {
     setBusy(true);
@@ -246,7 +261,24 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
           </Link>
         </>
       )}
-      {item.listing && <p className="mt-2 line-clamp-4 whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{item.listing.description}</p>}
+      {item.listing && (
+        <>
+          <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{item.listing.description}</p>
+          {item.listing.images.length > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {[...item.listing.images].sort((x, y) => x.position - y.position).map((image, i) => (
+                <li key={image.storage_path}>
+                  <a href={imageUrl(supabase, image.storage_path)} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- member photo from storage */}
+                    <img src={imageUrl(supabase, image.storage_path)} alt={image.alt_text || format(q.photo, { number: i + 1 })} className="h-28 w-28 rounded object-cover" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href={`${href(locale as Locale, "listing")}?id=${item.listing.id}`} className="mt-1 inline-block text-sm font-semibold text-teal-700 underline">{mo.viewListing}</Link>
+        </>
+      )}
       {item.event && (
         <div className="mt-2 space-y-1 rounded bg-slate-50 p-2 text-sm">
           <p>{formatDate(item.event.starts_at, locale)}{item.event.source_name && <> · {item.event.source_name}</>}</p>
@@ -267,7 +299,8 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
           {item.review.body && <p className="line-clamp-6 whitespace-pre-wrap">{item.review.body}</p>}
         </div>
       )}
-      <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.join(", ") || "—"}</p>
+      <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.map((r) => reasonText(t, r)).join(", ") || "—"}</p>
+      {item.bot_note && <p className="mt-1 text-sm">{format(q.note, { note: item.bot_note })}</p>}
       <div className="mt-3 space-y-2">
         <ReasonField t={t} id={`q-${item.id}`} value={note} onChange={setNote} />
         <div className="flex flex-wrap gap-2">
@@ -275,6 +308,18 @@ function QueueCard({ item, locale, onChanged }: { item: QueueRow; locale: string
           <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)} onClick={() => decide("changes_requested")}>{mo.requestChanges}</button>
           <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)} onClick={() => decide("rejected")}>{mo.reject}</button>
         </div>
+        {isAdmin && item.submitted_by && (item.listing || item.event || item.review) && (
+          <div className="flex flex-wrap items-end gap-2 border-t border-slate-200 pt-2">
+            <label className="min-w-0 flex-1 text-sm font-medium">
+              {q.strikeFor}
+              <select value={rule} onChange={(e) => setRule(e.target.value)} className={inputClass}>
+                <option value="">—</option>
+                {strikeCategories.map((c) => <option key={c} value={c}>{t.moderation.categories[c]}</option>)}
+              </select>
+            </label>
+            <button type="button" className={buttonSecondary} disabled={busy || !rule || !isValidReason(note)} onClick={() => void rejectWithStrike()}>{q.strike}</button>
+          </div>
+        )}
       </div>
       {feedback.node}
     </li>

@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { BlockedPost } from "@/components/marketplace/check-result";
 import { fieldLabel, formatDay, localName, SignInPrompt, useMemberId } from "@/components/marketplace/shared";
 import {
   draftProblems, eventCategories, eventHref, isoToUkLocal, pick, recurrences, ukLocalToIso,
   type CommunityBrief, type Draft, type EventCategory, type EventModeration, type EventStatus, type Recurrence,
 } from "@/lib/events";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import type { BotCategory } from "@/lib/moderation";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -37,7 +39,7 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [communities, setCommunities] = useState<CommunityBrief[]>([]);
   const [mine, setMine] = useState<MyEvent[]>([]);
   const [problems, setProblems] = useState<string[]>([]);
-  const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ tone: "info" | "error"; text: React.ReactNode } | null>(null);
   const [busy, setBusy] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(id);
   const [confirming, setConfirming] = useState(false);
@@ -105,7 +107,11 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
     });
     setBusy(false);
     if (error) return setMessage({ tone: "error", text: error.message });
-    const r = data as { id: string; moderation: EventModeration };
+    const r = data as { id: string; moderation: EventModeration } | { moderation: "blocked"; category: BotCategory; matched: string | null };
+    if (r.moderation === "blocked") {
+      const { category, matched } = r as { category: BotCategory; matched: string | null };
+      return setMessage({ tone: "error", text: <BlockedPost t={t} locale={locale} category={category} matched={matched} /> });
+    }
     setSavedId(r.id);
     setMessage({ tone: "info", text: r.moderation === "published" ? f.savedPublished : f.savedPending });
     void loadMine();

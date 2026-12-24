@@ -8,6 +8,7 @@ import { inputClass } from "@/components/auth/field";
 import { futureIsoOrNull, isValidReason, settableStatuses } from "@/lib/admin/access";
 import { roles as allRoles, type MemberStatus, type Role } from "@/lib/auth/permissions";
 import { format } from "@/lib/i18n";
+import type { BotCategory } from "@/lib/moderation";
 
 interface MemberRow {
   id: string;
@@ -180,6 +181,8 @@ function MemberPanel({
 
       {!isSelf && <MessageMember key={member.id} memberId={member.id} />}
 
+      <MemberStrikes memberId={member.id} canRemove={isAdmin && !isSelf} onRemoved={onChanged} />
+
       {!isSelf && (
         <form onSubmit={saveStatus} className="space-y-3">
           <h3 className="font-semibold">{m.changeStatus}</h3>
@@ -230,5 +233,62 @@ function MemberPanel({
       )}
       {feedback.node}
     </aside>
+  );
+}
+
+interface StrikeRow {
+  id: string;
+  category: BotCategory;
+  title: string;
+  created_at: string;
+  expires_at: string | null;
+  removed_at: string | null;
+  removed_reason: string | null;
+  active: boolean;
+}
+
+/** A member's strikes. Removing one also lifts what it caused, unless a person set that. */
+function MemberStrikes({ memberId, canRemove, onRemoved }: { memberId: string; canRemove: boolean; onRemoved: () => void }) {
+  const { supabase, t, locale } = useAdmin();
+  const s = t.moderation.strikes;
+  const [rows, setRows] = useState<StrikeRow[] | null>(null);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const feedback = useFeedback(t);
+
+  useEffect(() => {
+    void supabase.rpc("admin_member_strikes", { p_user: memberId }).then(({ data }) => setRows((data ?? []) as StrikeRow[]));
+  }, [supabase, memberId]);
+
+  async function remove(id: string) {
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_remove_strike", { p_strike: id, p_reason: reason });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    feedback.ok(s.removedDone);
+    onRemoved();
+  }
+
+  if (!rows) return null;
+  return (
+    <section aria-labelledby="member-strikes" className="space-y-3">
+      <h3 id="member-strikes" className="font-semibold">{s.title}</h3>
+      {rows.length === 0 && <p className="text-sm text-slate-600">{s.none}</p>}
+      {canRemove && rows.some((r) => r.active) && <ReasonField t={t} id="strike-reason" value={reason} onChange={setReason} />}
+      <ul className="space-y-2">
+        {rows.map((r) => (
+          <li key={r.id} className="space-y-1 rounded bg-slate-50 p-2 text-sm">
+            <p className="font-medium">{t.moderation.categories[r.category]}: “{r.title}”</p>
+            <p className="text-slate-600">
+              {formatDate(r.created_at, locale)} · {r.removed_at ? format(s.removed, { reason: r.removed_reason ?? "—" }) : r.active ? s.active : s.ended}
+            </p>
+            {canRemove && r.active && (
+              <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(reason)} onClick={() => void remove(r.id)}>{s.remove}</button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {feedback.node}
+    </section>
   );
 }

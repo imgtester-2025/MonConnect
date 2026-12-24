@@ -126,7 +126,6 @@ export const marketEn = {
     submit: "Publish",
     saved: "Saved.",
     published: "Your listing is live.",
-    queued: "Thank you. Your listing has been submitted for approval. We will notify you of the outcome.",
     liveEditNote: "Changing the title, description or category of a live listing may send it back for approval.",
     moderatorNote: "Moderator's note: {note}",
     photos: "Photos",

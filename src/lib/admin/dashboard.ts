@@ -11,6 +11,7 @@ export interface AdminCounts {
   organisations_total: number;
   reports_open: number;
   queue_pending: number;
+  appeals_waiting?: number | null;
   listings_live: number;
   listings_awaiting: number;
   exchanges_confirmed: number;
@@ -30,7 +31,7 @@ export interface AdminCounts {
   booking_links_waiting?: number | null;
 }
 
-export type WaitingKey = "messages" | "reports" | "queue" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "bookings";
+export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "bookings";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -45,6 +46,7 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
     { key: "messages", section: "messages", count: unreadMessages },
     { key: "reports", section: "moderation", anchor: "reports-heading", count: counts?.reports_open },
     { key: "queue", section: "moderation", anchor: "queue-heading", count: counts?.queue_pending },
+    { key: "appeals", section: "bot", anchor: "appeals-heading", count: counts?.appeals_waiting },
     { key: "claims", section: "commercial", count: counts?.claims_pending },
     { key: "campaigns", section: "commercial", anchor: "adverts", count: counts?.campaigns_pending },
     { key: "residents", section: "pass", count: counts?.residents_waiting },
@@ -67,6 +69,7 @@ export function waitingBySection(items: readonly Waiting[]): Partial<Record<Admi
 const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   members: ["user_roles", "user_moderation_settings"],
   messages: ["support_threads"],
+  bot: ["moderation_rules", "moderation_strikes"],
   commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
   prospects: ["business_prospects"],
   communities: ["communities", "councillors", "community_services", "help_lines"],

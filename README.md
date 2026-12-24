@@ -83,6 +83,18 @@ Limits live in `site_settings` and can be changed in Admin → Settings without 
 to a moderator) and `moderation.policy` (approval for everything, or per content kind).
 Categories can be made to need approval or be prohibited in Admin → Settings.
 
+## Moderation bot
+
+The word rules work as soon as the migrations are deployed, and are on by default. Admin → Moderation bot switches between
+On, Suggest only and Off, and holds the strike numbers, the word list, the log and members' review requests. If you change
+the strike numbers, change the terms (`src/lib/i18n/legal-en.ts` and `legal-cy.ts`) too.
+
+The optional AI check of listings' photos and wording costs money for each listing. To use it:
+
+1. Create a key at [platform.claude.com](https://platform.claude.com) and set a spending limit there.
+2. Add it as the Supabase secret `ANTHROPIC_API_KEY`. Turn on the `pg_cron` and `pg_net` extensions if they are off.
+3. In Admin → Moderation bot, choose the AI and the monthly limit, then turn the check on.
+
 ## Deploy to IONOS
 
 The build is plain static files in `out/` (including `.htaccess`).

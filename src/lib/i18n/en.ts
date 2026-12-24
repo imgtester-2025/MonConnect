@@ -14,6 +14,7 @@ import { placesEn } from "./places-en";
 import { bookingsEn } from "./bookings-en";
 import { donationsEn } from "./donations-en";
 import { radioEn } from "./radio-en";
+import { moderationEn } from "./moderation-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
 import { businessEn } from "./business-en";
@@ -167,6 +168,7 @@ export const en = {
   },
   admin: adminEn,
   market: marketEn,
+  moderation: moderationEn,
   business: businessEn,
   adverts: advertsEn,
   founding: foundingEn,

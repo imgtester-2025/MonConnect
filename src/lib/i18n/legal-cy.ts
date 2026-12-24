@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 import type { legalEn } from "./legal-en";
 
 export const legalCy: typeof legalEn = {
-  updated: "Diweddarwyd ddiwethaf 22 Rhagfyr 2026",
+  updated: "Diweddarwyd ddiwethaf 24 Rhagfyr 2026",
   operator: {
     title: `Pwy sy'n rhedeg ${siteNames.cy}`,
     name: "Enw",
@@ -33,7 +33,7 @@ export const legalCy: typeof legalEn = {
           "Os ydych chi'n rhoi i'n helusen: Stripe a'r elusen sy'n cymryd eich manylion, nid ni. Rydyn ni'n cadw'r swm a'r dyddiad, heb eich enw.",
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
           "Os ydych chi'n anfon cerddoriaeth atom ar gyfer y radio: y recordiad, eich enw, y caniatâd a roesoch a phryd. Gall y teitl, enw'r artist, o ble rydych chi'n dod a'ch dolen fod yn gyhoeddus. Rydyn ni'n cadw cofnod o'r caniatâd ar ôl i drac gael ei dynnu'n ôl.",
-          "Cofnodion cymedroli: adroddiadau, penderfyniadau a'r rhesymau drostyn nhw.",
+          "Cofnodion cymedroli: adroddiadau, gwiriadau awtomatig, penderfyniadau a'r rhesymau drostyn nhw, unrhyw rybuddion ar eich cyfrif, a'r hyn rydych chi'n ei ddweud os ydych chi'n gofyn am adolygiad.",
         ],
         cardPoints: [
           "Ceisiadau am Gerdyn Pâl preswylydd: eich enw a'ch cyfeiriad cartref, a sut y gwnaethoch ei brofi. Os ydych chi'n dangos dogfen i ni, rydyn ni'n edrych arni ac yn ei rhoi yn ôl. Dydyn ni byth yn ei chopïo nac yn ei storio.",
@@ -62,6 +62,16 @@ export const legalCy: typeof legalEn = {
           "Dim ond pan fydd y gyfraith yn gofyn neu'n caniatáu y byddwn ni'n rhannu manylion gyda'r heddlu neu reoleiddiwr.",
         ],
       },
+      automatic: {
+        title: "Gwiriadau a phenderfyniadau awtomatig",
+        points: [
+          "Pan fyddwch chi'n postio hysbyseb, digwyddiad neu adolygiad, mae gwiriad awtomatig yn chwilio am gynnwys rhywiol, rhegi, arfau, cyffuriau a meddyginiaethau, anifeiliaid byw a thwyll. Mae hefyd yn gwirio enwau arddangos a thudalennau busnes.",
+          "Gall wrthod postiad, rhoi rhybudd ar eich cyfrif, gwneud i'ch postiadau aros am gymeradwyaeth, neu eich gwahardd, i gyd heb i berson benderfynu. Mae'r telerau'n esbonio sut mae rhybuddion yn gweithio.",
+          "Rydyn ni'n dweud wrthych chi bob tro ac yn rhoi'r rheswm. Gallwch ofyn am adolygiad o'ch cyfrif a dweud eich ochr chi, a bydd person yn edrych eto, gyda'r hawl i newid y penderfyniad, ac yn ateb o fewn mis.",
+          "Ar gyfer rhai hysbysebion rydyn ni hefyd yn defnyddio Claude, AI a wnaed gan Anthropic, cwmni yn UDA. Rydyn ni'n anfon geiriad, pris, categori a lluniau'r hysbyseb. Dydyn ni ddim yn anfon eich enw, eich e-bost na manylion eich cyfrif.",
+          "Dydy gwiriadau awtomatig byth yn darllen negeseuon rhwng aelodau.",
+        ],
+      },
       device: {
         title: "Beth rydyn ni'n ei gadw ar eich dyfais",
         points: [
@@ -77,7 +87,7 @@ export const legalCy: typeof legalEn = {
           "Eich cyfrif, postiadau a negeseuon: nes i chi ofyn i ni eu dileu.",
           "Cofnodion unrhyw daliadau: chwe blynedd ar ôl diwedd y flwyddyn dreth.",
           "Cofrestriadau diddordeb: nes i chi eu dileu, neu 12 mis ar ôl lansio.",
-          "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd.",
+          "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd. Gwiriadau awtomatig na ddaeth o hyd i ddim: 90 diwrnod.",
         ],
         cardPoints: [
           "Ceisiadau am gerdyn preswylydd: mae eich cyfeiriad llawn yn cael ei ddileu ar ôl i ni benderfynu. Rydyn ni'n cadw eich cod post fel nad oes rhaid i chi ei brofi eto wrth adnewyddu. Mae ceisiadau heb eu gorffen yn cael eu dileu ar ôl ychydig fisoedd.",
@@ -111,8 +121,8 @@ export const legalCy: typeof legalEn = {
         points: [
           "Chi sy'n gyfrifol am yr hyn rydych chi'n ei bostio. Rhaid iddo fod yn wir, yn gyfreithlon ac yn eiddo i chi ei rannu.",
           `Chi sy'n dal i fod yn berchen arno, ac rydych chi'n gadael i ni ei ddangos ar ${siteNames.cy} tra bydd wedi'i bostio.`,
-          "Peidiwch â phostio dim sy'n anghyfreithlon, yn fygythiol, yn atgas, yn rhywiol, yn gamarweiniol neu'n dwyllodrus, na manylion preifat rhywun arall.",
-          "Mae rhai pethau na ellir eu hysbysebu o gwbl, fel arfau, meddyginiaethau, alcohol, tybaco ac anifeiliaid.",
+          "Peidiwch â phostio dim sy'n anghyfreithlon, yn fygythiol, yn atgas, yn sarhaus, yn rhywiol, yn gamarweiniol neu'n dwyllodrus, na manylion preifat rhywun arall. Peidiwch â rhegi, os gwelwch yn dda.",
+          "Mae rhai pethau na ellir eu hysbysebu o gwbl, fel arfau, meddyginiaethau, alcohol, tybaco ac anifeiliaid byw.",
           "Rhaid i adolygiadau ddisgrifio profiad go iawn a gawsoch chi. All busnesau ddim talu i'w newid na'u tynnu.",
         ],
       },
@@ -122,6 +132,15 @@ export const legalCy: typeof legalEn = {
           "Rhwng aelodau mae'r cytundebau. Nid ni yw'r gwerthwr, dydyn ni ddim yn trin yr arian, a dydyn ni ddim yn gwirio eitemau.",
           "Dilynwch ein cyngor ar gyfnewid yn ddiogel.",
           "Os ydych chi'n gwerthu fel busnes, rhaid i chi ddweud hynny a dilyn cyfraith defnyddwyr.",
+        ],
+      },
+      strikes: {
+        title: "Gwiriadau awtomatig a rhybuddion",
+        points: [
+          "Mae postiadau'n cael eu gwirio'n awtomatig pan fyddwch chi'n eu hanfon. Os yw un yn amlwg yn torri ein rheolau ar gynnwys rhywiol, rhegi, arfau, cyffuriau, anifeiliaid byw neu dwyll, dydyn ni ddim yn ei gyhoeddi ac rydyn ni'n rhoi rhybudd ar eich cyfrif. Os nad yw'r gwiriad yn siŵr, person sy'n penderfynu a does dim rhybudd.",
+          "Rhybudd yn unig yw'r cyntaf. Ar ôl dau, bydd eich postiadau'n aros am gymeradwyaeth. Ar ôl tri, bydd eich cyfrif yn cael ei wahardd. Mae rhybudd yn para 12 mis.",
+          "Gall ein tîm hefyd roi rhybudd, neu gyfyngu ar gyfrif ar unwaith am rywbeth difrifol.",
+          "Rydyn ni'n dweud wrthych chi am bob rhybudd a pham. Os ydych chi'n meddwl bod un yn anghywir, dewiswch “Gofyn am adolygiad” yn eich cyfrif. Bydd person yn edrych arno ac yn ateb o fewn mis.",
         ],
       },
       report: {
@@ -199,7 +218,7 @@ export const legalCy: typeof legalEn = {
         title: "Rhoi a gwerthu",
         points: [
           "Mae Am Ddim ar gyfer pethau rydych chi'n eu rhoi. Mae Ar Werth ar gyfer pethau â phris. Mae'r ddau am ddim i'w defnyddio.",
-          "Mae ychydig o hysbysebion yn aros am gymedrolwr cyn ymddangos.",
+          "Mae hysbysebion yn cael eu gwirio pan fyddwch chi'n eu cyhoeddi. Mae rhai'n aros i berson edrych arnyn nhw, yn aml oherwydd bod ganddyn nhw luniau.",
           "Nodwch fod eitem wedi mynd pan fydd wedi'i chasglu, fel bod pobl yn rhoi'r gorau i holi.",
         ],
       },
@@ -213,6 +232,7 @@ export const legalCy: typeof legalEn = {
       wrong: {
         title: "Rhywbeth o'i le?",
         points: [
+          "Wedi cael rhybudd nad ydych chi'n cytuno ag ef? Agorwch eich cyfrif a dewis “Gofyn am adolygiad”.",
           "Defnyddiwch Rhoi gwybod ar hysbyseb neu neges. Mae adroddiadau'n breifat.",
           "Os ydych chi wedi colli arian i dwyll, cysylltwch â'ch banc, yna Report Fraud ar 0300 123 2040 neu yn reportfraud.police.uk.",
         ],

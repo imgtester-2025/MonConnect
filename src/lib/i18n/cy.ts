@@ -13,6 +13,7 @@ import { placesCy } from "./places-cy";
 import { bookingsCy } from "./bookings-cy";
 import { donationsCy } from "./donations-cy";
 import { radioCy } from "./radio-cy";
+import { moderationCy } from "./moderation-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
 import { businessCy } from "./business-cy";
@@ -167,6 +168,7 @@ export const cy: Dictionary = {
   },
   admin: adminCy,
   market: marketCy,
+  moderation: moderationCy,
   business: businessCy,
   adverts: advertsCy,
   founding: foundingCy,

@@ -268,6 +268,20 @@ links, through `bookable_places()`. The `check-bookings` Edge Function reads eac
 (never the booking services) and reports through `booking_save`; a link needs the place's postcode on the site or
 a match made by hand. `mode = 'manual'` is an administrator's choice and is never changed by a check.
 
+### Moderation bot (built)
+
+| Table | Key / uniqueness | Notes | Access |
+| --- | --- | --- | --- |
+| `moderation_rules` | PK `id`; unique (category, label) | Word rules as regular expressions with innocent exceptions; `block` or `hold`; built-in ones can be switched off, not deleted | Staff read; written by `admin_save_moderation_word`, `admin_set_moderation_rule`, `admin_delete_moderation_rule` |
+| `moderation_bot_decisions` | PK `id`; idx (user, hash), (listing, created_at) | Every check by the rules, the AI or a person: outcome, category, words found, reason in both languages, overruling | Staff read; written only by functions |
+| `moderation_strikes` | PK `id` | One per breach against the account, with expiry, removal and the member's request for a review | Staff read; members see their own through `my_moderation` |
+| `moderation_ai_jobs`, `moderation_ai_usage` | PK listing / month | Listings waiting for the AI check; checks and tokens used each month | Service role and functions |
+
+Listings, events and reviews pass through `app.bot_review` as they are sent in. `app.sync_strike_status` sets and lifts
+`approval_required` and `banned` as strikes come and go, but never overrides a status set by a person
+(`user_moderation_settings.set_by_bot`). Settings: `moderation.bot.*`, `moderation.ai.*`. With the AI check on, pg_cron and
+pg_net call the `moderate-content` Edge Function. Private messages aren't checked.
+
 ### Community radio (built)
 
 `radio_station` (one row, administrators only) holds the AzuraCast public page address and licence numbers.
@@ -306,6 +320,7 @@ Settings: `pass.resident_*`. Flags: `pass.business_interest` (inviting businesse
 | Vehicle positions | 24 hours |
 | Messages | Life of the conversation; deleted with the account (counterparty keeps a "deleted member" placeholder) |
 | Resident card applications | Address lines until decided; unfinished applications closed and wiped by "Clear old addresses" 90 days after the code expires |
+| Bot decisions that found nothing | 90 days |
 | Audit logs | 6 years, append-only |
 | Interest registrations | Until unsubscribe + deletion request, or 12 months after launch without activation |
 | Ad events | Raw 13 months, then aggregated |

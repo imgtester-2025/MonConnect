@@ -29,6 +29,8 @@
 | Staff privileges require two-factor sign-in (AAL2) for both moderators and admins | `app.is_staff()`, `app.is_admin()`, DB tests |
 | Moderators cannot ban, trust, restrict staff or change their own status | `moderation_set_member_status`, policy, DB tests |
 | Role, launch-stage and maintenance changes need a reason; stage changes need typed confirmation | `admin_*` functions, DB tests |
+| Moderation bot: word rules run inside the database as something is posted, so they can't be skipped; members can't write rules, decisions or strikes; every automatic strike can be put to an administrator, and the bot never decides a review | `app.bot_review`, `app.give_strike`, `appeal_strike`, `admin_decide_appeal`, DB tests |
+| AI check: the public function takes no input about what to check, only the service role can claim or save, a listing changed meanwhile is checked again, monthly limit held in the database, listing text treated as data, never as instructions | `moderate-content`, `moderation_ai_claim`, `moderation_ai_save`, DB and unit tests |
 | Moderation decisions logged append-only with reasons | `moderation_actions`, DB tests |
 | Member emails visible to administrators only | `admin_search_members`, DB test |
 | Interest sign-ups: tokens stored only as SHA-256 hashes, 48-hour expiry, single use | `register_interest_internal`, `verify_interest`, DB tests |
