@@ -147,6 +147,14 @@ weekday/season with `verified` flag (open-now shown only when verified). `busine
 with evidence, status and reviewer. `events` with recurrence rule, status
 (scheduled/cancelled/postponed), moderation state.
 
+### Seasonal themes (built)
+
+`site_themes` (PK `id`, matching `themeIds` in `src/lib/themes.ts`) says when each theme shows: `yearly` with
+`start_day`/`end_day` ("MM-DD", null for Easter), or `shown_until` when shown by hand (one at a time, set by
+`admin_show_theme`). Everyone can read it; only administrators can update it, and changes are audited. The browser
+works out today's theme, so no scheduled job is needed. To add a theme: a palette and artwork in `src/app/seasons`,
+its id in `themeIds`, its name in both `themes-*.ts` files, and a row in a migration.
+
 ### Founding offer and plan endings (built)
 
 `founding_members` (PK `organisation_id`) records each place given out: who took it, the plan and months at

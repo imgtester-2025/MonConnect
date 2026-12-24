@@ -1,3 +1,4 @@
+import { themesCy } from "./themes-cy";
 import { siteNames } from "./config";
 import type { adminEn } from "./admin-en";
 
@@ -21,6 +22,7 @@ export const adminCy: Widen<typeof adminEn> = {
     places: "Bwyta, yfed ac ymweld",
     travel: "Teithio",
     radio: "Radio",
+    themes: "Themâu",
     reviews: "Adolygiadau",
     pass: "Cerdyn Pâl",
     messages: "Negeseuon",
@@ -732,4 +734,5 @@ export const adminCy: Widen<typeof adminEn> = {
     fromFeed: "Gan {source}",
     byMember: "Wedi'i restru gan aelod",
   },
+  themes: themesCy,
 };

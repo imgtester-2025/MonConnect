@@ -6,8 +6,9 @@ import { href, moduleRoutes } from "@/lib/routes";
 
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
-    <footer className="mt-10 text-sea-100">
-      <Wave fill="var(--color-sea-950)" />
+    <footer className="season-footer mt-10 text-sea-100">
+      <div className="relative"><div aria-hidden="true" className="season-scene" /></div>
+      <Wave fill="var(--color-sea-950)" className="season-wave" />
       <div className="bg-sea-950">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
         <div>

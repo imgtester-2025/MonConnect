@@ -1,0 +1,302 @@
+/* Seasonal themes. An administrator chooses when each one shows (Admin → Themes); src/lib/themes.ts works out
+   which is on, and <html data-theme="…"> applies it. With no data-theme, nothing here applies.
+   A theme swaps the palette in globals.css and adds a garland, a scene above the footer, a badge on the logo and,
+   on the home page, a few seconds of falling pieces. tests/unit/themes.test.ts checks every palette's contrast.
+   Green and purple "teal" replacements are deliberate: that colour also marks success messages, so never red. */
+
+/* The usual logo badge; set on every theme so a preview inside another theme starts afresh. */
+[data-theme] {
+  --season-fall: none;
+  --badge-size: 55%;
+  --badge-top: auto;
+  --badge-bottom: -0.2rem;
+}
+
+.season-garland, .season-scene, .season-badge, .season-fall { display: none; }
+
+[data-theme] .season-garland {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: 2.25rem;
+  background: var(--season-garland) center top / auto 100% repeat-x;
+  pointer-events: none;
+}
+[data-theme] .season-scene {
+  display: block;
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 5.5rem;
+  background: var(--season-scene) center bottom / auto 100% repeat-x;
+  pointer-events: none;
+}
+[data-theme] .season-badge {
+  display: block;
+  position: absolute;
+  right: -0.35rem;
+  top: var(--badge-top);
+  bottom: var(--badge-bottom);
+  width: var(--badge-size);
+  height: var(--badge-size);
+  background: var(--season-badge) center / contain no-repeat;
+}
+
+/* The scene stands in for the footer's waves. */
+html[data-theme] .season-footer { margin-top: 6.5rem; }
+html[data-theme] .season-footer > .season-wave { display: none; }
+@media (min-width: 40rem) {
+  [data-theme] .season-garland { height: 2.75rem; }
+  [data-theme] .season-scene { height: 9.375rem; }
+  html[data-theme] .season-footer { margin-top: 10rem; }
+}
+
+/* Keep photo credits and plain page headings clear of the garland. */
+[data-theme] .season-credit { top: 3rem; }
+html[data-theme] main:not(:has(.season-hero)) { padding-top: 1.75rem; }
+
+/* Home page only: runs once for under five seconds, and not at all for people who prefer less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme] .season-fall { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .season-fall > i {
+    position: absolute;
+    top: -2rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    opacity: 0;
+    background: var(--season-fall, none) center / contain no-repeat;
+    animation: season-fall 3.6s linear both;
+  }
+}
+@keyframes season-fall {
+  0% { opacity: 0; transform: none; }
+  10%, 75% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(3rem, 46rem) rotate(260deg); }
+}
+
+@media print {
+  .season-garland, .season-scene, .season-badge, .season-fall { display: none !important; }
+}
+
+/* The hat sits on top of the logo. */
+[data-theme="christmas"] {
+  --badge-size: 68%;
+  --badge-top: -0.45rem;
+  --badge-bottom: auto;
+  --color-sea-950: #0a2b1f;
+  --color-sea-900: #113d2c;
+  --color-sea-800: #1a5640;
+  --color-sea-700: #24704f;
+  --color-sea-100: #e0efe5;
+  --color-sea-50: #f5faf6;
+  --color-teal-700: #176341;
+  --color-teal-600: #1c7850;
+  --color-teal-100: #d5efe0;
+  --color-sun-400: #f7c948;
+  --color-sun-300: #fad97a;
+  --color-mint-300: #d8433a;
+  --color-mint-100: #fbe9e6;
+  --color-sand-100: #fbf3e4;
+  --color-sand-200: #ecd9b0;
+  --season-garland: url("./christmas-garland.svg");
+  --season-scene: url("./christmas-scene.svg");
+  --season-badge: url("./christmas-badge.svg");
+  --season-fall: url("./christmas-fall.svg");
+}
+
+[data-theme="new-year"] {
+  --color-sea-950: #0b1030;
+  --color-sea-900: #141b4a;
+  --color-sea-800: #232c68;
+  --color-sea-700: #38438a;
+  --color-sea-100: #e2e5f5;
+  --color-sea-50: #f6f7fd;
+  --color-teal-700: #3a3f9e;
+  --color-teal-600: #4a50b8;
+  --color-teal-100: #e1e3fa;
+  --color-sun-400: #f5c542;
+  --color-sun-300: #f9d77a;
+  --color-mint-300: #b9a6e8;
+  --color-mint-100: #efeafb;
+  --color-sand-100: #f8f2df;
+  --color-sand-200: #eadba8;
+  --season-garland: url("./new-year-garland.svg");
+  --season-scene: url("./new-year-scene.svg");
+  --season-badge: url("./new-year-badge.svg");
+  --season-fall: url("./new-year-fall.svg");
+}
+
+[data-theme="st-dwynwen"] {
+  --color-sea-950: #3a0d2b;
+  --color-sea-900: #541540;
+  --color-sea-800: #74235a;
+  --color-sea-700: #943a76;
+  --color-sea-100: #fae3ef;
+  --color-sea-50: #fff6fa;
+  --color-teal-700: #8a2468;
+  --color-teal-600: #a3307c;
+  --color-teal-100: #fbdcec;
+  --color-sun-400: #ffc2d4;
+  --color-sun-300: #ffd7e2;
+  --color-mint-300: #f0628e;
+  --color-mint-100: #ffe9f0;
+  --color-sand-100: #fff0ee;
+  --color-sand-200: #f7cfd0;
+  --season-garland: url("./st-dwynwen-garland.svg");
+  --season-scene: url("./st-dwynwen-scene.svg");
+  --season-badge: url("./st-dwynwen-badge.svg");
+  --season-fall: url("./st-dwynwen-fall.svg");
+}
+
+[data-theme="st-davids"] {
+  --color-sea-950: #0c2f1c;
+  --color-sea-900: #14452a;
+  --color-sea-800: #1e5f3b;
+  --color-sea-700: #2c7a4e;
+  --color-sea-100: #e3f2e2;
+  --color-sea-50: #f8fbf3;
+  --color-teal-700: #1c6b3a;
+  --color-teal-600: #227d46;
+  --color-teal-100: #daf1dc;
+  --color-sun-400: #ffd42e;
+  --color-sun-300: #ffe16e;
+  --color-mint-300: #d6342c;
+  --color-mint-100: #fdeceb;
+  --color-sand-100: #fff8dc;
+  --color-sand-200: #f3e09a;
+  --season-garland: url("./st-davids-garland.svg");
+  --season-scene: url("./st-davids-scene.svg");
+  --season-badge: url("./st-davids-badge.svg");
+  --season-fall: url("./st-davids-fall.svg");
+}
+
+[data-theme="easter"] {
+  --color-sea-950: #2f2252;
+  --color-sea-900: #43327a;
+  --color-sea-800: #5a4699;
+  --color-sea-700: #7460b5;
+  --color-sea-100: #ebe5f8;
+  --color-sea-50: #faf8fe;
+  --color-teal-700: #6340a8;
+  --color-teal-600: #7450bd;
+  --color-teal-100: #e8dffa;
+  --color-sun-400: #ffdf5d;
+  --color-sun-300: #ffe88f;
+  --color-mint-300: #a5dcc0;
+  --color-mint-100: #e6f6ed;
+  --color-sand-100: #fff7dc;
+  --color-sand-200: #f6e3a0;
+  --season-garland: url("./easter-garland.svg");
+  --season-scene: url("./easter-scene.svg");
+  --season-badge: url("./easter-badge.svg");
+  --season-fall: url("./easter-fall.svg");
+}
+
+[data-theme="spring"] {
+  --color-sea-950: #173a2c;
+  --color-sea-900: #20523d;
+  --color-sea-800: #2d6d52;
+  --color-sea-700: #367c5e;
+  --color-sea-100: #e3f3e8;
+  --color-sea-50: #f7fcf7;
+  --color-teal-700: #1f6f4c;
+  --color-teal-600: #277f59;
+  --color-teal-100: #d9f2e2;
+  --color-sun-400: #ffc1d6;
+  --color-sun-300: #ffd6e4;
+  --color-mint-300: #9fd77f;
+  --color-mint-100: #eaf7e0;
+  --color-sand-100: #fdf4ee;
+  --color-sand-200: #f5dccb;
+  --season-garland: url("./spring-garland.svg");
+  --season-scene: url("./spring-scene.svg");
+  --season-badge: url("./spring-badge.svg");
+  --season-fall: url("./spring-fall.svg");
+}
+
+[data-theme="summer"] {
+  --color-sea-950: #06324f;
+  --color-sea-900: #08476f;
+  --color-sea-800: #0b5f92;
+  --color-sea-700: #1377b3;
+  --color-sea-100: #d9f0fb;
+  --color-sea-50: #f2fafe;
+  --color-teal-700: #006c86;
+  --color-teal-600: #007e9b;
+  --color-teal-100: #cdf0f7;
+  --color-sun-400: #ffcf33;
+  --color-sun-300: #ffdd70;
+  --color-mint-300: #ff8a65;
+  --color-mint-100: #ffeee6;
+  --color-sand-100: #fff3d6;
+  --color-sand-200: #f7dd9b;
+  --season-garland: url("./summer-garland.svg");
+  --season-scene: url("./summer-scene.svg");
+  --season-badge: url("./summer-badge.svg");
+}
+
+[data-theme="autumn"] {
+  --color-sea-950: #33190e;
+  --color-sea-900: #4b2614;
+  --color-sea-800: #69371e;
+  --color-sea-700: #8a4b2a;
+  --color-sea-100: #f8e9da;
+  --color-sea-50: #fdf8f2;
+  --color-teal-700: #5b5f14;
+  --color-teal-600: #6b7019;
+  --color-teal-100: #eeefcf;
+  --color-sun-400: #f5a93b;
+  --color-sun-300: #f9c275;
+  --color-mint-300: #c8502a;
+  --color-mint-100: #fbe7dc;
+  --color-sand-100: #fbf0dc;
+  --color-sand-200: #ecd3a2;
+  --season-garland: url("./autumn-garland.svg");
+  --season-scene: url("./autumn-scene.svg");
+  --season-badge: url("./autumn-badge.svg");
+  --season-fall: url("./autumn-fall.svg");
+}
+
+[data-theme="halloween"] {
+  --color-sea-950: #1a1028;
+  --color-sea-900: #2a1a40;
+  --color-sea-800: #40295f;
+  --color-sea-700: #583c80;
+  --color-sea-100: #ebe4f5;
+  --color-sea-50: #f9f7fc;
+  --color-teal-700: #663a9c;
+  --color-teal-600: #7848b0;
+  --color-teal-100: #e9def7;
+  --color-sun-400: #ff9a2e;
+  --color-sun-300: #ffb566;
+  --color-mint-300: #7a4fb0;
+  --color-mint-100: #efe7f9;
+  --color-sand-100: #fdf0e0;
+  --color-sand-200: #f5d3a8;
+  --season-garland: url("./halloween-garland.svg");
+  --season-scene: url("./halloween-scene.svg");
+  --season-badge: url("./halloween-badge.svg");
+  --season-fall: url("./halloween-fall.svg");
+}
+
+[data-theme="bonfire"] {
+  --color-sea-950: #0b1326;
+  --color-sea-900: #131f3d;
+  --color-sea-800: #1f2f59;
+  --color-sea-700: #30457c;
+  --color-sea-100: #e2e8f5;
+  --color-sea-50: #f6f8fd;
+  --color-teal-700: #2f4f9e;
+  --color-teal-600: #3a5cb3;
+  --color-teal-100: #dde6fa;
+  --color-sun-400: #ffa62b;
+  --color-sun-300: #ffc067;
+  --color-mint-300: #e2502c;
+  --color-mint-100: #fdeae3;
+  --color-sand-100: #fdf1e1;
+  --color-sand-200: #f3d5aa;
+  --season-garland: url("./bonfire-garland.svg");
+  --season-scene: url("./bonfire-scene.svg");
+  --season-badge: url("./bonfire-badge.svg");
+  --season-fall: url("./bonfire-fall.svg");
+}

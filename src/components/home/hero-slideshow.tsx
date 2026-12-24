@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { sceneShade } from "@/components/photo-background";
+import { SeasonFall } from "@/components/site-theme";
 import { Wave } from "@/components/wave";
 import type { Slide } from "@/lib/home";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
@@ -50,7 +51,7 @@ export function HeroSlideshow({ slides, locale, t, children }: { slides: Slide[]
   const slide = slides[current];
   const place = slide.place[locale];
   return (
-    <section aria-label={h.slideshow} className="relative isolate overflow-hidden bg-sea-900">
+    <section aria-label={h.slideshow} className="season-hero relative isolate overflow-hidden bg-sea-900">
       {slides.map((s, i) => (i === 0 || ready) && (
         // eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files
         <img key={s.key} src={s.src} srcSet={s.srcSet} sizes="100vw" alt="" decoding="async"
@@ -60,6 +61,7 @@ export function HeroSlideshow({ slides, locale, t, children }: { slides: Slide[]
       ))}
       <div aria-hidden="true" className={`absolute inset-0 -z-10 ${sceneShade}`} />
 
+      <SeasonFall />
       <div className="mx-auto flex min-h-[44rem] max-w-6xl flex-col justify-end px-4 pb-14 pt-64 sm:min-h-[min(82vh,50rem)] sm:pb-28 sm:pt-32">
         {children}
         <div className="mt-6 flex flex-col items-start gap-x-4 gap-y-2 text-white sm:mt-8 sm:flex-row sm:items-center">
