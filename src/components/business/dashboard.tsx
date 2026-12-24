@@ -1,5 +1,6 @@
 "use client";
 
+import { CardInterestPanel } from "@/components/pass/business-interest";
 import { PassOffersPanel } from "@/components/pass/business-offers";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -164,7 +165,12 @@ function ManageOrg({ orgId, uid, locale, t }: { orgId: string; uid: string; loca
           {format(t.business.editor.moderationNote, { note: ctx.org.moderation_note })}
         </p>
       )}
-      {tab === "details" && <BusinessEditor locale={locale} t={t} ctx={full} />}
+      {tab === "details" && (
+        <>
+          <CardInterestPanel ctx={full} />
+          <BusinessEditor locale={locale} t={t} ctx={full} />
+        </>
+      )}
       {tab === "content" && (
         <>
           <ContentPanel ctx={full} />

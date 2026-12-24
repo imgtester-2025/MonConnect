@@ -101,6 +101,7 @@ export const adminEn = {
       radio: "Music tracks to review",
       residents: "Resident card applications to process",
       cards: "Puffin Card orders to process",
+      partners: "Businesses interested in the Puffin Card to contact",
       feeds: "News and events feeds not updating",
       bookings: "Table booking links to check",
     },

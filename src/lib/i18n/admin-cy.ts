@@ -105,6 +105,7 @@ export const adminCy: Widen<typeof adminEn> = {
       radio: "Traciau cerddoriaeth i'w hadolygu",
       residents: "Ceisiadau am gerdyn preswylydd i'w prosesu",
       cards: "Archebion Cerdyn Pâl i'w prosesu",
+      partners: "Busnesau sydd â diddordeb yn y Cerdyn Pâl i gysylltu â nhw",
       feeds: "Ffrydiau newyddion a digwyddiadau nad ydynt yn diweddaru",
       bookings: "Dolenni archebu bwrdd i'w gwirio",
     },

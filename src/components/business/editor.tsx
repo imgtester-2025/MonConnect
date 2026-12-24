@@ -10,6 +10,7 @@ import type { OrgContext } from "@/components/business/dashboard";
 import {
   AD_CREATIVES_BUCKET, BUSINESS_IMAGES_BUCKET, businessImageUrl, CategorySelect, loadBusinessOptions, manageHref, type CategoryOption, type Option,
 } from "@/components/business/shared";
+import { CardInterestSignUp, setCardInterest } from "@/components/pass/business-interest";
 import { fieldLabel, localName } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
 import {
@@ -103,6 +104,7 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
   // A new business can choose its advert here. It's made once the business exists.
   const [wantsAdvert, setWantsAdvert] = useState(false);
   const [advert, setAdvert] = useState<AdvertChoice>(emptyAdvert);
+  const [cardInterest, setCardInterestChoice] = useState({ interested: false, idea: "" });
   const spaces = useAdvertSpaces(!ctx);
   const e = t.business.editor;
   const ent = ctx?.ent ?? {};
@@ -162,6 +164,7 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
           { id: data.id, name: v.name, link: advertLink(locale, { slug: data.slug, website: v.website }) }, advert, spaces ?? []);
         made = sent.error ? "&advert=failed" : "&advert=saved";
       }
+      if (cardInterest.interested && await setCardInterest(supabase, data.id, true, cardInterest.idea)) made += "&card=failed";
       setBusy(false);
       router.replace(`${manageHref(locale, data.id)}&created=1${made}`);
       return;
@@ -324,6 +327,8 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
           {wantsAdvert && <AdvertFields t={t} locale={locale} name={form.name} website={form.website} spaces={spaces} value={advert} onChange={setAdvert} />}
         </fieldset>
       )}
+
+      {!ctx && <CardInterestSignUp t={t} value={cardInterest} onChange={setCardInterestChoice} />}
 
       {errors.length > 0 && (
         <ul role="alert" className="list-disc rounded-md bg-alert-100 p-3 pl-8 text-sm text-alert-700">
