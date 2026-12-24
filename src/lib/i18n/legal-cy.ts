@@ -30,6 +30,7 @@ export const legalCy: typeof legalEn = {
           "Yr hyn rydych chi'n ei bostio: hysbysebion, lluniau, digwyddiadau, adolygiadau a thudalennau busnes. Mae'r rhain yn gyhoeddus, gyda'ch enw arddangos neu enw eich busnes.",
           "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",
           "Os ydych chi'n ein talu: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",
+          "Os ydych chi'n rhoi i'n helusen: Stripe a'r elusen sy'n cymryd eich manylion, nid ni. Rydyn ni'n cadw'r swm a'r dyddiad, heb eich enw.",
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
           "Os ydych chi'n anfon cerddoriaeth atom ar gyfer y radio: y recordiad, eich enw, y caniatâd a roesoch a phryd. Gall y teitl, enw'r artist, o ble rydych chi'n dod a'ch dolen fod yn gyhoeddus. Rydyn ni'n cadw cofnod o'r caniatâd ar ôl i drac gael ei dynnu'n ôl.",
           "Cofnodion cymedroli: adroddiadau, penderfyniadau a'r rhesymau drostyn nhw.",
@@ -150,6 +151,13 @@ export const legalCy: typeof legalEn = {
           "Os yw'ch cerdyn yn ddiffygiol, yn anghywir neu ddim yn cyrraedd, byddwn ni'n ei amnewid neu'n ei ad-dalu.",
           "Mae ad-daliadau'n mynd yn ôl i'r cerdyn y gwnaethoch chi dalu ag ef, o fewn 14 diwrnod i ni gytuno arnyn nhw.",
           "Mae pob busnes yn penderfynu ar ei gynnig ei hun a gall ei newid. Mae tudalen y Cerdyn Pâl yn dangos y cynigion cyfredol.",
+        ],
+      },
+      donations: {
+        title: "Rhoddion i'n helusen",
+        points: [
+          "Mae rhodd yn anrheg gennych chi i'r elusen a enwir ar y dudalen. Mae'n cael ei thalu'n uniongyrchol i'r elusen, heblaw ffi gerdyn Stripe.",
+          "Mae rhoddion yn daliadau untro a dydyn nhw ddim yn adnewyddu. Os byddwch chi'n rhoi trwy gamgymeriad, cysylltwch â ni a byddwn ni'n gofyn i'r elusen eich ad-dalu.",
         ],
       },
       info: {

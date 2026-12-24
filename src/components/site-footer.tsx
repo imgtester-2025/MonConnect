@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DonationsOnly } from "@/components/donations/shared";
 import { PuffinCardOnly, RadioOnly } from "@/components/site-state";
 import { Wave } from "@/components/wave";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -33,6 +34,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <PuffinCardOnly><li><Link className="hover:underline" href={href(locale, "puffin-card")}>{t.pass.nav}</Link></li></PuffinCardOnly>
           <li><Link className="hover:underline" href={href(locale, "my-guide")}>{t.explore.guide.nav}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "app")}>{t.app.nav}</Link></li>
+          <DonationsOnly><li><Link className="hover:underline" href={href(locale, "donate")}>{t.donations.title}</Link></li></DonationsOnly>
           <li><Link className="hover:underline" href={href(locale, "transparency")}>{t.business.transparency.title}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "photo-credits")}>{t.photos.title}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "privacy")}>{t.footer.privacy}</Link></li>

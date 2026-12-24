@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { FoundingAdmin } from "@/components/admin/founding";
 import { PriceSettings } from "@/components/admin/prices";
+import { DonationsAdmin } from "@/components/admin/donations";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -12,6 +13,7 @@ import { DemoBadge } from "@/components/marketplace/shared";
 import { isValidReason } from "@/lib/admin/access";
 import { adminCampaignActions, creativeSrc, formatPence, ilikeTerm, isoFromLocal, isPlanLive, type CampaignStatus, type DirectoryStatus } from "@/lib/business/model";
 import { advertState } from "@/lib/business/advert-maker";
+import { poundsToPence } from "@/lib/donations";
 import { format, type Locale } from "@/lib/i18n";
 
 /** Administrator tools for claims, campaigns, complimentary plans and duplicates. Every RPC re-checks admin + MFA. */
@@ -618,11 +620,6 @@ function DiscountCodes() {
   );
 }
 
-function poundsToPence(v: string): number | null {
-  if (!/^\d{1,7}(\.\d{1,2})?$/.test(v.trim())) return null;
-  return Math.round(Number(v) * 100);
-}
-
 function Charity() {
   const { supabase, t, locale } = useAdmin();
   const c = t.admin.commercial;
@@ -635,6 +632,9 @@ function Charity() {
   const [nameCy, setNameCy] = useState("");
   const [number, setNumber] = useState("");
   const [website, setWebsite] = useState("");
+  const [about, setAbout] = useState({ en: "", cy: "" });
+  const [agreedOn, setAgreedOn] = useState("");
+  const [saved, setSaved] = useState({ numbered: false, agreed: false });
   const [donation, setDonation] = useState({ amount: "", date: today, reference: "" });
   const [income, setIncome] = useState({ amount: "", date: today, description: "" });
   const feedback = useFeedback(t);
@@ -643,16 +643,18 @@ function Charity() {
     const [f, tl, cy] = await Promise.all([
       supabase.from("feature_flags").select("enabled").eq("key", "charity.tally_public").maybeSingle(),
       supabase.rpc("charity_tally"),
-      supabase.from("charity_years").select("name_en, name_cy, registered_number, website").eq("year", Number(year)).maybeSingle(),
+      supabase.from("charity_years").select("name_en, name_cy, registered_number, website, description_en, description_cy, agreed_on").eq("year", Number(year)).maybeSingle(),
     ]);
     setFlag(Boolean((f.data as { enabled: boolean } | null)?.enabled));
     setTally(tl.data as typeof tally);
-    const row = cy.data as { name_en: string; name_cy: string; registered_number: string | null; website: string | null } | null;
+    const row = cy.data as { name_en: string; name_cy: string; registered_number: string | null; website: string | null; description_en: string | null; description_cy: string | null; agreed_on: string | null } | null;
     setNameEn(row?.name_en ?? "");
     setNameCy(row?.name_cy ?? "");
     setNumber(row?.registered_number ?? "");
     setWebsite(row?.website ?? "");
-     
+    setAbout({ en: row?.description_en ?? "", cy: row?.description_cy ?? "" });
+    setAgreedOn(row?.agreed_on ?? "");
+    setSaved({ numbered: Boolean(row?.registered_number), agreed: Boolean(row?.agreed_on) });
   }, [supabase, year]);
 
   useEffect(() => {
@@ -692,6 +694,7 @@ function Charity() {
         const { error } = await supabase.from("charity_years").upsert({
           year: Number(year), name_en: nameEn.trim(), name_cy: nameCy.trim(),
           registered_number: number.trim() || null, website: website.trim() || null,
+          description_en: about.en.trim() || null, description_cy: about.cy.trim() || null, agreed_on: agreedOn || null,
         }, { onConflict: "year" });
         await done(error, c.charitySaved);
       }}>
@@ -700,8 +703,13 @@ function Charity() {
         <label className={field}>{c.charityNameCy}<input value={nameCy} onChange={(e) => setNameCy(e.target.value)} maxLength={150} className={inputClass} /></label>
         <label className={field}>{c.charityNumber}<input value={number} onChange={(e) => setNumber(e.target.value)} maxLength={20} className={inputClass} /></label>
         <label className={field}>{c.charityWebsite}<input type="url" value={website} onChange={(e) => setWebsite(e.target.value)} maxLength={300} className={inputClass} /></label>
+        <label className={field}>{t.donations.admin.agreedOn}<input type="date" max={today} value={agreedOn} onChange={(e) => setAgreedOn(e.target.value)} className={inputClass} /></label>
+        <label className={field}>{t.donations.admin.descriptionEn}<textarea rows={3} value={about.en} onChange={(e) => setAbout({ ...about, en: e.target.value })} maxLength={1000} className={inputClass} /></label>
+        <label className={field}>{t.donations.admin.descriptionCy}<textarea rows={3} value={about.cy} onChange={(e) => setAbout({ ...about, cy: e.target.value })} maxLength={1000} className={inputClass} /></label>
         <div className="self-end"><button type="submit" className={buttonPrimary} disabled={nameEn.trim().length < 2 || nameCy.trim().length < 2}>{c.saveCharity}</button></div>
       </form>
+
+      {/^\d{4}$/.test(year) && <DonationsAdmin year={Number(year)} {...saved} />}
 
       <form className="mt-3 grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-4" onSubmit={async (e) => {
         e.preventDefault();
