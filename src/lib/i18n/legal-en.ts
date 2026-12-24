@@ -30,6 +30,7 @@ export const legalEn = {
           "What you post: listings, photos, events, reviews and business pages. These are public, shown with your display name or business name.",
           "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",
           "If you pay us: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
+          "If you donate to our charity: Stripe and the charity take your details, not us. We keep the amount and date, without your name.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
           "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
           "Moderation records: reports, decisions and the reasons for them.",
@@ -150,6 +151,13 @@ export const legalEn = {
           "If your card is faulty, wrong or never arrives, we'll replace or refund it.",
           "Refunds go back to the card you paid with, within 14 days of us agreeing them.",
           "Each business decides its own offer and can change it. The Puffin Card page shows current offers.",
+        ],
+      },
+      donations: {
+        title: "Donations to our charity",
+        points: [
+          "A donation is a gift from you to the charity named on the page. It is paid directly to the charity, less Stripe's card fee.",
+          "Donations are one-off and don't renew. If you give by mistake, contact us and we'll ask the charity to refund you.",
         ],
       },
       info: {

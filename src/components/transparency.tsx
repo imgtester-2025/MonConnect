@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { formatDate } from "@/components/admin/ui";
+import { DonationAccount } from "@/components/donations/shared";
 import { DemoBadge } from "@/components/marketplace/shared";
 import { formatPence } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
@@ -121,6 +122,8 @@ export function Transparency({ locale, t }: { locale: Locale; t: Dictionary }) {
           )}
         </section>
       )}
+
+      <DonationAccount locale={locale} t={t} />
 
       {past.length > 0 && (
         <section className="rounded-xl bg-white p-6 shadow-sm">

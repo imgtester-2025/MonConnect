@@ -1392,6 +1392,96 @@ try {
     if (!audit.rowCount) throw new Error("donation not audited");
   });
 
+  await test("donations open only for a charity that has agreed and connected, and pay the charity the donor saw", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const page = async () => (await db.query("select donation_page() p")).rows[0].p;
+    const start = async (pence, ip = null) => (await db.query("select donation_start($1, $2) d", [pence, ip])).rows[0].d;
+    const paid = (id, account, payment, pence, livemode = true) =>
+      db.query("select donation_mark_paid($1, $2, $3, $4, $5, 35, 0, now()) k", [id, account, livemode, payment, pence]).then((r) => r.rows[0].k);
+    await asOwner();
+    await db.query("update launch_state set environment = 'live', stage = 'public_live'");
+    await as("authenticated", admin, "aal2");
+    await db.query("insert into charity_years (year, name_en, name_cy) select y, 'Charity ' || y, 'Elusen ' || y from (values (extract(year from now() at time zone 'Europe/London')::int), (extract(year from now() at time zone 'Europe/London')::int + 1)) v(y)");
+    const year = (await db.query("select min(year) y from charity_years")).rows[0].y;
+    await expectError("select admin_donation_setup($1)", [year], /date it agreed/);
+    await db.query("update charity_years set registered_number = '1234567', agreed_on = current_date where year = $1", [year]);
+    await db.query("update feature_flags set enabled = true where key = 'donations.open'");
+    const token = (await db.query("select admin_donation_setup($1) k", [year])).rows[0].k;
+    await expectError("select setup_token_hash from donation_accounts", [], /permission denied/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_donation_setup($1)", [year], /Administrator access/);
+    if ((await db.query("select id from donation_accounts")).rowCount) throw new Error("moderator saw the Stripe account");
+    await as("anon");
+    if ((await db.query("select year from charity_years")).rows.some((r) => r.year > year)) throw new Error("next year's charity is public early");
+    if ((await page()).charity) throw new Error("open before Stripe is ready");
+    await expectError("select donation_start(1000, null)", [], /permission denied/);
+    await expectError("insert into donations (charity_year, stripe_account_id, livemode, amount_pence) values ($1, 'acct_x', true, 5)", [year], /permission denied/);
+    await asOwner();
+    const connected = await db.query("update donation_accounts set stripe_account_id = 'acct_one', ready = true where setup_token_hash = encode(sha256(convert_to($1, 'UTF8')), 'hex')", [token]);
+    if (connected.rowCount !== 1) throw new Error("set-up link doesn't match");
+
+    await as("service_role");
+    if ((await start(199)).error !== "amount" || (await start(50001)).error !== "amount") throw new Error("amount limits");
+    const one = await start(1000);
+    if (one.account !== "acct_one" || one.registered_number !== "1234567") throw new Error(JSON.stringify(one));
+    if (await paid(one.id, "acct_other", "pi_1", 1000)) throw new Error("another account's payment accepted");
+    if (!(await paid(one.id, "acct_one", "pi_1", 1000)) || !(await paid(one.id, "acct_one", "pi_1", 1000))) throw new Error("payment not recorded");
+    const two = await start(2000);
+    await paid(two.id, "acct_one", "pi_2", 2000);
+    await db.query("select donation_set_refunded('pi_2', 'acct_one', 500), donation_set_refunded('pi_2', 'acct_one', 200)");
+    if ((await db.query("select donation_set_refunded('pi_theirs', 'acct_one', 500) k")).rows[0].k) throw new Error("the charity's own refund counted");
+    for (let i = 0; i < 10; i++) await start(500, "same");
+    if ((await start(500, "same")).error !== "rate_limited") throw new Error("no hourly limit");
+    const late = await start(700);
+
+    // The next charity takes over: the late donation still belongs to the first one.
+    await as("authenticated", admin, "aal2");
+    await expectError("update charity_years set registered_number = '7654321' where year = $1", [year], /already been taken/);
+    await db.query("update charity_years set name_en = 'Charity, renamed' where year = $1", [year]);
+    await asOwner();
+    await db.query("update charity_years set year = year - 1 where year = $1", [year]);
+    await db.query("update charity_years set year = $1 where year = $1 + 1", [year]);
+    await as("service_role");
+    if ((await start(1000)).error !== "closed") throw new Error("open for a charity that hasn't agreed");
+    await paid(late.id, "acct_one", "pi_3", 700);
+    await as("anon");
+    const p = await page();
+    const y = p.years[0];
+    if (p.charity || p.years.length !== 1 || y.year !== year - 1 || y.donations !== 3 || y.given_pence !== 3700 || y.refunded_pence !== 500 || y.fee_pence !== 105 || y.charity_pence !== 3095) throw new Error(JSON.stringify(p));
+    await as("authenticated", admin, "aal2");
+    if ((await db.query("select charity_tally($1) t", [year - 1])).rows[0].t.revenue_pence !== 0) throw new Error("donations counted as site income");
+  });
+
+  await test("a new charity starts afresh, a returning one keeps its account, and test donations are never reported", async () => {
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await db.query("insert into charity_years (year, name_en, name_cy, registered_number, agreed_on) values (extract(year from now() at time zone 'Europe/London')::int, 'One', 'Un', '1111111', current_date), (2099, 'One', 'Un', '1111111', current_date)");
+    const year = (await db.query("select min(year) y from charity_years")).rows[0].y;
+    await db.query("select admin_donation_setup($1)", [year]);
+    await db.query("update feature_flags set enabled = true where key = 'donations.open'");
+    await asOwner();
+    await db.query("update donation_accounts set stripe_account_id = 'acct_test', ready = true where charity_year = $1", [year]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_donation_setup(2099)");
+    if ((await db.query("select 1 from donation_accounts where stripe_account_id = 'acct_test' and ready")).rowCount !== 2) throw new Error("returning charity lost its account");
+    await as("service_role");
+    const d = (await db.query("select donation_start(1000, null) d")).rows[0].d;
+    if (d.livemode !== false) throw new Error("demo site took real money");
+    await db.query("select donation_mark_paid($1, 'acct_test', false, 'pi_t', 1000, 35, 0, now())", [d.id]);
+    await as("anon");
+    let p = (await db.query("select donation_page() p")).rows[0].p;
+    if (!p.charity || p.years.length) throw new Error("test donation reported");
+    await asOwner();
+    await db.query("update launch_state set environment = 'live', stage = 'public_live'");
+    if ((await db.query("select donation_page() p")).rows[0].p.charity) throw new Error("test account used on the live site");
+    await db.query("update launch_state set environment = 'demo', stage = 'demo'");
+    await as("authenticated", admin, "aal2");
+    await db.query("update charity_years set registered_number = '2222222' where year = $1", [year]);
+    const row = (await db.query("select agreed_on, (select count(*)::int from donation_accounts where charity_year = $1) accounts from charity_years where year = $1", [year])).rows[0];
+    if (row.agreed_on || row.accounts) throw new Error("the new charity inherited the last one's agreement or account");
+  });
+
   await test("only administrators see and import prospects; imports keep outreach notes", async () => {
     const admin = await makeStaff("admin");
     const mod = await makeStaff("moderator");

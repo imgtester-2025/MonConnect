@@ -21,7 +21,7 @@ export type ModuleRoute = (typeof moduleRoutes)[number];
 
 /** Labels under `nav` in the dictionaries. */
 type NavLabel = keyof Dictionary["nav"];
-export type NavItem = { slug: string; nav: NavLabel | "myGuide" | "localHelp" | "radio"; only?: "radio" | "phone" };
+export type NavItem = { slug: string; nav: NavLabel | "myGuide" | "localHelp" | "radio" | "donate"; only?: "radio" | "donate" | "phone" };
 type NavEntry = { slug: string; nav: NavLabel } | { group: NavLabel; items: readonly NavItem[] };
 
 /** The main menu: sections people use most as links, the rest grouped. "phone" items have their own button on wide screens. */
@@ -53,6 +53,7 @@ export const mainNav: readonly NavEntry[] = [
       { slug: "updates", nav: "updates" },
       { slug: "local-help", nav: "localHelp" },
       { slug: "radio", nav: "radio", only: "radio" },
+      { slug: "donate", nav: "donate", only: "donate" },
       { slug: "help", nav: "help" },
     ],
   },

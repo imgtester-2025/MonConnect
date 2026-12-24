@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import type { LaunchStage } from "@/lib/admin/access";
+import type { DonationPage } from "@/lib/donations";
 import { isPuffinCardInBuild } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -11,10 +12,12 @@ interface SiteState {
   puffinCard: boolean;
   localRadio: boolean;
   radio: boolean;
+  /** Null until it has loaded, or if it couldn't be. */
+  donations: DonationPage | null;
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild, localRadio: false, radio: false };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild, localRadio: false, radio: false, donations: null };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -25,9 +28,10 @@ export async function refreshSiteState(): Promise<void> {
   if (!supabase) {
     state = { ...state, status: "error" };
   } else {
-    const [launch, flags] = await Promise.all([
+    const [launch, flags, donations] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
       supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.local_radio", "module.radio"]),
+      supabase.rpc("donation_page"),
     ]);
     const flag = (key: string, before: boolean) => flags.data?.find((f) => f.key === key)?.enabled ?? before;
     state = {
@@ -36,6 +40,7 @@ export async function refreshSiteState(): Promise<void> {
       puffinCard: flag("module.puffin_card", state.puffinCard),
       localRadio: flag("module.local_radio", state.localRadio),
       radio: flag("module.radio", state.radio),
+      donations: (donations.data as DonationPage | null) ?? null,
     };
   }
   listeners.forEach((l) => l());

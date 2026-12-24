@@ -289,3 +289,27 @@ received outside Stripe and record donations paid (with a bank reference) in Adm
 Businesses and adverts → Charity and revenue. The tally appears on the public page only
 when `charity.tally_public` is switched on. It counts recorded money only, and the demo
 site never shows test payments as revenue.
+
+## Donations to the charity
+
+Visitors can give to the year's charity by card at `/en/donate/`. The payment is made on the **charity's own Stripe
+account** (Stripe Connect, direct charges): Stripe's rules don't allow one account to accept donations on behalf of
+someone else, and this way the site never holds the money. Donations are kept in `donations`, apart from the site's
+income and the 25% pledge. The public account is on the charity commitment page.
+
+Donations are off until `donations.open` is switched on, and the page also stays closed until this year's charity has a
+registered number, a date it agreed in writing, and a Stripe account that is ready. Next year's charity can be set up in
+advance; it takes over on 1 January (UK time). A donation started before then still goes to the charity the donor saw.
+
+One-off setup:
+
+1. In the site's Stripe account, apply for **Connect** and complete the platform profile. Ask Stripe to confirm it is happy with
+   collecting for one named charity, because it lists crowdfunding platforms as restricted.
+2. Add a second webhook endpoint `https://<ref>.supabase.co/functions/v1/donation-webhook` for events on **connected
+   accounts**: `checkout.session.completed`, `charge.refunded`, `charge.dispute.closed` and `account.updated`.
+3. In Supabase → Edge Functions → Secrets, set `STRIPE_DONATIONS_WEBHOOK_SECRET` to that endpoint's signing secret.
+
+Each year, in Admin → Businesses and adverts → Charity and revenue: save the charity with its number and the date it agreed, send
+it the private set-up link, and switch on **Take donations** once all three steps are done. Refunds are made in the
+charity's Stripe account and reach the public account by themselves. The amounts offered, the limits and the usual card
+fee shown to donors are the `donations.*` settings.

@@ -207,6 +207,9 @@ paid fields, `directory_status`); `business_images`, `business_services`,
 promotion-code ids. Transparency: `charity_years` (one charity per year, public),
 `charity_donations` and `offline_revenue` (administrators only); `charity_tally()`
 reports them, plus paid invoices in a live database, when `charity.tally_public` is on.
+Donations by visitors: `donation_accounts` (each year's charity's Stripe account and the hash of its set-up link) and
+`donations` (amount, fee and refunds; no donor details), written only by the Edge Functions. `donation_page()` gives
+visitors the open charity and the yearly account. Donations never enter `payments` or `charity_tally()`.
 Outreach: `business_prospects` (administrators only, always genuine records; unique per
 source and source id; status `new → contacted → page_created → claimed`, or
 `not_interested` / `do_not_contact`). `categories.page_layout` picks each niche's page
