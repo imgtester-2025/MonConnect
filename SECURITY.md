@@ -51,6 +51,7 @@
 | Adverts: https destinations only, exact creative sizes, admin review of every advert, including automatic ones, and placement capacity; serving re-checks plan and dates | `app.check_advertisement`, `admin_campaign_action`, `app.campaign_serving`, DB tests |
 | Ad statistics store only a hashed per-browser token, once per hour; automated traffic kept apart | `record_ad_event`, `ad_events` unique key, DB test |
 | Discount codes created and switched only by administrators, audited; a business sees only its own; checkout re-checks business, plan type, expiry and uses, and Stripe enforces them too | `admin_create_promo_code`, `promo_business_read`, `billing_promo_for_checkout`, DB tests |
+| Donations are paid straight to the charity's Stripe account; open only with the switch on, a dated agreement and a ready account; a new charity never inherits the last one's agreement or account; only signed connected-account events mark one paid | `app.donation_target`, `app.charity_changed`, `donation-webhook`, DB tests |
 | Charity tally hidden until switched on; counts recorded money only; demo site never reports test payments; donations and income records audited | `charity_tally`, audit triggers, DB test |
 
 Photos are re-encoded in the member's browser before upload (`src/lib/images.ts`), which removes EXIF data

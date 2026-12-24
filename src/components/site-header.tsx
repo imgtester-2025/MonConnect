@@ -16,7 +16,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const pathname = usePathname() ?? `/${locale}/`;
   const [open, setOpen] = useState(false);
   const menuId = useId();
-  const { radio } = useSiteState();
+  const { radio, donations } = useSiteState();
   const otherLocale: Locale = locale === "en" ? "cy" : "en";
 
   const [group, setGroup] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   const isActive = (slug: string) => inSection(pathname, locale, slug);
   const label = (nav: Exclude<NavItem["nav"], "myGuide">) =>
-    nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : t.nav[nav];
+    nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
 
   const search = (id: string, className: string) => (
     <form action={withBase(href(locale, "search"))} method="get" role="search" className={className}>
@@ -142,7 +142,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
                 </li>
               );
             }
-            const items = entry.items.filter((item) => item.only !== "radio" || radio);
+            const items = entry.items.filter((item) => (item.only !== "radio" || radio) && (item.only !== "donate" || donations?.charity));
             const expanded = group === entry.group;
             const current = items.some((item) => isActive(item.slug));
             const panelId = `${menuId}-${entry.group}`;

@@ -251,5 +251,5 @@ export function localFromIso(value: string | null | undefined): string {
 /** Account, admin, card, legal and advertising pages carry no header or footer adverts. */
 export function showsSiteAds(pathname: string): boolean {
   const section = pathname.split("/")[2] ?? "";
-  return !["account", "admin", "pass", "offline", "register-interest", "privacy", "terms", "help", "advertise", "founding-business", "transparency"].includes(section);
+  return !["account", "admin", "pass", "offline", "register-interest", "privacy", "terms", "help", "advertise", "founding-business", "transparency", "donate"].includes(section);
 }
