@@ -1,6 +1,8 @@
 // Hello Anglesey service worker: installable app shell and a safe offline fallback (spec §1.3).
 // - Public pages without a query string are saved as they're visited (newest 25) and shown only
 //   when the network fails, with a "saved earlier" marker the page turns into a visible notice.
+// - The defibrillator map asks to be kept with its files, so it opens with no signal, and is not
+//   dropped to make room for newer pages.
 // - Account, admin, Puffin Pass check/scanner pages, query-string pages and every database or
 //   API response are never cached, so nothing personal or live is ever shown from memory.
 const VERSION = "mc-shell-v3";
@@ -16,6 +18,7 @@ const PRECACHE = [
   `${BASE}/icons/icon-192.png`,
   `${BASE}/manifest.webmanifest`,
 ];
+const KEEP = /\/(en|cy)\/defibrillators\/$/;
 const PRIVATE = /\/(account|admin|pass)\//;
 
 self.addEventListener("install", (event) => {
@@ -37,7 +40,7 @@ async function savePage(request, response) {
   headers.set("x-mc-saved", new Date().toISOString());
   const cache = await caches.open(PAGES);
   await cache.put(request, new Response(html, { status: 200, headers }));
-  const keys = await cache.keys();
+  const keys = (await cache.keys()).filter((k) => !KEEP.test(new URL(k.url).pathname));
   for (const old of keys.slice(0, Math.max(0, keys.length - MAX_PAGES))) await cache.delete(old);
 }
 
@@ -52,6 +55,23 @@ async function savedPage(request) {
   );
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
 }
+
+/** Saves the defibrillator page and the build files it loaded before this worker was in charge. */
+async function keepPage(page, assets) {
+  const cache = await caches.open(VERSION);
+  await Promise.all(assets.map(async (url) => (await cache.match(url)) || cache.add(url)));
+  const response = await fetch(page);
+  if (response.ok && response.type === "basic") await savePage(page, response);
+}
+
+self.addEventListener("message", (event) => {
+  const { type, page, assets } = event.data || {};
+  if (type !== "keep-page" || !Array.isArray(assets)) return;
+  const here = self.location.origin + BASE;
+  if (!String(page).startsWith(`${here}/`) || !KEEP.test(new URL(page).pathname)) return;
+  const files = assets.filter((url) => String(url).startsWith(`${here}/_next/static/`));
+  event.waitUntil(keepPage(page, files).catch(() => undefined));
+});
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;

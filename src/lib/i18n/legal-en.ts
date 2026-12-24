@@ -55,7 +55,7 @@ export const legalEn = {
         points: [
           "Supabase stores the database, accounts and uploaded photos. IONOS hosts the website.",
           "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
-          "Maps load from OpenStreetMap, which sees your internet address when you open one.",
+          "Maps load from OpenStreetMap, which sees your internet address and the area you look at when you open one. On the defibrillator map, that can be the area around you. If you ask for directions, your own maps app gives them.",
           "If you play the radio, the audio comes from our streaming company, which sees your internet address while you listen.",
           "For the weather, we send your chosen place, or your location to within about a kilometre, to MET Norway without anything that identifies you.",
           "Some of these companies may handle data outside the UK. When they do, the law requires safeguards for it.",
@@ -77,6 +77,7 @@ export const legalEn = {
         points: [
           "Your sign-in, your language, the places you save to My guide, whether you've dismissed the install message, the site's current seasonal theme, and recently viewed pages for when you're offline.",
           "The place you choose for the weather. If you use your location, we keep it to within about a kilometre.",
+          "If you open the defibrillator map: a copy of the public list, so it still works with no signal. Your position on that map is never sent to us or saved.",
           "These make the site work as you asked, so there is no cookie banner. You can clear them in your browser settings.",
           "We count how often adverts are seen and clicked without storing anything on your device or linking it to you.",
         ],

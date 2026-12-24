@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.44.0 — 2026-12-24 — Live defibrillator map
+
+### Added
+- Find a defibrillator, under Local Info: a live map of the island's defibrillators that follows your position once you allow it, shows how far the nearest is and which way, and opens walking or driving directions in your phone's maps app. In English and Welsh.
+- Call 999 comes first on the page, with advice for anyone who is alone.
+- The page and list are saved on the device, so they still work with no signal, without the map pictures.
+
+### Changed
+- Local help and the community pages link to the map. The privacy notice covers it.
+
 ## 0.43.0 — 2026-12-24 — Moderation bot with three strikes
 
 ### Added

@@ -188,7 +188,7 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
         {(["defibrillator", "food_bank", "advice"] as const).map((k) => (
           <section key={k} className={card} aria-labelledby={k} data-help-kind={k}>
             <h2 id={k} className="text-xl font-bold text-sea-900">{t.helpNear.kinds[k]}</h2>
-            {k === "defibrillator" && <DefibAdvice t={t} listed={byKind(k).length > 0} />}
+            {k === "defibrillator" && <DefibAdvice locale={locale} t={t} listed={byKind(k).length > 0} />}
             {byKind(k).length === 0 && <p className="mt-2 text-sm text-slate-600">{k === "defibrillator" ? format(c.noneNearby, { km: nearbyKm }) : t.helpNear.none}</p>}
             <ul className="mt-2 divide-y divide-slate-100">
               {byKind(k).map((n) => (

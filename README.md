@@ -229,6 +229,12 @@ Defibrillators come from OpenStreetMap with **Refresh now**. The British Heart F
 register (The Circuit) can't be used without its written consent, so the page links to its
 DefibFinder instead. Cabinet codes are never stored.
 
+**Defibrillator map** (`/defibrillators/`) shows the same defibrillators with the reader's live position, once they
+allow it. The position stays in the page: it is never sent to us or stored. The dashed line and distances are
+straight-line, and the walk and drive buttons hand over to the phone's own maps app, because the free public routing
+servers aren't meant for live services. The list, page and scripts are saved on the device, so all but the map
+pictures works with no signal.
+
 **Community radio** (`/radio/`) is off until an administrator turns it on (Admin → Radio). The station itself runs
 on a hosted [AzuraCast](https://www.azuracast.com/) service, which plays the music, schedules information clips and
 has the presenters' live desk. To set it up:

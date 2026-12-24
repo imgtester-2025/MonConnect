@@ -45,7 +45,7 @@ describe("install prompt rules", () => {
     expect(shouldOfferInstall({ views: 10, dismissedAt: now - (INSTALL_SNOOZE_DAYS + 1) * DAY, now })).toBe(true);
   });
   it("never shows on account, admin, scanner or the app page", () => {
-    for (const p of ["/en/account/", "/cy/admin/pass/", "/en/pass/scan/", "/en/app/", "/crm/MonConnect/en/account/puffin-card/"]) {
+    for (const p of ["/en/account/", "/cy/admin/pass/", "/en/pass/scan/", "/en/app/", "/cy/defibrillators/", "/crm/MonConnect/en/account/puffin-card/"]) {
       expect(promptSuppressedOn(p), p).toBe(true);
     }
     expect(promptSuppressedOn("/en/travel/")).toBe(false);
