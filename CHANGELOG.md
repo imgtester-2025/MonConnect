@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.42.0 — 2026-12-24 — Puffin Card interest from businesses
+
+### Added
+- Business sign-up includes a short Puffin Card proposal, with an optional box to register interest and suggest an offer. It works while the Puffin Card is switched off and commits the business to nothing.
+- Businesses that have already signed up can register, change their offer idea or withdraw from their dashboard.
+- Admin → Puffin Card lists interested businesses with their contact details, and the dashboard counts those still to contact.
+
 ## 0.41.0 — 2026-12-24 — Tidier admin centre
 
 ### Changed

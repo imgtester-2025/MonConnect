@@ -25,11 +25,12 @@ export interface AdminCounts {
   radio_waiting?: number | null;
   residents_waiting?: number | null;
   card_orders_waiting?: number | null;
+  card_partners_waiting?: number | null;
   feeds_failing?: number | null;
   booking_links_waiting?: number | null;
 }
 
-export type WaitingKey = "messages" | "reports" | "queue" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "feeds" | "bookings";
+export type WaitingKey = "messages" | "reports" | "queue" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "bookings";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -48,6 +49,7 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
     { key: "campaigns", section: "commercial", anchor: "adverts", count: counts?.campaigns_pending },
     { key: "residents", section: "pass", count: counts?.residents_waiting },
     { key: "cards", section: "pass", count: counts?.card_orders_waiting },
+    { key: "partners", section: "pass", anchor: "partners-heading", count: counts?.card_partners_waiting },
     { key: "radio", section: "radio", count: counts?.radio_waiting },
     { key: "feeds", section: "news", anchor: "sources-heading", count: counts?.feeds_failing },
     { key: "bookings", section: "places", count: counts?.booking_links_waiting },
@@ -74,7 +76,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   radio: ["radio_station", "radio_tracks"],
   reviews: ["review_criteria"],
   themes: ["site_themes"],
-  pass: ["pass_orders", "pass_options", "pass_designs", "resident_applications"],
+  pass: ["pass_orders", "pass_options", "pass_designs", "resident_applications", "pass_business_interest"],
   settings: ["site_settings", "feature_flags", "categories", "translations"],
   launch: ["launch_state", "migration_runs"],
 };

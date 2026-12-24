@@ -38,6 +38,7 @@ export const legalCy: typeof legalEn = {
         cardPoints: [
           "Ceisiadau am Gerdyn Pâl preswylydd: eich enw a'ch cyfeiriad cartref, a sut y gwnaethoch ei brofi. Os ydych chi'n dangos dogfen i ni, rydyn ni'n edrych arni ac yn ei rhoi yn ôl. Dydyn ni byth yn ei chopïo nac yn ei storio.",
           "Archebion Cerdyn Pâl: yr enw ar gyfer y cerdyn a'r cyfeiriad i'w bostio iddo. Pan fydd busnes yn sganio eich cerdyn ac yn cofnodi gostyngiad, rydyn ni'n cadw'r dyddiad a'r busnes.",
+          "Os yw eich busnes yn cofrestru diddordeb yn y Cerdyn Pâl: eich syniad am gynnig, y dyddiad, ac a ydyn ni wedi cysylltu â chi. Rydyn ni'n defnyddio manylion eich busnes neu e-bost eich cyfrif i gysylltu â chi amdano. Gallwch dynnu'n ôl unrhyw bryd a byddwn yn ei ddileu.",
         ],
       },
       why: {

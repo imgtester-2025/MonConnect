@@ -294,9 +294,10 @@ Staff use `moderation_decide`, `moderation_set_review`, `moderation_hide_respons
 | Table | Key / uniqueness | Notes | Access |
 | --- | --- | --- | --- |
 | `resident_applications` | PK `id`; partial unique (user) while `awaiting_proof` | Proof by posted code (`code_hash`, limited tries, expiry) or in person; fee fixed when applying; address lines wiped on every decision (check constraint), postcode kept for renewals | Applicant and admins read (never the code columns); written only by functions |
+| `pass_business_interest` | PK `organisation_id` | A business's interest in the card, with an optional offer idea; independent of `module.puffin_card`; deleted on withdrawal | Business's team and admins read; written only by `pass_interest_set` (owner, manager) and `admin_pass_interest_contacted` |
 | `pass_options`, `pass_orders`, `passes` | `kind` visitor / resident | A resident order starts unpaid if there is a fee, otherwise the card is issued at once; `plastic = false` never enters the print queue; `user_id` is null only for residents added by an admin | Unchanged |
 
-Settings: `pass.resident_*`. Flags: `pass.resident_card` (applications), `pass.visitor_card`, and `module.puffin_card` for the whole section.
+Settings: `pass.resident_*`. Flags: `pass.business_interest` (inviting businesses to register interest), `pass.resident_card` (applications), `pass.visitor_card`, and `module.puffin_card` for the whole section.
 
 ## Retention
 

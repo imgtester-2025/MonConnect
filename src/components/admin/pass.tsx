@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { AdminResidents } from "@/components/admin/residents";
+import { AdminCardInterest } from "@/components/admin/pass-interest";
 import { inputClass } from "@/components/auth/field";
 import { PassCard } from "@/components/pass/pass-card";
 import { QrCode } from "@/components/pass/qr";
@@ -82,6 +83,8 @@ export function AdminPass() {
     <div className="space-y-6">
       <p className="text-slate-700">{a.intro}</p>
       {feedback.node}
+
+      <AdminCardInterest />
 
       <AdminResidents designs={designs} onCardsChanged={loadOrders} />
 

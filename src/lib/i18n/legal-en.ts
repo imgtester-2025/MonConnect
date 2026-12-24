@@ -38,6 +38,7 @@ export const legalEn = {
         cardPoints: [
           "Resident Puffin Card applications: your name and home address, and how you proved it. If you show us a document, we look at it and hand it back. We never copy or store it.",
           "Puffin Card orders: the name for the card and the address to post it to. When a business scans your card and records a discount, we keep the date and the business.",
+          "If your business registers interest in the Puffin Card: your offer idea, the date, and whether we've contacted you. We use your business details or account email to get in touch about it. Withdraw at any time and we delete it.",
         ],
       },
       why: {

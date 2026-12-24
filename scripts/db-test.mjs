@@ -2516,6 +2516,51 @@ try {
     await db.query("select admin_set_resident_card(true, $1, $2, $3, true, $4, $4, '{LL77,LL65}', 'Pilot')", [visitor, fee, plasticFee, place]);
   }
 
+  await test("card interest: owners register and withdraw with the card section off; only their team and admins see it", async () => {
+    const owner = await createUser();
+    const editor = await createUser();
+    const stranger = await createUser();
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const org = await createBusiness(owner);
+    await asOwner();
+    await db.query("insert into organisation_members (organisation_id, user_id, member_role) values ($1, $2, 'editor')", [org, editor]);
+    await db.query("update feature_flags set enabled = false where key = 'module.puffin_card'");
+    const register = ["select pass_interest_set($1, true, ' 10% off lunch ')", [org]];
+    const seen = async () => (await db.query("select offer_idea from pass_business_interest")).rows;
+    const waiting = async () => (await db.query("select admin_dashboard() d")).rows[0].d.card_partners_waiting;
+    await as("anon");
+    await expectError(...register, /permission denied/);
+    for (const u of [stranger, editor]) {
+      await as("authenticated", u);
+      await expectError(...register, /owner or a manager/);
+    }
+    await as("authenticated", owner);
+    await expectError("insert into pass_business_interest (organisation_id) values ($1)", [org], /permission denied/);
+    await db.query(...register);
+    if ((await seen())[0]?.offer_idea !== "10% off lunch") throw new Error("not registered");
+    await as("authenticated", editor);
+    if ((await seen()).length !== 1) throw new Error("the team can't see it");
+    await as("authenticated", stranger);
+    if ((await seen()).length) throw new Error("a stranger saw it");
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_pass_interest()", [], /Administrator/);
+    if (await waiting() !== null) throw new Error("moderator saw the count");
+    await as("authenticated", admin, "aal2");
+    const row = (await db.query("select admin_pass_interest() l")).rows[0].l[0];
+    if (row.id !== org || !row.email || await waiting() !== 1) throw new Error(JSON.stringify(row));
+    await db.query("select admin_pass_interest_contacted($1, true)", [org]);
+    if (await waiting() !== 0) throw new Error("still waiting after contact");
+    // Closed to new businesses, but those already registered can still edit and withdraw.
+    await db.query("update feature_flags set enabled = false where key = 'pass.business_interest'");
+    await as("authenticated", owner);
+    await db.query("select pass_interest_set($1, true, '')", [org]);
+    if ((await seen())[0].offer_idea !== null) throw new Error("idea not cleared");
+    await db.query("select pass_interest_set($1, false)", [org]);
+    if ((await seen()).length) throw new Error("not withdrawn");
+    await expectError(...register, /closed at the moment/);
+  });
+
   await test("resident card: free after a posted code, no fee or payments needed, and the address is wiped", async () => {
     const adminId = await makeStaff("admin");
     const m = await createUser();
