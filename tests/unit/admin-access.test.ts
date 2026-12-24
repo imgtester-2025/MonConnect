@@ -1,12 +1,44 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminGroups,
+  adminSections,
   allowedStages,
   confirmationMatches,
   futureIsoOrNull,
   isValidReason,
   settableStatuses,
+  visibleGroups,
   visibleSections,
 } from "@/lib/admin/access";
+
+import { auditSection, latestChanges, waitingBySection, waitingItems, type AdminCounts } from "@/lib/admin/dashboard";
+
+describe("admin menu", () => {
+  it("lists every section once, with the dashboard on its own", () => {
+    const grouped = adminGroups.flatMap((g) => [...g.sections]);
+    expect(["dashboard", ...grouped].sort()).toEqual([...adminSections].sort());
+  });
+  it("shows moderators only the groups they can use", () => {
+    expect(visibleGroups(["moderator"])).toEqual([{ key: "community", sections: ["messages", "moderation", "reviews", "members"] }]);
+    expect(visibleGroups(["member"])).toEqual([]);
+  });
+  it("adds up what is waiting and leaves out zeros and unknowns", () => {
+    const counts = { reports_open: 2, queue_pending: 3, claims_pending: null, radio_waiting: 0 } as AdminCounts;
+    const items = waitingItems(counts, 1);
+    expect(items.map((i) => i.key)).toEqual(["messages", "reports", "queue"]);
+    expect(waitingBySection(items)).toEqual({ messages: 1, moderation: 5 });
+    expect(waitingItems(null, 0)).toEqual([]);
+  });
+  it("files audit entries under the page they came from", () => {
+    expect(auditSection("feature_flags")).toBe("settings");
+    expect(auditSection("something_new")).toBe("audit");
+  });
+  it("shows one change per action, keeping the reason", () => {
+    const entry = { actor_id: "a", action: "update", entity_type: "launch_state", reason: null, created_at: "2026-12-24T15:00:00Z" };
+    const rows = [{ ...entry, id: 3 }, { ...entry, id: 2, reason: "Planned work" }, { ...entry, id: 1, created_at: "2026-12-24T14:00:00Z" }];
+    expect(latestChanges(rows).map((r) => r.id)).toEqual([2, 1]);
+  });
+});
 
 describe("admin access helpers", () => {
   it("moderators see moderation tools but not settings, launch or audit", () => {

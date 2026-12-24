@@ -15,11 +15,17 @@ export function ReasonField({ t, value, onChange, id }: { t: Dictionary; value: 
   );
 }
 
+/** Fired after any successful admin action, so the menu's waiting counts stay right. */
+export const ADMIN_CHANGED = "mc-admin-changed";
+
 /** Tracks the result of an admin action and renders it accessibly. */
 export function useFeedback(t: Dictionary) {
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   return {
-    ok: (text: string) => setMessage({ tone: "ok", text }),
+    ok: (text: string) => {
+      setMessage({ tone: "ok", text });
+      window.dispatchEvent(new Event(ADMIN_CHANGED));
+    },
     fail: (error: unknown) => setMessage({ tone: "error", text: format(t.admin.common.error, { message: errorText(error) }) }),
     clear: () => setMessage(null),
     node: message ? (
@@ -32,7 +38,7 @@ export function useFeedback(t: Dictionary) {
 
 export const buttonPrimary = "rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50";
 export const buttonSecondary = "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50";
-export const card = "rounded-xl bg-white p-5 shadow-sm";
+export const card = "rounded-lg border border-slate-200 bg-white p-5";
 
 export function formatDate(value: string | null | undefined, locale: string): string {
   if (!value) return "";

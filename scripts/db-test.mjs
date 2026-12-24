@@ -462,6 +462,30 @@ try {
     if (Number(a.interest_total) !== 1) throw new Error(JSON.stringify(a));
   });
 
+  await test("dashboard counts work waiting for administrators and hides it from moderators", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const keys = ["radio_waiting", "residents_waiting", "card_orders_waiting", "feeds_failing", "booking_links_waiting"];
+    await as("authenticated", admin, "aal2");
+    const before = (await db.query("select admin_dashboard() d")).rows[0].d;
+    await asOwner();
+    const feed = `insert into feed_sources (name, kind, url, content, active, last_status) values ($1, 'rss', $2, 'news', $3, 'error')`;
+    await db.query(feed, ["Broken feed", "https://example.test/a", true]);
+    await db.query(feed, ["Switched-off feed", "https://example.test/b", false]);
+    const applicant = `insert into resident_applications (user_id, proof, design_code, name_on_card, address_line1, town, postcode, letter_sent_at)
+                       values ($1, $2, (select code from pass_designs limit 1), 'Test Resident', '1 Test Street', 'Llangefni', 'LL77 7AA', $3)`;
+    await db.query(applicant, [await createUser(), "in_person", null]);
+    await db.query(applicant, [await createUser(), "letter", new Date()]);
+    await as("authenticated", admin, "aal2");
+    const after = (await db.query("select admin_dashboard() d")).rows[0].d;
+    for (const k of keys) if (typeof after[k] !== "number") throw new Error(`${k}: ${after[k]}`);
+    if (after.feeds_failing !== before.feeds_failing + 1) throw new Error(`feeds ${after.feeds_failing}`);
+    if (after.residents_waiting !== before.residents_waiting + 1) throw new Error(`residents ${after.residents_waiting}`);
+    await as("authenticated", mod, "aal2");
+    const m = (await db.query("select admin_dashboard() d")).rows[0].d;
+    for (const k of keys) if (m[k] !== null) throw new Error(`moderator saw ${k}`);
+  });
+
   await test("member search hides email addresses from moderators", async () => {
     const admin = await makeStaff("admin");
     const mod = await makeStaff("moderator");

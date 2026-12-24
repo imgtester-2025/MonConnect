@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.40.0 — 2026-12-24 — Tidier admin centre
+
+### Changed
+- The admin menu is a column down the side, grouped into Community, Content, Business and money, and Site, with a count beside anything waiting. On phones it opens from one button. Page addresses are unchanged.
+- Each admin page is headed with its own name, and moving between pages no longer blanks the menu.
+- The dashboard leads with what needs attention, each line linking to the page that deals with it, followed by the site's status, figures by subject and the latest changes.
+
+### Added
+- The dashboard also counts resident card applications, Puffin Card orders, music to review, feeds that aren't updating and booking links to check.
+
 ## 0.39.0 — 2026-12-24 — Seasonal themes
 
 ### Added
