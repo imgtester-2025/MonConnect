@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.43.0 — 2026-12-24 — Moderation bot with three strikes
+
+### Added
+- A bot checks listings, events and reviews as they are posted, in English and Welsh, for sexual content, swearing, weapons, drugs and medicines, live animals and scams. Clear breaches are blocked and put a strike on the member's account. Anything doubtful goes to the approval queue without a strike.
+- The first strike is a warning, the second puts the member's posts on approval and the third bans them. Strikes last 12 months. Members are told each time and can ask for a review from their account.
+- Admin → Moderation bot: review requests, On / Suggest only / Off, strike numbers, the word list, a log with “The bot was wrong”, and a box to try some text.
+- An optional AI check of listings' photos and meaning, off until an administrator turns it on, with a monthly limit. Until then, listings with photos wait for a person.
+
+### Changed
+- The approval queue shows a listing's photos and says in words why something is waiting. Administrators can reject with a strike, and remove strikes on the Members page.
+- The privacy notice, terms and help cover automatic checks, strikes and reviews.
+
 ## 0.42.0 — 2026-12-24 — Puffin Card interest from businesses
 
 ### Added

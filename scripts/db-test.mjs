@@ -3283,6 +3283,382 @@ try {
     await asOwner();
     if ((await db.query("select 1 from audit_logs where action = 'set_booking_link'")).rowCount !== 3) throw new Error("audit");
   });
+
+  // ---------------------------------------------------------------------------
+  // The moderation bot
+  // ---------------------------------------------------------------------------
+  async function scan(text, kind = "listing") {
+    await asOwner();
+    const { rows } = await db.query("select category, action from app.bot_scan($1, $2)", [text, kind]);
+    return rows.length ? `${rows[0].action}:${rows[0].category}` : "ok";
+  }
+  async function expectScans(cases, kind) {
+    const wrong = [];
+    for (const [text, want] of cases) {
+      const got = await scan(text, kind);
+      if (got !== want) wrong.push(`"${text}": ${got}, expected ${want}`);
+    }
+    if (wrong.length) throw new Error(wrong.join("; "));
+  }
+  async function botListing(uid, description, opts = {}) {
+    const id = await draft(uid, { ...opts, description });
+    await as("authenticated", uid);
+    const s = (await db.query("select marketplace_submit_listing($1) s", [id])).rows[0].s;
+    await asOwner();
+    // Later posts in one test share a transaction, and so a clock: put this one's strike in the past.
+    await db.query("update moderation_strikes set created_at = created_at - interval '1 minute' where user_id = $1", [uid]);
+    return { id, s };
+  }
+  async function memberState(uid) {
+    await asOwner();
+    return (await db.query("select app.member_status($1) status, app.active_strikes($1) strikes", [uid])).rows[0];
+  }
+  async function expectState(uid, status, strikes) {
+    const m = await memberState(uid);
+    if (m.status !== status || m.strikes !== strikes) throw new Error(`${m.status}/${m.strikes}, expected ${status}/${strikes}`);
+  }
+  async function addPhoto(uid, listing) {
+    await as("authenticated", uid);
+    await db.query("insert into listing_images (listing_id, storage_path, position) values ($1, $2, (select count(*) from listing_images where listing_id = $1))",
+      [listing, `${uid}/${crypto.randomUUID()}.jpg`]);
+  }
+  async function aiOn() {
+    await asOwner();
+    await db.query("update site_settings set value = 'true' where key = 'moderation.ai.enabled'");
+  }
+  async function claim() {
+    await as("service_role");
+    return (await db.query("select moderation_ai_claim(10) c")).rows[0].c.listings;
+  }
+  async function verdict(job, decision, category = "none") {
+    await as("service_role");
+    return (await db.query("select moderation_ai_save($1, $2, $3, 1000, 50) r",
+      [job.id, job.hash, { decision, category, reason_en: "Because", reason_cy: "Oherwydd" }])).rows[0].r;
+  }
+
+  await test("moderation rules: clear breaches are blocked", async () => {
+    await expectScans([
+      ["This is a fucking good sofa", "block:swearing"], ["f*ck off", "block:swearing"], ["F U C K this", "block:swearing"],
+      ["What a load of sh1t", "block:swearing"], ["You C*NT", "block:swearing"], ["ffwcin da", "block:swearing"],
+      ["Porn DVDs, box of 20", "block:sexual"], ["Large dildo, boxed", "block:sexual"], ["sexual services offered", "block:sexual"], ["used knickers, worn once", "block:sexual"],
+      ["Air rifle .22 with scope", "block:weapons"], ["Shotgun cartridges, box of 25", "block:weapons"], ["Flick knife", "block:weapons"],
+      ["Crossbow with six bolts", "block:weapons"], ["Zombie knives x2", "block:weapons"], ["Gwn aer ar werth", "block:weapons"],
+      ["Bag of cocaine", "block:drugs"], ["2 grams of weed", "block:drugs"], ["Selling weed and cannabis, collect tonight", "block:drugs"], ["Tramadol 50mg tablets", "block:drugs"], ["Mounjaro pen, unopened", "block:drugs"],
+      ["Puppies for sale", "block:animals"], ["Two cats looking for a new home", "block:animals"], ["KC registered labradors", "block:animals"],
+      ["Rehoming my rabbit", "block:animals"], ["Cŵn bach ar werth", "block:animals"], ["Litter of 6 puppies", "block:animals"],
+      ["Pay by Amazon gift cards only", "block:scams"], ["Western Union accepted", "block:scams"], ["Double your money with bitcoin", "block:scams"], ["Fake passport", "block:scams"],
+    ]);
+  });
+
+  await test("moderation rules: innocent listings, Welsh words and place names pass", async () => {
+    await expectScans([
+      ["Kitchen knives and block", "ok"], ["Set of steak knives, Stanley knife and bread knife", "ok"], ["Glue gun with sticks", "ok"], ["Water pistol and nerf guns", "ok"],
+      ["Gunmetal grey wheels, gun dog trainer book", "ok"], ["Toy sword and shield", "ok"], ["B22 bayonet bulb", "ok"], ["Bullet journal", "ok"], ["Shotgun cabinet", "ok"],
+      ["Weed killer and weed membrane", "ok"], ["Selling weed killer, and a bag of weed and feed", "ok"], ["Seaweed print", "ok"], ["Garden weeds puller", "ok"], ["Party poppers", "ok"], ["Prescription glasses frames", "ok"],
+      ["Dog crate free to good home", "ok"], ["Rabbit hutch for sale", "ok"], ["Hamster cage", "ok"], ["Puppy pads and puppy training book", "ok"], ["Kitten heels size 5", "ok"],
+      ["Rocking horse for sale", "ok"], ["Cat bed to good home", "ok"], ["Chicken coop, cow print rug", "ok"], ["Schleich horses for sale", "ok"], ["Sofa free to good home", "ok"],
+      ["Paint stripper and wallpaper stripper", "ok"], ["Stopcock and ballcock", "ok"], ["Ford Escort Mk2 brochure", "ok"], ["Bastard file set", "ok"], ["Bell tent, bell end tent", "ok"],
+      ["Shih tzu print, shit zu mug", "ok"], ["Shiitake growing kit", "ok"], ["Scunthorpe United shirt", "ok"], ["Collect from Penistone or Cockermouth", "ok"],
+      ["Blue tits calendar", "ok"], ["Shag pile rug", "ok"], ["Sofa-cum-bed", "ok"], ["Moby Dick, hardback", "ok"], ["Pussy willow stems", "ok"], ["Cont. overleaf", "ok"], ["Fcuk", "block:swearing"],
+      ["Dwi'n gwn dim am rhyw fath o hen crud", "ok"], ["Mi fues i yn y bum mlynedd diwethaf", "ok"], ["Llun moch bach, llyfr am gŵn", "ok"], ["Bwrdd derw o Lanfairpwllgwyngyll", "ok"],
+      ["Casglu o Rhosneigr, Penysarn, Llanfaethlu neu Fali", "ok"], ["Cyllell fara a bwrdd torri", "ok"], ["Arth tegan, dol a phram", "ok"], ["Assorted glass, class sets", "ok"],
+      ["Essex dressing table", "ok"], ["Sussex trug", "ok"], ["Drug-free, smoke-free home", "ok"], ["Gift cards, a pack of 10 birthday cards", "ok"], ["Horse rug, 6ft 3", "ok"],
+    ]);
+  });
+
+  await test("moderation rules: anything uncertain goes to a person", async () => {
+    await expectScans([
+      ["Samurai sword for wall", "hold:weapons"], ["Air gun", "hold:weapons"], ["Old pistol, brass", "hold:weapons"], ["Machete for the garden", "hold:weapons"],
+      ["Bong, glass", "hold:drugs"], ["CBD oil", "hold:drugs"], ["Puppies", "hold:animals"], ["Point of lay hens", "hold:animals"], ["Rabbit 8 weeks old", "hold:animals"],
+      ["Message me on WhatsApp", "hold:scams"], ["Replica handbag", "hold:scams"], ["Pay in advance please", "hold:scams"], ["Concrete vibrator", "ok"], ["Vibrator", "hold:sexual"],
+      ["You bastard", "hold:swearing"], ["child porn", "hold:child_safety"],
+    ]);
+    await expectScans([["Clay pigeon shooting with shotguns", "ok"], ["Puppy training class and dog show", "ok"], ["Faggots and peas supper", "ok"], ["The shit band", "block:swearing"]], "event");
+    await expectScans([["Dick Jones", "ok"], ["Fanny Price", "ok"], ["Gwen Cocks", "ok"], ["FuckFace", "block:swearing"]], "name");
+  });
+
+  await test("three strikes: a warning, then approval, then a ban, each told to the member", async () => {
+    const uid = await createUser();
+    const one = await botListing(uid, "This is a fucking good sofa, honestly.");
+    if (one.s !== "draft") throw new Error(`swearing: ${one.s}`);
+    await expectState(uid, "active", 1);
+    // Sending the same listing again is refused, but isn't another strike.
+    await as("authenticated", uid);
+    if ((await db.query("select marketplace_submit_listing($1) s", [one.id])).rows[0].s !== "draft") throw new Error("published on the second try");
+    await expectState(uid, "active", 1);
+    await as("authenticated", uid);
+    await db.query("update marketplace_listings set description = 'This is a very good sofa, honestly.' where id = $1", [one.id]);
+    if ((await db.query("select marketplace_submit_listing($1) s", [one.id])).rows[0].s !== "published") throw new Error("put right but not published");
+
+    const two = await botListing(uid, "Air rifle in good working order.");
+    if (two.s !== "rejected") throw new Error(`weapon: ${two.s}`);
+    await expectState(uid, "approval_required", 2);
+    if ((await botListing(uid, "A perfectly ordinary table.")).s !== "awaiting_approval") throw new Error("approval not applied");
+    await as("anon");
+    if (!(await db.query("select 1 from marketplace_listings where id = $1", [one.id])).rowCount) throw new Error("live listing hidden early");
+
+    await botListing(uid, "Bag of cocaine, cheap.");
+    await expectState(uid, "banned", 3);
+    await as("anon");
+    if ((await db.query("select 1 from marketplace_listings where id = $1", [one.id])).rowCount) throw new Error("banned member's listing still shown");
+    await as("authenticated", uid);
+    await expectError("select marketplace_submit_listing($1)", [one.id], /cannot do this/);
+    const threads = await db.query("select t.subject, m.body from support_threads t join support_messages m on m.thread_id = t.id where t.member_id = $1", [uid]);
+    if (threads.rowCount !== 3 || !threads.rows.some((r) => /now banned/.test(r.body)) || !threads.rows.every((r) => /Ask for a review/.test(r.body))) throw new Error(JSON.stringify(threads.rows));
+    const mine = (await db.query("select my_moderation($1) m", [two.id])).rows[0].m;
+    if (mine.strikes.length !== 3 || mine.listing.reasons[0] !== "bot:weapons" || mine.listing.matched[0] !== "air rifle") throw new Error(JSON.stringify(mine));
+  });
+
+  await test("strikes: unsure posts, staff and trial mode give none, and old strikes run out", async () => {
+    const uid = await createUser();
+    const held = await botListing(uid, "Samurai sword to hang on a wall.");
+    if (held.s !== "awaiting_approval") throw new Error(held.s);
+    await asOwner();
+    const q = (await db.query("select reasons, bot_note from moderation_queue where listing_id = $1", [held.id])).rows[0];
+    if (q.reasons.join() !== "bot:weapons" || !/samurai/.test(q.bot_note)) throw new Error(JSON.stringify(q));
+    await expectState(uid, "active", 0);
+    const mod = await makeStaff("moderator");
+    if ((await botListing(mod, "Air rifle for sale here.")).s !== "rejected") throw new Error("staff post not blocked");
+    await expectState(mod, "active", 0);
+    await asOwner();
+    await db.query("update site_settings set value = '\"suggest\"' where key = 'moderation.bot.mode'");
+    const suggested = await botListing(uid, "Air rifle for sale here.");
+    await asOwner();
+    const s = (await db.query("select reasons from moderation_queue where listing_id = $1", [suggested.id])).rows[0];
+    if (suggested.s !== "awaiting_approval" || s.reasons.join() !== "bot_suggests:weapons") throw new Error(JSON.stringify(s));
+    await expectState(uid, "active", 0);
+    await db.query("update site_settings set value = '\"on\"' where key = 'moderation.bot.mode'");
+    await botListing(uid, "Flick knife one, brand new.");
+    await botListing(uid, "Flick knife two, brand new.");
+    await expectState(uid, "approval_required", 2);
+    const ends = (await db.query("select expires_at > now() + interval '360 days' ok from user_moderation_settings where user_id = $1", [uid])).rows[0].ok;
+    if (!ends) throw new Error("approval has no end");
+    await db.query("update moderation_strikes set expires_at = now() - interval '1 day' where user_id = $1", [uid]);
+    await db.query("update user_moderation_settings set expires_at = now() - interval '1 day' where user_id = $1", [uid]);
+    await botListing(uid, "Flick knife three, brand new.");
+    if ((await memberState(uid)).strikes !== 1) throw new Error("expired strikes still count");
+  });
+
+  await test("an administrator's decision on a review lifts the ban and publishes the listing", async () => {
+    const uid = await createUser();
+    const ids = [];
+    for (const n of ["one", "two", "three"]) ids.push((await botListing(uid, `Crossbow number ${n}, in a box.`)).id);
+    await expectState(uid, "banned", 3);
+    await as("authenticated", uid);
+    const strike = (await db.query("select my_moderation() m")).rows[0].m.strikes[0].id;
+    await db.query("select appeal_strike($1, 'It is a board game')", [strike]);
+    await expectError("select appeal_strike($1, 'Again')", [strike], /already been reviewed/);
+    await expectError("select admin_decide_appeal($1, false, 'Fair enough')", [strike], /Administrator access/);
+    const other = await createUser();
+    await as("authenticated", other);
+    await expectError("select appeal_strike($1, 'Not mine')", [strike], /already been reviewed/);
+    if ((await db.query("select 1 from moderation_strikes")).rowCount) throw new Error("strikes readable by another member");
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_decide_appeal($1, false, 'Fair enough')", [strike], /Administrator access/);
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    if ((await db.query("select admin_dashboard() d")).rows[0].d.appeals_waiting !== 1) throw new Error("not on the dashboard");
+    if ((await db.query("select admin_moderation_bot() b")).rows[0].b.appeals.length !== 1) throw new Error("not listed");
+    await db.query("select admin_decide_appeal($1, false, 'Fair enough, it is a game')", [strike]);
+    await expectState(uid, "approval_required", 2);
+    const live = await db.query("select count(*)::int n from marketplace_listings where seller_id = $1 and status = 'published'", [uid]);
+    if (live.rows[0].n !== 1) throw new Error("listing not published");
+    for (const { id } of (await db.query("select id from moderation_strikes where user_id = $1 and removed_at is null", [uid])).rows) {
+      await as("authenticated", admin, "aal2");
+      await db.query("select admin_remove_strike($1, 'Clean slate')", [id]);
+    }
+    await expectState(uid, "active", 0);
+    // The exact wording a person allowed is not blocked again.
+    const ok = (await db.query("select id, description from marketplace_listings where seller_id = $1 and status = 'published'", [uid])).rows[0];
+    await db.query("update marketplace_listings set status = 'expired' where id = $1", [ok.id]);
+    await as("authenticated", uid);
+    if ((await db.query("select marketplace_renew_listing($1) s", [ok.id])).rows[0].s !== "published") throw new Error("renewal blocked after being allowed");
+  });
+
+  await test("removing a strike never undoes a person's own decision, and people beat the bot", async () => {
+    const uid = await createUser();
+    const admin = await makeStaff("admin");
+    await botListing(uid, "Flick knife one, brand new.");
+    await as("authenticated", admin, "aal2");
+    await db.query("select moderation_set_member_status($1, 'suspended', 'Abusive messages')", [uid]);
+    const strike = (await db.query("select id from moderation_strikes where user_id = $1", [uid])).rows[0].id;
+    await db.query("select admin_remove_strike($1, 'Bot was wrong')", [strike]);
+    await expectState(uid, "suspended", 0);
+  });
+
+  await test("an administrator can reject from the queue with a strike; moderators can't", async () => {
+    const uid = await createUser();
+    const { id } = await botListing(uid, "Old pistol, found in a loft.");
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    await as("authenticated", mod, "aal2");
+    const item = (await db.query("select id from moderation_queue where listing_id = $1", [id])).rows[0].id;
+    await expectError("select admin_reject_with_strike($1, 'weapons', 'A real pistol')", [item], /Administrator access/);
+    await as("authenticated", admin, "aal2");
+    if (!(await db.query("select admin_reject_with_strike($1, 'weapons', 'A real pistol') r", [item])).rows[0].r) throw new Error("no strike");
+    await expectState(uid, "active", 1);
+  });
+
+  await test("live listings are checked again when reworded, captioned or given photos", async () => {
+    const uid = await createUser();
+    const id = await published(uid);
+    await as("authenticated", uid);
+    await db.query("update marketplace_listings set price_pence = null, condition = 'fair' where id = $1", [id]);
+    await db.query("update marketplace_listings set description = 'Actually this is a flick knife.' where id = $1", [id]);
+    const row = (await db.query("select status, moderation_reasons from marketplace_listings where id = $1", [id])).rows[0];
+    if (row.status !== "rejected" || row.moderation_reasons[0] !== "bot:weapons") throw new Error(JSON.stringify(row));
+    await expectState(uid, "active", 1);
+    const second = await published(uid);
+    await addPhoto(uid, second);
+    const photo = (await db.query("select status, moderation_reasons from marketplace_listings where id = $1", [second])).rows[0];
+    if (photo.status !== "awaiting_approval" || photo.moderation_reasons[0] !== "bot:photos") throw new Error(JSON.stringify(photo));
+    await expectError("update listing_images set alt_text = 'fucking lovely' where listing_id = $1", [second], /wording we don't allow/);
+    await asOwner();
+    if ((await db.query("select 1 from moderation_queue where listing_id = $1 and status = 'pending'", [second])).rowCount !== 1) throw new Error("not queued once");
+    // Editing what is already waiting is checked too.
+    await as("authenticated", uid);
+    await db.query("update marketplace_listings set description = 'Samurai sword, really.' where id = $1", [second]);
+    await asOwner();
+    const q = await db.query("select reasons from moderation_queue where listing_id = $1 and status = 'pending'", [second]);
+    if (q.rowCount !== 1 || !q.rows[0].reasons.includes("bot:weapons")) throw new Error(JSON.stringify(q.rows));
+  });
+
+  await test("a new account with a banned member's name is held, not punished", async () => {
+    const bad = await createUser({ display_name: "Rhodri Blaidd" });
+    await db.query("update user_moderation_settings set status = 'banned', reason = 'scams' where user_id = $1", [bad]);
+    const uid = await createUser({ display_name: "rhodri  blaidd" });
+    const first = await botListing(uid, "A perfectly ordinary table.");
+    await asOwner();
+    const q = (await db.query("select id, reasons from moderation_queue where listing_id = $1", [first.id])).rows[0];
+    if (first.s !== "awaiting_approval" || q.reasons.join() !== "flag:banned_name") throw new Error(JSON.stringify(q));
+    const admin = await makeStaff("admin");
+    await as("authenticated", admin, "aal2");
+    await db.query("select moderation_decide($1, 'approved')", [q.id]);
+    if ((await botListing(uid, "Another ordinary table.")).s !== "published") throw new Error("still held after approval");
+    const rude = await createUser({ display_name: "Fuck Face" });
+    if ((await db.query("select display_name from profiles where id = $1", [rude])).rows[0].display_name !== "Member") throw new Error("rude name kept");
+  });
+
+  await test("events and reviews: swearing is refused with a strike, and doubtful wording is held", async () => {
+    const uid = await createUser();
+    await asOwner();
+    await setPolicy({});
+    const event = (description, title) => ({ title_en: title, description, starts_at: new Date(Date.now() + 864e5).toISOString() });
+    await as("authenticated", uid);
+    const bad = (await db.query("select event_save(null, $1) r", [event("Come to our shit party", "Party")])).rows[0].r;
+    if (bad.moderation !== "blocked" || bad.category !== "swearing") throw new Error(JSON.stringify(bad));
+    if ((await db.query("select 1 from events where submitted_by = $1", [uid])).rowCount) throw new Error("blocked event saved");
+    await expectState(uid, "active", 1);
+    await as("authenticated", uid);
+    const held = (await db.query("select event_save(null, $1) r", [event("Burlesque and topless dancing", "Night out")])).rows[0].r;
+    if (held.moderation !== "awaiting_approval") throw new Error(JSON.stringify(held));
+    const good = (await db.query("select event_save(null, $1) r", [event("Cakes and tea", "Coffee morning")])).rows[0].r;
+    if (good.moderation !== "published") throw new Error(JSON.stringify(good));
+    await asOwner();
+    const place = (await db.query("insert into places (kind, type, name, fsa_ref, point) values ('eat_drink', 'cafe', 'Caffi Ffug', 'test-bot', extensions.st_setsrid(extensions.st_makepoint(-4.3, 53.25), 4326)::extensions.geography) returning id")).rows[0].id;
+    await as("authenticated", uid);
+    const review = async (body) => (await db.query("select review_submit('place', $1, 2, '{}', 'Lunch', $2) r", [place, body])).rows[0].r;
+    if ((await review("Tasted of shit")).status !== "blocked") throw new Error("review not blocked");
+    const r = await review("The owner is a bastard");
+    if (r.status !== "held") throw new Error(JSON.stringify(r));
+    // Two strikes by now, so even clean wording waits for a person.
+    if ((await review("Lovely soup and friendly people")).status !== "held") throw new Error("review published on two strikes");
+    await as("authenticated", await createUser());
+    if ((await review("Lovely soup and friendly people")).status !== "published") throw new Error("clean review not published");
+    await expectError("select app.review_submit('place', $1, 2)", [place], /permission denied/);
+  });
+
+  await test("AI check: a listing waits unseen, then is published, held or blocked", async () => {
+    const uid = await createUser();
+    await aiOn();
+    const send = async () => (await botListing(uid, `An ordinary item, number ${Math.random()}.`));
+    const a = await send();
+    if (a.s !== "awaiting_approval") throw new Error(a.s);
+    await asOwner();
+    if ((await db.query("select 1 from moderation_queue where listing_id = $1", [a.id])).rowCount) throw new Error("queued for a person while checking");
+    let [job] = await claim();
+    if ((await claim()).length) throw new Error("claimed twice");
+    if (await verdict(job, "allow") !== "passed") throw new Error("not passed");
+    const b = await send();
+    await addPhoto(uid, b.id);
+    [job] = await claim();
+    if (job.photos.length !== 1) throw new Error("photo not sent");
+    await as("authenticated", uid);
+    await db.query("update marketplace_listings set description = 'Changed while being checked.' where id = $1", [b.id]);
+    if (await verdict(job, "allow") !== "stale") throw new Error("verdict on old wording accepted");
+    [job] = await claim();
+    if (await verdict(job, "unsure", "weapons") !== "held") throw new Error("not held");
+    await asOwner();
+    const q = (await db.query("select reasons, bot_note from moderation_queue where listing_id = $1", [b.id])).rows[0];
+    if (q.reasons.join() !== "bot:weapons" || q.bot_note !== "Because") throw new Error(JSON.stringify(q));
+    const c = await send();
+    [job] = await claim();
+    if (await verdict(job, "block", "sexual") !== "blocked") throw new Error("not blocked");
+    await expectState(uid, "active", 1);
+    const d = await send();
+    [job] = await claim();
+    if (await verdict(job, "block", "child_safety") !== "held") throw new Error("child safety must go to a person");
+    await expectState(uid, "active", 1);
+    const states = await db.query("select id, status from marketplace_listings where id = any ($1)", [[a.id, b.id, c.id, d.id]]);
+    const of = (id) => states.rows.find((r) => r.id === id).status;
+    if ([of(a.id), of(b.id), of(c.id), of(d.id)].join() !== "published,awaiting_approval,rejected,awaiting_approval") throw new Error(JSON.stringify(states.rows));
+    for (const role of ["anon", "authenticated"]) {
+      await as(role, role === "anon" ? null : uid);
+      await expectError("select moderation_ai_claim(1)", [], /permission denied/);
+    }
+  });
+
+  await test("AI check: several breaches sent before the first answer count as one strike", async () => {
+    const uid = await createUser();
+    await aiOn();
+    for (let i = 0; i < 3; i++) await botListing(uid, `Item number ${i}, see the photo.`);
+    await asOwner();
+    await db.query("update moderation_ai_jobs set submitted_at = now() - interval '2 minutes' where true");
+    for (const job of await claim()) await verdict(job, "block", "weapons");
+    await expectState(uid, "active", 1);
+  });
+
+  await test("AI check: the monthly limit and failures hand over to a person, never to nobody", async () => {
+    const uid = await createUser();
+    await aiOn();
+    await db.query("update site_settings set value = '0' where key = 'moderation.ai.monthly_checks'");
+    const plain = await botListing(uid, "Just words, no photos at all.");
+    const photo = await draft(uid);
+    await addPhoto(uid, photo);
+    await as("authenticated", uid);
+    await db.query("select marketplace_submit_listing($1)", [photo]);
+    if ((await claim()).length) throw new Error("went over the limit");
+    await asOwner();
+    const s = async (id) => (await db.query("select status, moderation_reasons r from marketplace_listings where id = $1", [id])).rows[0];
+    if ((await s(plain.id)).status !== "published") throw new Error("wording-only listing not published");
+    if ((await s(photo)).r.join() !== "bot:photos") throw new Error(JSON.stringify(await s(photo)));
+    await db.query("update site_settings set value = '10' where key = 'moderation.ai.monthly_checks'");
+    const stuck = await botListing(uid, "This one never gets an answer.");
+    await asOwner();
+    await db.query("update moderation_ai_jobs set submitted_at = now() - interval '31 minutes' where true");
+    if ((await claim()).length) throw new Error("claimed a job that timed out");
+    await asOwner();
+    if ((await s(stuck.id)).r.join() !== "bot:unchecked") throw new Error("stuck listing not handed over");
+  });
+
+  await test("moderation bot settings: administrators only, sensible numbers, and their own words", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const set = "select admin_set_moderation_bot('on', $1, $2, 365, 'hold', 'claude-haiku-5-5', 200)";
+    await as("authenticated", mod, "aal2");
+    await expectError(set, [2, 3], /Administrator access/);
+    await expectError("update moderation_rules set active = false", [], /permission denied/);
+    await as("authenticated", admin, "aal2");
+    await expectError(set, [3, 3], /more strikes/);
+    await db.query(set, [3, 5]);
+    await db.query("select admin_save_moderation_word('Tail Docker (pro)', 'animals', 'block', null)");
+    await db.query("select admin_save_moderation_word('snare', 'animals', 'block', 'snare drum, snare stand')");
+    const tried = async (text) => (await db.query("select admin_try_moderation($1) r", [text])).rows[0].r.map((x) => x.category).join();
+    if (await tried("tail docker (pro) new") !== "animals" || await tried("Two snares") !== "animals" || await tried("Snare drum") !== "" || await tried("ensnared") !== "") throw new Error("own words");
+    await expectError("select admin_set_moderation_ai(true, 'https://x.supabase.co/functions/v1/moderate-content')", [], /pg_cron/);
+    await expectError("select admin_delete_moderation_rule((select id from moderation_rules where built_in limit 1))", [], /Built-in/);
+  });
 } catch (err) {
   failures += 1;
   results.push(`  ✗ setup failed: ${err.message}`);

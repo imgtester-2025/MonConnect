@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 
 /** Privacy notice, terms and help. When the meaning changes, also change `legal.terms_version` in site_settings. */
 export const legalEn = {
-  updated: "Last updated 22 December 2026",
+  updated: "Last updated 24 December 2026",
   operator: {
     title: `Who runs ${siteNames.en}`,
     name: "Name",
@@ -33,7 +33,7 @@ export const legalEn = {
           "If you donate to our charity: Stripe and the charity take your details, not us. We keep the amount and date, without your name.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
           "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
-          "Moderation records: reports, decisions and the reasons for them.",
+          "Moderation records: reports, automatic checks, decisions and the reasons for them, any strikes on your account, and what you say if you ask for a review.",
         ],
         cardPoints: [
           "Resident Puffin Card applications: your name and home address, and how you proved it. If you show us a document, we look at it and hand it back. We never copy or store it.",
@@ -62,6 +62,16 @@ export const legalEn = {
           "We share details with the police or a regulator only when the law requires or allows it.",
         ],
       },
+      automatic: {
+        title: "Automatic checks and decisions",
+        points: [
+          "When you post a listing, event or review, an automatic check looks for sexual content, swearing, weapons, drugs and medicines, live animals and scams. It also checks display names and business pages.",
+          "It can refuse a post, put a strike on your account, make your posts wait for approval, or ban you, all without a person deciding. The terms explain how strikes work.",
+          "We tell you each time and give the reason. You can ask for a review from your account, tell us your side, and a person will look again, with the power to change the decision, and answer within a month.",
+          "For some listings we also use Claude, an AI made by Anthropic, a company in the USA. We send it the listing's wording, price, category and photos. We don't send your name, email or account details.",
+          "Automatic checks never read messages between members.",
+        ],
+      },
       device: {
         title: "What we keep on your device",
         points: [
@@ -77,7 +87,7 @@ export const legalEn = {
           "Your account, posts and messages: until you ask us to delete them.",
           "Records of any payments: six years after the end of the tax year.",
           "Interest registrations: until you delete them, or 12 months after launch.",
-          "Records of moderation decisions and staff actions: up to six years.",
+          "Records of moderation decisions and staff actions: up to six years. Automatic checks that found nothing: 90 days.",
         ],
         cardPoints: [
           "Resident card applications: your full address is deleted once we decide. We keep your postcode so that you needn't prove it again when you renew. Unfinished applications are deleted after a few months.",
@@ -111,8 +121,8 @@ export const legalEn = {
         points: [
           "You're responsible for what you post. It must be true, legal and yours to share.",
           `You keep ownership of it, and you let us show it on ${siteNames.en} for as long as it's posted.`,
-          "Don't post anything illegal, threatening, hateful, sexual, misleading or fraudulent, or someone else's private details.",
-          "Some things can't be listed at all, such as weapons, medicines, alcohol, tobacco and animals.",
+          "Don't post anything illegal, threatening, hateful, abusive, sexual, misleading or fraudulent, or someone else's private details. Please don't swear.",
+          "Some things can't be listed at all, such as weapons, medicines, alcohol, tobacco and live animals.",
           "Reviews must describe a real experience of your own. Businesses can't pay to change or remove them.",
         ],
       },
@@ -122,6 +132,15 @@ export const legalEn = {
           "Deals are between members. We aren't the seller, we don't handle the money, and we don't check items.",
           "Please follow our safe exchange advice.",
           "If you sell as a business, you must say so and follow consumer law.",
+        ],
+      },
+      strikes: {
+        title: "Automatic checks and strikes",
+        points: [
+          "Posts are checked automatically when you send them. If one clearly breaks our rules on sexual content, swearing, weapons, drugs, live animals or scams, we don't publish it and we add a strike to your account. If the check isn't sure, a person decides and there is no strike.",
+          "The first strike is a warning. At two strikes, your posts wait for approval. At three, your account is banned. A strike lasts 12 months.",
+          "Our team can also give a strike, or limit an account straight away for something serious.",
+          "We tell you about every strike and why. If you think one is wrong, choose “Ask for a review” in your account. A person will look at it and answer within a month.",
         ],
       },
       report: {
@@ -199,7 +218,7 @@ export const legalEn = {
         title: "Giving away and selling",
         points: [
           "Freebay is for things you're giving away. For Sale is for things with a price. Both are free to use.",
-          "A few listings wait for a moderator before they appear.",
+          "Listings are checked when you publish them. Some wait for a person to look, often because they have photos.",
           "Mark an item as gone when it's been collected, so people stop asking.",
         ],
       },
@@ -213,6 +232,7 @@ export const legalEn = {
       wrong: {
         title: "Something wrong?",
         points: [
+          "Got a strike you don't agree with? Open your account and choose “Ask for a review”.",
           "Use Report on a listing or message. Reports are private.",
           "If you've lost money to fraud, contact your bank, then Report Fraud on 0300 123 2040 or at reportfraud.police.uk.",
         ],

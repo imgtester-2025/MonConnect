@@ -98,6 +98,8 @@ function MyListingRow({ listing, t, locale, onChanged }: { listing: CardListing;
           .eq("id", listing.id);
     setBusy(false);
     if (result.error) return setError(result.error.message);
+    // Not live yet: the listing's own page says why.
+    if (action === "submit" && result.data !== "published") return router.push(`${href(locale, "account/listings/edit")}?id=${listing.id}`);
     onChanged();
   }
 

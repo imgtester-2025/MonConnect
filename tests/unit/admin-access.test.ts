@@ -23,10 +23,10 @@ describe("admin menu", () => {
     expect(visibleGroups(["member"])).toEqual([]);
   });
   it("adds up what is waiting and leaves out zeros and unknowns", () => {
-    const counts = { reports_open: 2, queue_pending: 3, claims_pending: null, radio_waiting: 0, card_partners_waiting: 4 } as AdminCounts;
+    const counts = { reports_open: 2, queue_pending: 3, claims_pending: null, radio_waiting: 0, card_partners_waiting: 4, appeals_waiting: 1 } as AdminCounts;
     const items = waitingItems(counts, 1);
-    expect(items.map((i) => i.key)).toEqual(["messages", "reports", "queue", "partners"]);
-    expect(waitingBySection(items)).toEqual({ messages: 1, moderation: 5, pass: 4 });
+    expect(items.map((i) => i.key)).toEqual(["messages", "reports", "queue", "appeals", "partners"]);
+    expect(waitingBySection(items)).toEqual({ messages: 1, moderation: 5, bot: 1, pass: 4 });
     expect(waitingItems(null, 0)).toEqual([]);
   });
   it("files audit entries under the page they came from", () => {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { CheckResult } from "@/components/marketplace/check-result";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import {
   fieldLabel, imageUrl, LISTING_IMAGES_BUCKET, listingHref, localName, StatusBadge, useMemberId, type Named,
@@ -68,6 +69,8 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, true>>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Goes up with each save, so that the moderation result is read again. */
+  const [round, setRound] = useState(0);
   const [loaded, setLoaded] = useState(!params.get("id"));
 
   useEffect(() => {
@@ -159,7 +162,8 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
       setListingId(saved.id);
       router.replace(`${href(locale, "account/listings/edit")}?id=${saved.id}`, { scroll: false });
     }
-    setMessage({ ok: true, text: saved.status === "awaiting_approval" ? e.queued : e.saved });
+    setRound((n) => n + 1);
+    setMessage({ ok: true, text: e.saved });
     return saved.id;
   }
 
@@ -171,7 +175,8 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
     setBusy(false);
     if (error) return setMessage({ ok: false, text: error.message });
     setStored((s) => (s ? { ...s, status: data as ListingStatus } : s));
-    setMessage({ ok: true, text: data === "published" ? e.published : e.queued });
+    setRound((n) => n + 1);
+    setMessage(data === "published" ? { ok: true, text: e.published } : null);
   }
 
   const err = (key: ErrorKey) => (errors[key] ? <span className="mt-1 block text-sm text-alert-700">{e.errors[key]}</span> : null);
@@ -299,6 +304,10 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
         <p role={message.ok ? "status" : "alert"} className={`rounded-md p-3 text-sm ${message.ok ? "bg-teal-100 text-teal-800" : "bg-alert-100 text-alert-700"}`}>
           {message.text}
         </p>
+      )}
+      {stored && (
+        <CheckResult key={round} listingId={stored.id} status={stored.status} locale={locale} t={t}
+          onStatus={(status) => setStored((s) => (s ? { ...s, status: status as ListingStatus } : s))} />
       )}
 
       <section aria-labelledby="photos-heading" className="border-t border-slate-200 pt-4">
