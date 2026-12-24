@@ -65,7 +65,7 @@ export function waitingBySection(items: readonly Waiting[]): Partial<Record<Admi
 const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   members: ["user_roles", "user_moderation_settings"],
   messages: ["support_threads"],
-  commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "offline_revenue"],
+  commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
   prospects: ["business_prospects"],
   communities: ["communities", "councillors", "community_services", "help_lines"],
   news: ["feed_sources", "feed_schedule", "community_updates", "events"],
