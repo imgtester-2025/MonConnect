@@ -148,12 +148,12 @@ export function HandyToKnow({ locale, t }: Props) {
             <h3 className="text-2xl text-sea-900">{l.title}</h3>
             <ul className="mt-2 divide-y divide-slate-100">
               {l.links.map(([key, path]) => {
-                const item = (
+                const item = (label: string) => (
                   <li key={key}>
-                    <Link href={path.includes("?") ? `${href(locale)}${path}` : href(locale, path)} className="block py-2.5 font-semibold text-teal-700 hover:underline">{h.links[key]}</Link>
+                    <Link href={path.includes("?") ? `${href(locale)}${path}` : href(locale, path)} className="block py-2.5 font-semibold text-teal-700 hover:underline">{label}</Link>
                   </li>
                 );
-                return key === "card" ? <PuffinCardOnly key={key}>{item}</PuffinCardOnly> : item;
+                return key === "card" ? <PuffinCardOnly key={key} soon={item(t.pass.soon.link)}>{item(h.links[key])}</PuffinCardOnly> : item(h.links[key]);
               })}
             </ul>
           </div>

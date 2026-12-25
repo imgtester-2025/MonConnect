@@ -22,7 +22,7 @@ export function ResidentForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const router = useRouter();
   const uid = useMemberId(supabase);
   const catalogue = usePassCatalogue(supabase);
-  const { puffinCard } = useSiteState();
+  const { puffinCard, puffinSoon } = useSiteState();
   const r = t.pass.resident;
   const o = t.pass.order;
   const [design, setDesign] = useState("");
@@ -42,7 +42,7 @@ export function ResidentForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   }, [catalogue]);
 
   if (!supabase || catalogue === "error") return <Notice tone="info">{t.market.unavailable}</Notice>;
-  if (!puffinCard) return <Notice tone="info">{t.pass.off.body}</Notice>;
+  if (!puffinCard) return <Notice tone="info">{puffinSoon ? t.pass.soon.notice : t.pass.off.body}</Notice>;
   if (uid === undefined || !catalogue) return <p className="mt-4 text-slate-600">{t.admin.common.loading}</p>;
   if (uid === null) {
     return (

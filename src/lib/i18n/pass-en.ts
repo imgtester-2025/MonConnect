@@ -13,6 +13,21 @@ export const passEn = {
     body: "One card for offers at shops, cafés, pubs and attractions across Anglesey, for residents and visitors.",
     cta: "Find out more",
   },
+  soon: {
+    badge: "Coming soon",
+    link: "Puffin Card (coming soon)",
+    title: "We're getting the card ready",
+    body: "The Puffin Card is coming soon: one card for offers at shops, cafés, pubs and attractions across Anglesey, for residents and visitors.",
+    points: [
+      "Show it at a business that takes part to get its offer.",
+      "Keep it on your phone, or have a plastic card.",
+      "You can't order or apply for a card yet.",
+    ],
+    businessTitle: "Run a local business?",
+    businessBody: "You can tell us from your business account that you'd like to offer a discount. It doesn't commit you to anything.",
+    businessCta: "Go to your business account",
+    notice: "The Puffin Card is coming soon. You can't order or apply for a card yet.",
+  },
   off: {
     body: "The Puffin Card is currently unavailable. Existing cards remain valid and can be found in your account.",
   },
@@ -205,6 +220,7 @@ export const passEn = {
   business: {
     title: "Puffin Card offers",
     intro: "Card holders see these on the Puffin Card page and on your business page. Adding offers is free.",
+    sectionSoon: "The Puffin Card is marked as coming soon, so visitors can't see these offers yet. Cards already issued still work, and so does your scanner.",
     sectionOff: "The Puffin Card is switched off at the moment, so visitors can't see these offers. Cards already issued still work, and so does your scanner.",
     category: "Category",
     offerTitle: "Offer",
@@ -267,7 +283,7 @@ export const passEn = {
       markWaiting: "Mark as not contacted",
     },
     nav: "Puffin Card",
-    intro: "Run the resident and visitor cards, choose which designs are offered, and work through card orders. To hide the whole section, use the Puffin Card switch in Settings.",
+    intro: "Run the resident and visitor cards, choose which designs are offered, and work through card orders. To show the card as coming soon or hide the whole section, use the Puffin Card switches in Settings.",
     optionsTitle: "Visitor card options and prices",
     price: "Price (£)",
     priceHint: "Leave empty to hide the price and stop orders for this option.",

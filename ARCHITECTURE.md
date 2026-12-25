@@ -70,7 +70,8 @@ and starts the founding businesses' free months.
 follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. `robots.txt`, page
 metadata, the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches
 before each deploy (every merge, every morning, or by hand). The Puffin Card section works the same
-way through the `module.puffin_card` flag. The Local radio card on Communities follows
+way through the `module.puffin_card` flag, and `module.puffin_coming_soon` shows it as coming soon with
+ordering, applications and offers closed. The Local radio card on Communities follows
 `module.local_radio` in the browser only.
 
 Genuine interest registrations collected on the demo site are the only records migrated

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { isPuffinCardInBuild } from "@/lib/env";
+import { puffinCardInBuild } from "@/lib/env";
 import { siteNames } from "@/lib/i18n/config";
 import { withBase } from "@/lib/routes";
 
@@ -34,7 +34,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Travel / Teithio", url: withBase("/en/travel/"), icons: [{ src: withBase("/icons/icon-192.png"), sizes: "192x192" }] },
       { name: "What's on / Beth Sydd Ymlaen", url: withBase("/en/whats-on/"), icons: [{ src: withBase("/icons/icon-192.png"), sizes: "192x192" }] },
-      ...(isPuffinCardInBuild ? [{ name: "Puffin Card / Cerdyn Pâl", url: withBase("/en/account/puffin-card/"), icons: [{ src: withBase("/icons/icon-192.png"), sizes: "192x192" }] }] : []),
+      ...(puffinCardInBuild === "on" ? [{ name: "Puffin Card / Cerdyn Pâl", url: withBase("/en/account/puffin-card/"), icons: [{ src: withBase("/icons/icon-192.png"), sizes: "192x192" }] }] : []),
     ],
   };
 }

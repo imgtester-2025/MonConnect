@@ -22,7 +22,15 @@ describe("site state", () => {
   });
   it("keeps the Puffin Card on unless it was switched off", () => {
     expect(buildSettings([{ stage: "demo" }], []).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
-    expect(buildSettings([{ stage: "demo" }], [{ enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
-    expect(buildSettings([{ stage: "demo" }], [{ enabled: false }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("off");
+    expect(buildSettings([{ stage: "demo" }], [{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
+    expect(buildSettings([{ stage: "demo" }], [{ key: "module.puffin_card", enabled: false }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("off");
+  });
+  it("shows the Puffin Card as coming soon only while the section is on", () => {
+    const build = (shown: boolean, soon: boolean) => buildSettings([{ stage: "demo" }], [
+      { key: "module.puffin_coming_soon", enabled: soon }, { key: "module.puffin_card", enabled: shown },
+    ]).NEXT_PUBLIC_PUFFIN_CARD;
+    expect(build(true, true)).toBe("soon");
+    expect(build(true, false)).toBe("on");
+    expect(build(false, true)).toBe("off");
   });
 });

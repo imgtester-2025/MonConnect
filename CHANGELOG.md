@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.48.0 — 2026-12-25 — Puffin Card coming soon
+
+### Added
+- Admin → Settings: a switch that shows the Puffin Card as coming soon. It starts on. The card keeps its page and links, marked as coming soon, but nobody can order, apply or pay for one, and offers aren't listed. Cards already issued keep working.
+
 ## 0.47.2 — 2026-12-25 — Pages fit the phone they're on
 
 ### Fixed

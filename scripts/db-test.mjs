@@ -95,6 +95,11 @@ try {
   }
   await db.query("insert into public.launch_state (environment, stage) values ('demo', 'demo') on conflict (id) do nothing");
   results.push("  ✓ migrations and reference seed apply cleanly");
+  await test("puffin card starts as coming soon", async () => {
+    if ((await db.query("select app.puffin_card_on() o")).rows[0].o) throw new Error("the card is open");
+  });
+  // The other Puffin Card tests are about the card once it has opened.
+  await db.query("update feature_flags set enabled = false where key = 'module.puffin_coming_soon'");
 
   await test("new account gets a profile, member role, moderation row and consents", async () => {
     const uid = await createUser({ display_name: "Siân", locality: "llangefni", terms_version: "2026-12", role: "admin" });
@@ -387,6 +392,36 @@ try {
     await flip(true);
     await as("anon");
     if (!(await db.query("select pass_offers_list() l")).rows[0].l.some((o) => o.business === "Switch Café")) throw new Error("offers didn't come back");
+  });
+
+  await test("puffin card coming soon: closed to orders, applications and offers, and only admins can switch it", async () => {
+    const m = await createUser();
+    const adminId = await makeStaff("admin");
+    await openCardOrders();
+    await db.query("update feature_flags set enabled = true where key = 'pass.resident_card'");
+    await as("authenticated", m);
+    const paid = (await db.query("select pass_create_order('everything', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA') id")).rows[0].id;
+    await payForCard(paid);
+    const token = (await db.query("select verify_token t from passes where order_id = $1", [paid])).rows[0].t;
+    const flip = (on) => db.query("update feature_flags set enabled = $1 where key = 'module.puffin_coming_soon'", [on]);
+    await as("authenticated", m);
+    if ((await flip(true)).rowCount) throw new Error("a member changed the switch");
+    await as("authenticated", adminId, "aal2");
+    if ((await flip(true)).rowCount !== 1) throw new Error("admin couldn't change the switch");
+
+    await as("anon");
+    if (!(await db.query("select enabled from feature_flags where key = 'module.puffin_coming_soon'")).rows[0]?.enabled) throw new Error("visitors can't read the switch");
+    const closed = (await db.query("select pass_catalogue() c")).rows[0].c;
+    if (closed.ordering !== "closed" || closed.resident.state !== "closed") throw new Error(JSON.stringify(closed));
+    if (!(await db.query("select pass_verify($1) v", [token])).rows[0].v.valid) throw new Error("issued card stopped working");
+    await as("authenticated", m);
+    await expectError("select pass_create_order('everything', 'clifftop', 'Ann Jones', '1 High St', null, 'Llangefni', 'LL77 7AA')", [], /not open yet/);
+
+    await as("authenticated", adminId, "aal2");
+    await flip(false);
+    await as("anon");
+    const open = (await db.query("select pass_catalogue() c")).rows[0].c;
+    if (open.ordering !== "checkout" || open.resident.state !== "open") throw new Error(JSON.stringify(open));
   });
 
   await test("members can report other members once, but not themselves", async () => {

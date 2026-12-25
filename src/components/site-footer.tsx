@@ -32,7 +32,9 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <li><Link className="hover:underline" href={href(locale, "local-history")}>{t.history.title}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "cameras")}>{t.nav.cameras}</Link></li>
           <RadioOnly><li><Link className="hover:underline" href={href(locale, "radio")}>{t.radio.title}</Link></li></RadioOnly>
-          <PuffinCardOnly><li><Link className="hover:underline" href={href(locale, "puffin-card")}>{t.pass.nav}</Link></li></PuffinCardOnly>
+          <PuffinCardOnly soon={<li><Link className="hover:underline" href={href(locale, "puffin-card")}>{t.pass.soon.link}</Link></li>}>
+            <li><Link className="hover:underline" href={href(locale, "puffin-card")}>{t.pass.nav}</Link></li>
+          </PuffinCardOnly>
           <li><Link className="hover:underline" href={href(locale, "my-guide")}>{t.explore.guide.nav}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "app")}>{t.app.nav}</Link></li>
           <DonationsOnly><li><Link className="hover:underline" href={href(locale, "donate")}>{t.donations.title}</Link></li></DonationsOnly>

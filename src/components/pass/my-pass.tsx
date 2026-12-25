@@ -33,7 +33,7 @@ export function MyPass({ locale, t }: { locale: Locale; t: Dictionary }) {
   const router = useRouter();
   const uid = useMemberId(supabase);
   const catalogue = usePassCatalogue(supabase);
-  const { puffinCard } = useSiteState();
+  const { puffinCard, puffinSoon } = useSiteState();
   const [passes, setPasses] = useState<PassRow[] | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [application, setApplication] = useState<ApplicationRow | null>(null);
@@ -85,7 +85,7 @@ export function MyPass({ locale, t }: { locale: Locale; t: Dictionary }) {
   const residentCards = current.filter((p) => p.kind === "resident");
   const renewable = residentCards.length > 0 && residentCards.every((p) => canRenew(p.valid_until, catalogue.resident.renewal_days));
 
-  if (!puffinCard && passes.length === 0 && orders.length === 0 && !application) return <Notice tone="info">{t.pass.off.body}</Notice>;
+  if (!puffinCard && passes.length === 0 && orders.length === 0 && !application) return <Notice tone="info">{puffinSoon ? t.pass.soon.notice : t.pass.off.body}</Notice>;
 
   return (
     <div className="mt-4 space-y-10" data-pass-section={puffinCard ? "on" : "off"}>

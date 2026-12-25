@@ -8,8 +8,8 @@ import { z } from "zod";
  */
 const schema = z.object({
   NEXT_PUBLIC_APP_ENVIRONMENT: z.enum(["demo", "live"]).default("demo"),
-  // Set by scripts/site-state.mjs from the administrator's switch; the browser re-checks it on every visit.
-  NEXT_PUBLIC_PUFFIN_CARD: z.enum(["on", "off"]).default("on"),
+  // Set by scripts/site-state.mjs from the administrator's switches; the browser re-checks it on every visit.
+  NEXT_PUBLIC_PUFFIN_CARD: z.enum(["on", "soon", "off"]).default("on"),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
@@ -34,7 +34,7 @@ export const publicEnv = parsePublicEnv({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 });
 
-export const isPuffinCardInBuild = publicEnv.NEXT_PUBLIC_PUFFIN_CARD === "on";
+export const puffinCardInBuild = publicEnv.NEXT_PUBLIC_PUFFIN_CARD;
 /** Whether this build keeps search engines out. Sign-up follows the database instead (useSiteState). */
 export const isDemoEnvironment = publicEnv.NEXT_PUBLIC_APP_ENVIRONMENT === "demo";
 export const isSupabaseConfigured = Boolean(

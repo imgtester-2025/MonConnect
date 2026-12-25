@@ -30,6 +30,7 @@ export function AdminSettings() {
 }
 
 const PUFFIN_FLAG = "module.puffin_card";
+const PUFFIN_SOON_FLAG = "module.puffin_coming_soon";
 const LOCAL_RADIO_FLAG = "module.local_radio";
 
 /** The switches the owner uses most, with what each one does. */
@@ -40,6 +41,9 @@ function MainSwitches() {
     <div className="grid gap-6 lg:grid-cols-2">
       <SectionSwitch flag={PUFFIN_FLAG} name="puffin" title={s.puffinTitle} label={s.puffinSwitch} onText={s.puffinOn} offText={s.puffinOff}>
         <p className="mt-2 text-sm text-slate-600">{s.puffinCards}</p>
+      </SectionSwitch>
+      <SectionSwitch flag={PUFFIN_SOON_FLAG} name="puffin-soon" title={s.puffinSoonTitle} label={s.puffinSoonSwitch} onText={s.puffinSoonOn} offText={s.puffinSoonOff}>
+        <p className="mt-2 text-sm text-slate-600">{s.puffinSoonNote}</p>
       </SectionSwitch>
       <SectionSwitch flag={LOCAL_RADIO_FLAG} name="radio" title={s.radioTitle} label={s.radioSwitch} onText={s.radioOn} offText={s.radioOff} />
       <RadioSwitch>
@@ -59,7 +63,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${PUFFIN_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps
