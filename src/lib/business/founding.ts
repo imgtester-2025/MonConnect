@@ -9,6 +9,8 @@ export interface FoundingOffer {
   left: number;
   months: number;
   plan: string;
+  /** False until launch day, when everyone's free months start. */
+  launched: boolean;
   name_en: string;
   name_cy: string;
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
+import { useInvitation } from "@/components/auth/invitation";
 import { FeatureList, type PlanInfo } from "@/components/business/plan";
 import { manageHref } from "@/components/business/shared";
 import { formatDay, useMemberId } from "@/components/marketplace/shared";
@@ -12,7 +13,8 @@ import { joinState, monthsText, type FoundingOffer } from "@/lib/business/foundi
 import { formatPence, planPrice } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { signUpsOpen } from "@/lib/site-state";
+import { inviteParam } from "@/lib/invitations";
+import { invitationOnly, signUpsOpen } from "@/lib/site-state";
 import { getSupabase } from "@/lib/supabase/client";
 
 const planName = (x: { name_en: string; name_cy: string }, locale: Locale) => (locale === "cy" ? x.name_cy : x.name_en);
@@ -44,7 +46,7 @@ export function FoundingBanner({ locale, t }: { locale: Locale; t: Dictionary })
     <section data-founding-banner className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-sea-900 p-6 text-white shadow-sm">
       <div className="max-w-2xl">
         <h2 className="text-2xl">{format(b.title, { places: offer.places, plan: planName(offer, locale), months: monthsText(t, offer.months) })}</h2>
-        <p className="mt-1 text-sea-50">{b.body} {offer.left === 1 ? b.leftCountOne : format(b.leftCount, { count: offer.left })}</p>
+        <p className="mt-1 text-sea-50">{b.body} {!offer.launched && <>{b.fromLaunch} </>}{offer.left === 1 ? b.leftCountOne : format(b.leftCount, { count: offer.left })}</p>
       </div>
       <Link href={href(locale, "founding-business")} className={cta}>{b.cta}</Link>
     </section>
@@ -95,6 +97,7 @@ export function FoundingPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             <h2 className="mt-3 text-4xl text-sea-900 sm:text-5xl">{format(f.offerLine, { plan: name, months })}</h2>
             {monthly && <p className="mt-2 text-lg text-slate-700">{format(f.thenPrice, { price: formatPence(monthly.amount_pence, locale) })}</p>}
             <p className="mt-2 text-lg font-semibold text-teal-700">{f.noCard}</p>
+            {!offer.launched && <p className="mt-3 rounded-xl bg-sun-300/60 p-3 text-lg text-sea-900" data-founding-from-launch>{format(f.fromLaunch, { months })}</p>}
           </div>
           <p className="flex min-w-44 flex-col items-center rounded-3xl bg-sun-300 px-8 py-6 text-center text-sea-900" data-founding-left={offer.left}>
             <span className="font-display text-7xl font-semibold leading-none">{offer.left}</span>
@@ -127,7 +130,7 @@ export function FoundingPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             </section>
             <section className="rounded-2xl bg-white p-6 shadow-sm">
               <h2 className="text-2xl text-sea-900">{f.howTitle}</h2>
-              <ol className={list}><li>{f.step1}</li><li>{f.step2}</li><li>{format(f.step3, { months })}</li></ol>
+              <ol className={list}><li>{f.step1}</li><li>{f.step2}</li><li>{format(offer.launched ? f.step3 : f.step3Launch, { months })}</li></ol>
             </section>
           </div>
           <section className="rounded-2xl bg-white p-6 shadow-sm">
@@ -146,6 +149,7 @@ function JoinPanel({ locale, t, offer, onJoined }: { locale: Locale; t: Dictiona
   const supabase = getSupabase();
   const uid = useMemberId(supabase);
   const site = useSiteState();
+  const invitation = useInvitation();
   const [rows, setRows] = useState<MyBusiness[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -173,6 +177,7 @@ function JoinPanel({ locale, t, offer, onJoined }: { locale: Locale; t: Dictiona
 
   if (!supabase || uid === undefined) return null;
   const mine = rows ?? [];
+  const invited = invitationOnly(site.stage) && invitation.status === "ok";
   // With no places to give, only businesses that already have one see this panel.
   if (!offer.open && !mine.some((r) => r.joined)) return null;
 
@@ -189,12 +194,17 @@ function JoinPanel({ locale, t, offer, onJoined }: { locale: Locale; t: Dictiona
     <section aria-labelledby="join-heading" className="rounded-2xl border-t-8 border-sun-400 bg-white p-6 shadow-sm" data-founding-join>
       <h2 id="join-heading" className="text-2xl text-sea-900">{f.joinTitle}</h2>
       {uid === null ? (
-        site.status === "loading" ? <p className="mt-2 text-slate-600">{t.admin.common.loading}</p> : (
+        site.status === "loading" || invitation.status === "loading" ? <p className="mt-2 text-slate-600">{t.admin.common.loading}</p> : (
           <>
-            {!signUpsOpen(site.stage) && <p className="mt-2 text-lg text-slate-800">{f.notOpenYet}</p>}
+            {invited ? invitation.label && <p className="mt-2 text-lg text-slate-800">{format(t.auth.invitation.forBusiness, { name: invitation.label })}</p>
+              : !signUpsOpen(site.stage) && (
+                <p className="mt-2 text-lg text-slate-800">
+                  {!invitationOnly(site.stage) ? f.notOpenYet : invitation.status === "invalid" ? t.auth.invitation.invalid : invitation.status === "error" ? t.auth.genericError : t.auth.invitation.only}
+                </p>
+              )}
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              {signUpsOpen(site.stage)
-                ? <Link href={href(locale, "account/sign-up")} className={cta}>{f.signUp}</Link>
+              {invited || signUpsOpen(site.stage)
+                ? <Link href={`${href(locale, "account/sign-up")}${invited ? `?${inviteParam}=${invitation.token}` : ""}`} className={cta}>{f.signUp}</Link>
                 : <Link href={href(locale, "register-interest")} className={cta}>{t.home.registerInterestCta}</Link>}
               <Link href={href(locale, "account/sign-in")} className="font-semibold text-teal-700 underline">{f.signIn}</Link>
             </div>
@@ -218,7 +228,7 @@ function JoinPanel({ locale, t, offer, onJoined }: { locale: Locale; t: Dictiona
                   <p className="text-lg font-semibold text-sea-900">{b.name} {state === "joined" && <FoundingBadge t={t} />}</p>
                   {state === "joined" && (
                     <p className="text-slate-700">
-                      {!b.started ? format(f.joinedPending, { months: monthsText(t, b.months) })
+                      {!b.started ? format(offer.launched ? f.joinedPending : f.joinedLaunch, { months: monthsText(t, b.months) })
                         : b.until && Date.parse(b.until) > Date.now() ? format(f.joined, { plan: planName(b.plan ?? offer, locale), date: formatDay(b.until, locale) })
                         : t.founding.panel.kept}
                     </p>

@@ -3031,11 +3031,17 @@ try {
     if (!/booked separately/.test(refused ?? "")) throw new Error(`premium space: ${refused}`);
   });
 
+  // Free months only run once the site has launched. Call it first, so the test's records aren't demo ones.
+  const launch = async () => {
+    await asOwner();
+    await db.query("update launch_state set environment = 'live', stage = 'public_live'");
+  };
   const takePlace = (org) => db.query("select founding_join($1) until", [org]);
   const offerNow = async () => (await db.query("select founding_offer() o")).rows[0].o;
   const planNow = async (org) => (await db.query("select app.org_has($1, 'offers') h", [org])).rows[0].h;
 
   await test("founding offer: a business takes a real place once, gets the plan for six months, then Basic", async () => {
+    await launch();
     const owner = await createUser();
     const stranger = await createUser();
     const org = await publishedBusiness(owner);
@@ -3072,6 +3078,7 @@ try {
   });
 
   await test("founding offer: free months start when a waiting business is published", async () => {
+    await launch();
     const owner = await createUser();
     const org = await createBusiness(owner);
     await as("authenticated", owner);
@@ -3089,6 +3096,7 @@ try {
   });
 
   await test("founding offer: closes when full or switched off, and administrators change or remove places", async () => {
+    await launch();
     const admin = await makeStaff("admin");
     const owners = [await createUser(), await createUser()];
     const orgs = [await publishedBusiness(owners[0]), await publishedBusiness(owners[1])];
@@ -3118,6 +3126,7 @@ try {
   });
 
   await test("free plans: owners are reminded once at each point, in their language, then told when it ends", async () => {
+    await launch();
     const owner = await createUser({ display_name: "Owner", locale: "cy" });
     const org = await publishedBusiness(owner);
     await as("authenticated", owner);
@@ -3178,6 +3187,7 @@ try {
   });
 
   await test("choosing a plan early keeps the free months, but not for a bigger plan", async () => {
+    await launch();
     const owner = await createUser();
     const org = await publishedBusiness(owner);
     await asOwner();
@@ -3189,6 +3199,136 @@ try {
     const free = async (plan) => (await db.query("select billing_free_until($1, $2) f", [org, plan])).rows[0].f;
     if (!(await free("premium")) || !(await free("enhanced"))) throw new Error("free time lost");
     if (await free("island_advertiser")) throw new Error("free time given for a bigger plan");
+  });
+
+  // Joining by invitation, and free months that wait for launch day
+  const inviteStage = async () => {
+    const adminId = await makeStaff("admin");
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_open_by_invitation('invitation', 'Businesses first')");
+    return adminId;
+  };
+  const invite = async (adminId, label = "Harbour Café") => {
+    await as("authenticated", adminId, "aal2");
+    return (await db.query("select admin_create_invitation($1) i", [label])).rows[0].i.token;
+  };
+  const teamMail = async (uid) => {
+    await asOwner();
+    return (await db.query("select t.subject, m.body from support_messages m join support_threads t on t.id = m.thread_id where t.member_id = $1 order by m.created_at", [uid])).rows;
+  };
+
+  await test("invitations: only an administrator opens the stage and makes or cancels links", async () => {
+    const member = await createUser();
+    await as("authenticated", member);
+    await expectError("select admin_open_by_invitation('invitation', 'Mine')", [], /Administrator access/);
+    await expectError("select admin_create_invitation('My shop')", [], /Administrator access/);
+    await expectError("select admin_revoke_invitation(gen_random_uuid())", [], /Administrator access/);
+    await as("anon");
+    await expectError("select admin_create_invitation('My shop')", [], /permission denied/);
+    const adminId = await makeStaff("admin");
+    await as("authenticated", adminId);
+    await expectError("select admin_create_invitation('My shop')", [], /two-factor/);
+    await as("authenticated", adminId, "aal2");
+    await expectError("select admin_open_by_invitation('yes', 'Businesses first')", [], /Type invitation/);
+    await expectError("select admin_open_by_invitation('invitation', '')", [], /reason is required/);
+    await db.query("select admin_open_by_invitation('invitation', 'Businesses first')");
+    const st = (await db.query("select environment || '/' || stage s from launch_state")).rows[0].s;
+    if (st !== "live/private_beta") throw new Error(st);
+    await expectError("select admin_open_by_invitation('invitation', 'Again')", [], /already left demo/);
+    await invite(adminId);
+    await as("authenticated", member);
+    if ((await db.query("select count(*)::int n from beta_invitations")).rows[0].n !== 0) throw new Error("a member can see the invitations");
+  });
+
+  await test("invitations: the database refuses a new account without a working link, and each link works once", async () => {
+    const adminId = await inviteStage();
+    await asOwner();
+    const join = "insert into auth.users (email, raw_user_meta_data) values ($1, $2)";
+    await expectError(join, ["a@example.test", {}], /by invitation/);
+    await expectError(join, ["a@example.test", { invite: "made-up" }], /by invitation/);
+    const token = await invite(adminId);
+    await as("anon");
+    const check = async (x) => (await db.query("select invitation_check($1) c", [x])).rows[0].c;
+    const c = await check(token);
+    if (!c.ok || c.label !== "Harbour Café") throw new Error(JSON.stringify(c));
+    if ((await check("made-up")).ok || (await check(null)).ok) throw new Error("accepted a made-up link");
+    const uid = await createUser({ display_name: "Siân", invite: token });
+    const kept = (await db.query("select raw_user_meta_data ? 'invite' k from auth.users where id = $1", [uid])).rows[0].k;
+    if (kept) throw new Error("the link was kept on the account");
+    if ((await check(token)).ok) throw new Error("a used link still works");
+    await expectError(join, ["b@example.test", { invite: token }], /by invitation/);
+    const cancelled = await invite(adminId, "Old Mill");
+    const id = (await db.query("select id from beta_invitations where label = 'Old Mill'")).rows[0].id;
+    await db.query("select admin_revoke_invitation($1)", [id]);
+    await expectError("select admin_revoke_invitation($1)", [id], /already been used or cancelled/);
+    const late = await invite(adminId, "Late Shop");
+    await asOwner();
+    await db.query("update beta_invitations set expires_at = now() - interval '1 minute' where label = 'Late Shop'");
+    for (const x of [cancelled, late]) await expectError(join, ["c@example.test", { invite: x }], /by invitation/);
+    await db.query("update launch_state set stage = 'public_live'");
+    await createUser(); // open to everyone after launch
+  });
+
+  await test("founding months wait for launch day, then start in full by themselves, once", async () => {
+    const adminId = await inviteStage();
+    const owner = await createUser({ display_name: "Owner", invite: await invite(adminId) });
+    const welsh = await createUser({ display_name: "Perchennog", locale: "cy", invite: await invite(adminId) });
+    const live = await publishedBusiness(owner);
+    const waiting = await createBusiness(welsh);
+    await as("authenticated", welsh);
+    await db.query("select business_submit($1)", [waiting]);
+    if ((await takePlace(waiting)).rows[0].until !== null) throw new Error("the clock started before launch");
+    await as("authenticated", owner);
+    if ((await takePlace(live)).rows[0].until !== null) throw new Error("the clock started before launch");
+    if ((await offerNow()).launched) throw new Error("the page would say the site has launched");
+    if (!(await planNow(live))) throw new Error("the plan should work before launch");
+    let mail = await teamMail(owner);
+    if (mail.length !== 1 || !/6 free months don't start until the day/.test(mail[0].body)) throw new Error(JSON.stringify(mail));
+    mail = await teamMail(welsh);
+    if (mail.length !== 1 || !/ddim yn dechrau tan y diwrnod/.test(mail[0].body)) throw new Error(JSON.stringify(mail));
+    // Nothing runs out or is chased while waiting, and approval doesn't start the clock.
+    const run = (await db.query("select app.run_plan_endings() r")).rows[0].r;
+    if (run.reminded || run.ended) throw new Error(JSON.stringify(run));
+    const third = await createBusiness(owner);
+    await as("authenticated", owner);
+    await db.query("select business_submit($1)", [third]);
+    await takePlace(third);
+    await asOwner();
+    await db.query("update organisations set directory_status = 'published' where id = $1", [third]);
+    const row = async (org) => (await db.query(
+      `select f.started_at is not null started, s.current_period_end = now() + interval '6 months' full_time, s.current_period_end ends
+         from founding_members f join subscriptions s on s.id = f.subscription_id where f.organisation_id = $1`, [org])).rows[0];
+    if ((await row(third)).started) throw new Error("approval started the clock before launch");
+    await db.query("update feature_flags set enabled = true where key = 'billing.enabled'");
+    const canPay = async () => (await db.query("select billing_checkout_context($1, $2) c", [live, owner])).rows[0].c.billing_enabled;
+    if (await canPay()) throw new Error("a waiting business could be charged");
+    await as("authenticated", adminId, "aal2");
+    const listed = (await db.query("select admin_founding_members() l")).rows[0].l;
+    if (listed.length !== 3 || listed.some((x) => !x.free_now || x.started || x.ends_at)) throw new Error(JSON.stringify(listed));
+
+    await db.query("select admin_set_launch_stage('soft_launch', 'soft_launch', 'Quiet opening')");
+    await asOwner();
+    if ((await row(live)).started) throw new Error("a soft launch started the clock");
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_set_launch_stage('public_live', 'public_live', 'Launch day')");
+    await asOwner();
+    for (const org of [live, third]) {
+      const r = await row(org);
+      if (!r.started || !r.full_time) throw new Error(JSON.stringify(r));
+    }
+    if (!(await canPay()) || !(await offerNow()).launched) throw new Error("still treated as waiting after launch");
+    mail = await teamMail(owner);
+    if (mail.filter((m) => m.subject === "Hello Anglesey has launched" && /is free for .* until \d+ /.test(m.body)).length !== 2) throw new Error(JSON.stringify(mail));
+    // Still waiting for approval: its months start in full when it is approved.
+    if ((await row(waiting)).started) throw new Error("an unapproved business was started");
+    if ((await teamMail(welsh)).length !== 1) throw new Error("an unapproved business was told its months had started");
+    await db.query("update subscriptions set current_period_end = now() + interval '1 month' where organisation_id = any ($1)", [[waiting, live]]);
+    await db.query("update organisations set directory_status = 'published' where id = $1", [waiting]);
+    if (!(await row(waiting)).full_time) throw new Error("time waiting for approval was counted");
+    // Going back and launching again doesn't give the months twice.
+    await db.query("update launch_state set stage = 'private_beta'");
+    await db.query("update launch_state set stage = 'public_live'");
+    if ((await row(live)).full_time || (await teamMail(owner)).length !== mail.length) throw new Error("relaunching restarted the clock");
   });
 
   // "Book a table" links

@@ -114,7 +114,10 @@ moderation row and consent records. Roles are never read from sign-up metadata.
   (never the tokens), expiry, send counts, hashed IP for rate limiting, locality, topics, interest
   type, locale, consent version. Written only by the `interest` Edge Function (service role);
   confirmed, unsubscribed or deleted through token functions; admins see aggregates.
-- `beta_invitations`, `demo_data_registry`, `migration_runs`.
+- `beta_invitations`: one-use joining links (hash only), the business each was made for, expiry
+  (`invitations.days`), when used or cancelled. No email address is needed. Written by `admin_create_invitation`,
+  `admin_revoke_invitation` and `app.check_invitation`; admin read only.
+- `demo_data_registry`, `migration_runs`.
 - `reports`, `moderation_queue`, `moderation_actions` (Phase 2, built): one FK per target type with a
   `num_nonnulls(...) = 1` check, one open report per reporter and target, append-only actions.
   Staff operations go through audited functions (`moderation_*`, `admin_*`).
@@ -158,8 +161,11 @@ its id in `themeIds`, its name in both `themes-*.ts` files, and a row in a migra
 ### Founding offer and plan endings (built)
 
 `founding_members` (PK `organisation_id`) records each place given out: who took it, the plan and months at
-that time, `started_at` (null until the business is first published) and its `subscription_id`. The free plan is an
+that time, `started_at` (null until the site has launched and the business is published) and its `subscription_id`. The free plan is an
 ordinary `subscriptions` row with `source = 'manual'`, so its `current_period_end` is the end date everywhere.
+Before launch that date is null, so the plan works but no time is used. When `launch_state.stage` becomes
+`public_live`, `app.founding_launch` starts the full months for every published business and messages its owner and
+managers. Each place starts once, even if the site goes back a stage and launches again.
 Members of the business and administrators can read a row; it's written only by `founding_join`,
 `admin_founding_remove` and triggers. The public sees counts through `founding_offer()` and the badge through
 `organisations.founding_business`, which members can't change. Terms are in `site_settings` (`founding.places`,

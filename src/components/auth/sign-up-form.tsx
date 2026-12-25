@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Captcha, captchaEnabled, type CaptchaHandle } from "@/components/auth/captcha";
+import { useInvitation } from "@/components/auth/invitation";
 import { inputClass, Notice } from "@/components/auth/field";
 import { useSiteState } from "@/components/site-state";
 import { signUpSchema } from "@/lib/auth/validation";
 import { publicEnv } from "@/lib/env";
-import type { Dictionary, Locale } from "@/lib/i18n";
+import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
-import { signUpsOpen } from "@/lib/site-state";
+import { invitationOnly, signUpsOpen } from "@/lib/site-state";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Locality {
@@ -21,7 +22,9 @@ interface Locality {
 export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const site = useSiteState();
-  const open = signUpsOpen(site.stage);
+  const invitation = useInvitation();
+  const byInvitation = invitationOnly(site.stage);
+  const open = signUpsOpen(site.stage) || (byInvitation && invitation.status === "ok");
   const [localities, setLocalities] = useState<Locality[]>([]);
   const [termsVersion, setTermsVersion] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
@@ -46,13 +49,15 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   }, [supabase, open]);
 
   if (!supabase) return <Notice tone="info">{t.auth.notConfigured}</Notice>;
-  if (site.status === "loading") return <p className="mt-6 text-slate-600">{t.admin.common.loading}</p>;
+  if (site.status === "loading" || (byInvitation && invitation.status === "loading")) return <p className="mt-6 text-slate-600">{t.admin.common.loading}</p>;
   if (site.status === "error") return <Notice tone="error">{t.auth.genericError}</Notice>;
+  if (byInvitation && invitation.status === "error") return <Notice tone="error">{t.auth.genericError}</Notice>;
+  if (byInvitation && invitation.status === "invalid") return <Notice tone="error">{t.auth.invitation.invalid}</Notice>;
   // Before launch people register interest instead of joining (spec §11.2).
   if (!open) {
     return (
       <Notice tone="info">
-        {t.auth.signupsClosed}{" "}
+        {byInvitation ? t.auth.invitation.only : t.auth.signupsClosed}{" "}
         <Link className="underline" href={href(locale, "register-interest")}>
           {t.home.registerInterestCta}
         </Link>
@@ -91,6 +96,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
           locality: parsed.data.locality,
           locale,
           terms_version: termsVersion,
+          ...(invitation.status === "ok" ? { invite: invitation.token } : {}),
         },
       },
     });
@@ -101,6 +107,12 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   return (
     <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      {byInvitation && invitation.status === "ok" && (
+        <div className="rounded-xl bg-sun-300/60 p-4 text-sea-900" data-invited>
+          {invitation.label && <p className="font-semibold">{format(t.auth.invitation.forBusiness, { name: invitation.label })}</p>}
+          <p>{t.auth.invitation.clock}</p>
+        </div>
+      )}
       <label className="block">
         <span className="font-medium">{t.auth.displayName}</span>
         <input name="displayName" required minLength={2} maxLength={60} className={inputClass} aria-describedby="dn-hint" />

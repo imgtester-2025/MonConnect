@@ -77,12 +77,13 @@ export function FoundingAdmin() {
   }
 
   const state = (f: Founder) =>
-    f.paying ? a.paying : !f.free_now ? a.onBasic : !f.started ? a.waiting : format(a.freeUntil, { date: formatDay(f.ends_at ?? "", locale) });
+    f.paying ? a.paying : !f.free_now ? a.onBasic : !f.started ? (offer && !offer.launched ? a.waitingLaunch : a.waiting) : format(a.freeUntil, { date: formatDay(f.ends_at ?? "", locale) });
 
   return (
     <section className={card} aria-labelledby="founding-heading" data-founding-admin>
       <h2 id="founding-heading" className="text-lg font-bold text-sea-900">{a.title}</h2>
       <p className="mt-1 text-sm text-slate-600">{a.intro}</p>
+      {offer && !offer.launched && <p className="mt-2 text-sm font-semibold text-sea-900">{a.fromLaunch}</p>}
       {offer && (
         <>
           <p className="mt-3 text-xl font-bold text-teal-700">{format(a.counter, { taken: offer.taken, places: offer.places, left: offer.left })}</p>

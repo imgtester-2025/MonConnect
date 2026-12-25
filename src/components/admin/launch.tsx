@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { Invitations } from "@/components/admin/invitations";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { refreshSiteState } from "@/components/site-state";
 import { allowedStages, confirmationMatches, isValidReason, type Environment, type LaunchStage } from "@/lib/admin/access";
 import { format } from "@/lib/i18n";
+import { invitationOnly } from "@/lib/site-state";
 
 interface LaunchState {
   environment: Environment;
@@ -69,6 +71,7 @@ export function AdminLaunch() {
       <p className="max-w-3xl text-slate-700">{l.intro}</p>
       {feedback.node}
       <LiveSwitch state={state} onChanged={load} />
+      <Invitations stage={state.stage} />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className={card} aria-labelledby="stage-heading">
           <h2 id="stage-heading" className="text-xl font-bold text-sea-900">{l.currentStage}: {l.stages[state.stage]}</h2>
@@ -127,58 +130,75 @@ export function AdminLaunch() {
   );
 }
 
-/** Moves the whole site between demo and live, with the consequences spelt out before anything changes. */
+type Move = "invitation" | "live" | "demo";
+
+/** Moves the whole site between demo, invitation only and live, with the consequences spelt out before anything changes. */
 function LiveSwitch({ state, onChanged }: { state: LaunchState; onChanged: () => Promise<void> }) {
   const { supabase, t } = useAdmin();
   const l = t.admin.launch.live;
-  const isLive = state.environment === "live";
-  const word: Environment = isLive ? "demo" : "live";
-  const [open, setOpen] = useState(false);
+  const invited = invitationOnly(state.stage);
+  const now: Move = state.environment === "demo" ? "demo" : invited ? "invitation" : "live";
+  const [move, setMove] = useState<Move | null>(null);
   const [confirm, setConfirm] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const feedback = useFeedback(t);
-  const effects = isLive ? [l.toDemoSignUp, l.toDemoSearch] : [l.toLiveSignUp, l.toLiveSearch, l.toLivePayments];
+  const moves: Record<Move, { label: string; intro: string; effects: string[]; done: string }> = {
+    invitation: { label: l.toInvitation, intro: l.toInvitationIntro, effects: [l.toInvitationSignUp, l.toInvitationFounders, l.toInvitationSearch, l.toInvitationEmail], done: l.changedToInvitation },
+    live: { label: invited ? l.launch : l.toLive, intro: l.toLiveIntro, effects: [l.toLiveSignUp, l.toLiveFounders, l.toLiveSearch, l.toLivePayments], done: l.changedToLive },
+    demo: { label: l.toDemo, intro: l.toDemoIntro, effects: [l.toDemoSignUp, l.toDemoSearch], done: l.changedToDemo },
+  };
+  const choices: Move[] = now === "demo" ? ["invitation", "live"] : now === "invitation" ? ["live", "demo"] : ["demo"];
+  const typed = confirm.trim().toLowerCase();
 
   function close() {
-    setOpen(false);
+    setMove(null);
     setConfirm("");
     setReason("");
   }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (!move) return;
     setBusy(true);
-    const { error } = await supabase.rpc("admin_set_site_live", { p_live: !isLive, p_confirm: confirm.trim().toLowerCase(), p_reason: reason });
+    const { error } = move === "invitation"
+      ? await supabase.rpc("admin_open_by_invitation", { p_confirm: typed, p_reason: reason })
+      : move === "live" && invited
+        ? await supabase.rpc("admin_set_launch_stage", { p_stage: "public_live", p_confirm: "public_live", p_reason: reason })
+        : await supabase.rpc("admin_set_site_live", { p_live: move === "live", p_confirm: typed, p_reason: reason });
     setBusy(false);
     if (error) return feedback.fail(error);
-    feedback.ok(isLive ? l.changedToDemo : l.changedToLive);
+    feedback.ok(moves[move].done);
     close();
     await Promise.all([onChanged(), refreshSiteState()]);
   }
 
   return (
-    <section className={`${card} border-l-8 ${isLive ? "border-teal-600" : "border-sun-400"}`} aria-labelledby="live-heading" data-site-live={isLive ? "live" : "demo"}>
+    <section className={`${card} border-l-8 ${now === "live" ? "border-teal-600" : "border-sun-400"}`} aria-labelledby="live-heading" data-site-live={now}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="live-heading" className="text-2xl font-bold text-sea-900">{format(l.title, { state: isLive ? l.live : l.demo })}</h2>
-        {!open && (
-          <button type="button" className={isLive ? buttonSecondary : buttonPrimary} onClick={() => { feedback.clear(); setOpen(true); }}>
-            {isLive ? l.toDemo : l.toLive}
-          </button>
+        <h2 id="live-heading" className="text-2xl font-bold text-sea-900">{format(l.title, { state: l[now] })}</h2>
+        {!move && (
+          <div className="flex flex-wrap gap-2">
+            {choices.map((c, n) => (
+              <button key={c} type="button" className={n === 0 && c !== "demo" ? buttonPrimary : buttonSecondary} onClick={() => { feedback.clear(); setMove(c); }}>
+                {moves[c].label}
+              </button>
+            ))}
+          </div>
         )}
       </div>
-      {open && (
+      {move && (
         <form onSubmit={submit} className="mt-4 max-w-2xl space-y-3">
-          <p>{isLive ? l.toDemoIntro : l.toLiveIntro}</p>
-          <ul className="list-disc space-y-1 pl-5 text-slate-700">{effects.map((e) => <li key={e}>{e}</li>)}</ul>
+          <p>{moves[move].intro}</p>
+          <ul className="list-disc space-y-1 pl-5 text-slate-700">{moves[move].effects.map((e) => <li key={e}>{e}</li>)}</ul>
           <label className="block">
-            <span className="text-sm font-medium">{format(l.typeToConfirm, { word })}</span>
+            <span className="text-sm font-medium">{format(l.typeToConfirm, { word: move })}</span>
             <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass + " font-mono"} autoComplete="off" autoCapitalize="none" spellCheck={false} />
           </label>
           <ReasonField t={t} id="live-reason" value={reason} onChange={setReason} />
           <div className="flex flex-wrap gap-2">
-            <button type="submit" className={buttonPrimary} disabled={busy || confirm.trim().toLowerCase() !== word || !isValidReason(reason)}>
-              {isLive ? l.toDemo : l.toLive}
+            <button type="submit" className={buttonPrimary} disabled={busy || typed !== move || !isValidReason(reason)}>
+              {moves[move].label}
             </button>
             <button type="button" className={buttonSecondary} onClick={close}>{t.admin.common.cancel}</button>
           </div>

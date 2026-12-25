@@ -151,6 +151,12 @@ export const en = {
     invalidCredentials: "That email and password didn't match. Please try again.",
     notConfigured: "Accounts are currently unavailable.",
     signupsClosed: "Member registration is not yet open. Register your interest to be notified when it is.",
+    invitation: {
+      only: `Joining is by invitation while local businesses come on board. You can look around ${siteNames.en} without an account. Register your interest to be notified when it opens to everyone.`,
+      invalid: "This invitation link has been used, cancelled or has run out. Please ask us for a new one.",
+      forBusiness: "Your invitation for {name}",
+      clock: `If you take a founding business place, your free months don't start until the day ${siteNames.en} launches to everyone.`,
+    },
     signedInAs: "Signed in as {name}",
     genericError: "Something went wrong. Please try again.",
     captchaPending: "Please wait for the security check to finish, then try again.",

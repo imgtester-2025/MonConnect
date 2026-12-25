@@ -8,6 +8,7 @@ import type { OrgContext } from "@/components/business/dashboard";
 import { FoundingBadge, FoundingBanner } from "@/components/business/founding";
 import { formatDay } from "@/components/marketplace/shared";
 import { PlanPrice } from "@/components/business/prices";
+import { monthsText } from "@/lib/business/founding";
 import { features, formatPence, isPlanLive, planPrice, UNLIMITED, type SubscriptionStatus } from "@/lib/business/model";
 import { format } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase/client";
@@ -63,7 +64,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
   const [subs, setSubs] = useState<Subscription[] | null>(null);
   const [billingOn, setBillingOn] = useState<boolean | null>(null);
   const [isLive, setIsLive] = useState(false);
-  const [founder, setFounder] = useState<{ started_at: string | null } | null>(null);
+  const [founder, setFounder] = useState<{ started_at: string | null; months: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<PromoRow[]>([]);
@@ -83,7 +84,7 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
         .eq("organisation_id", ctx.org.id).eq("active", true),
       supabase.rpc("pass_partner_discount", { p_org: ctx.org.id }),
       supabase.from("launch_state").select("environment").maybeSingle(),
-      supabase.from("founding_members").select("started_at").eq("organisation_id", ctx.org.id).maybeSingle(),
+      supabase.from("founding_members").select("started_at, months").eq("organisation_id", ctx.org.id).maybeSingle(),
     ]).then(([s, f, k, d, l, m]) => {
       setFounder((m.data ?? null) as typeof founder);
       setIsLive((l.data as { environment: string } | null)?.environment === "live");
@@ -173,6 +174,13 @@ export function PlanPanel({ ctx }: { ctx: OrgContext }) {
             {billingOn && freePlan?.kind === "directory" && (
               <p className="text-sm">{format(fp.keepTime, { plan: name(freePlan), date: formatDay(free.current_period_end, ctx.locale) })}</p>
             )}
+          </div>
+        )}
+        {founder && !founder.started_at && live.some((s) => s.source === "manual" && !s.current_period_end) && (
+          <div className="mt-3 rounded-lg bg-sun-300/60 p-3 text-sea-900" data-free-plan-waiting>
+            <p className="font-semibold">{format(fp.launchTitle, { months: monthsText(ctx.t, founder.months) })}</p>
+            <p className="text-sm">{fp.launchBody}</p>
+            <p className="text-sm">{fp.launchAfter}</p>
           </div>
         )}
         {founder && live.length === 0 && <p className="mt-2 text-sm text-slate-700">{fp.kept}</p>}
