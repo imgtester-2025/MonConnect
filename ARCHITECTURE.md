@@ -175,6 +175,7 @@ Transport data uses four explicit statuses (spec §3.5): `live`, `estimated`,
 | --- | --- | --- | --- |
 | Unit | Vitest (`npm test`) | Every commit | i18n completeness, locale handling, permissions matrix, publication policy, validation |
 | Database security | `npm run test:db` against PostgreSQL 16 + PostGIS | Every commit (CI service container) | RLS, role escalation, audit immutability, demo/live isolation, account bootstrap, search |
+| Phone width | `npm run test:width` against the built site, Supabase stubbed | Every commit | Every page in both languages at 320 and 360 px and with enlarged text, signed in, menu closed and open: nothing past the screen edge |
 | Static checks | ESLint, `tsc --noEmit`, `next build` | Every commit | Types, accessibility lint rules, export succeeds |
 | End-to-end | Playwright (from Phase 3) | Before each phase sign-off | Spec §13.1 acceptance journeys on mobile and desktop, keyboard navigation, Welsh/English switching |
 | Edge Functions | Deno tests (from Phase 3) | Every commit | Webhook signature/idempotency, feed adapters with recorded fixtures, stale-feed fallbacks |

@@ -274,31 +274,33 @@ function PrintSheet({ rows, onClose }: { rows: OrderRow[]; onClose: () => void }
       </div>
       <p className="text-slate-700 print:hidden">{a.printIntro}</p>
       {rows.length === 0 ? <p>{a.printNone}</p> : (
-        <div className="pass-print-sheet bg-white">
-          {pages.map((page, n) => (
-            <div key={`f${n}`}>
-              <div className="pass-print-page grid w-fit grid-cols-2 gap-[4mm] p-[2mm]" data-print-fronts>
-                {page.map((r) => (
-                  <PassCard key={r.id} design={r.design_code} name={r.name_on_card}
-                    detail={format(t.pass.validTo, { date: r.valid_until ? monthYear(r.valid_until, printLocale(r.design_code)) : "" })}
-                    chip={r.card_number ?? ""} demo={r.origin === "demo"} resident={r.kind === "resident"} label={r.name_on_card} className="pass-print-card" />
-                ))}
-              </div>
-              <div className="pass-print-page grid w-fit grid-cols-2 gap-[4mm] p-[2mm]" data-print-backs>
-                {mirror(page).map((r, i) => r ? (
-                  <div key={`b${r.id}`} className="pass-print-card flex items-center gap-[4mm] rounded-[3mm] border border-slate-300 p-[4mm]">
-                    {r.verify_token && <QrCode value={verifyUrl(site, r.verify_token, printLocale(r.design_code))} label={a.backText} className="h-[38mm] w-[38mm] flex-none" />}
-                    <div className="text-[8pt] leading-snug text-sea-900">
-                      <p className="font-display text-[11pt] font-semibold">Puffin Card · Cerdyn Pâl</p>
-                      <p className="mt-[1mm]">{getDictionary("en").pass.admin.backText}</p>
-                      <p>{getDictionary("cy").pass.admin.backText}</p>
-                      <p className="mt-[1mm] tabular-nums">{r.card_number}</p>
+        <div className="overflow-x-auto print:overflow-visible">
+          <div className="pass-print-sheet w-fit bg-white">
+            {pages.map((page, n) => (
+              <div key={`f${n}`}>
+                <div className="pass-print-page grid w-fit grid-cols-2 gap-[4mm] p-[2mm]" data-print-fronts>
+                  {page.map((r) => (
+                    <PassCard key={r.id} design={r.design_code} name={r.name_on_card}
+                      detail={format(t.pass.validTo, { date: r.valid_until ? monthYear(r.valid_until, printLocale(r.design_code)) : "" })}
+                      chip={r.card_number ?? ""} demo={r.origin === "demo"} resident={r.kind === "resident"} label={r.name_on_card} className="pass-print-card" />
+                  ))}
+                </div>
+                <div className="pass-print-page grid w-fit grid-cols-2 gap-[4mm] p-[2mm]" data-print-backs>
+                  {mirror(page).map((r, i) => r ? (
+                    <div key={`b${r.id}`} className="pass-print-card flex items-center gap-[4mm] rounded-[3mm] border border-slate-300 p-[4mm]">
+                      {r.verify_token && <QrCode value={verifyUrl(site, r.verify_token, printLocale(r.design_code))} label={a.backText} className="h-[38mm] w-[38mm] flex-none" />}
+                      <div className="text-[8pt] leading-snug text-sea-900">
+                        <p className="font-display text-[11pt] font-semibold">Puffin Card · Cerdyn Pâl</p>
+                        <p className="mt-[1mm]">{getDictionary("en").pass.admin.backText}</p>
+                        <p>{getDictionary("cy").pass.admin.backText}</p>
+                        <p className="mt-[1mm] tabular-nums">{r.card_number}</p>
+                      </div>
                     </div>
-                  </div>
-                ) : <div key={`e${i}`} className="pass-print-card" />)}
+                  ) : <div key={`e${i}`} className="pass-print-card" />)}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </div>

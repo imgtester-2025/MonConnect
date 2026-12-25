@@ -396,7 +396,7 @@ function ProspectItem({ row, categories, onChanged }: { row: ProspectRow; catego
           void update(row.status, { notes });
         }}
       >
-        <label className="min-w-[16rem] flex-1 text-sm">
+        <label className="min-w-[min(16rem,100%)] flex-1 text-sm">
           <span className="font-medium">{p.notes}</span>
           <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} className={inputClass} />
         </label>

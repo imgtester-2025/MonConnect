@@ -70,7 +70,7 @@ export function Invitations({ stage }: { stage: LaunchStage }) {
       {!invitationOnly(stage) && <p className="mt-2 text-sm font-semibold text-sea-900">{stage === "demo" ? i.notYet : i.notNeeded}</p>}
       {invitationOnly(stage) && (
         <form onSubmit={create} className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="block min-w-64 flex-1 text-sm font-medium">{i.name}
+          <label className="block min-w-[min(16rem,100%)] flex-1 text-sm font-medium">{i.name}
             <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={120} className={inputClass} autoComplete="off" />
           </label>
           <button type="submit" className={buttonPrimary} disabled={busy || name.trim().length < 2}>{i.create}</button>

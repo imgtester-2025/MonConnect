@@ -20,6 +20,22 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # Every page must fit a phone screen. Chrome comes with the runner, and Supabase is stubbed by the script.
+  phone-width:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://supabase.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: width-check-only-not-a-key
+      - run: npm run test:width
+
   database:
     runs-on: ubuntu-latest
     services:
