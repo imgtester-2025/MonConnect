@@ -72,7 +72,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   bot: ["moderation_rules", "moderation_strikes"],
   commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
   prospects: ["business_prospects"],
-  communities: ["communities", "councillors", "community_services", "help_lines"],
+  communities: ["communities", "councillors", "community_services", "help_lines", "history_entries", "history_links"],
   news: ["feed_sources", "feed_schedule", "community_updates", "events"],
   places: ["places", "place_bookings", "booking_schedule"],
   travel: ["transport_stops", "rail_stations", "travel_links", "ferry_sailings", "transport_operators"],

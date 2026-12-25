@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { DefibAdvice, HelpPlaceEntry, LocalHelpCard } from "@/components/community/local-help";
+import { HistoryTeaser } from "@/components/community/local-history";
 import { PhotoFigure } from "@/components/content-photo";
 import { DemoBadge, formatDay, localName, type Named } from "@/components/marketplace/shared";
 import {
@@ -183,6 +184,7 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
         </div>
       </header>
 
+      <HistoryTeaser slug={m.slug} name={localName(m, locale)} locale={locale} t={t} />
       <LocalHelpCard locale={locale} t={t} />
       <div className="grid items-start gap-6 lg:grid-cols-3">
         {(["defibrillator", "food_bank", "advice"] as const).map((k) => (
