@@ -33,8 +33,10 @@ export function LetterSheet({ letters, onClose }: { letters: Letter[]; onClose: 
       {operator && !operatorComplete(operator) && (
         <p role="status" className="rounded-md bg-sun-300/60 p-3 text-sm font-semibold text-sea-900 print:hidden" data-letterhead-missing>{a.letterheadMissing}</p>
       )}
-      <div className="pass-print-sheet w-fit bg-white">
-        {letters.map((l) => <LetterPage key={l.id} letter={l} operator={operator} />)}
+      <div className="overflow-x-auto print:overflow-visible">
+        <div className="pass-print-sheet w-fit bg-white">
+          {letters.map((l) => <LetterPage key={l.id} letter={l} operator={operator} />)}
+        </div>
       </div>
     </div>
   );

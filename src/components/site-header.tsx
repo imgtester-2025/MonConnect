@@ -70,24 +70,25 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   return (
     <header className="bg-sea-900 text-white">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 min-[360px]:px-4 lg:gap-5">
-        <Link href={href(locale)} className="mr-auto flex shrink-0 items-center gap-1.5 font-display text-base font-semibold min-[360px]:gap-2 min-[360px]:text-xl sm:text-2xl lg:mr-0">
-          <span className="relative">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2.5 min-[360px]:px-4 lg:flex-nowrap lg:gap-5">
+        <Link href={href(locale)} className="flex grow basis-[min-content] items-center gap-1.5 font-display text-[min(1rem,5vw)] font-semibold leading-none min-[360px]:gap-2 min-[360px]:text-[min(1.25rem,5.5vw)] sm:text-2xl lg:grow-0 lg:basis-auto">
+          <span className="relative shrink-0">
             <LogoMark className="h-7 w-7 min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10" />
             <span aria-hidden="true" className="season-badge" />
           </span>
-          {t.meta.siteName}
+          {/* Goes onto two lines when a small phone also has to fit the signed-in buttons. With enlarged text the buttons drop below. */}
+          <span>{t.meta.siteName}</span>
         </Link>
 
         {search("site-search", "hidden max-w-sm flex-1 lg:mr-auto lg:block")}
 
-        <nav aria-label={t.nav.account} className="flex shrink-0 items-center gap-1 text-sm sm:gap-2">
+        <nav aria-label={t.nav.account} className="ml-auto flex shrink-0 items-center gap-0.5 text-sm sm:gap-2">
           <Link
             href={switchLocalePath(pathname, otherLocale)}
             hrefLang={otherLocale}
             lang={otherLocale}
             aria-label={t.language.switchLabel}
-            className="rounded-full px-2 py-1.5 font-semibold hover:bg-sea-800 sm:px-3"
+            className="rounded-full px-1 py-1.5 font-semibold hover:bg-sea-800 sm:px-3"
             onClick={() => window.localStorage.setItem("mc-locale", otherLocale)}
           >
             {t.language.switchTo}

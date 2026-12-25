@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.47.2 — 2026-12-25 — Pages fit the phone they're on
+
+### Fixed
+- The menu button no longer runs off the edge of a phone when someone is signed in.
+- Community pages, and the admin pages for members, moderation, messages, prices, prospects and card printing, no longer scroll sideways on a phone. Long web and email addresses break onto the next line.
+
+### Added
+- `npm run test:width`, also run on every pull request: opens every page at phone widths, and with enlarged text, and fails if anything runs off the screen.
+
 ## 0.47.1 — 2026-12-25 — New home at helloanglesey.co.uk
 
 ### Changed

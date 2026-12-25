@@ -36,6 +36,12 @@
     font-weight: 600;
     letter-spacing: -0.01em;
   }
+
+  /* Pages never get wider than the phone they are on: long web addresses and emails break onto the
+     next line, and a grid cell or fieldset shrinks to its column instead of stretching the page. */
+  body { overflow-wrap: break-word; }
+  :where(.grid) > *,
+  fieldset { min-width: 0; }
 }
 
 html {

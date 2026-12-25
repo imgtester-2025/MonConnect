@@ -102,7 +102,7 @@ export function PriceSettings() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{spaces.map(field)}</div>
         </fieldset>
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <div className="min-w-64 flex-1"><ReasonField t={t} value={reason} onChange={setReason} id="prices-reason" /></div>
+          <div className="min-w-[min(16rem,100%)] flex-1"><ReasonField t={t} value={reason} onChange={setReason} id="prices-reason" /></div>
           <button type="submit" className={buttonPrimary} disabled={busy || !isValidReason(reason)}>{t.admin.common.save}</button>
         </div>
       </form>

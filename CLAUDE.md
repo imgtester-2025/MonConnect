@@ -24,3 +24,4 @@ The build specification (v1.0, Dec 2026) is the source of requirements.
 - `npm run dev` — local site (set `.env.local` from `.env.example`)
 - `npm run check` — lint, type check, unit tests, build
 - `npm run test:db` — database tests (needs PostgreSQL 16 + PostGIS; set `DATABASE_ADMIN_URL`)
+- `npm run test:width` — every page fits a phone screen (build first with the stub Supabase settings at the top of `scripts/width-check.mjs`)

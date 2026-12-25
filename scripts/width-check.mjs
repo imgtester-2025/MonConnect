@@ -1,0 +1,134 @@
+// Opens every page of the built site at phone widths, signed in as an administrator (the fullest header),
+// and fails if anything runs off the right-hand edge of the screen. Supabase is stubbed, so no real data is used.
+// Usage: NEXT_PUBLIC_SUPABASE_URL=http://supabase.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=width-check-only-not-a-key npm run build
+//        npm run test:width        (uses installed Chrome; set CHROME_PATH for another Chromium)
+import { readFile, readdir } from "node:fs/promises";
+import { createServer } from "node:http";
+import { extname, join } from "node:path";
+import { chromium } from "playwright-core";
+
+const root = new URL("../out/", import.meta.url).pathname;
+const views = [
+  { width: 320 },
+  { width: 360 },
+  // Android's larger text setting.
+  { width: 360, fontSize: "130%" },
+];
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2" };
+
+const server = createServer(async (req, res) => {
+  let path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  if (path.endsWith("/")) path += "index.html";
+  try {
+    const body = await readFile(join(root, path));
+    res.setHeader("content-type", types[extname(path)] ?? "application/octet-stream");
+    res.end(body);
+  } catch {
+    res.statusCode = 404;
+    res.end();
+  }
+});
+await new Promise((resolve) => server.listen(0, resolve));
+const origin = `http://localhost:${server.address().port}`;
+
+const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+const user = { id: "00000000-0000-0000-0000-000000000001", aud: "authenticated", role: "authenticated", email: "width-check@example.test", factors: [], app_metadata: {}, user_metadata: {} };
+const expires = Math.floor(Date.now() / 1000) + 86400;
+const claims = { sub: user.id, role: "authenticated", aud: "authenticated", aal: "aal2", amr: [{ method: "totp", timestamp: 1 }], exp: expires };
+const session = JSON.stringify({
+  access_token: `${encode({ alg: "HS256", typ: "JWT" })}.${encode(claims)}.c3R1Yg`,
+  refresh_token: "stub", token_type: "bearer", expires_in: 86400, expires_at: expires, user,
+});
+
+const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+
+function stub(url, wantsOneRow) {
+  if (url.pathname === "/auth/v1/user") return user;
+  if (url.pathname === "/rest/v1/user_roles") return [{ role: "member" }, { role: "admin" }];
+  if (url.pathname === "/rest/v1/profiles" && wantsOneRow) return { id: user.id, display_name: "Member" };
+  if (url.pathname.startsWith("/rest/v1/rpc/") || wantsOneRow) return null;
+  if (url.pathname.startsWith("/rest/v1/")) return [];
+  return undefined;
+}
+
+/** What sticks out past the screen, leaving out anything inside a box that scrolls or clips on its own. */
+function overflowing() {
+  const edge = window.screen.width + 1;
+  const past = (el) => el.getBoundingClientRect().right > edge;
+  const contained = (el) => {
+    for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX !== "visible" && !past(box)) return true;
+    }
+    return false;
+  };
+  const found = [...document.body.querySelectorAll("*")]
+    .filter((el) => el.getBoundingClientRect().width > 1 && past(el) && ![...el.children].some(past) && !contained(el))
+    .map((el) => `<${el.tagName.toLowerCase()} class="${el.getAttribute("class") ?? ""}"> ${(el.textContent ?? "").trim().slice(0, 40)}`);
+  if (!found.length && document.documentElement.scrollWidth > edge) found.push(`page is ${document.documentElement.scrollWidth}px wide`);
+  return [...new Set(found)].slice(0, 5);
+}
+
+const pages = (await readdir(root, { recursive: true }))
+  .filter((file) => /^(en|cy)\/(.*\/)?index\.html$/.test(file))
+  .map((file) => `/${file.replace(/index\.html$/, "")}`)
+  .sort();
+if (pages.length < 100) throw new Error(`Only ${pages.length} pages in out/. Build the site first.`);
+
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
+const problems = [];
+let signedIn = 0;
+
+async function open(view) {
+  const size = { width: view.width, height: 740 };
+  const context = await browser.newContext({ viewport: size, screen: size, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  context.setDefaultTimeout(10000);
+  await context.addInitScript(([value, fontSize]) => {
+    // supabase-js names its storage key after the first part of the project's host.
+    localStorage.setItem("sb-supabase-auth-token", value);
+    if (fontSize) document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.fontSize = fontSize; });
+  }, [session, view.fontSize]);
+  await context.route((url) => url.origin !== origin, (route) => {
+    const request = route.request();
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    const body = stub(new URL(request.url()), request.headers().accept?.includes("pgrst.object"));
+    return body === undefined ? route.abort() : route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify(body) });
+  });
+  return context.newPage();
+}
+
+async function check(page, view, path) {
+  const where = `${path} at ${view.width}px${view.fontSize ? ` with ${view.fontSize} text` : ""}`;
+  try {
+    await page.goto(origin + path);
+    // The messages button shows only once the signed-in header is up.
+    await page.locator("[data-messages-link]").waitFor();
+    signedIn += 1;
+    await page.waitForTimeout(100);
+    const found = new Set(await page.evaluate(overflowing));
+    // Clicked from the page's own script, so a menu button that is off the screen is reported, not waited for.
+    await page.locator("header button[aria-controls]").first().evaluate((button) => button.click());
+    for (const item of await page.evaluate(overflowing)) found.add(item);
+    for (const item of found) problems.push(`${where}: ${item}`);
+  } catch (error) {
+    problems.push(`${where}: ${error.message.split("\n")[0]}`);
+  }
+}
+
+for (const view of views) {
+  const queue = [...pages];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    const page = await open(view);
+    // A fault in the header or footer shows on every page: a sample is enough.
+    for (let path = queue.shift(); path && problems.length < 40; path = queue.shift()) await check(page, view, path);
+    await page.context().close();
+  }));
+}
+await browser.close();
+server.close();
+
+console.log(`Checked ${signedIn} of ${pages.length * views.length} views (${pages.length} pages at ${views.length} phone sizes).`);
+if (problems.length) {
+  console.error(`${problems.length} things run off the screen:\n${problems.join("\n")}`);
+  process.exit(1);
+}
+console.log("Everything fits.");
