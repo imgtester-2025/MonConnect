@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { isPuffinCardInBuild, publicEnv } from "@/lib/env";
+import { puffinCardInBuild, publicEnv } from "@/lib/env";
 import { moduleRoutes } from "@/lib/routes";
 
 export const dynamic = "force-static";
@@ -8,7 +8,7 @@ const legalPages = ["privacy", "terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicEnv.NEXT_PUBLIC_SITE_URL;
-  const paths = ["", ...moduleRoutes.map((m) => m.slug), "local-help", "local-history", "defibrillators", "cameras", "marketplace-safety", "transparency", ...(isPuffinCardInBuild ? ["puffin-card"] : []), "founding-business", "my-guide", "app", "photo-credits"];
+  const paths = ["", ...moduleRoutes.map((m) => m.slug), "local-help", "local-history", "defibrillators", "cameras", "marketplace-safety", "transparency", ...(puffinCardInBuild !== "off" ? ["puffin-card"] : []), "founding-business", "my-guide", "app", "photo-credits"];
   return paths.map((path) => {
     const suffix = path ? `${path}/` : "";
     return {

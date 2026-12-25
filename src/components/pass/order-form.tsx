@@ -21,7 +21,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
   const uid = useMemberId(supabase);
   const catalogue = usePassCatalogue(supabase);
   const o = t.pass.order;
-  const { puffinCard } = useSiteState();
+  const { puffinCard, puffinSoon } = useSiteState();
   const [option, setOption] = useState("");
   const [design, setDesign] = useState("");
   const [name, setName] = useState("");
@@ -37,7 +37,7 @@ export function PassOrderForm({ locale, t }: { locale: Locale; t: Dictionary }) 
   }, [catalogue]);
 
   if (!supabase || catalogue === "error") return <Notice tone="info">{t.market.unavailable}</Notice>;
-  if (!puffinCard) return <Notice tone="info">{t.pass.off.body}</Notice>;
+  if (!puffinCard) return <Notice tone="info">{puffinSoon ? t.pass.soon.notice : t.pass.off.body}</Notice>;
   if (uid === undefined || !catalogue) return <p className="mt-4 text-slate-600">{t.admin.common.loading}</p>;
   if (uid === null) {
     return (

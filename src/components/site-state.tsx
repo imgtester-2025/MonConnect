@@ -3,13 +3,16 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { LaunchStage } from "@/lib/admin/access";
 import type { DonationPage } from "@/lib/donations";
-import { isPuffinCardInBuild } from "@/lib/env";
+import { puffinCardInBuild } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface SiteState {
   status: "loading" | "ready" | "error";
   stage: LaunchStage | null;
+  /** The Puffin Card is open: shown, and not marked as coming soon. */
   puffinCard: boolean;
+  /** The Puffin Card is shown, but only as coming soon. */
+  puffinSoon: boolean;
   localRadio: boolean;
   radio: boolean;
   /** Null until it has loaded, or if it couldn't be. */
@@ -17,7 +20,7 @@ interface SiteState {
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: isPuffinCardInBuild, localRadio: false, radio: false, donations: null };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", localRadio: false, radio: false, donations: null };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -30,14 +33,17 @@ export async function refreshSiteState(): Promise<void> {
   } else {
     const [launch, flags, donations] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
-      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.local_radio", "module.radio"]),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.local_radio", "module.radio"]),
       supabase.rpc("donation_page"),
     ]);
     const flag = (key: string, before: boolean) => flags.data?.find((f) => f.key === key)?.enabled ?? before;
+    const shown = flag("module.puffin_card", state.puffinCard || state.puffinSoon);
+    const soon = flag("module.puffin_coming_soon", state.puffinSoon);
     state = {
       status: launch.error || !launch.data ? "error" : "ready",
       stage: (launch.data?.stage as LaunchStage | undefined) ?? null,
-      puffinCard: flag("module.puffin_card", state.puffinCard),
+      puffinCard: shown && !soon,
+      puffinSoon: shown && soon,
       localRadio: flag("module.local_radio", state.localRadio),
       radio: flag("module.radio", state.radio),
       donations: (donations.data as DonationPage | null) ?? null,
@@ -63,9 +69,10 @@ export function useSiteState(): SiteState {
   return value;
 }
 
-/** Shows its children only while the Puffin Card section is switched on. */
-export function PuffinCardOnly({ children, fallback = null }: { children: React.ReactNode; fallback?: React.ReactNode }) {
-  return useSiteState().puffinCard ? <>{children}</> : <>{fallback}</>;
+/** Shows its children only while the Puffin Card is open, `soon` while it is coming soon, and `fallback` while it is off. */
+export function PuffinCardOnly({ children, soon = null, fallback = null }: { children: React.ReactNode; soon?: React.ReactNode; fallback?: React.ReactNode }) {
+  const { puffinCard, puffinSoon } = useSiteState();
+  return <>{puffinCard ? children : puffinSoon ? soon : fallback}</>;
 }
 
 /** Shows its children only while the community radio is switched on. */

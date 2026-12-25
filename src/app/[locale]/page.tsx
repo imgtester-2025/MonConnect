@@ -14,8 +14,8 @@ import { JoinBand } from "@/components/home/join-band";
 import { PuffinCardOnly } from "@/components/site-state";
 import { DonationBand } from "@/components/donations/shared";
 import { RadioBand } from "@/components/radio/home-band";
-import { PassCard } from "@/components/pass/pass-card";
-import { format, getDictionary, isLocale } from "@/lib/i18n";
+import { ComingSoonBadge, SampleCard } from "@/components/pass/coming-soon";
+import { getDictionary, isLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { heroSlides } from "@/lib/home";
 import { seasonOf } from "@/lib/sun";
 import { href } from "@/lib/routes";
@@ -65,20 +65,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
         <RadioBand locale={locale} t={t} />
 
-        <PuffinCardOnly>
-          <section aria-labelledby="pass-heading" className="grid items-center gap-8 overflow-hidden rounded-3xl bg-sun-400 p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_24rem]">
-            <div>
-              <h2 id="pass-heading" className="text-3xl text-sea-900 sm:text-4xl">{t.pass.home.title}</h2>
-              <p className="mt-1 font-display text-xl font-semibold text-sea-900/80">{t.pass.otherName}</p>
-              <p className="mt-3 max-w-xl text-lg text-sea-900">{t.pass.home.body}</p>
-              <Link href={href(locale, "puffin-card")} className="mt-5 inline-block rounded-full bg-sea-900 px-6 py-3 text-lg font-bold text-white shadow hover:bg-teal-700">
-                {t.pass.home.cta}
-              </Link>
-            </div>
-            <PassCard design="clifftop" name={t.pass.sampleName} detail={format(t.pass.validTo, { date: "…" })} chip={t.pass.sampleChip}
-              label={format(t.pass.cardLabel, { design: locale === "cy" ? "Pen y clogwyn" : "Clifftop", name: t.pass.sampleName })}
-              className="w-full rotate-[-4deg] drop-shadow-2xl" />
-          </section>
+        <PuffinCardOnly soon={<PuffinBand locale={locale} t={t} soon />}>
+          <PuffinBand locale={locale} t={t} />
         </PuffinCardOnly>
 
         <FindYourPatch locale={locale} t={t} />
@@ -113,5 +101,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </PhotoBackground>
     </>
+  );
+}
+
+/** Introduces the Puffin Card, open or coming soon. */
+function PuffinBand({ locale, t, soon = false }: { locale: Locale; t: Dictionary; soon?: boolean }) {
+  return (
+    <section aria-labelledby="pass-heading" className="grid items-center gap-8 overflow-hidden rounded-3xl bg-sun-400 p-6 shadow-sm sm:p-10 lg:grid-cols-[1fr_24rem]">
+      <div>
+        {soon && <p className="mb-3"><ComingSoonBadge t={t} /></p>}
+        <h2 id="pass-heading" className="text-3xl text-sea-900 sm:text-4xl">{t.pass.home.title}</h2>
+        <p className="mt-1 font-display text-xl font-semibold text-sea-900/80">{t.pass.otherName}</p>
+        <p className="mt-3 max-w-xl text-lg text-sea-900">{soon ? t.pass.soon.body : t.pass.home.body}</p>
+        <Link href={href(locale, "puffin-card")} className="mt-5 inline-block rounded-full bg-sea-900 px-6 py-3 text-lg font-bold text-white shadow hover:bg-teal-700">
+          {t.pass.home.cta}
+        </Link>
+      </div>
+      <SampleCard locale={locale} t={t} className="w-full rotate-[-4deg] drop-shadow-2xl" />
+    </section>
   );
 }

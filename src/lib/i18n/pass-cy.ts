@@ -17,6 +17,21 @@ export const passCy: Widen<typeof passEn> = {
     body: "Un cerdyn ar gyfer cynigion mewn siopau, caffis, tafarndai ac atyniadau ar draws Ynys Môn, i breswylwyr ac ymwelwyr.",
     cta: "Dysgu mwy",
   },
+  soon: {
+    badge: "Ar gael yn fuan",
+    link: "Cerdyn Pâl (ar gael yn fuan)",
+    title: "Rydym yn paratoi'r cerdyn",
+    body: "Bydd y Cerdyn Pâl ar gael yn fuan: un cerdyn ar gyfer cynigion mewn siopau, caffis, tafarndai ac atyniadau ar draws Ynys Môn, i breswylwyr ac ymwelwyr.",
+    points: [
+      "Dangoswch ef mewn busnes sy'n cymryd rhan i gael ei gynnig.",
+      "Cadwch ef ar eich ffôn, neu gofynnwch am gerdyn plastig.",
+      "Ni allwch archebu cerdyn na gwneud cais am un eto.",
+    ],
+    businessTitle: "Yn rhedeg busnes lleol?",
+    businessBody: "Gallwch roi gwybod i ni o'ch cyfrif busnes yr hoffech gynnig gostyngiad. Nid yw'n eich ymrwymo i ddim.",
+    businessCta: "Mynd i'ch cyfrif busnes",
+    notice: "Bydd y Cerdyn Pâl ar gael yn fuan. Ni allwch archebu cerdyn na gwneud cais am un eto.",
+  },
   off: {
     body: "Nid yw'r Cerdyn Pâl ar gael ar hyn o bryd. Mae cardiau presennol yn dal yn ddilys ac i'w gweld yn eich cyfrif.",
   },
@@ -209,6 +224,7 @@ export const passCy: Widen<typeof passEn> = {
   business: {
     title: "Cynigion Cerdyn Pâl",
     intro: "Mae deiliaid cardiau yn gweld y rhain ar dudalen Cerdyn Pâl ac ar dudalen eich busnes. Mae ychwanegu cynigion am ddim.",
+    sectionSoon: "Mae'r Cerdyn Pâl wedi'i nodi fel un sydd ar gael yn fuan, felly ni all ymwelwyr weld y cynigion hyn eto. Mae cardiau a roddwyd eisoes yn dal i weithio, a'ch sganiwr hefyd.",
     sectionOff: "Mae'r Cerdyn Pâl wedi'i ddiffodd ar hyn o bryd, felly ni all ymwelwyr weld y cynigion hyn. Mae cardiau a roddwyd eisoes yn dal i weithio, a'ch sganiwr hefyd.",
     category: "Categori",
     offerTitle: "Cynnig",
@@ -271,7 +287,7 @@ export const passCy: Widen<typeof passEn> = {
       markWaiting: "Nodi nad ydym wedi cysylltu",
     },
     nav: "Cerdyn Pâl",
-    intro: "Rheolwch y cardiau preswylwyr ac ymwelwyr, dewiswch pa gynlluniau sy'n cael eu cynnig, ac ewch drwy archebion cardiau. I guddio'r adran gyfan, defnyddiwch switsh y Cerdyn Pâl yn Gosodiadau.",
+    intro: "Rheolwch y cardiau preswylwyr ac ymwelwyr, dewiswch pa gynlluniau sy'n cael eu cynnig, ac ewch drwy archebion cardiau. I ddangos bod y cerdyn ar gael yn fuan neu i guddio'r adran gyfan, defnyddiwch switshis y Cerdyn Pâl yn Gosodiadau.",
     optionsTitle: "Dewisiadau a phrisiau cardiau ymwelwyr",
     price: "Pris (£)",
     priceHint: "Gadewch yn wag i guddio'r pris ac atal archebion ar gyfer y dewis hwn.",

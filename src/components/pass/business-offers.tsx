@@ -20,7 +20,7 @@ export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
   const supabase = getSupabase()!;
   const catalogue = usePassCatalogue(supabase);
   const b = ctx.t.pass.business;
-  const { puffinCard } = useSiteState();
+  const { puffinCard, puffinSoon } = useSiteState();
   const [rows, setRows] = useState<OfferRow[] | null>(null);
   const [category, setCategory] = useState("");
   const [title, setTitle] = useState("");
@@ -61,7 +61,7 @@ export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
   return (
     <section className={`${card} mt-6`} aria-labelledby="pp-biz" data-pass-business-offers>
       <h2 id="pp-biz" className="text-lg font-bold text-sea-900">{b.title}</h2>
-      <p className="text-sm text-slate-600">{puffinCard ? b.intro : b.sectionOff}</p>
+      <p className="text-sm text-slate-600">{puffinCard ? b.intro : puffinSoon ? b.sectionSoon : b.sectionOff}</p>
       {discount && discount.percent > 0 && (
         <p className="mt-2 rounded-lg bg-sun-300/60 p-3 text-sm font-semibold text-sea-900" data-pass-partner={discount.eligible ? "yes" : "no"}>
           {format(discount.eligible ? b.partnerOn : b.partnerHint, { percent: discount.percent, months: discount.months })}
