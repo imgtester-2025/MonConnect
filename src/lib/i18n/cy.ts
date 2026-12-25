@@ -1,6 +1,7 @@
 import { communityCy } from "./community-cy";
 import { defibCy } from "./defib-cy";
 import { helpNearCy } from "./help-near-cy";
+import { historyCy } from "./history-cy";
 import { exploreCy } from "./explore-cy";
 import { legalCy } from "./legal-cy";
 import { newsCy } from "./news-cy";
@@ -182,6 +183,7 @@ export const cy: Dictionary = {
   founding: foundingCy,
   community: communityCy,
   helpNear: helpNearCy,
+  history: historyCy,
   defibs: defibCy,
   donations: donationsCy,
   radio: radioCy,

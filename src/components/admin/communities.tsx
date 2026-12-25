@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { HistoryEntriesAdmin, HistoryLinksAdmin } from "@/components/admin/history";
 import { HelpLinesAdmin, HelpPlacesAdmin } from "@/components/admin/local-help";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, useFeedback } from "@/components/admin/ui";
@@ -42,6 +43,8 @@ export function AdminCommunities() {
       <ImportServices />
       <HelpLinesAdmin />
       <HelpPlacesAdmin />
+      <HistoryEntriesAdmin />
+      <HistoryLinksAdmin />
       <Councillors />
       <CouncilContacts />
     </div>

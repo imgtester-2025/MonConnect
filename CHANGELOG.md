@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.47.0 — 2026-12-25 — Local history
+
+### Added
+- A local history page for every community, with short stories from the area's past, each with its source, and links to local history websites, monuments and family history records. In English and Welsh.
+- Local history, reached from Communities and the foot of every page: all the areas, with the archives, museums and free online records that cover the whole island.
+- Admin → Communities: add, change or hide history entries and links.
+
+## 0.46.0 — 2026-12-25 — Joining by invitation
+
+### Added
+- Businesses can join by invitation before the site opens to everyone, with one-use links from Admin → Launch.
+
+### Changed
+- Founding businesses' free months start on launch day, automatically, however early they join.
+
 ## 0.45.0 — 2026-12-25 — Access rules review
 
 ### Changed

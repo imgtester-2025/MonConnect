@@ -2,6 +2,7 @@ import { siteNames } from "./config";
 import { communityEn } from "./community-en";
 import { defibEn } from "./defib-en";
 import { helpNearEn } from "./help-near-en";
+import { historyEn } from "./history-en";
 import { exploreEn } from "./explore-en";
 import { legalEn } from "./legal-en";
 import { newsEn } from "./news-en";
@@ -182,6 +183,7 @@ export const en = {
   founding: foundingEn,
   community: communityEn,
   helpNear: helpNearEn,
+  history: historyEn,
   defibs: defibEn,
   donations: donationsEn,
   radio: radioEn,

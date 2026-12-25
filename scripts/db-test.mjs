@@ -1703,6 +1703,41 @@ try {
     if (!(await db.query("select 1 from audit_logs where entity_type = 'help_lines' and action = 'update'")).rowCount) throw new Error("helpline change not audited");
   });
 
+  await test("every community has sourced history in both languages, changed only by administrators", async () => {
+    await as("anon", null);
+    const bare = (await db.query(`select c.slug from communities c
+      where (select count(*) from history_entries e where e.community_id = c.id) < 3
+         or not exists (select 1 from history_links l where l.community_id = c.id)`)).rows;
+    if (bare.length) throw new Error(`too little history for ${bare.map((r) => r.slug).join(", ")}`);
+    if (!(await db.query("select 1 from history_links where community_id is null")).rowCount) throw new Error("no island-wide links");
+    const member = await createUser();
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    const entry = `insert into history_entries (community_id, when_en, when_cy, title_en, title_cy, body_en, body_cy, source_name, source_url)
+      select id, '1900', '1900', 'Test entry', 'Prawf', 'Test', 'Prawf', 'Test', 'https://example.org' from communities where slug = 'amlwch'`;
+    const link = "insert into history_links (name_en, name_cy, about_en, about_cy, url) values ('Test link', 'Prawf', 'a', 'b', 'https://example.org')";
+    await as("anon", null);
+    for (const sql of [entry, link]) await expectError(sql, [], /permission denied/);
+    for (const [who, aal] of [[member, "aal1"], [mod, "aal2"], [admin, "aal1"]]) {
+      await as("authenticated", who, aal);
+      for (const sql of [entry, link]) await expectError(sql, [], /row-level security/);
+      for (const table of ["history_entries", "history_links"]) {
+        if ((await db.query(`update ${table} set active = false where active`)).rowCount) throw new Error(`a non-administrator changed ${table}`);
+      }
+    }
+    await as("authenticated", admin, "aal2");
+    for (const sql of [entry, link]) await db.query(sql);
+    await expectError(link.replace("https://example.org", "javascript:alert(1)"), [], /check constraint/);
+    await db.query("update history_entries set active = false where title_en = 'Test entry'");
+    await db.query("update history_links set active = false where name_en = 'Test link'");
+    await as("anon", null);
+    if ((await db.query("select 1 from history_entries where title_en = 'Test entry' union all select 1 from history_links where name_en = 'Test link'")).rowCount) throw new Error("hidden history is public");
+    await asOwner();
+    for (const table of ["history_entries", "history_links"]) {
+      if (!(await db.query("select 1 from audit_logs where entity_type = $1 and action = 'update'", [table])).rowCount) throw new Error(`${table} change not audited`);
+    }
+  });
+
   await test("every village is filed under the community it sits in", async () => {
     const wrong = (await db.query(`select l.slug from locations l left join communities c on c.id = l.community_id
       where l.on_anglesey and l.kind in ('town', 'village')

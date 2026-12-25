@@ -8,24 +8,26 @@ import { helpTopics } from "@/lib/local-help";
 import { pointFromHex } from "@/lib/weather";
 
 type Values = Record<string, string>;
-type Labels = ReturnType<typeof useAdmin>["t"]["admin"]["localHelp"];
-interface Field {
+type Admin = ReturnType<typeof useAdmin>["t"]["admin"];
+type Labels = Admin["localHelp"] & Admin["history"];
+export interface Field {
   key: string;
   label: keyof Labels;
+  /** An input type, or "textarea" for longer text. */
   type?: string;
   required?: boolean;
   max?: number;
 }
-interface Row {
+export interface Row {
   id: string;
   label: string;
   active: boolean;
   values: Values;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
-const orNull = (v: string | undefined) => v?.trim() || null;
-const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+export const today = () => new Date().toISOString().slice(0, 10);
+export const orNull = (v: string | undefined) => v?.trim() || null;
+export const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
 const shared: Field[] = [
   { key: "hours_en", label: "hoursEn", max: 160 }, { key: "hours_cy", label: "hoursCy", max: 160 },
@@ -47,13 +49,14 @@ const placeFields: Field[] = [
 ];
 
 /** Picks a row (or a new one) and edits it. Row-level security limits the save to administrators. */
-function Editor({ title, intro, rows, fields, pick, blank, save }: {
+export function Editor({ title, intro, rows, fields, pick, blank, save }: {
   title: string; intro: string; rows: Row[]; fields: Field[];
   pick: { key: string; label: keyof Labels; options: [string, string][] };
   blank: Values; save: (id: string | null, values: Values, active: boolean) => Promise<{ error: unknown }>;
 }) {
   const { t } = useAdmin();
-  const a = t.admin.localHelp;
+  // Shared field names come from localHelp; the history editors add their own.
+  const a: Labels = { ...t.admin.history, ...t.admin.localHelp };
   const feedback = useFeedback(t);
   const [id, setId] = useState("");
   const [values, setValues] = useState<Values>(blank);
@@ -92,8 +95,10 @@ function Editor({ title, intro, rows, fields, pick, blank, save }: {
         {fields.map((f) => (
           <label key={f.key} className="text-sm font-medium">
             {a[f.label]}
-            <input className={inputClass} type={f.type ?? "text"} step={f.type === "number" ? "any" : undefined} required={f.required} maxLength={f.max}
-              max={f.key === "checked_at" ? today() : undefined} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
+            {f.type === "textarea" ? (
+              <textarea className={inputClass} rows={5} required={f.required} maxLength={f.max} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
+            ) : <input className={inputClass} type={f.type ?? "text"} step={f.type === "number" ? "any" : undefined} required={f.required} maxLength={f.max}
+              max={f.key === "checked_at" ? today() : undefined} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />}
           </label>
         ))}
         <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">

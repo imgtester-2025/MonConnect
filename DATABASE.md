@@ -233,7 +233,9 @@ split community), `councillors` (administrator-maintained, `checked_at`),
 offices, hospitals, bus routes, defibrillators, food banks, advice offices; source, licence,
 `checked_at`, `active`; hand-kept rows hold hours, notes and dated notices in `details`),
 `help_lines` (helplines for the Local help page, in both languages, with `source_url`,
-`checked_at` and a notice that ends on `notice_until`).
+`checked_at` and a notice that ends on `notice_until`),
+`history_entries` (short, sourced history for each community, in both languages) and
+`history_links` (history websites and records; no community means the whole island).
 `locations.community_id` files each town, village or hamlet (about 165) under its community;
 `match_news` is false for names too common to file news by.
 `community_page(slug)` gathers the nearest services, overlapping police teams, bus routes,
