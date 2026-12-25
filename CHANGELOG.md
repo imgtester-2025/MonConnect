@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.45.0 — 2026-12-25 — Access rules review
+
+### Changed
+- An advert and its picture can't be changed between being sent for approval and being taken down.
+- Suspended and banned members can't change business pages, offers, adverts or files.
+- Only administrators can lift a ban or trusted status, as well as set one.
+- Members' names can be read only by people they have dealt with and by staff. Business records leave out who runs them.
+- The database tests use the same default rights as Supabase and cover file storage.
+
+### Fixed
+- Photos removed from a listing, business page or advert are now deleted from storage too.
+
 ## 0.44.0 — 2026-12-24 — Live defibrillator map
 
 ### Added

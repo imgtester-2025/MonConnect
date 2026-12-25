@@ -27,7 +27,7 @@
 | Service worker never caches account pages or API responses | `public/sw.js` |
 | Pre-launch site `noindex` | `robots.ts`, layout metadata |
 | Staff privileges require two-factor sign-in (AAL2) for both moderators and admins | `app.is_staff()`, `app.is_admin()`, DB tests |
-| Moderators cannot ban, trust, restrict staff or change their own status | `moderation_set_member_status`, policy, DB tests |
+| Moderators cannot ban, trust, lift either, restrict staff or change their own status | `moderation_set_member_status`, policy, DB tests |
 | Role, launch-stage and maintenance changes need a reason; stage changes need typed confirmation | `admin_*` functions, DB tests |
 | Moderation bot: word rules run inside the database as something is posted, so they can't be skipped; members can't write rules, decisions or strikes; every automatic strike can be put to an administrator, and the bot never decides a review | `app.bot_review`, `app.give_strike`, `appeal_strike`, `admin_decide_appeal`, DB tests |
 | AI check: the public function takes no input about what to check, only the service role can claim or save, a listing changed meanwhile is checked again, monthly limit held in the database, listing text treated as data, never as instructions | `moderate-content`, `moderation_ai_claim`, `moderation_ai_save`, DB and unit tests |
@@ -55,6 +55,15 @@
 | Discount codes created and switched only by administrators, audited; a business sees only its own; checkout re-checks business, plan type, expiry and uses, and Stripe enforces them too | `admin_create_promo_code`, `promo_business_read`, `billing_promo_for_checkout`, DB tests |
 | Donations are paid straight to the charity's Stripe account; open only with the switch on, a dated agreement and a ready account; a new charity never inherits the last one's agreement or account; only signed connected-account events mark one paid | `app.donation_target`, `app.charity_changed`, `donation-webhook`, DB tests |
 | Charity tally hidden until switched on; counts recorded money only; demo site never reports test payments; donations and income records audited | `charity_tally`, audit triggers, DB test |
+| What an administrator approved is what runs: an advert and its picture are fixed from submission until it is withdrawn, and a listing's photo stays with the listing it was checked for | `app.guard_advert_write`, `app.advert_file_locked`, column grants, storage policies, DB tests |
+| Suspended and banned members can't change business pages, offers, adverts or files | `app.guard_active_member`, storage policies, DB tests |
+| Members' profiles can't be listed: only the member, staff and people they have dealt with can read one | `profiles_read`, `app.knows_member`, DB test |
+| A public business record leaves out the contact person and the member who made it | Column grants on `organisations`, DB test |
+| Visitors who aren't signed in have no write access to any table, whatever the policies say | Grants, DB test over every table |
+
+New columns on `organisations` need a `grant select` before the site can read them.
+The DB tests run with the same default rights Supabase gives its API roles (`supabase/tests/auth_shim.sql`),
+so a migration that forgets to take a right away fails there.
 
 Photos are re-encoded in the member's browser before upload (`src/lib/images.ts`), which removes EXIF data
 including GPS position. Someone calling the storage API directly can still upload their own unstripped photo.
