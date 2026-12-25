@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { FoundingPage } from "@/components/business/founding";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
@@ -30,7 +31,9 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <PageHero photo="cemaes-harbour" locale={locale} title={a.title} intro={a.intro} />
       <div className="bg-sand-100">
         <div className="mx-auto max-w-5xl px-4 py-10">
-          <FoundingPage locale={locale} t={t} />
+          <Suspense fallback={<p className="text-slate-600">{t.admin.common.loading}</p>}>
+            <FoundingPage locale={locale} t={t} />
+          </Suspense>
         </div>
       </div>
     </>

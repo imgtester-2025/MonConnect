@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSettings } from "../../scripts/site-state.mjs";
 import type { LaunchStage } from "@/lib/admin/access";
-import { searchVisible, signUpsOpen } from "@/lib/site-state";
+import { invitationOnly, searchVisible, signUpsOpen } from "@/lib/site-state";
 
 const stages: LaunchStage[] = ["demo", "private_beta", "soft_launch", "public_live"];
 
@@ -9,6 +9,7 @@ describe("site state", () => {
   it("opens sign-up only at soft launch and public live, and never while unknown", () => {
     expect(stages.filter(signUpsOpen)).toEqual(["soft_launch", "public_live"]);
     expect(signUpsOpen(null)).toBe(false);
+    expect(stages.filter(invitationOnly)).toEqual(["private_beta"]);
   });
   it("the deploy lets search engines in only at public live, matching the site's own rule", () => {
     for (const stage of stages) {

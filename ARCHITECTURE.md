@@ -51,13 +51,20 @@ Each environment is **a separate Supabase project and a separate static build**:
 Isolation is enforced in four places, not only by labels:
 
 1. Separate databases, storage buckets and analytics.
-2. `launch_state.environment` changes only through `admin_set_site_live` (Admin → Launch), with a typed
+2. `launch_state.environment` changes only through `admin_set_site_live` and
+   `admin_open_by_invitation` (Admin → Launch), with a typed
    confirmation, a reason and an audit entry. A live database rejects any row with `origin = 'demo'`
    (trigger `app.guard_record_origin`).
 3. Content tables carry an `origin` column defaulting to `genuine`; only
    `app.seed_demo_data` marks records `demo`, and registers them in `demo_data_registry` for removal.
 4. Until launch the site is `noindex` and member sign-up is closed (people use the interest
    registry instead). It holds no sample content.
+
+**Invitation only.** Stage `private_beta` sits between demo and the public launch: anyone can look around, the
+site stays `noindex`, and an account needs a one-use link from Admin → Launch. The link opens the founding page
+and carries `?invite=` on to sign-up. A trigger on `auth.users` (`app.check_invitation`) enforces it, so accounts
+added in the Supabase dashboard are refused at this stage too. Moving to `public_live` opens sign-up to everyone
+and starts the founding businesses' free months.
 
 **Switching.** The one hosted project moves from demo to live with the switch on Admin → Launch. Sign-up
 follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. `robots.txt`, page

@@ -151,6 +151,12 @@ export const cy: Dictionary = {
     invalidCredentials: "Nid oedd yr e-bost a'r cyfrinair yn cyfateb. Rhowch gynnig arall arni.",
     notConfigured: "Nid yw cyfrifon ar gael ar hyn o bryd.",
     signupsClosed: "Nid yw cofrestru aelodau ar agor eto. Cofrestrwch eich diddordeb i gael gwybod pan fydd ar agor.",
+    invitation: {
+      only: `Mae ymuno drwy wahoddiad tra bydd busnesau lleol yn ymuno. Gallwch chi edrych o gwmpas ${siteNames.cy} heb gyfrif. Cofrestrwch eich diddordeb i gael gwybod pan fydd ar agor i bawb.`,
+      invalid: "Mae'r ddolen wahoddiad hon wedi'i defnyddio, ei chanslo neu wedi dod i ben. Gofynnwch i ni am un newydd.",
+      forBusiness: "Eich gwahoddiad ar gyfer {name}",
+      clock: `Os cymerwch chi le busnes sefydlu, fydd eich misoedd am ddim ddim yn dechrau tan y diwrnod y bydd ${siteNames.cy} yn lansio i bawb.`,
+    },
     signedInAs: "Wedi mewngofnodi fel {name}",
     genericError: "Aeth rhywbeth o'i le. Rhowch gynnig arall arni.",
     captchaPending: "Arhoswch i'r gwiriad diogelwch orffen, yna rhowch gynnig arall arni.",

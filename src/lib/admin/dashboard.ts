@@ -81,7 +81,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   themes: ["site_themes"],
   pass: ["pass_orders", "pass_options", "pass_designs", "resident_applications", "pass_business_interest"],
   settings: ["site_settings", "feature_flags", "categories", "translations"],
-  launch: ["launch_state", "migration_runs"],
+  launch: ["launch_state", "beta_invitations", "migration_runs"],
 };
 
 /** The admin page an audit entry belongs to; the audit log itself when there's no better home. */
