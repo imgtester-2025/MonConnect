@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 import type { legalEn } from "./legal-en";
 
 export const legalCy: typeof legalEn = {
-  updated: "Diweddarwyd ddiwethaf 24 Rhagfyr 2026",
+  updated: "Diweddarwyd ddiwethaf 25 Rhagfyr 2026",
   operator: {
     title: `Pwy sy'n rhedeg ${siteNames.cy}`,
     name: "Enw",
@@ -53,7 +53,7 @@ export const legalCy: typeof legalEn = {
       share: {
         title: "Pwy sy'n ein helpu i'w redeg",
         points: [
-          "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. IONOS sy'n cynnal y wefan.",
+          "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. Unlimited Web Hosting UK sy'n cynnal y wefan.",
           "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
           "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd a'r ardal rydych chi'n edrych arni pan fyddwch chi'n agor un. Ar y map diffibrilwyr, gall honno fod yr ardal o'ch cwmpas. Os gofynnwch am gyfarwyddiadau, eich ap mapiau eich hun sy'n eu rhoi.",
           "Os ydych chi'n chwarae'r radio, daw'r sain o'n cwmni ffrydio, sy'n gweld eich cyfeiriad rhyngrwyd tra byddwch chi'n gwrando.",

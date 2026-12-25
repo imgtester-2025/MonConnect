@@ -5,7 +5,7 @@ The build specification (v1.0, Dec 2026) is the source of requirements.
 
 ## Rules
 
-- The site is a **static export** hosted on IONOS. No API routes, server actions,
+- The site is a **static export** on shared web hosting (helloanglesey.co.uk). No API routes, server actions,
   middleware or per-request server rendering. Server-side work goes in Supabase Edge
   Functions; enforcement goes in row-level security.
 - Every table gets RLS and a DB test in `scripts/db-test.mjs` for its key policies.
