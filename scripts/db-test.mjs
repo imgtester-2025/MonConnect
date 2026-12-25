@@ -1520,7 +1520,7 @@ try {
     await expectError("select admin_import_prospects($1::jsonb)", [rows], /Administrator/);
     await as("authenticated", member);
     if ((await db.query("select 1 from business_prospects")).rowCount) throw new Error("member saw prospects");
-    await expectError("insert into business_prospects (name, source, source_ref) values ('X Ltd', 'manual', 'x')", [], /permission denied/);
+    await expectError("insert into business_prospects (name, source, source_ref) values ('X Ltd', 'manual', 'x')", [], /permission denied|row-level security/);
     await as("authenticated", admin, "aal2");
     let r = (await db.query("select admin_import_prospects($1::jsonb) r", [rows])).rows[0].r;
     if (r.added !== 2 || r.skipped !== 2) throw new Error(JSON.stringify(r));
@@ -3658,6 +3658,178 @@ try {
     if (await tried("tail docker (pro) new") !== "animals" || await tried("Two snares") !== "animals" || await tried("Snare drum") !== "" || await tried("ensnared") !== "") throw new Error("own words");
     await expectError("select admin_set_moderation_ai(true, 'https://x.supabase.co/functions/v1/moderate-content')", [], /pg_cron/);
     await expectError("select admin_delete_moderation_rule((select id from moderation_rules where built_in limit 1))", [], /Built-in/);
+  });
+
+  // ---------------------------------------------------------------------------
+  // Access rules review: what someone calling the database directly can and can't do
+  // ---------------------------------------------------------------------------
+  async function putFile(bucket, name) {
+    await db.query("insert into storage.objects (bucket_id, name) values ($1, $2)", [bucket, name]);
+  }
+  // The way Supabase Storage removes a file: it must be both visible to the member and theirs to delete.
+  async function removeFile(bucket, name) {
+    return (await db.query("delete from storage.objects where bucket_id = $1 and name = $2 returning id", [bucket, name])).rowCount === 1;
+  }
+
+  await test("an advert can't be changed, added to, removed or given a new picture once it's sent for approval", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    const admin = await makeStaff("admin");
+    const c = await campaign(owner, org);
+    await grantPlan(org, "island_advertiser");
+    await as("authenticated", owner);
+    await putFile("ad-creatives", `${org}/ad.png`);
+    await db.query("update advertisements set destination_url = 'https://example.com/before' where campaign_id = $1", [c]);
+    const other = await campaign(owner, org);
+    await db.query("select campaign_submit($1)", [c]);
+    for (const approved of [false, true]) {
+      if (approved) {
+        await as("authenticated", admin, "aal2");
+        await db.query("select admin_campaign_action($1, 'approve')", [c]);
+        await as("authenticated", owner);
+      }
+      await expectError("update advertisements set destination_url = 'https://example.org/swapped' where campaign_id = $1", [c], /draft or rejected/);
+      await expectError("delete from advertisements where campaign_id = $1", [c], /draft or rejected/);
+      await expectError("update advertisements set campaign_id = $1 where campaign_id = $2", [c, other], /draft or rejected/);
+      await expectError("insert into advertisements (campaign_id, image_path, width, height, alt_text, destination_url) values ($1, $2, 300, 250, 'Another', 'https://example.org')", [c, `${org}/x.png`], /draft or rejected/);
+      if (await removeFile("ad-creatives", `${org}/ad.png`)) throw new Error("the picture of a checked advert was removed");
+      await expectError("insert into storage.objects (bucket_id, name) values ('ad-creatives', $1)", [`${org}/ad.png`], /row-level security/);
+    }
+    await putFile("ad-creatives", `${org}/new.png`);
+    // Taking it down makes it theirs to change again.
+    await db.query("select campaign_withdraw($1)", [c]);
+    await db.query("update advertisements set destination_url = 'https://example.com/after' where campaign_id = $1", [c]);
+    await db.query("delete from advertising_campaigns where id = $1", [other]);
+  });
+
+  await test("a photo can't be moved to another listing or swapped for another file", async () => {
+    const uid = await createUser();
+    const live = await published(uid);
+    const hidden = await draft(uid);
+    await addPhoto(uid, hidden);
+    await expectError("update listing_images set listing_id = $1 where listing_id = $2", [live, hidden], /permission denied/);
+    await expectError("update listing_images set storage_path = $1 where listing_id = $2", [`${uid}/other.jpg`, hidden], /permission denied/);
+    if ((await db.query("update listing_images set alt_text = 'Side view', position = 1 where listing_id = $1", [hidden])).rowCount !== 1) throw new Error("caption not saved");
+  });
+
+  await test("suspended and banned members can't change a business, its adverts or its files", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "island_advertiser");
+    const c = await campaign(owner, org);
+    for (const status of ["suspended", "banned"]) {
+      await asOwner();
+      await db.query("update user_moderation_settings set status = $1, reason = 'test' where user_id = $2", [status, owner]);
+      await as("authenticated", owner);
+      await expectError("update organisations set website = 'https://example.org' where id = $1", [org], /cannot do this/);
+      await expectError("insert into business_offers (organisation_id, title) values ($1, 'Half price')", [org], /cannot do this/);
+      await expectError("update advertisements set alt_text = 'Changed' where campaign_id = $1", [c], /cannot do this/);
+      await expectError("insert into organisation_members (organisation_id, user_id) values ($1, $2)", [org, await (async () => {
+        const id = await createUser();
+        await as("authenticated", owner);
+        return id;
+      })()], /cannot do this/);
+      await expectError("insert into storage.objects (bucket_id, name) values ('business-images', $1)", [`${org}/a.png`], /row-level security/);
+      await expectError("insert into storage.objects (bucket_id, name) values ('listing-images', $1)", [`${owner}/a.png`], /row-level security/);
+    }
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'active', reason = null where user_id = $1", [owner]);
+    await as("authenticated", owner);
+    await db.query("update organisations set website = 'https://example.org' where id = $1", [org]);
+    await putFile("business-images", `${org}/a.png`);
+    if (!await removeFile("business-images", `${org}/a.png`)) throw new Error("own file not removed");
+  });
+
+  await test("files go only in the owner's folder", async () => {
+    const [uid, other] = [await createUser(), await createUser()];
+    const org = await createBusiness(other);
+    await as("authenticated", uid);
+    await putFile("listing-images", `${uid}/a.jpg`);
+    await expectError("insert into storage.objects (bucket_id, name) values ('listing-images', $1)", [`${other}/a.jpg`], /row-level security/);
+    await expectError("insert into storage.objects (bucket_id, name) values ('business-images', $1)", [`${org}/a.jpg`], /row-level security/);
+    await expectError("insert into storage.objects (bucket_id, name) values ('radio', $1)", [`${uid}/a.mp3`], /row-level security/);
+    await as("authenticated", other);
+    if (await removeFile("listing-images", `${uid}/a.jpg`)) throw new Error("removed someone else's file");
+    await as("authenticated", uid);
+    if (!await removeFile("listing-images", `${uid}/a.jpg`)) throw new Error("own photo not removed");
+    await as("anon");
+    await expectError("insert into storage.objects (bucket_id, name) values ('listing-images', $1)", [`${uid}/b.jpg`], /row-level security/);
+  });
+
+  await test("only administrators ban, trust or lift either, however it's done", async () => {
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    const [member, banned] = [await createUser(), await createUser()];
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'banned', reason = 'scams' where user_id = $1", [banned]);
+    await as("authenticated", mod, "aal2");
+    for (const status of ["banned", "trusted"]) {
+      await expectError("update user_moderation_settings set status = $1, reason = 'x' where user_id = $2", [status, member], /row-level security/);
+    }
+    if ((await db.query("update user_moderation_settings set status = 'active' where user_id = $1", [banned])).rowCount) throw new Error("moderator lifted a ban");
+    await expectError("select moderation_set_member_status($1, 'active', 'Second chance')", [banned], /Only administrators/);
+    await db.query("select moderation_set_member_status($1, 'suspended', 'Abusive messages')", [member]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select moderation_set_member_status($1, 'active', 'Ban was a mistake')", [banned]);
+  });
+
+  await test("members' profiles can't be listed; people who have dealt with each other still see names", async () => {
+    const [seller, buyer, stranger] = [await createUser({ display_name: "Seller" }), await createUser({ display_name: "Buyer" }), await createUser()];
+    const listing = await published(seller);
+    const seen = async (role, uid) => {
+      await as(role, uid);
+      return (await db.query("select id from profiles")).rows.map((r) => r.id).sort().join();
+    };
+    if (await seen("anon") !== "" || await seen("authenticated", stranger) !== stranger) throw new Error("profiles listed");
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Is this still available?')", [listing]);
+    if (await seen("authenticated", buyer) !== [seller, buyer].sort().join()) throw new Error("buyer can't see the seller's name");
+    if (await seen("authenticated", seller) !== [seller, buyer].sort().join()) throw new Error("seller can't see the buyer's name");
+    if (await seen("authenticated", stranger) !== stranger) throw new Error("stranger sees names");
+    await expectError("update profiles set created_at = '2020-01-01' where id = $1", [stranger], /permission denied/);
+    await expectError("update profiles set deleted_at = now() where id = $1", [stranger], /permission denied/);
+    if ((await db.query("update profiles set display_name = 'New name' where id = $1", [stranger])).rowCount !== 1) throw new Error("name not saved");
+  });
+
+  await test("a business's public record leaves out who runs it, and its owner can't touch team-only fields", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    for (const [role, uid] of [["anon", null], ["authenticated", await createUser()]]) {
+      await as(role, uid);
+      if ((await db.query("select name, email from organisations where id = $1", [org])).rowCount !== 1) throw new Error("public business not readable");
+      for (const column of ["contact_name", "created_by", "preview_token_hash"]) {
+        await expectError(`select ${column} from organisations where id = $1`, [org], /permission denied/);
+      }
+    }
+    await as("authenticated", owner);
+    await expectError("update organisations set deleted_at = now() where id = $1", [org], /cannot be changed/);
+    await expectError("update organisations set preview_expires_at = now() where id = $1", [org], /cannot be changed/);
+  });
+
+  await test("members can't settle their own report or backdate a consent", async () => {
+    const [uid, target] = [await createUser(), await createUser()];
+    await as("authenticated", uid);
+    await expectError("insert into reports (target_profile_id, reason, status) values ($1, 'spam', 'dismissed')", [target], /permission denied/);
+    await expectError("insert into consents (user_id, consent_type, document_version, granted, recorded_at) values ($1, 'terms', 'x', true, '2020-01-01')", [uid], /permission denied/);
+    await db.query("insert into consents (user_id, consent_type, document_version, granted) values ($1, 'marketing', 'x', true)", [uid]);
+  });
+
+  await test("visitors can't write to any table, and every table has row-level security", async () => {
+    await asOwner();
+    const { rows } = await db.query(`select c.relname, c.relrowsecurity rls,
+        has_table_privilege('anon', c.oid, 'INSERT, UPDATE, DELETE, TRUNCATE') or has_any_column_privilege('anon', c.oid, 'INSERT, UPDATE') writable
+      from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')`);
+    const wrong = rows.filter((r) => !r.rls || r.writable).map((r) => r.relname);
+    if (!rows.length || wrong.length) throw new Error(wrong.join());
+  });
+
+  await test("functions kept for the server can't be called through the public API", async () => {
+    await asOwner();
+    const { rows } = await db.query(`select p.proname from pg_proc p
+      where p.pronamespace = 'public'::regnamespace
+        and p.proname ~ '^(billing_|donation_(start|mark|record|set|paid|refund|webhook)|moderation_ai_|pass_mark_paid|pass_set_|pass_wallet_|pass_checkout_|register_interest_internal)'
+        and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))`);
+    if (rows.length) throw new Error(rows.map((r) => r.proname).join());
   });
 } catch (err) {
   failures += 1;
