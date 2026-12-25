@@ -16,7 +16,17 @@ name: Deploy demo to IONOS
 #   SUPABASE_PUBLISHABLE_KEY  the publishable (anon) key; never the service role key
 #   TURNSTILE_SITE_KEY        optional: Cloudflare Turnstile site key for the sign-in bot check
 #   IONOS_OLD_SFTP_DIR        optional, after moving to a new address: the old folder, whose pages
-#                             then send visitors to the same page at DEMO_SITE_URL
+#                             then send visitors to the same page at the new address
+#
+# Moving to a host of its own: LIVE_SITE_URL is the switch. While it is empty the site goes to the
+# demo folder above. Once it is set, the site is built for that address and goes to the new host.
+#   Variables: LIVE_SITE_URL   e.g. https://example.co.uk
+#              LIVE_SFTP_DIR   the folder that address serves, e.g. public_html
+#              LIVE_SFTP_PORT  optional: the host's SSH port, if it isn't 22
+#   Secrets:   LIVE_SFTP_HOST, LIVE_SFTP_USER
+#              LIVE_SFTP_KEY             the private key (its public half is authorised at the host)
+#              LIVE_SFTP_KEY_PASSPHRASE  optional: only if the key has one
+# Keep the IONOS_* secrets while IONOS_OLD_SFTP_DIR is in use: the old folder is still on IONOS.
 
 on:
   push:
@@ -33,25 +43,38 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
-      SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
-      LFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
-      SFTP_DIR: ${{ vars.IONOS_SFTP_DIR }}
+      LIVE: ${{ vars.LIVE_SITE_URL != '' }}
+      SITE_URL: ${{ vars.LIVE_SITE_URL || vars.DEMO_SITE_URL }}
+      SFTP_DIR: ${{ vars.LIVE_SITE_URL != '' && vars.LIVE_SFTP_DIR || vars.IONOS_SFTP_DIR }}
     steps:
       - name: Check settings
         id: settings
+        env:
+          IONOS_SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          IONOS_SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+          IONOS_SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          IONOS_SFTP_DIR: ${{ vars.IONOS_SFTP_DIR }}
+          DEMO_SITE_URL: ${{ vars.DEMO_SITE_URL }}
+          LIVE_SFTP_HOST: ${{ secrets.LIVE_SFTP_HOST }}
+          LIVE_SFTP_USER: ${{ secrets.LIVE_SFTP_USER }}
+          LIVE_SFTP_KEY: ${{ secrets.LIVE_SFTP_KEY }}
+          LIVE_SFTP_DIR: ${{ vars.LIVE_SFTP_DIR }}
         run: |
           missing=""
-          for v in SFTP_HOST SFTP_USER LFTP_PASSWORD SFTP_DIR; do [ -n "${!v}" ] || missing="$missing $v"; done
-          [ -n "${{ vars.DEMO_SITE_URL }}" ] || missing="$missing DEMO_SITE_URL"
+          if [ "$LIVE" = true ]; then needed="LIVE_SFTP_HOST LIVE_SFTP_USER LIVE_SFTP_KEY LIVE_SFTP_DIR"
+          else needed="IONOS_SFTP_HOST IONOS_SFTP_USER IONOS_SFTP_PASSWORD IONOS_SFTP_DIR DEMO_SITE_URL"; fi
+          for v in $needed; do [ -n "${!v}" ] || missing="$missing $v"; done
           [ -n "${{ vars.SUPABASE_URL }}" ] || missing="$missing SUPABASE_URL"
           [ -n "${{ vars.SUPABASE_PUBLISHABLE_KEY }}" ] || missing="$missing SUPABASE_PUBLISHABLE_KEY"
+          if [ -n "$missing" ] && [ "$LIVE" = true ]; then
+            echo "::error::LIVE_SITE_URL is set, but these are missing:$missing."; exit 1
+          fi
           if [ -n "$missing" ]; then
             echo "::notice::Demo deploy skipped: not configured yet (missing:$missing)."
             echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           case "$SFTP_DIR" in
-            ""|"/"|"."|"./") echo "::error::IONOS_SFTP_DIR must be the demo subdomain's own folder, not the web root."; exit 1;;
+            ""|"/"|"."|"./") echo "::error::The upload folder (IONOS_SFTP_DIR or LIVE_SFTP_DIR) must be the site's own folder, not the root of the account."; exit 1;;
           esac
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - if: steps.settings.outputs.ready == 'true'
@@ -77,12 +100,19 @@ jobs:
         if: steps.settings.outputs.ready == 'true'
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ vars.DEMO_SITE_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ env.SITE_URL }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
-      - name: Upload to IONOS
+      - name: Upload the site
         if: steps.settings.outputs.ready == 'true'
+        env:
+          SFTP_HOST: ${{ env.LIVE == 'true' && secrets.LIVE_SFTP_HOST || secrets.IONOS_SFTP_HOST }}
+          SFTP_USER: ${{ env.LIVE == 'true' && secrets.LIVE_SFTP_USER || secrets.IONOS_SFTP_USER }}
+          SFTP_PORT: ${{ env.LIVE == 'true' && vars.LIVE_SFTP_PORT || '' }}
+          SFTP_KEY: ${{ env.LIVE == 'true' && secrets.LIVE_SFTP_KEY || '' }}
+          SFTP_KEY_PASSPHRASE: ${{ env.LIVE == 'true' && secrets.LIVE_SFTP_KEY_PASSPHRASE || '' }}
+          SFTP_PASSWORD: ${{ env.LIVE != 'true' && secrets.IONOS_SFTP_PASSWORD || '' }}
         run: |
           test -f out/index.html && test -f out/.htaccess
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
@@ -90,24 +120,25 @@ jobs:
           # are left in place (deleting is avoided in case the folder setting is ever wrong).
           # Styles, scripts and pictures go first and the pages that use them second, so a visitor
           # never gets a new page before its styles. The old files keep pages already open working.
-          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; \
-            set cmd:fail-exit yes; mkdir -p -f '$SFTP_DIR'; \
+          scripts/sftp.sh "mkdir -p -f '$SFTP_DIR'; \
             mirror --reverse --only-newer --parallel=4 --verbose=1 \
               --exclude-glob '*.html' --exclude-glob '*.txt' --exclude-glob sw.js --exclude-glob .htaccess out/ '$SFTP_DIR'; \
-            mirror --reverse --only-newer --parallel=4 --verbose=1 out/ '$SFTP_DIR'; bye" \
-            --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST"
+            mirror --reverse --only-newer --parallel=4 --verbose=1 out/ '$SFTP_DIR'"
       - name: Send the old address to the new one
         if: steps.settings.outputs.ready == 'true' && vars.IONOS_OLD_SFTP_DIR != ''
         env:
           OLD_DIR: ${{ vars.IONOS_OLD_SFTP_DIR }}
-          NEW_URL: ${{ vars.DEMO_SITE_URL }}
+          SFTP_HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
         run: |
           norm() { echo "$1" | sed -E 's#^\./##; s#^/+##; s#/+$##'; }
           case "$(norm "$OLD_DIR")" in
             ""|".") echo "::error::IONOS_OLD_SFTP_DIR must be the old site's own folder, not the web root."; exit 1;;
-            "$(norm "$SFTP_DIR")") echo "::error::IONOS_OLD_SFTP_DIR is the same folder as IONOS_SFTP_DIR."; exit 1;;
           esac
-          mkdir -p redirect && node scripts/redirect.mjs "$NEW_URL" > redirect/.htaccess
-          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; \
-            put -O '$OLD_DIR' redirect/.htaccess; bye" \
-            --env-password -u "$SFTP_USER" "sftp://$SFTP_HOST"
+          # On the same host, the old folder can't also be the new one.
+          if [ "$LIVE" != true ] && [ "$(norm "$OLD_DIR")" = "$(norm "$SFTP_DIR")" ]; then
+            echo "::error::IONOS_OLD_SFTP_DIR is the same folder as IONOS_SFTP_DIR."; exit 1
+          fi
+          mkdir -p redirect && node scripts/redirect.mjs "$SITE_URL" > redirect/.htaccess
+          scripts/sftp.sh "put -O '$OLD_DIR' redirect/.htaccess"

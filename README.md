@@ -124,6 +124,23 @@ Then either:
 - **IONOS web hosting (SFTP):** upload the contents of `out/` to the web root of your
   domain or subdomain. Make sure hidden files (`.htaccess`) are included.
 
+### Move to another host
+
+For a host that takes SFTP with a key (cPanel hosts such as Unlimited Web Hosting or Krystal):
+
+1. In cPanel → SSH Access → Manage SSH Keys, generate a key, then **Authorize** it. View the private key and
+   copy all of it.
+2. In GitHub, add the secrets `LIVE_SFTP_HOST`, `LIVE_SFTP_USER`, `LIVE_SFTP_KEY` (the private key) and, if the
+   key has one, `LIVE_SFTP_KEY_PASSPHRASE`. Add the variables `LIVE_SFTP_DIR` (usually `public_html`) and
+   `LIVE_SFTP_PORT` (Unlimited Web Hosting uses 9284).
+3. In Supabase, add the new address to `ALLOWED_ORIGINS`, keeping the old one, and to the Auth redirect URLs.
+4. Check that the host's SSL certificate for the address is working.
+5. Set the variable `LIVE_SITE_URL` (e.g. `https://example.co.uk`). This is the switch: the next run uploads to
+   the new host. Clear it to go back. Then run the workflow from the Actions tab.
+6. When the new address works, set `IONOS_OLD_SFTP_DIR` to the old folder so its visitors are sent on, update the
+   Supabase Auth Site URL and the `SITE_URL` secret, and change who hosts the website in the privacy notice
+   (`legal-en.ts` and `legal-cy.ts`).
+
 Use a separate subdomain and Supabase project for the demo (e.g. `demo.` or `preview.`)
 so it can never be mistaken for, or mixed with, the live service.
 
@@ -131,6 +148,7 @@ so it can never be mistaken for, or mixed with, the live service.
 
 1. **Address:** point the domain at its own folder, then set `DEMO_SITE_URL` and `IONOS_SFTP_DIR`. Set
    `IONOS_OLD_SFTP_DIR` to the old folder to send its visitors on. `www.` goes to the bare name.
+   For a different host, follow "Move to another host" instead.
 2. **Supabase secrets:** `SITE_URL`, `ALLOWED_ORIGINS`, `RESEND_API_KEY`, `EMAIL_FROM`, `IP_HASH_SALT` and the Stripe pair.
 3. **Supabase Auth:** Site URL, redirect URLs, Resend as the SMTP sender (the built-in sender reaches only the
    project's own team) and a higher hourly email limit.
