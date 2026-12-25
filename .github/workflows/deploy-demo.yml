@@ -1,6 +1,7 @@
-name: Deploy demo to IONOS
+name: Deploy the website
 
-# Builds the static site and uploads it to the demo folder on IONOS shared hosting over SFTP.
+# Builds the static site and uploads it over SFTP: to helloanglesey.co.uk (Unlimited Web Hosting UK)
+# while LIVE_SITE_URL is set, or else to the demo folder on IONOS.
 # Runs after every merge to main (once the settings below exist), from the Actions tab, and every
 # morning so bus timetables stay current: some operators publish only a week or two ahead. Each run
 # also picks up the demo/live switch (Admin → Launch) and the Puffin Card switch (Admin → Settings).

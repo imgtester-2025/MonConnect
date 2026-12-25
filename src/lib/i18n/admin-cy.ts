@@ -242,7 +242,7 @@ export const adminCy: Widen<typeof adminEn> = {
       toDemo: "Newid yn ôl i demo",
       toLiveIntro: "Gweithiwch drwy'r rhestr wirio parodrwydd isod yn gyntaf. Pan fydd y safle'n mynd yn fyw:",
       toLiveSignUp: "Gall unrhyw un greu cyfrif aelod ar unwaith.",
-      toLiveSearch: "Caiff Google a pheiriannau chwilio eraill weld y safle pan gaiff ei ailadeiladu nesaf: bob bore, neu'n gynt os byddwch yn rhedeg “Deploy demo to IONOS” yn GitHub Actions.",
+      toLiveSearch: "Caiff Google a pheiriannau chwilio eraill weld y safle pan gaiff ei ailadeiladu nesaf: bob bore, neu'n gynt os byddwch yn rhedeg “Deploy the website” yn GitHub Actions.",
       toLivePayments: "Mae taliadau, hysbysebion ac archebion Cerdyn Pâl yn aros fel y maent. Mae ganddynt eu switshis eu hunain.",
       toDemoIntro: "Pan fyddwch yn newid yn ôl i demo:",
       toDemoSignUp: "Mae cofrestru newydd yn cau ar unwaith. Mae aelodau presennol a phopeth maent wedi'i bostio yn aros.",

@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 
 /** Privacy notice, terms and help. When the meaning changes, also change `legal.terms_version` in site_settings. */
 export const legalEn = {
-  updated: "Last updated 24 December 2026",
+  updated: "Last updated 25 December 2026",
   operator: {
     title: `Who runs ${siteNames.en}`,
     name: "Name",
@@ -53,7 +53,7 @@ export const legalEn = {
       share: {
         title: "Who helps us run it",
         points: [
-          "Supabase stores the database, accounts and uploaded photos. IONOS hosts the website.",
+          "Supabase stores the database, accounts and uploaded photos. Unlimited Web Hosting UK hosts the website.",
           "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
           "Maps load from OpenStreetMap, which sees your internet address and the area you look at when you open one. On the defibrillator map, that can be the area around you. If you ask for directions, your own maps app gives them.",
           "If you play the radio, the audio comes from our streaming company, which sees your internet address while you listen.",

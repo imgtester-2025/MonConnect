@@ -6,19 +6,19 @@ security model in [SECURITY.md](SECURITY.md).
 
 ## 1. Hosting decision
 
-The site is hosted on **IONOS** without a VPS. IONOS web hosting (and IONOS Deploy Now)
-serves static files and PHP only, so the app is split in two:
+The site is hosted on **shared web hosting** without a VPS: Unlimited Web Hosting UK since 25 December
+2026, and IONOS before that. Shared hosting serves static files, so the app is split in two:
 
 | Layer | Runs on | Responsibilities |
 | --- | --- | --- |
-| Website | IONOS web hosting (Apache) | Next.js **static export** (`out/`): HTML, JS, CSS, PWA files, `.htaccess` security headers |
+| Website | Unlimited Web Hosting UK (shared cPanel hosting) | Next.js **static export** (`out/`): HTML, JS, CSS, PWA files, `.htaccess` security headers |
 | Backend | Supabase (managed, London region `eu-west-2`) | PostgreSQL + PostGIS, Auth, Storage, row-level security, Edge Functions, scheduled jobs (`pg_cron`) |
 | Payments | Stripe (hosted Checkout and Customer Portal) | Subscriptions; webhooks go to a Supabase Edge Function |
 | Email | Resend (or equivalent) via Supabase Auth SMTP and Edge Functions | Verification, sign-in links, notifications |
 
 Why this shape:
 
-- No server to patch or keep running; IONOS only serves files.
+- No server to patch or keep running; the web host only serves files.
 - Every read and write from the browser goes through Supabase with the visitor's own
   token, so **row-level security is the enforcement point**. The browser is never trusted.
 - Work that needs secrets or must not be done by the browser (Stripe webhooks, feed

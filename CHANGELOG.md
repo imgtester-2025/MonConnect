@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.47.1 — 2026-12-25 — New home at helloanglesey.co.uk
+
+### Changed
+- The site moved to helloanglesey.co.uk on Unlimited Web Hosting UK, and the privacy notice says so.
+- Uploads can use an SFTP key (`LIVE_SITE_URL` and the `LIVE_SFTP_*` settings). The GitHub workflow is now called “Deploy the website”.
+
 ## 0.47.0 — 2026-12-25 — Local history
 
 ### Added

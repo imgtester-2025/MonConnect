@@ -238,7 +238,7 @@ export const adminEn = {
       toDemo: "Switch back to demo",
       toLiveIntro: "Work through the readiness checklist below first. When the site goes live:",
       toLiveSignUp: "Anyone can create a member account straight away.",
-      toLiveSearch: "Google and other search engines are let in when the site is next rebuilt: every morning, or sooner if you run “Deploy demo to IONOS” in GitHub Actions.",
+      toLiveSearch: "Google and other search engines are let in when the site is next rebuilt: every morning, or sooner if you run “Deploy the website” in GitHub Actions.",
       toLivePayments: "Payments, adverts and Puffin Card orders stay as they are. They have their own switches.",
       toDemoIntro: "When you switch back to demo:",
       toDemoSignUp: "New sign-ups close straight away. Existing members and everything they've posted stay.",
