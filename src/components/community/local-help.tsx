@@ -37,6 +37,7 @@ export function LocalHelp({ locale, t }: Props) {
             </li>
           ))}
         </ul>
+        <Link href={href(locale, "defibrillators")} className={`mt-4 ${callButton}`}>{t.defibs.title}</Link>
       </section>
       <nav aria-label={h.jumpTo}>
         <ul className="flex flex-wrap gap-2">
@@ -203,7 +204,7 @@ function KindList({ kind, rows, towns, loaded, locale, t }: Props & { kind: Help
   return (
     <section className={card} aria-labelledby={`kind-${kind}`} data-help-kind={kind}>
       <h3 id={`kind-${kind}`} className="text-xl font-semibold text-sea-900">{h.kinds[kind]}</h3>
-      {defib && <DefibAdvice t={t} listed={rows.length > 0} />}
+      {defib && <DefibAdvice locale={locale} t={t} listed={rows.length > 0} />}
       {loaded && rows.length === 0 && <p className="mt-2 text-sm text-slate-600">{defib ? h.defibNone : h.none}</p>}
       <ul className="mt-2 divide-y divide-slate-100">
         {shown.map((p) => <li key={p.id} className="py-3"><HelpPlaceEntry place={p} metres={p.metres} near={near(p)} locale={locale} t={t} /></li>)}
@@ -215,11 +216,12 @@ function KindList({ kind, rows, towns, loaded, locale, t }: Props & { kind: Help
   );
 }
 
-export function DefibAdvice({ t, listed }: { t: Dictionary; listed: boolean }) {
+export function DefibAdvice({ locale, t, listed }: Props & { listed: boolean }) {
   const h = t.helpNear;
   return (
     <div className="mt-2 space-y-2 text-sm">
       <p className="rounded-md bg-alert-100 p-2 font-semibold text-alert-700">{h.defibFirst}</p>
+      <Link className={callButton} href={href(locale, "defibrillators")}>{t.defibs.openMap}</Link>
       {listed && <p className="text-slate-700">{h.defibPartial}</p>}
       <a className={`inline-block ${link}`} href={DEFIB_FINDER_URL} target="_blank" rel="noopener noreferrer">{h.defibFinder}</a>
     </div>

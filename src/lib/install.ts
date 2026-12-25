@@ -7,9 +7,9 @@ export const INSTALL_SNOOZE_DAYS = 30;
 /** The prompt waits until someone has looked at a few pages, so it never greets a first visit. */
 export const INSTALL_MIN_VIEWS = 3;
 
-/** Pages where a prompt would get in the way: signing in, payments, admin and the shop scanner. */
+/** Pages where a prompt would get in the way: signing in, payments, admin, the shop scanner and the defibrillator map. */
 export function promptSuppressedOn(pathname: string): boolean {
-  return /\/(account|admin|pass|app|offline)\//.test(pathname);
+  return /\/(account|admin|pass|app|offline|defibrillators)\//.test(pathname);
 }
 
 export function isIos(userAgent: string, maxTouchPoints = 0): boolean {

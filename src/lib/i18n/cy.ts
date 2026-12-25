@@ -1,4 +1,5 @@
 import { communityCy } from "./community-cy";
+import { defibCy } from "./defib-cy";
 import { helpNearCy } from "./help-near-cy";
 import { exploreCy } from "./explore-cy";
 import { legalCy } from "./legal-cy";
@@ -48,6 +49,7 @@ export const cy: Dictionary = {
     communities: "Cymunedau",
     whatsOn: "Beth Sydd Ymlaen",
     updates: "Newyddion yr Ynys",
+    defibrillators: "Dod o hyd i ddiffibriliwr",
     help: "Help",
     advertise: "Hysbysebu",
     account: "Cyfrif",
@@ -174,6 +176,7 @@ export const cy: Dictionary = {
   founding: foundingCy,
   community: communityCy,
   helpNear: helpNearCy,
+  defibs: defibCy,
   donations: donationsCy,
   radio: radioCy,
   news: newsCy,

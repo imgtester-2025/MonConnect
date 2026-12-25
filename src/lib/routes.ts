@@ -52,6 +52,7 @@ export const mainNav: readonly NavEntry[] = [
       { slug: "communities", nav: "communities" },
       { slug: "updates", nav: "updates" },
       { slug: "local-help", nav: "localHelp" },
+      { slug: "defibrillators", nav: "defibrillators" },
       { slug: "radio", nav: "radio", only: "radio" },
       { slug: "donate", nav: "donate", only: "donate" },
       { slug: "help", nav: "help" },

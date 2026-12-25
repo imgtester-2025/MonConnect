@@ -55,7 +55,7 @@ export const legalCy: typeof legalEn = {
         points: [
           "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. IONOS sy'n cynnal y wefan.",
           "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
-          "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd pan fyddwch chi'n agor un.",
+          "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd a'r ardal rydych chi'n edrych arni pan fyddwch chi'n agor un. Ar y map diffibrilwyr, gall honno fod yr ardal o'ch cwmpas. Os gofynnwch am gyfarwyddiadau, eich ap mapiau eich hun sy'n eu rhoi.",
           "Os ydych chi'n chwarae'r radio, daw'r sain o'n cwmni ffrydio, sy'n gweld eich cyfeiriad rhyngrwyd tra byddwch chi'n gwrando.",
           "Ar gyfer y tywydd, rydyn ni'n anfon y lle a ddewiswch, neu eich lleoliad o fewn tua chilometr, at MET Norway heb ddim sy'n eich adnabod.",
           "Gall rhai o'r cwmnïau hyn drin data y tu allan i'r DU. Pan fyddan nhw, mae'r gyfraith yn gofyn am fesurau diogelu.",
@@ -77,6 +77,7 @@ export const legalCy: typeof legalEn = {
         points: [
           "Eich mewngofnodiad, eich iaith, y llefydd rydych chi'n eu cadw yn Fy nghanllaw, a ydych chi wedi cau'r neges osod, thema dymhorol bresennol y safle, a thudalennau a welwyd yn ddiweddar ar gyfer pan fyddwch chi all-lein.",
           "Y lle a ddewiswch ar gyfer y tywydd. Os ydych chi'n defnyddio eich lleoliad, rydyn ni'n ei gadw o fewn tua chilometr.",
+          "Os ydych chi'n agor y map diffibrilwyr: copi o'r rhestr gyhoeddus, fel ei fod yn dal i weithio heb signal. Dydy eich lleoliad ar y map hwnnw byth yn cael ei anfon atom ni na'i gadw.",
           "Mae'r rhain yn gwneud i'r safle weithio fel y gofynnoch chi, felly does dim baner cwcis. Gallwch eu clirio yng ngosodiadau eich porwr.",
           "Rydyn ni'n cyfrif pa mor aml mae hysbysebion yn cael eu gweld a'u clicio heb storio dim ar eich dyfais na'i gysylltu â chi.",
         ],

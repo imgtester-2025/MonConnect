@@ -8,7 +8,7 @@ const legalPages = ["privacy", "terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = publicEnv.NEXT_PUBLIC_SITE_URL;
-  const paths = ["", ...moduleRoutes.map((m) => m.slug), "local-help", "cameras", "marketplace-safety", "transparency", ...(isPuffinCardInBuild ? ["puffin-card"] : []), "founding-business", "my-guide", "app", "photo-credits"];
+  const paths = ["", ...moduleRoutes.map((m) => m.slug), "local-help", "defibrillators", "cameras", "marketplace-safety", "transparency", ...(isPuffinCardInBuild ? ["puffin-card"] : []), "founding-business", "my-guide", "app", "photo-credits"];
   return paths.map((path) => {
     const suffix = path ? `${path}/` : "";
     return {

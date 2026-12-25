@@ -1,5 +1,6 @@
 import { siteNames } from "./config";
 import { communityEn } from "./community-en";
+import { defibEn } from "./defib-en";
 import { helpNearEn } from "./help-near-en";
 import { exploreEn } from "./explore-en";
 import { legalEn } from "./legal-en";
@@ -48,6 +49,7 @@ export const en = {
     communities: "Communities",
     whatsOn: "What's On",
     updates: "Island Updates",
+    defibrillators: "Find a defibrillator",
     help: "Help",
     advertise: "Advertise",
     account: "Account",
@@ -174,6 +176,7 @@ export const en = {
   founding: foundingEn,
   community: communityEn,
   helpNear: helpNearEn,
+  defibs: defibEn,
   donations: donationsEn,
   radio: radioEn,
   news: newsEn,
