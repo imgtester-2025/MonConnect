@@ -51,12 +51,22 @@ const visitors = {
   breakdown: { page: busy("founding-business", "account"), source: busy("direct", "social"), device: busy("computer"), language: busy("en") },
 };
 
+const longName = "Siop Prawf Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch";
+const listing = { id: "1", name: longName, category_id: null, source: "fsa", hold: null, slug: "prawf", website: `https://${longName.replaceAll(" ", "-").toLowerCase()}.example`, address: "1 High Street, Llangefni, LL77 7AA", locality: null, now: null };
+const listings = {
+  counts: { ready: 12345, changed: 1, gone: 1, held: 1, listed: 1, left_out: 1, removed: 1 },
+  schedule: { available: true, enabled: true, days: 7, last_check: null, problems: longName.replaceAll(" ", "") },
+  requests: [{ id: "1", reason: "owner", hidden: false, created_at: "2026-12-26T00:00:00Z", name: longName, slug: "prawf" }],
+  total: 12345, rows: [listing],
+};
+
 function stub(url, wantsOneRow) {
   if (url.pathname === "/auth/v1/user") return user;
   if (url.pathname === "/rest/v1/user_roles") return [{ role: "member" }, { role: "admin" }];
   if (url.pathname === "/rest/v1/profiles" && wantsOneRow) return { id: user.id, display_name: "Member" };
   if (url.pathname === "/rest/v1/rpc/is_main_admin") return true;
   if (url.pathname === "/rest/v1/rpc/admin_visitor_statistics") return visitors;
+  if (url.pathname === "/rest/v1/rpc/admin_listings") return listings;
   if (url.pathname.startsWith("/rest/v1/rpc/") || wantsOneRow) return null;
   if (url.pathname.startsWith("/rest/v1/")) return [];
   return undefined;

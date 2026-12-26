@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.52.0 — 2026-12-26 — The business directory fills itself
+
+### Added
+- Local businesses from OpenStreetMap and the Food Standards Agency are found automatically, every 7 days, and wait in Admin → Prospects. Nothing shows until an administrator adds it, 25 at a time, with a tick for each. The dashboard counts what is waiting.
+- Added businesses are marked "Not yet claimed" and show only a name, type, address and website, with a credit to the source. No phone number, email, photo or reviews. In English and Welsh.
+- "Claim it" and "Remove it or report a mistake" on each one. Removing needs no account or name, takes effect at once, and no later import brings the business back.
+- Businesses that look like one person's or are run from a home are held back, and can only be added one at a time with a reason.
+- Changed details, and businesses the source no longer lists, wait for an administrator too.
+
+### Changed
+- Businesses that have joined come before unclaimed ones in the directory. The dashboard counts only those that have joined.
+- The privacy notice covers these listings.
+
 ## 0.51.0 — 2026-12-26 — Live visitor statistics
 
 ### Added

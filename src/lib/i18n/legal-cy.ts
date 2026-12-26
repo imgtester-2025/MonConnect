@@ -28,6 +28,7 @@ export const legalCy: typeof legalEn = {
         points: [
           "Eich cyfrif: cyfeiriad e-bost, enw arddangos, tref neu bentref, iaith, a'r dyddiad y cytunoch chi i'n telerau. Mae eich cyfrinair yn cael ei storio ar ffurf gudd, felly all neb ei ddarllen.",
           "Yr hyn rydych chi'n ei bostio: hysbysebion, lluniau, digwyddiadau, adolygiadau a thudalennau busnes. Mae'r rhain yn gyhoeddus, gyda'ch enw arddangos neu enw eich busnes.",
+          "Busnesau lleol rydyn ni'n eu rhestru: enw, math, cyfeiriad a gwefan, o OpenStreetMap a'r Asiantaeth Safonau Bwyd, nes i'r busnes hawlio ei dudalen. Os yw eich busnes chi yno, gallwch ei dynnu o'i dudalen heb gyfrif. Rydyn ni'n cadw'r enw a'r lle fel na fyddwn yn ei restru eto.",
           "Swyddi rydych chi'n eu postio: yr hysbyseb, gyda'r cyfeiriad e-bost, y rhif ffôn neu'r cyfeiriad gwe a rowch ar gyfer ceisiadau. Gall unrhyw un weld y rhain nes i'r swydd gau.",
           "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",
           "Os ydych chi'n ein talu: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",

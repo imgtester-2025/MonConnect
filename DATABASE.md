@@ -224,6 +224,17 @@ private link; `business_page(slug, preview)` shows a draft page to holders of a 
 link, and approving a claim marks the prospect claimed and ends the link.
 `business_services` gained `section` (menu headings) and `image_path` (product photos).
 
+### Directory listings from open data
+
+`business_prospects.listing` is each business's place in the queue for the public directory: `ready` (for an
+administrator's OK), `held` (`listing_hold` says why: named after a person, may be a home, a trade…), `duplicate`, `listed`,
+`left_out` or `removed`. The importer works out `import_hold` (`supabase/functions/_shared/listings.ts`) and
+`app.sort_prospects` does the rest after each import, matching the same business across both sources by `name_key` and place.
+Decisions are never undone by an import. A listed one is an ordinary `organisations` row with `unclaimed` set, no phone or
+email, and no owner; joining it clears the mark, and a business that signs up by itself replaces its unclaimed entry.
+`listing_requests` holds visitors' requests to take one down (reason only, nobody's details), written by
+`business_listing_request`. The schedule is the private `app.prospect_feed`. Settings: `directory.*`.
+
 ### Communities
 
 `communities` (40 community council areas: ONS code, names, council contact details,
