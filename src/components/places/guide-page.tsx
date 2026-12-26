@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { PlaceListCard } from "@/components/places/places";
-import { PlacesMap } from "@/components/places/places-map";
+import { PlaceMap } from "@/components/places/place-map";
 import { useGuide } from "@/lib/guide";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import type { PlaceCard } from "@/lib/places";
@@ -41,10 +41,11 @@ export function GuidePage({ locale, t }: { locale: Locale; t: Dictionary }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase, missing]);
 
+  const places = useMemo(() => ids.map((id) => found[id]).filter(Boolean), [ids, found]);
+
   if (!supabase) return <Notice tone="info">{t.places.unavailable}</Notice>;
   if (!mounted) return <p className="text-slate-600">{t.places.loading}</p>;
   const button = "rounded-full bg-sea-900 px-5 py-2.5 font-bold text-white hover:bg-teal-700";
-  const places = ids.map((id) => found[id]).filter(Boolean);
   return (
     <div className="space-y-6">
       {gone && <Notice tone="info">{g.gone}</Notice>}
@@ -64,7 +65,7 @@ export function GuidePage({ locale, t }: { locale: Locale; t: Dictionary }) {
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {places.map((p) => <PlaceListCard key={p.id} p={p} t={t} locale={locale} />)}
           </ul>
-          {places.length > 0 && <PlacesMap places={places} locale={locale} t={t} />}
+          {places.length > 0 && <PlaceMap places={places} locale={locale} t={t} />}
         </>
       )}
       <p className="text-sm text-slate-600">{g.device}</p>

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { inputClass } from "@/components/auth/field";
+import { ServiceMap } from "@/components/community/service-map";
+import { ViewToggle, type ListOrMap } from "@/components/live-map/view-toggle";
 import { formatDay, localName } from "@/components/marketplace/shared";
 import { formatKm } from "@/lib/community";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
@@ -121,6 +123,7 @@ function NearYou({ locale, t }: Props) {
   const [towns, setTowns] = useState<Town[]>([]);
   const [from, setFrom] = useState<{ spot: Spot; town: Town | null } | null>(null);
   const [state, setState] = useState<"idle" | "finding" | "denied" | "failed">("idle");
+  const [view, setView] = useState<ListOrMap>("list");
 
   useEffect(() => {
     if (!supabase) return;
@@ -151,9 +154,16 @@ function NearYou({ locale, t }: Props) {
 
   const sorted = useMemo(() => (Array.isArray(places) ? sortPlaces(places, from?.spot ?? null) : []), [places, from]);
 
+  const top = (
+    <>
+      <h2 id="near-you" className="text-3xl text-sea-900">{h.nearTitle}</h2>
+      <div className="my-3"><ViewToggle view={view} onChange={setView} t={t} /></div>
+    </>
+  );
+  if (view === "map") return <section aria-labelledby="near-you" id="near" className="scroll-mt-32">{top}<ServiceMap locale={locale} t={t} /></section>;
   return (
     <section aria-labelledby="near-you" id="near" className="scroll-mt-32">
-      <h2 id="near-you" className="text-3xl text-sea-900">{h.nearTitle}</h2>
+      {top}
       <div className={`mt-3 ${card}`}>
         <p className="text-sm text-slate-700">{h.nearIntro}</p>
         <div className="mt-3 flex flex-wrap items-end gap-4">
@@ -233,19 +243,31 @@ type Entry = Omit<HelpPlace, "id" | "kind"> & { kind: string };
 /** One food bank, advice office, defibrillator or health service, with directions. */
 export function HelpPlaceEntry({ place: p, metres, near, locale, t }: Props & { place: Entry; metres: number | null; near?: string | null }) {
   const h = t.helpNear;
-  const d = p.details;
   const own = locale === "cy" && p.name_cy ? p.name_cy : p.name;
   const name = near ? format(h.placeNear, { name: own, place: near }) : own;
-  const allDay = /^(24\/7|00:00-24:00)$/.test(d.opening_hours ?? "");
-  const hours = inLanguage(d, "hours", locale) ?? (allDay ? h.allDay : null);
-  const note = inLanguage(d, "note", locale);
-  const where = p.kind === "defibrillator" ? inLanguage(d, "location", locale) : null;
   return (
     <div className="text-sm">
       <p className="flex items-baseline justify-between gap-3">
         <span className="font-semibold text-sea-900">{name}</span>
         {metres !== null && <span className="shrink-0 font-semibold text-slate-700">{format(h.kmAway, { km: formatKm(metres, locale) })}</span>}
       </p>
+      <HelpPlaceFacts place={p} locale={locale} t={t}>
+        <a className={plainButton} href={directionsUrl(p)} target="_blank" rel="noopener noreferrer" aria-label={format(h.directionsTo, { name })}>{h.directions}</a>
+      </HelpPlaceFacts>
+    </div>
+  );
+}
+
+/** Everything known about one of them, under its name. `children` goes beside its telephone and website. */
+export function HelpPlaceFacts({ place: p, locale, t, children }: Props & { place: Entry; children?: ReactNode }) {
+  const h = t.helpNear;
+  const d = p.details;
+  const allDay = /^(24\/7|00:00-24:00)$/.test(d.opening_hours ?? "");
+  const hours = inLanguage(d, "hours", locale) ?? (allDay ? h.allDay : null);
+  const note = inLanguage(d, "note", locale);
+  const where = p.kind === "defibrillator" ? inLanguage(d, "location", locale) : null;
+  return (
+    <>
       {where && <p className="text-slate-600">{where}</p>}
       {(p.address || p.postcode) && <p className="text-slate-600">{[p.address, p.postcode].filter(Boolean).join(", ")}</p>}
       {note && <p className="mt-1 text-slate-700">{note}</p>}
@@ -253,7 +275,7 @@ export function HelpPlaceEntry({ place: p, metres, near, locale, t }: Props & { 
       {p.kind === "defibrillator" && d.indoor && <p className="text-slate-600">{h.indoors}</p>}
       <NoticeText text={currentNotice(d, locale)} />
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a className={plainButton} href={directionsUrl(p)} target="_blank" rel="noopener noreferrer" aria-label={format(h.directionsTo, { name })}>{h.directions}</a>
+        {children}
         {p.telephone && <a className={`font-semibold ${link}`} href={telLink(p.telephone)}>{p.telephone}</a>}
         {p.website && <a className={link} href={p.website} target="_blank" rel="noopener noreferrer">{h.website}</a>}
       </p>
@@ -262,7 +284,7 @@ export function HelpPlaceEntry({ place: p, metres, near, locale, t }: Props & { 
           ? <a className="underline" href={p.source_url} target="_blank" rel="noopener noreferrer">{format(h.checkedAt, { date: formatDay(p.checked_at, locale) })}</a>
           : p.source_url && <a className="underline" href={p.source_url} target="_blank" rel="noopener noreferrer">{p.source === "openstreetmap" ? h.mapSource : h.source}</a>}
       </p>
-    </div>
+    </>
   );
 }
 

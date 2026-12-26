@@ -11,6 +11,8 @@ import { LiveBusMap } from "@/components/travel/bus-map";
 import { BusRouteList, StopRoutes } from "@/components/travel/bus-routes";
 import { TrafficCameraLink } from "@/components/travel/cameras";
 import { FerryTimes } from "@/components/travel/ferries";
+import { StopMap } from "@/components/travel/stop-map";
+import { ViewToggle, type ListOrMap } from "@/components/live-map/view-toggle";
 import type { UpdateItem } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsLink, distanceLabel } from "@/lib/places";
@@ -182,6 +184,7 @@ function StopFinder({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [mode, setMode] = useState<StopMode | "">("");
+  const [view, setView] = useState<ListOrMap>("list");
   const [rows, setRows] = useState<StopCard[] | null>(null);
   const [total, setTotal] = useState(0);
   useEffect(() => {
@@ -204,6 +207,7 @@ function StopFinder({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <section id="buses" className={sectionCard} aria-labelledby="stops-heading">
       <h2 id="stops-heading" className="text-xl font-bold text-sea-900">{b.title}</h2>
+      <div className="mt-3"><ViewToggle view={view} onChange={setView} t={t} /></div>
       <div className="mt-3 grid gap-3 sm:grid-cols-[2fr_1fr]">
         <label className="block text-sm font-medium" htmlFor="st-q">
           {b.search}
@@ -217,7 +221,7 @@ function StopFinder({ locale, t }: { locale: Locale; t: Dictionary }) {
           </select>
         </label>
       </div>
-      {idle ? <p className="mt-3 text-slate-600" data-stops-prompt>{b.prompt}</p> : rows === null ? <p className="mt-3 text-slate-600">{t.travel.loading}</p> : rows.length === 0 ? (
+      {view === "map" ? <div className="mt-4"><StopMap query={debounced} mode={mode} locale={locale} t={t} /></div> : idle ? <p className="mt-3 text-slate-600" data-stops-prompt>{b.prompt}</p> : rows === null ? <p className="mt-3 text-slate-600">{t.travel.loading}</p> : rows.length === 0 ? (
         <p className="mt-3 text-slate-700">{b.none}</p>
       ) : (
         <>

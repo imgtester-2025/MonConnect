@@ -104,12 +104,7 @@ export const exploreEn = {
   },
   map: {
     list: "List",
-    map: "Map",
     view: "Show as",
-    label: "Map of places",
-    loading: "Loading the map…",
-    failed: "The map could not be loaded. Please use the list view.",
-    open: "Open page",
   },
   guide: {
     nav: "My guide",

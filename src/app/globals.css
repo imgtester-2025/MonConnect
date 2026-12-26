@@ -96,13 +96,36 @@ body {
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
 }
 .defib-marker svg { width: 1.5rem; height: 1.5rem; }
-.defib-target {
+.defib-marker.map-target svg { width: 2rem; height: 2rem; }
+/* Every live map marker sits in a 44px square, so it's easy to tap. */
+.map-pin.place-marker { margin: 0.375rem; }
+.map-pin.map-target {
   width: 2.75rem;
   height: 2.75rem;
   margin: 0;
   outline: 4px solid var(--color-alert-700);
 }
-.defib-target svg { width: 2rem; height: 2rem; }
+.place-marker.map-target { font-size: 1.375rem; }
+/* Zoomed out, hundreds of markers would hide the island, so they become dots. */
+.map-dots .map-pin:not(.map-target) {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: 1rem;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: var(--color-teal-700);
+  font-size: 0;
+}
+.map-dots .map-pin:not(.map-target) svg { display: none; }
+.leaflet-tooltip.me-label {
+  border: 0;
+  padding: 0.125rem 0.5rem;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.leaflet-tooltip.me-label::before { display: none; }
 .me-marker {
   display: block;
   width: 1.375rem;

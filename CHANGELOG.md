@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.50.0 — 2026-12-26 — A live map in every section with places
+
+### Added
+- A live map, like the defibrillator one, in Eat & Drink, Places to Visit, Sport & Leisure, Travel (bus stops, stations, taxi ranks and the ferry terminal), Local help (pharmacies, surgeries, dentists, hospitals, food banks, advice, libraries and post offices), Communities (towns and villages) and My guide. It shows the nearest place, how far and which way, with directions, then the rest, nearest first. In English and Welsh.
+- "You are here" on the map, and a line saying how far you are from the nearest town or village, both updating as you move.
+- "Next nearest" passes over a place and goes on to the following one. The defibrillator map has this and the "You are here" line too.
+
+### Changed
+- Places that share a postcode, or are only placed by one, can each be tapped. The map says when a marker is only as exact as the postcode, and directions then use the address.
+- The privacy notice covers every live map: your position is never sent to us or saved.
+
 ## 0.49.1 — 2026-12-26 — No repeated jobs
 
 ### Fixed

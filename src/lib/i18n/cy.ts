@@ -1,5 +1,6 @@
 import { communityCy } from "./community-cy";
 import { defibCy } from "./defib-cy";
+import { liveMapCy } from "./live-map-cy";
 import { helpNearCy } from "./help-near-cy";
 import { historyCy } from "./history-cy";
 import { exploreCy } from "./explore-cy";
@@ -188,6 +189,7 @@ export const cy: Dictionary = {
   helpNear: helpNearCy,
   history: historyCy,
   defibs: defibCy,
+  liveMap: liveMapCy,
   donations: donationsCy,
   jobs: jobsCy,
   radio: radioCy,

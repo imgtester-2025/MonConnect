@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { directionTo, followNearest, googleMapsUrl, navigateUrl, parseSaved } from "@/lib/defibs";
+import { parseSaved } from "@/lib/defibs";
+import { closestTown, directionTo, followNearest, googleMapsUrl, navigateUrl, spreadPins } from "@/lib/live-map";
+import { placeAddress } from "@/lib/places";
 
 const at = { lat: 53.3, lon: -4.6 };
 const iphone = (os: string) => `Mozilla/5.0 (iPhone; CPU iPhone OS ${os} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1`;
@@ -34,6 +36,25 @@ describe("defibrillator map", () => {
     expect(navigateUrl(at, "walking", ipad, 5)).toContain("maps.apple.com/directions");
     expect(navigateUrl(at, "walking", ipad)).toBe(googleMapsUrl(at, "walking"));
     expect(googleMapsUrl(at, "walking")).toBe("https://www.google.com/maps/dir/?api=1&destination=53.300000%2C-4.600000&travelmode=walking&dir_action=navigate");
+  });
+
+  it("sends directions to the address when the marker is only a postcode's", () => {
+    const pub = { name: "The Pub & Grill", address: "1 High Street, Amlwch", postcode: "LL68 9HD" };
+    expect(placeAddress({ ...pub, refs: ["73721"] })).toBe("The Pub & Grill, 1 High Street, Amlwch, LL68 9HD");
+    expect(placeAddress({ ...pub, refs: ["73721", "way/1"] })).toBeNull();
+    expect(placeAddress({ ...pub, address: null, refs: ["73721"] })).toBeNull();
+    const to = { ...at, destination: placeAddress(pub)! };
+    expect(googleMapsUrl(to, "walking")).toContain("destination=The%20Pub%20%26%20Grill%2C%201%20High%20Street");
+    expect(navigateUrl(to, "walking", iphone("18_6"))).toContain("destination=The%20Pub%20%26%20Grill%2C");
+  });
+
+  it("names the closest town, and separates markers that share a spot", () => {
+    const towns = [{ slug: "a", lat: 53.31, lon: -4.6 }, { slug: "b", lat: 53.301, lon: -4.6 }];
+    expect(closestTown(at, towns)?.town.slug).toBe("b");
+    expect(closestTown(at, [])).toBeNull();
+    const moved = spreadPins([at, { ...at, lat: 53.4 }, at, at]);
+    expect(moved[1]).toEqual([0, 0]);
+    expect(new Set(moved.map(String)).size).toBe(4);
   });
 
   it("only trusts a saved list that is whole", () => {

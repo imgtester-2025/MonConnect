@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { CardPhoto, PhotoCreditLine } from "@/components/content-photo";
+import { VillageMap } from "@/components/community/village-map";
+import { ViewToggle, type ListOrMap } from "@/components/live-map/view-toggle";
 import { localName } from "@/components/marketplace/shared";
 import { matchCommunities, placeIndex, placesIn, type CommunityPlace, type CommunitySummary } from "@/lib/community";
 import { communityPhoto } from "@/lib/content-photos";
@@ -18,6 +20,7 @@ export function CommunityList({ locale, t }: { locale: Locale; t: Dictionary }) 
   const [list, setList] = useState<CommunitySummary[] | null>(null);
   const [places, setPlaces] = useState<Record<string, CommunityPlace[]>>({});
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<ListOrMap>("list");
 
   useEffect(() => {
     if (!supabase) return;
@@ -40,9 +43,11 @@ export function CommunityList({ locale, t }: { locale: Locale; t: Dictionary }) 
   const index = useMemo(() => placeIndex(list ?? [], places, locale), [list, places, locale]);
 
   if (!supabase) return <Notice tone="info">{c.unavailable}</Notice>;
+  if (view === "map") return <div className="space-y-4"><ViewToggle view={view} onChange={setView} t={t} /><VillageMap locale={locale} t={t} /></div>;
   if (list === null) return <p className="text-slate-600">{t.admin.common.loading}</p>;
   return (
     <div className="space-y-4">
+      <ViewToggle view={view} onChange={setView} t={t} />
       <label className="block max-w-md text-sm font-medium" htmlFor="community-search">
         {c.search}
         <input id="community-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={c.searchHint}

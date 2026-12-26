@@ -1,6 +1,7 @@
 import { siteNames } from "./config";
 import { communityEn } from "./community-en";
 import { defibEn } from "./defib-en";
+import { liveMapEn } from "./live-map-en";
 import { helpNearEn } from "./help-near-en";
 import { historyEn } from "./history-en";
 import { exploreEn } from "./explore-en";
@@ -188,6 +189,7 @@ export const en = {
   helpNear: helpNearEn,
   history: historyEn,
   defibs: defibEn,
+  liveMap: liveMapEn,
   donations: donationsEn,
   jobs: jobsEn,
   radio: radioEn,

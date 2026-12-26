@@ -1,20 +1,25 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import type { LayerGroup, Map as LeafletMap } from "leaflet";
+import type { DivIcon, LayerGroup, Map as LeafletMap, Marker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import type { Position } from "@/components/defibs/hooks";
+import type { Position } from "@/components/live-map/hooks";
 import { escapeHtml } from "@/components/travel/live-buses";
-import type { Tiles } from "@/lib/defibs";
+import { spreadPins, type Tiles } from "@/lib/live-map";
 import type { Spot } from "@/lib/local-help";
 
 /** The island's middle and a zoom that fits it on a phone. */
 const centre: [number, number] = [53.28, -4.38];
-const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21C5 15.4 2.5 12.3 2.5 8.6A5.1 5.1 0 0 1 12 6a5.1 5.1 0 0 1 9.5 2.6C21.5 12.3 19 15.4 12 21z"/><path fill="#166534" d="M13.2 7.2 8.6 13h2.900l-.9 4.500 4.800-6h-3z"/></svg>';
+/** With more markers than this, they shrink to dots until the reader zooms in, and the list is the way through them by keyboard. */
+const MANY = 60;
+const DOTS_BELOW_ZOOM = 13;
 
 export interface Pin extends Spot {
   id: string;
   title: string;
+  /** What the marker holds. Trusted markup: never anything typed by a member or read from a feed. */
+  marker: string;
+  markerClass?: string;
 }
 interface Props {
   pins: Pin[];
@@ -23,19 +28,23 @@ interface Props {
   /** Where distances are measured from when the reader chose a town. */
   from: Spot | null;
   tiles: Tiles | null;
+  /** Changes when the reader asks to be shown something, which brings the map back to it. */
+  view: number;
   text: { label: string; you: string; centre: string; pictures: string; failed: string };
   onPick: (id: string) => void;
   onReady: () => void;
 }
 
-/** Defibrillators, the reader's own moving position and a dashed line between it and the one they're heading for. */
-export function DefibMap({ pins, targetId, position, from, tiles, text, onPick, onReady }: Props) {
+/** Places, the reader's own moving position and a dashed line between it and the place they're heading for. */
+export function LiveMap({ pins, targetId, position, from, tiles, view, text, onPick, onReady }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<{ map: LeafletMap; pins: LayerGroup; me: LayerGroup; L: typeof import("leaflet") } | null>(null);
+  const markers = useRef(new Map<string, { marker: Marker; icon: (on: boolean) => DivIcon }>());
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [noPictures, setNoPictures] = useState(false);
   const [following, setFollowing] = useState(true);
+  const [dots, setDots] = useState(true);
   const moving = useRef(false);
   const callbacks = useRef({ onPick, onReady });
   useEffect(() => { callbacks.current = { onPick, onReady }; });
@@ -47,6 +56,7 @@ export function DefibMap({ pins, targetId, position, from, tiles, text, onPick, 
       const m = L.map(box.current, { center: centre, zoom: 9, scrollWheelZoom: false });
       // Once the reader moves the map themselves, it stays where they put it.
       m.on("dragstart zoomstart", () => { if (!moving.current) setFollowing(false); });
+      m.on("zoomend", () => setDots(m.getZoom() < DOTS_BELOW_ZOOM));
       map.current = { map: m, pins: L.layerGroup().addTo(m), me: L.layerGroup().addTo(m), L };
       setReady(true);
       callbacks.current.onReady();
@@ -70,17 +80,28 @@ export function DefibMap({ pins, targetId, position, from, tiles, text, onPick, 
     const m = map.current;
     if (!ready || !m) return;
     m.pins.clearLayers();
-    for (const p of pins) {
-      const on = p.id === targetId;
-      const icon = m.L.divIcon({
+    markers.current.clear();
+    const offsets = spreadPins(pins);
+    pins.forEach((p, i) => {
+      const [x, y] = offsets[i];
+      const icon = (on: boolean) => m.L.divIcon({
         className: "",
-        html: `<span class="defib-marker${on ? " defib-target" : ""}" data-defib="${escapeHtml(p.id)}">${heart}</span>`,
+        html: `<span class="map-pin ${p.markerClass ?? "place-marker"}${on ? " map-target" : ""}" data-pin="${escapeHtml(p.id)}">${p.marker}</span>`,
         iconSize: [44, 44],
-        iconAnchor: [22, 22],
+        iconAnchor: [22 - x, 22 - y],
       });
-      m.L.marker([p.lat, p.lon], { icon, title: p.title, alt: p.title, keyboard: true, zIndexOffset: on ? 1000 : 0 })
+      const marker = m.L.marker([p.lat, p.lon], { icon: icon(false), title: p.title, alt: p.title, keyboard: pins.length <= MANY })
         .on("click", () => callbacks.current.onPick(p.id)).addTo(m.pins);
-    }
+      markers.current.set(p.id, { marker, icon });
+    });
+  }, [ready, pins]);
+
+  // Only the marker that changes is redrawn, so following stays quick with hundreds of them.
+  useEffect(() => {
+    const at = targetId ? markers.current.get(targetId) : undefined;
+    if (!ready || !at) return;
+    at.marker.setIcon(at.icon(true)).setZIndexOffset(1000);
+    return () => { at.marker.setIcon(at.icon(false)).setZIndexOffset(0); };
   }, [ready, pins, targetId]);
 
   const target = pins.find((p) => p.id === targetId) ?? null;
@@ -97,25 +118,30 @@ export function DefibMap({ pins, targetId, position, from, tiles, text, onPick, 
       m.L.marker([position.lat, position.lon], {
         icon: m.L.divIcon({ className: "", html: '<span class="me-marker" data-me></span>', iconSize: [22, 22], iconAnchor: [11, 11] }),
         title: text.you, alt: text.you, interactive: false, keyboard: false, zIndexOffset: 2000,
-      }).addTo(m.me);
+      }).bindTooltip(escapeHtml(text.you), { permanent: true, direction: target && target.lat > position.lat ? "bottom" : "top", offset: [0, target && target.lat > position.lat ? 12 : -12], className: "me-label" }).addTo(m.me);
     }
   }, [ready, start, target, position, text.you]);
 
-  // Keep the reader and the one they're heading for in view.
+  const located = position !== null;
+  useEffect(() => setFollowing(true), [view, located]);
+
+  // Keep the reader and the place they're heading for in view; before either is known, show every place.
   useEffect(() => {
     const m = map.current;
-    if (!ready || !m || !following || (!start && !target)) return;
+    const spots = start || target ? [start, target] : pins;
+    if (!ready || !m || !following || !spots.length) return;
     moving.current = true;
-    const spots = [start, target].flatMap((s): [number, number][] => (s ? [[s.lat, s.lon]] : []));
-    m.map.fitBounds(m.L.latLngBounds(spots), { padding: [44, 44], maxZoom: 17, animate: false });
+    m.map.fitBounds(m.L.latLngBounds(spots.flatMap((s): [number, number][] => (s ? [[s.lat, s.lon]] : []))),
+      { padding: [44, 60], maxZoom: start || target ? 17 : 13, animate: false });
     moving.current = false;
-  }, [ready, following, start, target]);
+  }, [ready, following, start, target, pins]);
 
   if (failed) return <p role="alert" className="rounded-xl bg-white p-4 text-slate-800">{text.failed}</p>;
   return (
     <div>
-      <div className="relative isolate">
-        <div ref={box} role="region" aria-label={text.label} className="h-[46svh] min-h-72 w-full overflow-hidden rounded-xl bg-slate-200 ring-1 ring-slate-300 lg:h-[32rem]" data-defib-map />
+      {/* "isolate" keeps Leaflet's own layers beneath the page's menus. */}
+      <div className={`relative isolate ${dots && pins.length > MANY ? "map-dots" : ""}`}>
+        <div ref={box} role="region" aria-label={text.label} className="h-[46svh] min-h-72 w-full overflow-hidden rounded-xl bg-slate-200 ring-1 ring-slate-300 lg:h-[32rem]" data-live-map />
         {position && !following && (
           <button type="button" onClick={() => setFollowing(true)} className="absolute bottom-7 left-3 z-[1000] min-h-11 rounded-full bg-white px-4 font-bold text-sea-900 shadow-md ring-1 ring-slate-300">
             {text.centre}
