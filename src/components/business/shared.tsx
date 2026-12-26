@@ -2,7 +2,6 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
-import { UnclaimedBadge } from "@/components/business/unclaimed";
 import { DemoBadge, localName, type Named } from "@/components/marketplace/shared";
 import type { DirectoryStatus } from "@/lib/business/model";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -98,14 +97,16 @@ export function DirectoryStatusBadge({ t, status }: { t: Dictionary; status: Dir
 
 export function BusinessCard({ row, t, locale, supabase }: { row: BusinessCardRow; t: Dictionary; locale: Locale; supabase: SupabaseClient }) {
   const d = t.business.directory;
+  // A coloured edge and initial for businesses that have joined; the directory page has the key.
+  const joined = !row.unclaimed;
   return (
-    <li className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
+    <li data-joined={joined} className={`overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md ${joined ? "border-l-4 border-teal-600" : ""}`}>
       <Link href={businessHref(locale, row.slug)} className="flex h-full gap-3 p-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
         {row.logo_path ? (
           // eslint-disable-next-line @next/next/no-img-element -- business logo from storage; static export has no optimiser
           <img src={businessImageUrl(supabase, row.logo_path)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
         ) : (
-          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-sea-100 text-xl font-bold text-sea-800">
+          <span aria-hidden="true" className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-xl font-bold ${joined ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-600"}`}>
             {row.name.replace(/^Demo:\s*/, "").charAt(0).toUpperCase()}
           </span>
         )}
@@ -113,10 +114,9 @@ export function BusinessCard({ row, t, locale, supabase }: { row: BusinessCardRo
           <div className="flex flex-wrap gap-1">
             {row.origin === "demo" && <DemoBadge t={t} />}
             {row.founding_business && <span data-founding-badge className="rounded bg-sun-300 px-1.5 py-0.5 text-xs font-semibold text-sea-900">{t.founding.badge}</span>}
-            {row.unclaimed && <UnclaimedBadge t={t} />}
             {row.is_mainland && <span className="rounded bg-sea-100 px-1.5 py-0.5 text-xs font-semibold text-sea-800">{d.mainland}</span>}
           </div>
-          <p className="font-semibold text-sea-900">{row.name}</p>
+          <p className="font-semibold text-sea-900">{row.name}{joined && <span className="sr-only"> ({t.listings.joined})</span>}</p>
           <p className="text-sm text-slate-600">
             {localName(row.category, locale)}
             {row.locality && <> · {localName(row.locality, locale)}</>}

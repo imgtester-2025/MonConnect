@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.52.1 — 2026-12-26 — No claim links on listings
+
+### Changed
+- Business pages no longer have a "Claim it" or "Claim this business" link, and the "Not yet claimed" tag is gone from the directory, community pages and business pages. A page made from public information still says that the business hasn't joined, and can still be removed.
+- In the directory, businesses that have joined have a green edge, with a key above the list.
+- A business that is already listed adds itself from its account. Once an administrator approves it, it replaces the listing with the same name and community.
+
 ## 0.52.0 — 2026-12-26 — The business directory fills itself
 
 ### Added

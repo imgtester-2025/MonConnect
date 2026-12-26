@@ -1,41 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import type { Dictionary } from "@/lib/i18n";
-import { parseOperator } from "@/lib/operator";
 import { getSupabase } from "@/lib/supabase/client";
 
-export function UnclaimedBadge({ t }: { t: Dictionary }) {
-  return <span data-unclaimed className="rounded bg-slate-200 px-1.5 py-0.5 text-xs font-semibold text-slate-800">{t.listings.badge}</span>;
-}
-
-/** Credits the open data behind entries that businesses haven't claimed. Both licences ask for it. */
+/** Credits the open data behind entries whose businesses haven't joined. Both licences ask for it. */
 export function ListingSources({ t, only }: { t: Dictionary; only?: string | null }) {
   const s = t.listings;
   const link = "underline hover:text-teal-700";
   const osm = <a className={link} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{s.sources.openstreetmap}</a>;
   const fsa = <a className={link} href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener noreferrer">{s.sources.fsa}</a>;
   return <>{s.sourcesLabel} {only === "OpenStreetMap" ? osm : only === "Food Standards Agency" ? fsa : <>{osm}; {fsa}</>}.</>;
-}
-
-/** While accounts need an invitation: how to ask for one, instead of a sign-in that would lead nowhere. */
-export function ClaimByInvitation({ t, businessName }: { t: Dictionary; businessName: string }) {
-  const c = t.listings.claim;
-  const [email, setEmail] = useState<string | null>(null);
-  useEffect(() => {
-    void getSupabase()?.from("site_settings").select("value").eq("key", "legal.operator").maybeSingle()
-      .then(({ data }) => setEmail(parseOperator(data?.value).email || null));
-  }, []);
-  return (
-    <section className="space-y-2 rounded-xl bg-white p-5 text-sm shadow-sm" data-claim="invitation">
-      <h2 className="text-lg font-bold text-sea-900">{c.title}</h2>
-      <p>{c.intro}</p>
-      {email
-        ? <p>{c.invitation} <a className="break-all font-semibold text-teal-700 underline" href={`mailto:${email}?subject=${encodeURIComponent(businessName)}`}>{email}</a></p>
-        : <p>{c.invitationSoon}</p>}
-    </section>
-  );
 }
 
 const reasons = ["owner", "closed", "wrong"] as const;

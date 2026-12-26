@@ -19,7 +19,7 @@ export const foundingEn = {
     badgeNote: "A “Founding business” badge on your page and in the directory, which you keep.",
     howTitle: "How to join",
     step1: "Create a free account.",
-    step2: "Add your business, or claim it if it's already listed, and submit it to the directory.",
+    step2: "Add your business, even if we already list it, and submit it to the directory.",
     step3: "Take your founding place. Your {months} start when your business appears in the directory.",
     step3Launch: `Take your founding place. Your {months} start on the day ${siteNames.en} launches to everyone.`,
     fromLaunch: `Your {months} don't start until ${siteNames.en} launches to everyone. Join early and use your plan in the meantime at no cost. On launch day the clock starts automatically and we send you the end date.`,
