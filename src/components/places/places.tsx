@@ -15,8 +15,9 @@ import {
   type HygieneRating, type PlaceCard, type PlaceDetail, type PlaceFilter, type PlaceKind, type PlaceType,
 } from "@/lib/places";
 import { href } from "@/lib/routes";
+import { ViewToggle, type ListOrMap } from "@/components/live-map/view-toggle";
 import { BookTable } from "@/components/places/book-table";
-import { PlacesMap } from "@/components/places/places-map";
+import { PlaceMap } from "@/components/places/place-map";
 import { SaveButton } from "@/components/places/save-button";
 import { RatingLine, Reviews } from "@/components/reviews/reviews";
 import { getSupabase } from "@/lib/supabase/client";
@@ -117,8 +118,8 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
   const [type, setType] = useState<PlaceType | "">(types.find((k) => k === wanted) ?? "");
   const [community, setCommunity] = useState(() => (params.get("community") ?? "").replace(/[^a-z0-9-]/g, "").slice(0, 60));
   const [filter, setFilter] = useState<PlaceFilter | "">(filters.find((k) => k === params.get("filter")) ?? "");
-  const [view, setView] = useState<"list" | "map">(params.get("view") === "map" ? "map" : "list");
-  const [pins, setPins] = useState<PlaceCard[]>([]);
+  const [view, setView] = useState<ListOrMap>(params.get("view") === "map" ? "map" : "list");
+  const [pins, setPins] = useState<PlaceCard[] | null>(null);
   const [hygiene, setHygiene] = useState("");
   const [query, setQuery] = useState(() => (params.get("q") ?? "").slice(0, 100));
   const [debounced, setDebounced] = useState(query);
@@ -185,8 +186,42 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
     ...(family ? [{ key: family, label: pl.filters[family], on: familyOnly, pick: () => { setType(""); setFilter(family); } }] : []),
     ...types.map((k) => ({ key: k as string, label: pl.types[k], on: type === k && !familyOnly, pick: () => pickType(k) })),
   ];
+  // On a phone these would push the map off the screen, so there they go beneath it.
+  const refine = (
+    <div className={`grid gap-3 rounded-xl bg-white p-4 shadow-sm ${kind === "eat_drink" ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
+      <label className="block text-sm font-medium" htmlFor="pl-q">
+        {pl.search}
+        <input id="pl-q" type="search" className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)}
+          placeholder={pl[section.hint]} autoComplete="off" />
+      </label>
+      <label className="block text-sm font-medium" htmlFor="pl-community">
+        {pl.community}
+        <select id="pl-community" className={inputClass} value={community} onChange={(e) => setCommunity(e.target.value)}>
+          <option value="">{pl.allCommunities}</option>
+          {sorted.map((c) => <option key={c.slug} value={c.slug}>{localName(c, locale)}</option>)}
+        </select>
+      </label>
+      <label className="block text-sm font-medium" htmlFor="pl-filter">
+        {pl.filter}
+        <select id="pl-filter" className={inputClass} value={familyOnly ? "" : filter} onChange={(e) => setFilter(e.target.value as PlaceFilter | "")}>
+          <option value="">{pl.anything}</option>
+          {filters.filter((f) => f !== family).map((f) => <option key={f} value={f}>{pl.filters[f]}</option>)}
+        </select>
+      </label>
+      {kind === "eat_drink" && (
+        <label className="block text-sm font-medium" htmlFor="pl-hygiene">
+          {pl.minHygiene}
+          <select id="pl-hygiene" className={inputClass} value={hygiene} onChange={(e) => setHygiene(e.target.value)}>
+            <option value="">{pl.anyRating}</option>
+            {["5", "4", "3"].map((r) => <option key={r} value={r}>{format(pl.ratingAtLeast, { rating: r })}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+  );
   return (
     <div className="space-y-5">
+      <ViewToggle view={view} onChange={setView} t={t} />
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={pl.allTypes}>
         {chips.map((c) => (
           <button key={c.key} type="button" aria-pressed={c.on} onClick={c.pick}
@@ -195,54 +230,16 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
           </button>
         ))}
       </div>
-      {!debounced && !community && !filter && !hygiene && <BestRated kind={kind} type={type} locale={locale} t={t} />}
-      <div className={`grid gap-3 rounded-xl bg-white p-4 shadow-sm ${kind === "eat_drink" ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
-        <label className="block text-sm font-medium" htmlFor="pl-q">
-          {pl.search}
-          <input id="pl-q" type="search" className={inputClass} value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder={pl[section.hint]} autoComplete="off" />
-        </label>
-        <label className="block text-sm font-medium" htmlFor="pl-community">
-          {pl.community}
-          <select id="pl-community" className={inputClass} value={community} onChange={(e) => setCommunity(e.target.value)}>
-            <option value="">{pl.allCommunities}</option>
-            {sorted.map((c) => <option key={c.slug} value={c.slug}>{localName(c, locale)}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm font-medium" htmlFor="pl-filter">
-          {pl.filter}
-          <select id="pl-filter" className={inputClass} value={familyOnly ? "" : filter} onChange={(e) => setFilter(e.target.value as PlaceFilter | "")}>
-            <option value="">{pl.anything}</option>
-            {filters.filter((f) => f !== family).map((f) => <option key={f} value={f}>{pl.filters[f]}</option>)}
-          </select>
-        </label>
-        {kind === "eat_drink" && (
-          <label className="block text-sm font-medium" htmlFor="pl-hygiene">
-            {pl.minHygiene}
-            <select id="pl-hygiene" className={inputClass} value={hygiene} onChange={(e) => setHygiene(e.target.value)}>
-              <option value="">{pl.anyRating}</option>
-              {["5", "4", "3"].map((r) => <option key={r} value={r}>{format(pl.ratingAtLeast, { rating: r })}</option>)}
-            </select>
-          </label>
-        )}
-      </div>
+      {view === "list" && !debounced && !community && !filter && !hygiene && <BestRated kind={kind} type={type} locale={locale} t={t} />}
+      {view === "list" && refine}
       {failed && <Notice tone="error">{t.auth.genericError}</Notice>}
-      {rows === null ? <p className="text-slate-600">{pl.loading}</p> : rows.length === 0 ? (
+      {rows !== null && rows.length > 0 && (
+        <p className="text-slate-700" aria-live="polite">{total === 1 ? pl.countOne : format(pl.count, { count: total })}</p>
+      )}
+      {view === "map" ? <><PlaceMap places={pins} locale={locale} t={t} />{refine}</> : rows === null ? <p className="text-slate-600">{pl.loading}</p> : rows.length === 0 ? (
         <p className="rounded-xl bg-white p-4 text-slate-700 shadow-sm">{pl.none}</p>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-slate-700" aria-live="polite">{total === 1 ? pl.countOne : format(pl.count, { count: total })}</p>
-            <div role="group" aria-label={t.explore.map.view} className="flex rounded-full bg-white p-1 shadow-sm">
-              {(["list", "map"] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
-                  className={`rounded-full px-5 py-1.5 font-semibold ${view === v ? "bg-sea-900 text-white" : "text-sea-900 hover:bg-sea-100"}`}>
-                  {t.explore.map[v]}
-                </button>
-              ))}
-            </div>
-          </div>
-          {view === "map" && <PlacesMap places={pins} locale={locale} t={t} />}
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((p) => <PlaceListCard key={p.id} p={p} t={t} locale={locale} />)}
           </ul>

@@ -67,6 +67,15 @@ export const placeSymbol: Record<PlaceType, string> = {
 
 export const placeName = (p: { name: string; name_cy: string | null }, locale: string) => (locale === "cy" && p.name_cy ? p.name_cy : p.name);
 
+/**
+ * Where to send directions when the position is only a postcode's: hygiene ratings and our own list place a
+ * venue by postcode, while the other sources (whose references hold a "/") mark the spot itself.
+ */
+export function placeAddress(p: Pick<PlaceCard, "name" | "address" | "postcode" | "refs">): string | null {
+  if (!p.address || !p.postcode || p.refs?.some((r) => r.includes("/"))) return null;
+  return [p.name, p.address, p.postcode].join(", ");
+}
+
 /** "fish_and_chips" → "Fish and chips". */
 export const cuisineLabel = (c: string) => (c.charAt(0).toUpperCase() + c.slice(1)).replace(/_/g, " ");
 

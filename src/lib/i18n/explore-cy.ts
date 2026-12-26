@@ -108,12 +108,7 @@ export const exploreCy: Widen<typeof exploreEn> = {
   },
   map: {
     list: "Rhestr",
-    map: "Map",
     view: "Dangos fel",
-    label: "Map o lefydd",
-    loading: "Wrthi'n llwytho'r map…",
-    failed: "Doedd dim modd llwytho'r map. Defnyddiwch y rhestr.",
-    open: "Agor y dudalen",
   },
   guide: {
     nav: "Fy nghanllaw",

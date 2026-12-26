@@ -9,6 +9,8 @@ export const trainBookingUrl: Record<Locale, string> = { en: "https://tfw.wales/
 
 export type StopMode = "bus" | "coach" | "rail" | "ferry" | "taxi";
 export const stopModes: StopMode[] = ["bus", "rail", "ferry", "taxi"];
+/** Marks a stop on the live map. */
+export const stopSymbol: Record<StopMode, string> = { bus: "🚌", coach: "🚌", rail: "🚆", ferry: "⛴️", taxi: "🚕" };
 export type Bearing = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 
 export interface StopCard {
