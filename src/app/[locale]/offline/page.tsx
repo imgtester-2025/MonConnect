@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { href, withBase } from "@/lib/routes";
+
+// Only for visitors with no signal.
+export const metadata: Metadata = { robots: { index: false } };
 
 export default async function OfflinePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -6,6 +6,7 @@ import { TodayPanel } from "@/components/home/today";
 import { FindYourPatch, HandyToKnow, IslandLife, NameStories, OutAndAbout } from "@/components/home/sections";
 import { LatestListings } from "@/components/marketplace/latest-listings";
 import { HomeEvents } from "@/components/news/whats-on";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PhotoBackground } from "@/components/photo-background";
@@ -18,7 +19,15 @@ import { ComingSoonBadge, SampleCard } from "@/components/pass/coming-soon";
 import { getDictionary, isLocale, type Dictionary, type Locale } from "@/lib/i18n";
 import { heroSlides } from "@/lib/home";
 import { seasonOf } from "@/lib/sun";
+import { pageAlternates } from "@/lib/page-meta";
 import { href } from "@/lib/routes";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const { canonical, languages } = pageAlternates(locale);
+  return { alternates: { canonical, languages: { ...languages, "x-default": "/" } } };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

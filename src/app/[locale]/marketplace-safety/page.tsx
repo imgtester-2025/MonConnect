@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { getDictionary, isLocale } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -10,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.market.safety.title,
     description: t.market.safety.intro,
-    alternates: { languages: { en: "/en/marketplace-safety/", cy: "/cy/marketplace-safety/" } },
+    alternates: pageAlternates(locale, "marketplace-safety"),
   };
 }
 

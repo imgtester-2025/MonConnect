@@ -7,7 +7,8 @@ import { z } from "zod";
  * in Supabase Edge Function secrets, never in this repository or the browser.
  */
 const schema = z.object({
-  NEXT_PUBLIC_APP_ENVIRONMENT: z.enum(["demo", "live"]).default("demo"),
+  // Whether search engines may list the site. Set by scripts/site-state.mjs; off unless a deploy says otherwise.
+  NEXT_PUBLIC_SEARCH_ENGINES: z.enum(["on", "off"]).default("off"),
   // Set by scripts/site-state.mjs from the administrator's switches; the browser re-checks it on every visit.
   NEXT_PUBLIC_PUFFIN_CARD: z.enum(["on", "soon", "off"]).default("on"),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
@@ -26,7 +27,7 @@ export function parsePublicEnv(raw: Record<string, string | undefined>): PublicE
 
 // Each variable is referenced explicitly so Next.js can inline it at build time.
 export const publicEnv = parsePublicEnv({
-  NEXT_PUBLIC_APP_ENVIRONMENT: process.env.NEXT_PUBLIC_APP_ENVIRONMENT,
+  NEXT_PUBLIC_SEARCH_ENGINES: process.env.NEXT_PUBLIC_SEARCH_ENGINES,
   NEXT_PUBLIC_PUFFIN_CARD: process.env.NEXT_PUBLIC_PUFFIN_CARD,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -35,8 +36,8 @@ export const publicEnv = parsePublicEnv({
 });
 
 export const puffinCardInBuild = publicEnv.NEXT_PUBLIC_PUFFIN_CARD;
-/** Whether this build keeps search engines out. Sign-up follows the database instead (useSiteState). */
-export const isDemoEnvironment = publicEnv.NEXT_PUBLIC_APP_ENVIRONMENT === "demo";
+/** Whether this build lets search engines in. It has nothing to do with who can join (useSiteState). */
+export const searchEnginesAllowed = publicEnv.NEXT_PUBLIC_SEARCH_ENGINES === "on";
 export const isSupabaseConfigured = Boolean(
   publicEnv.NEXT_PUBLIC_SUPABASE_URL && publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 );

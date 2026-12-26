@@ -31,6 +31,7 @@ export function AdminSettings() {
 
 const PUFFIN_FLAG = "module.puffin_card";
 const PUFFIN_SOON_FLAG = "module.puffin_coming_soon";
+const SEARCH_FLAG = "site.search_engines";
 const LOCAL_RADIO_FLAG = "module.local_radio";
 
 /** The switches the owner uses most, with what each one does. */
@@ -39,6 +40,9 @@ function MainSwitches() {
   const s = t.admin.settings;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <SectionSwitch flag={SEARCH_FLAG} name="search-engines" title={s.searchTitle} label={s.searchSwitch} onText={s.searchOn} offText={s.searchOff}>
+        <p className="mt-2 text-sm text-slate-600">{s.searchNote}</p>
+      </SectionSwitch>
       <SectionSwitch flag={PUFFIN_FLAG} name="puffin" title={s.puffinTitle} label={s.puffinSwitch} onText={s.puffinOn} offText={s.puffinOff}>
         <p className="mt-2 text-sm text-slate-600">{s.puffinCards}</p>
       </SectionSwitch>
@@ -63,7 +67,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps

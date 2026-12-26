@@ -6,6 +6,7 @@ import { LocalHelpCard } from "@/components/community/local-help";
 import { LocalRadioCard } from "@/components/community/local-radio";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.community.title,
     description: t.community.intro,
-    alternates: { languages: { en: "/en/communities/", cy: "/cy/communities/" } },
+    alternates: pageAlternates(locale, "communities"),
   };
 }
 

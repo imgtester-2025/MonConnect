@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CamerasPage } from "@/components/travel/cameras";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.travel.cameras.title,
     description: t.travel.cameras.intro,
-    alternates: { languages: { en: "/en/cameras/", cy: "/cy/cameras/" } },
+    alternates: pageAlternates(locale, "cameras"),
   };
 }
 

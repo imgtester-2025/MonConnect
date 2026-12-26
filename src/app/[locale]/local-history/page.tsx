@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { LocalHistory } from "@/components/community/local-history";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.history.title,
     description: t.history.intro,
-    alternates: { languages: { en: "/en/local-history/", cy: "/cy/local-history/" } },
+    alternates: pageAlternates(locale, "local-history"),
   };
 }
 

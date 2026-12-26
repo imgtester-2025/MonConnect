@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.53.0 — 2026-12-26 — Open to Google
+
+### Added
+- Google and other search engines can list every public page, in English and Welsh, while joining is still by invitation. A switch in Admin → Settings turns this off or on. It takes effect at the next rebuild.
+- Each place, business, community, event, job, listing, bus route and stop has its own title and address for search engines and browser tabs. The sitemap lists the places, businesses, communities, events and bus routes, and is refreshed every morning.
+
+### Changed
+- Launching, opening by invitation and going back to demo no longer change what search engines may see.
+- Accounts, sign-in, admin, member profiles, search results, private previews and invitation links stay out of search engines.
+- The privacy page says that search engines can list what people post publicly.
+
 ## 0.52.1 — 2026-12-26 — No claim links on listings
 
 ### Changed

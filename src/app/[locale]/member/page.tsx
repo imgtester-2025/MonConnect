@@ -12,7 +12,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: getDictionary(locale).reviews.title };
+  // A member is a private person, so their name shouldn't come up in a web search.
+  return { title: getDictionary(locale).reviews.title, robots: { index: false } };
 }
 
 // One static page; the record comes from ?id= and is loaded in the browser.

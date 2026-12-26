@@ -20,6 +20,7 @@ import { BookTable } from "@/components/places/book-table";
 import { PlaceMap } from "@/components/places/place-map";
 import { SaveButton } from "@/components/places/save-button";
 import { RatingLine, Reviews } from "@/components/reviews/reviews";
+import { usePageMeta } from "@/components/use-page-meta";
 import { getSupabase } from "@/lib/supabase/client";
 
 const pageSize = 60;
@@ -271,6 +272,8 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
     setP(undefined);
     void supabase.rpc("place_page", { p_id: id }).then(({ data }) => setP((data as PlaceDetail | null) ?? null));
   }, [supabase, id]);
+
+  usePageMeta({ locale, path: "place", param: "id", value: id, title: p && placeName(p, locale), description: p && (locale === "cy" ? p.summary_cy || p.summary_en : p.summary_en || p.summary_cy) });
 
   if (!supabase) return <Notice tone="info">{pl.unavailable}</Notice>;
   if (p === undefined) return <p className="text-slate-600">{pl.loading}</p>;

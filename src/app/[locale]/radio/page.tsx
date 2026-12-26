@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { RadioPage } from "@/components/radio/radio-page";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.radio.title, description: t.radio.intro, alternates: { languages: { en: "/en/radio/", cy: "/cy/radio/" } } };
+  return { title: t.radio.title, description: t.radio.intro, alternates: pageAlternates(locale, "radio") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

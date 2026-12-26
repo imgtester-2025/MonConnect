@@ -9,6 +9,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { formatDay } from "@/components/marketplace/shared";
 import { endsLabel } from "@/components/travel/bus-routes";
 import { escapeHtml, useLiveBuses } from "@/components/travel/live-buses";
+import { usePageMeta } from "@/components/use-page-meta";
 import { clock, islandNow, journeysFrom, loadRoute, onRoute, placeName, stopsOf, type BusRoute, type Direction, type Journey } from "@/lib/bus-routes";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
@@ -36,6 +37,9 @@ export function BusRoutePage({ locale, t }: { locale: Locale; t: Dictionary }) {
       setRoute(r);
     }, () => { setFailed(true); setRoute(null); });
   }, [id, wantedStop]);
+
+  const heading = route && `${format(tr.line, { line: route.line })}: ${endsLabel(route.directions[0], t, locale)}`;
+  usePageMeta({ locale, path: "bus-route", param: "id", value: id, title: failed ? undefined : heading });
 
   const back = <Link href={`${href(locale, "travel")}#routes`} className="text-sm font-semibold text-teal-700 underline">← {tr.back}</Link>;
   if (route === undefined) return <p className="text-slate-600">{t.travel.loading}</p>;

@@ -27,7 +27,7 @@ export const legalEn = {
         title: "What we collect",
         points: [
           "Your account: email address, display name, town or village, language, and the date you agreed to our terms. Your password is stored scrambled, so nobody can read it.",
-          "What you post: listings, photos, events, reviews and business pages. These are public, shown with your display name or business name.",
+          "What you post: listings, photos, events, reviews and business pages. These are public, shown with your display name or business name, and search engines such as Google can list them. Your member profile page is kept out of search engines.",
           "Local businesses we list: name, type, address and website, from OpenStreetMap and the Food Standards Agency, until the business joins. If yours is there, you can remove it from its page without an account. We keep the name and place so that we don't list it again.",
           "Jobs you post: the advert, with the email address, phone number or web address you give for applications. Anyone can see these until the job closes.",
           "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",

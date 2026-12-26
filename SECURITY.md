@@ -25,7 +25,7 @@
 | Magic links never create accounts; uniform responses avoid account probing | `sign-in-form.tsx` |
 | HTTPS, HSTS, CSP, frame denial, nosniff | `public/.htaccess` |
 | Service worker never caches account pages or API responses | `public/sw.js` |
-| Pre-launch site `noindex` | `robots.ts`, layout metadata |
+| Accounts, admin, member profiles, previews and invitation links always `noindex`; the whole site while the search engine switch is off | page and layout metadata, `usePageMeta` |
 | Staff privileges require two-factor sign-in (AAL2) for both moderators and admins | `app.is_staff()`, `app.is_admin()`, DB tests |
 | Moderators cannot ban, trust, lift either, restrict staff or change their own status | `moderation_set_member_status`, policy, DB tests |
 | Role, launch-stage and maintenance changes need a reason; stage changes need typed confirmation | `admin_*` functions, DB tests |

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { allContentPhotos } from "@/lib/content-photos";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 import { photos } from "@/lib/photos";
 
 export const dynamicParams = false;
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.photos.title,
     description: t.photos.intro,
-    alternates: { languages: { en: "/en/photo-credits/", cy: "/cy/photo-credits/" } },
+    alternates: pageAlternates(locale, "photo-credits"),
   };
 }
 

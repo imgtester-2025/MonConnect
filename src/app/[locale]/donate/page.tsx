@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DonatePage } from "@/components/donations/donate-page";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.donations.title, description: t.donations.intro, alternates: { languages: { en: "/en/donate/", cy: "/cy/donate/" } } };
+  return { title: t.donations.title, description: t.donations.intro, alternates: pageAlternates(locale, "donate") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

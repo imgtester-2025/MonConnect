@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { FoundingPage } from "@/components/business/founding";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.founding.page.title,
     description: t.founding.page.intro,
-    alternates: { languages: { en: "/en/founding-business/", cy: "/cy/founding-business/" } },
+    alternates: pageAlternates(locale, "founding-business"),
   };
 }
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { UpdatesList } from "@/components/news/updates";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.news.updates.title, description: t.modules.updates.body, alternates: { languages: { en: "/en/updates/", cy: "/cy/updates/" } } };
+  return { title: t.news.updates.title, description: t.modules.updates.body, alternates: pageAlternates(locale, "updates") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { Transparency } from "@/components/transparency";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.business.transparency.title,
     description: t.business.transparency.rest,
-    alternates: { languages: { en: "/en/transparency/", cy: "/cy/transparency/" } },
+    alternates: pageAlternates(locale, "transparency"),
   };
 }
 

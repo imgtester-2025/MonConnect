@@ -100,7 +100,7 @@ The optional AI check of listings' photos and wording costs money for each listi
 The build is plain static files in `out/` (including `.htaccess`).
 
 ```bash
-NEXT_PUBLIC_APP_ENVIRONMENT=demo \
+NEXT_PUBLIC_SEARCH_ENGINES=off \
 NEXT_PUBLIC_SITE_URL=https://demo.example.co.uk \
 NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co \
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key> \

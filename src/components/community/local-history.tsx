@@ -8,6 +8,7 @@ import { formatDay, localName, type Named } from "@/components/marketplace/share
 import { communityPhoto } from "@/lib/content-photos";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { usePageMeta } from "@/components/use-page-meta";
 import { getSupabase } from "@/lib/supabase/client";
 
 type Props = { locale: Locale; t: Dictionary };
@@ -166,6 +167,9 @@ export function CommunityHistory({ locale, t }: Props) {
       active = false;
     };
   }, [supabase, slug]);
+
+  const area = data && typeof data === "object" ? data.area : null;
+  usePageMeta({ locale, path: "community-history", param: "slug", value: slug, title: area ? format(h.areaTitle, { name: localName(area, locale) }) : data === "missing" || !slug ? null : undefined, description: h.areaDescription });
 
   const back = <Link href={href(locale, "local-history")} className={`text-sm font-semibold ${link}`}>← {h.allHistory}</Link>;
   if (!supabase || data === "failed") return <p role="alert" className={card}>{h.unavailable}</p>;

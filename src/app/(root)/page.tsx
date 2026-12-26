@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { LocaleRedirect } from "@/components/locale-redirect";
+import { publicEnv, searchEnginesAllowed } from "@/lib/env";
 import { siteNames } from "@/lib/i18n/config";
 import { withBase } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: `${siteNames.en} / ${siteNames.cy}`,
-  robots: { index: false },
+  metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
+  // Sends people on to their language, so search engines may follow it to the real home pages.
+  robots: searchEnginesAllowed ? undefined : { index: false, follow: false },
+  alternates: { languages: { en: "/en/", cy: "/cy/", "x-default": "/" } },
 };
 
 // The site is static, so language negotiation for "/" happens in the browser.

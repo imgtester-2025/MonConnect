@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageHero } from "@/components/page-hero";
 import { TravelHub } from "@/components/travel/travel";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.travel.title, description: t.travel.intro, alternates: { languages: { en: "/en/travel/", cy: "/cy/travel/" } } };
+  return { title: t.travel.title, description: t.travel.intro, alternates: pageAlternates(locale, "travel") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

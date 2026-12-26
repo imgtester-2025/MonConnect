@@ -11,6 +11,7 @@ import { businessImageUrl, manageHref } from "@/components/business/shared";
 import { ListingSources, RemoveListing } from "@/components/business/unclaimed";
 import { DemoBadge, fieldLabel, formatDay, localName, SignInPrompt, useMemberId, type Named } from "@/components/marketplace/shared";
 import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
+import { usePageMeta } from "@/components/use-page-meta";
 import { errorText } from "@/lib/admin/access";
 import { asLayout, groupItems, layoutConfig, type PageItem, type PageLayout } from "@/lib/business/layouts";
 import type { ContentPhoto } from "@/lib/content-photos";
@@ -110,6 +111,9 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       active = false;
     };
   }, [supabase, slug, previewToken, uid]);
+
+  // A private preview, or a page only its owner can see, is never for search engines.
+  usePageMeta({ locale, path: "business", param: "slug", value: slug, title: page && (page.preview || page.status !== "published" ? null : page.name), description: page?.summary ?? page?.description });
 
   if (!supabase) return <Notice tone="info">{t.business.directory.unavailable}</Notice>;
   if (!slug || page === null) {
