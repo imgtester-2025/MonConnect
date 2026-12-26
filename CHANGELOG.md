@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.49.1 — 2026-12-26 — No repeated jobs
+
+### Fixed
+- A job that Adzuna lists twice, under two nearby places or with a slightly different company name, now shows once. Similar jobs in different towns, or with different pay or wording, still show separately.
+
 ## 0.49.0 — 2026-12-26 — Local jobs board
 
 ### Added
