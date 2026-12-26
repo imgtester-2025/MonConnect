@@ -16,6 +16,7 @@ const icons: Record<AdminSection, string> = {
   prospects: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21",
   communities: "M3 20V10l5-4 5 4v10zM13 20h8v-8l-4-3-4 3M8 20v-5",
   news: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h4",
+  jobs: "M4 8h16v11H4zM9 8V5h6v3M4 13h16M12 12v2",
   places: "M12 21c4.5-5 7-8.3 7-11.5a7 7 0 0 0-14 0C5 12.7 7.5 16 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   travel: "M5 4h14v13H5zM5 11h14M7.5 17v3M16.5 17v3M8.5 14h.01M15.5 14h.01",
   radio: "M4 9h16v11H4zM7 9l10-5M8.5 17a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14.5 13H17M14.5 16.5H17",

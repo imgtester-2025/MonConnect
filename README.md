@@ -281,6 +281,19 @@ allow headline use. Feeds set to **Moderator reviews each item**, and items matc
 `feeds.review_terms`, wait in the moderation approval queue. Members' events need
 approval while `moderation.policy → module_approval.event` is true, which is the default.
 
+## Jobs board
+
+Members' jobs need nothing setting up: they wait in Admin → Moderation, and come down on their closing date.
+
+Jobs from Adzuna start once a key is in place:
+1. Register at [developer.adzuna.com](https://developer.adzuna.com/) and ask Adzuna to confirm in writing that the
+   free key covers this website. Its [terms](https://developer.adzuna.com/docs/terms_of_service) describe the free tier as for evaluation.
+2. In Supabase → Edge Functions → Secrets, add `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`. Never put them in this repository.
+3. In Admin → Jobs, press **Fetch jobs now**, then check that automatic updates are on.
+
+Its terms need the Adzuna label on every advert, and don't allow counts or average pay to be published from its data,
+so keep both rules when changing the page. Switching the feed off in Admin → Jobs deletes its adverts from the site.
+
 ## Business plans, cards and Stripe
 
 Plans, prices, entitlements and advert placements live in `subscription_plans`,

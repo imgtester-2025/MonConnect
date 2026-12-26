@@ -85,6 +85,7 @@ export const exploreCy: Widen<typeof exploreEn> = {
     links: {
       localHelp: "Banciau bwyd, cyngor, diffibrilwyr a rhywun i siarad ag ef",
       community: "Meddygfeydd, fferyllfeydd a chynghorwyr lleol",
+      jobs: "Swyddi lleol",
       free: "Eitemau am ddim",
       sell: "Eitemau ar werth",
       business: "Busnesau a chrefftwyr lleol",

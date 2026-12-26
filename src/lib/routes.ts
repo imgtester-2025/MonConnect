@@ -11,6 +11,7 @@ export const moduleRoutes = [
   { slug: "for-sale", key: "forSale", nav: "forSale", phase: 4, photo: "rhosneigr" },
   { slug: "businesses", key: "businesses", nav: "businesses", phase: 5, photo: "beaumaris-seafront" },
   { slug: "communities", key: "communities", nav: "communities", phase: 6, photo: "benllech" },
+  { slug: "jobs", key: "jobs", nav: "jobs", phase: 6, photo: "beaumaris-moorings" },
   { slug: "whats-on", key: "whatsOn", nav: "whatsOn", phase: 6, photo: "cemaes-sunset" },
   { slug: "updates", key: "updates", nav: "updates", phase: 6, photo: "menai-bridge" },
   { slug: "help", key: "help", nav: "help", phase: 9, photo: "coast-path-aberffraw" },
@@ -49,6 +50,7 @@ export const mainNav: readonly NavEntry[] = [
   {
     group: "localInfo",
     items: [
+      { slug: "jobs", nav: "jobs" },
       { slug: "communities", nav: "communities" },
       { slug: "updates", nav: "updates" },
       { slug: "local-help", nav: "localHelp" },

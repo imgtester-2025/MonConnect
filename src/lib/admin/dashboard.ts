@@ -28,10 +28,11 @@ export interface AdminCounts {
   card_orders_waiting?: number | null;
   card_partners_waiting?: number | null;
   feeds_failing?: number | null;
+  jobs_failing?: number | null;
   booking_links_waiting?: number | null;
 }
 
-export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "bookings";
+export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -54,6 +55,7 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
     { key: "partners", section: "pass", anchor: "partners-heading", count: counts?.card_partners_waiting },
     { key: "radio", section: "radio", count: counts?.radio_waiting },
     { key: "feeds", section: "news", anchor: "sources-heading", count: counts?.feeds_failing },
+    { key: "jobs", section: "jobs", count: counts?.jobs_failing },
     { key: "bookings", section: "places", count: counts?.booking_links_waiting },
   ];
   return all.filter((w): w is Waiting => (w.count ?? 0) > 0);
@@ -74,6 +76,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   prospects: ["business_prospects"],
   communities: ["communities", "councillors", "community_services", "help_lines", "history_entries", "history_links"],
   news: ["feed_sources", "feed_schedule", "community_updates", "events"],
+  jobs: ["jobs", "job_feed"],
   places: ["places", "place_bookings", "booking_schedule"],
   travel: ["transport_stops", "rail_stations", "travel_links", "ferry_sailings", "transport_operators"],
   radio: ["radio_station", "radio_tracks"],

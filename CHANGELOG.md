@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.49.0 — 2026-12-26 — Local jobs board
+
+### Added
+- Jobs, under Local Info and on the home page: local vacancies with search, type of work, hours and community filters, advice on job scams, and links to Find a Job, the council and other job sites. In English and Welsh.
+- Members can post a job for free, change it and delete it. An administrator approves each one, and it comes down by itself on its closing date.
+- Jobs on Anglesey from Adzuna, read every few hours and removed when they close. This starts once an Adzuna key is added in Supabase.
+- Admin → Jobs: how the automatic jobs are doing, a button to fetch them now, and every job with remove and put back. Reported jobs show in Moderation.
+
 ## 0.48.0 — 2026-12-25 — Puffin Card coming soon
 
 ### Added

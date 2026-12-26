@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 
 /** Privacy notice, terms and help. When the meaning changes, also change `legal.terms_version` in site_settings. */
 export const legalEn = {
-  updated: "Last updated 25 December 2026",
+  updated: "Last updated 26 December 2026",
   operator: {
     title: `Who runs ${siteNames.en}`,
     name: "Name",
@@ -28,6 +28,7 @@ export const legalEn = {
         points: [
           "Your account: email address, display name, town or village, language, and the date you agreed to our terms. Your password is stored scrambled, so nobody can read it.",
           "What you post: listings, photos, events, reviews and business pages. These are public, shown with your display name or business name.",
+          "Jobs you post: the advert, with the email address, phone number or web address you give for applications. Anyone can see these until the job closes.",
           "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",
           "If you pay us: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
           "If you donate to our charity: Stripe and the charity take your details, not us. We keep the amount and date, without your name.",
@@ -55,6 +56,7 @@ export const legalEn = {
         points: [
           "Supabase stores the database, accounts and uploaded photos. Unlimited Web Hosting UK hosts the website.",
           "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
+          "Some jobs come from Adzuna. Nothing about you is sent to Adzuna unless you open one, which takes you to its website.",
           "Maps load from OpenStreetMap, which sees your internet address and the area you look at when you open one. On the defibrillator map, that can be the area around you. If you ask for directions, your own maps app gives them.",
           "If you play the radio, the audio comes from our streaming company, which sees your internet address while you listen.",
           "For the weather, we send your chosen place, or your location to within about a kilometre, to MET Norway without anything that identifies you.",
@@ -86,6 +88,7 @@ export const legalEn = {
         title: "How long we keep it",
         points: [
           "Your account, posts and messages: until you ask us to delete them.",
+          "Jobs you post: deleted 90 days after they close.",
           "Records of any payments: six years after the end of the tax year.",
           "Interest registrations: until you delete them, or 12 months after launch.",
           "Records of moderation decisions and staff actions: up to six years. Automatic checks that found nothing: 90 days.",
@@ -124,6 +127,7 @@ export const legalEn = {
           `You keep ownership of it, and you let us show it on ${siteNames.en} for as long as it's posted.`,
           "Don't post anything illegal, threatening, hateful, abusive, sexual, misleading or fraudulent, or someone else's private details. Please don't swear.",
           "Some things can't be listed at all, such as weapons, medicines, alcohol, tobacco and live animals.",
+          "Jobs must be real, pay at least the minimum wage and follow equality law. You can't charge people to apply or start. We check each one before it appears. Applying is between you and the employer.",
           "Reviews must describe a real experience of your own. Businesses can't pay to change or remove them.",
         ],
       },
@@ -147,7 +151,7 @@ export const legalEn = {
       report: {
         title: "Reports, removals and appeals",
         points: [
-          "Use the Report button on a listing or message, or contact us. You don't need an account to email us about illegal content.",
+          "Use the Report button on a listing, job or message, or contact us. You don't need an account to email us about illegal content.",
           "We look at every report. We take illegal content down as soon as we can once we know about it, and we may tell the police.",
           "We can remove posts, or limit or close accounts, that break these rules.",
           "If we remove something of yours, or you think we got a decision wrong, tell us why and we'll look at it again and reply.",
@@ -184,7 +188,7 @@ export const legalEn = {
       info: {
         title: "Information on the site",
         points: [
-          "Bus and train times, weather warnings, opening details and hygiene ratings come from other organisations and can change. Check with them before you rely on it.",
+          "Bus and train times, weather warnings, opening details, hygiene ratings and Adzuna's job adverts come from other organisations and can change. Check with them before you rely on it.",
           "We work to keep the site running but can't promise it will always be available.",
         ],
       },
