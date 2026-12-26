@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useNoIndex } from "@/components/use-page-meta";
 import { inviteParam, inviteToken } from "@/lib/invitations";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -15,6 +16,7 @@ export type Invitation =
 /** Needs a Suspense boundary above it. The invitation in the page's address, checked with the database, which checks it again when the account is made. */
 export function useInvitation(): Invitation {
   const search = useSearchParams().toString();
+  useNoIndex(new URLSearchParams(search).has(inviteParam));
   const [invitation, setInvitation] = useState<Invitation>({ status: "loading" });
   useEffect(() => {
     const supabase = getSupabase();

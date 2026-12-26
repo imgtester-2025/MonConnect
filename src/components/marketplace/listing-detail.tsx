@@ -10,6 +10,7 @@ import {
   DemoBadge, fieldLabel, formatDay, imageUrl, localName, Price, SignInPrompt, StatusBadge, useMemberId,
   type CardListing,
 } from "@/components/marketplace/shared";
+import { usePageMeta } from "@/components/use-page-meta";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { kindSlug, reportReasons, type ReportReason } from "@/lib/marketplace/model";
 import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
@@ -70,6 +71,10 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
     })();
   }, [supabase, id]);
 
+  const live = !!listing && (listing.status === "published" || listing.status === "reserved") &&
+    !!listing.expires_at && new Date(listing.expires_at) > new Date();
+  usePageMeta({ locale, path: "listing", param: "id", value: id, title: listing && (live ? listing.title : null), description: listing?.description });
+
   if (!supabase) return <Notice tone="info">{m.unavailable}</Notice>;
   if (listing === undefined) return <p className="text-slate-600">{t.admin.common.loading}</p>;
   if (!listing) {
@@ -82,8 +87,6 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
   }
 
   const images = [...listing.images].sort((a, b) => a.position - b.position);
-  const live = (listing.status === "published" || listing.status === "reserved") &&
-    !!listing.expires_at && new Date(listing.expires_at) > new Date();
   const own = uid === listing.seller_id;
   const standIn = illustration(listingTheme(listing.category?.slug), listing.id);
 

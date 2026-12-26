@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { DemoBadge, formatDay } from "@/components/marketplace/shared";
 import { RatingLine, ReviewForm, Reviews } from "@/components/reviews/reviews";
+import { usePageMeta } from "@/components/use-page-meta";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import type { Criterion, ReviewSummary } from "@/lib/reviews";
 import { href } from "@/lib/routes";
@@ -100,6 +101,8 @@ export function OperatorPage({ locale, t }: { locale: Locale; t: Dictionary }) {
     if (!supabase || !id) return setO(null);
     void supabase.from("transport_operators").select("id, name, name_cy, mode, website").eq("id", id).maybeSingle().then(({ data }) => setO((data as Operator) ?? null));
   }, [supabase, id]);
+  usePageMeta({ locale, path: "operator", param: "id", value: id, title: o && format(t.reviews.operatorPage, { name: (locale === "cy" && o.name_cy) || o.name }) });
+
   if (!supabase) return <Notice tone="info">{t.travel.unavailable}</Notice>;
   if (o === undefined) return <p className="text-slate-600">{t.travel.loading}</p>;
   const back = <Link href={`${href(locale, "travel")}#operators`} className="text-sm font-semibold text-teal-700 underline">← {t.reviews.operatorBack}</Link>;

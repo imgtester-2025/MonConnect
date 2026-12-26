@@ -45,8 +45,8 @@ Each environment is **a separate Supabase project and a separate static build**:
 
 | Environment | Supabase project | Build flag | Billing keys |
 | --- | --- | --- | --- |
-| Demo (public site before launch) | `mon-connect-demo` | `NEXT_PUBLIC_APP_ENVIRONMENT=demo` | Stripe test mode only, billing flag off |
-| Live (private beta → soft launch → public live) | `mon-connect-live` | `NEXT_PUBLIC_APP_ENVIRONMENT=live` | Stripe live keys only after explicit approval |
+| Demo (public site before launch) | `mon-connect-demo` | None | Stripe test mode only, billing flag off |
+| Live (private beta → soft launch → public live) | `mon-connect-live` | None | Stripe live keys only after explicit approval |
 
 Isolation is enforced in four places, not only by labels:
 
@@ -57,19 +57,25 @@ Isolation is enforced in four places, not only by labels:
    (trigger `app.guard_record_origin`).
 3. Content tables carry an `origin` column defaulting to `genuine`; only
    `app.seed_demo_data` marks records `demo`, and registers them in `demo_data_registry` for removal.
-4. Until launch the site is `noindex` and member sign-up is closed (people use the interest
-   registry instead). It holds no sample content.
+4. Until launch member sign-up is closed (people use the interest registry instead). It holds no sample content.
 
-**Invitation only.** Stage `private_beta` sits between demo and the public launch: anyone can look around, the
-site stays `noindex`, and an account needs a one-use link from Admin → Launch. The link opens the founding page
+**Invitation only.** Stage `private_beta` sits between demo and the public launch: anyone can look around, and
+an account needs a one-use link from Admin → Launch. The link opens the founding page
 and carries `?invite=` on to sign-up. A trigger on `auth.users` (`app.check_invitation`) enforces it, so accounts
 added in the Supabase dashboard are refused at this stage too. Moving to `public_live` opens sign-up to everyone
 and starts the founding businesses' free months.
 
 **Switching.** The one hosted project moves from demo to live with the switch on Admin → Launch. Sign-up
-follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. `robots.txt`, page
-metadata, the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches
-before each deploy (every merge, every morning, or by hand). The Puffin Card section works the same
+follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. Page metadata,
+the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches
+before each deploy (every merge, every morning, or by hand).
+
+**Search engines.** The `site.search_engines` flag (Admin → Settings) lets search engines list the public pages,
+whatever the launch stage. Private pages say `noindex` themselves. `robots.txt` blocks nothing, because a blocked
+page's `noindex` is never read. Pages that load a record from `?id=` or `?slug=` set their title and canonical
+address in the browser with `usePageMeta`, and the sitemap lists them as they were when the site was built.
+
+The Puffin Card section works the same
 way through the `module.puffin_card` flag, and `module.puffin_coming_soon` shows it as coming soon with
 ordering, applications and offers closed. The Local radio card on Communities follows
 `module.local_radio` in the browser only.

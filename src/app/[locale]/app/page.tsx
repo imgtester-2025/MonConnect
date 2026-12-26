@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { InstallPanel } from "@/components/app/install-panel";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 import { steps } from "@/lib/install";
 
 export const dynamicParams = false;
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.app.page.title, description: t.app.page.intro, alternates: { languages: { en: "/en/app/", cy: "/cy/app/" } } };
+  return { title: t.app.page.title, description: t.app.page.intro, alternates: pageAlternates(locale, "app") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

@@ -394,6 +394,18 @@ try {
     if (!(await db.query("select pass_offers_list() l")).rows[0].l.some((o) => o.business === "Switch Café")) throw new Error("offers didn't come back");
   });
 
+  await test("search engine switch starts on, anyone can read it, and only admins can change it", async () => {
+    const m = await createUser();
+    const adminId = await makeStaff("admin");
+    const flip = (on) => db.query("update feature_flags set enabled = $1 where key = 'site.search_engines'", [on]);
+    await as("anon");
+    if (!(await db.query("select enabled from feature_flags where key = 'site.search_engines'")).rows[0]?.enabled) throw new Error("the deploy can't read the switch, or it is off");
+    await as("authenticated", m);
+    if ((await flip(false)).rowCount) throw new Error("a member changed the switch");
+    await as("authenticated", adminId, "aal2");
+    if ((await flip(false)).rowCount !== 1) throw new Error("admin couldn't change the switch");
+  });
+
   await test("puffin card coming soon: closed to orders, applications and offers, and only admins can switch it", async () => {
     const m = await createUser();
     const adminId = await makeStaff("admin");

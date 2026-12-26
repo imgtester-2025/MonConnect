@@ -10,6 +10,7 @@ import {
 } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { usePageMeta } from "@/components/use-page-meta";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface EventDetail {
@@ -56,6 +57,8 @@ export function EventPage({ locale, t }: { locale: Locale; t: Dictionary }) {
     if (!supabase || !id) return setE(null);
     void supabase.rpc("event_page", { p_id: id }).then(({ data }) => setE((data as EventDetail | null) ?? null));
   }, [supabase, id]);
+
+  usePageMeta({ locale, path: "event", param: "id", value: id, title: e && (e.moderation === "published" ? pick(e, "title", locale) : null), description: e && pick(e, "summary", locale) });
 
   if (!supabase) return <Notice tone="info">{t.news.unavailable}</Notice>;
   if (e === undefined) return <p className="text-slate-600">{t.news.loading}</p>;

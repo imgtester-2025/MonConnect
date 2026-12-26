@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { LocalHelp } from "@/components/community/local-help";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.helpNear.title,
     description: t.helpNear.intro,
-    alternates: { languages: { en: "/en/local-help/", cy: "/cy/local-help/" } },
+    alternates: pageAlternates(locale, "local-help"),
   };
 }
 

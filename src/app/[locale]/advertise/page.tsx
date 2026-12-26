@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Advertise } from "@/components/business/advertise";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.business.advertise.title,
     description: t.business.advertise.intro,
-    alternates: { languages: { en: "/en/advertise/", cy: "/cy/advertise/" } },
+    alternates: pageAlternates(locale, "advertise"),
   };
 }
 

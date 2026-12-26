@@ -144,9 +144,9 @@ function LiveSwitch({ state, onChanged }: { state: LaunchState; onChanged: () =>
   const [busy, setBusy] = useState(false);
   const feedback = useFeedback(t);
   const moves: Record<Move, { label: string; intro: string; effects: string[]; done: string }> = {
-    invitation: { label: l.toInvitation, intro: l.toInvitationIntro, effects: [l.toInvitationSignUp, l.toInvitationFounders, l.toInvitationSearch, l.toInvitationEmail], done: l.changedToInvitation },
-    live: { label: invited ? l.launch : l.toLive, intro: l.toLiveIntro, effects: [l.toLiveSignUp, l.toLiveFounders, l.toLiveSearch, l.toLivePayments], done: l.changedToLive },
-    demo: { label: l.toDemo, intro: l.toDemoIntro, effects: [l.toDemoSignUp, l.toDemoSearch], done: l.changedToDemo },
+    invitation: { label: l.toInvitation, intro: l.toInvitationIntro, effects: [l.toInvitationSignUp, l.toInvitationFounders, l.searchSeparate, l.toInvitationEmail], done: l.changedToInvitation },
+    live: { label: invited ? l.launch : l.toLive, intro: l.toLiveIntro, effects: [l.toLiveSignUp, l.toLiveFounders, l.searchSeparate, l.toLivePayments], done: l.changedToLive },
+    demo: { label: l.toDemo, intro: l.toDemoIntro, effects: [l.toDemoSignUp, l.searchSeparate], done: l.changedToDemo },
   };
   const choices: Move[] = now === "demo" ? ["invitation", "live"] : now === "invitation" ? ["live", "demo"] : ["demo"];
   const typed = confirm.trim().toLowerCase();

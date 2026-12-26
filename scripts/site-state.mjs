@@ -1,17 +1,17 @@
 // Reads the administrator's switches from Supabase before a build, because a static page can't change
 // its own search-engine rules or app manifest later. Prints NEXT_PUBLIC_* lines for $GITHUB_ENV.
-// If Supabase can't be reached it fails, so the site already online stays as it is: guessing "demo"
-// here would take a live site out of search results.
+// If Supabase can't be reached it fails, so the site already online stays as it is: guessing
+// here could take the site out of search results.
 // Usage: SUPABASE_URL=… SUPABASE_PUBLISHABLE_KEY=… node scripts/site-state.mjs >> "$GITHUB_ENV"
 import { pathToFileURL } from "node:url";
 
-export function buildSettings(launch, flags) {
-  if (!launch?.[0]?.stage) throw new Error("launch_state has no row");
+export function buildSettings(flags) {
+  if (!flags?.length) throw new Error("feature_flags has no rows");
   // A switch may not exist yet on the deploy that introduces it.
-  const flag = (key, before) => flags?.find((f) => f.key === key)?.enabled ?? before;
+  const flag = (key, before) => flags.find((f) => f.key === key)?.enabled ?? before;
   return {
-    // Only a public launch is open to search engines; private beta and soft launch stay hidden.
-    NEXT_PUBLIC_APP_ENVIRONMENT: launch[0].stage === "public_live" ? "live" : "demo",
+    // Separate from launching, so the site can be found while joining is by invitation.
+    NEXT_PUBLIC_SEARCH_ENGINES: flag("site.search_engines", true) ? "on" : "off",
     NEXT_PUBLIC_PUFFIN_CARD: !flag("module.puffin_card", true) ? "off" : flag("module.puffin_coming_soon", false) ? "soon" : "on",
   };
 }
@@ -32,10 +32,8 @@ async function read(path) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const [launch, flags] = await Promise.all([
-      read("launch_state?select=stage"), read("feature_flags?select=key,enabled&key=in.(module.puffin_card,module.puffin_coming_soon)"),
-    ]);
-    for (const [k, v] of Object.entries(buildSettings(launch, flags))) {
+    const flags = await read("feature_flags?select=key,enabled&key=in.(site.search_engines,module.puffin_card,module.puffin_coming_soon)");
+    for (const [k, v] of Object.entries(buildSettings(flags))) {
       console.log(`${k}=${v}`);
       console.error(`${k}=${v}`);
     }

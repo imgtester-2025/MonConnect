@@ -15,6 +15,7 @@ import { communityPhoto } from "@/lib/content-photos";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsUrl, type HelpDetails } from "@/lib/local-help";
 import { href } from "@/lib/routes";
+import { usePageMeta } from "@/components/use-page-meta";
 import { getSupabase } from "@/lib/supabase/client";
 
 type NearbyKind = "gp_surgery" | "pharmacy" | "dentist" | "hospital" | "library" | "post_office" | "other" | "defibrillator" | "food_bank" | "advice";
@@ -112,6 +113,8 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
       active = false;
     };
   }, [supabase, slug]);
+
+  usePageMeta({ locale, path: "community", param: "slug", value: slug, title: data && localName(data.community, locale) });
 
   if (!supabase) return <Notice tone="info">{c.unavailable}</Notice>;
   if (!slug || data === null) {

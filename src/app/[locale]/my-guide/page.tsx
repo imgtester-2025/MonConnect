@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { GuidePage } from "@/components/places/guide-page";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.explore.guide.title, description: t.explore.guide.intro, alternates: { languages: { en: "/en/my-guide/", cy: "/cy/my-guide/" } } };
+  return { title: t.explore.guide.title, description: t.explore.guide.intro, alternates: pageAlternates(locale, "my-guide") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

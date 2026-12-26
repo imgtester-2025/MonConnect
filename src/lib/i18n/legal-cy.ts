@@ -27,7 +27,7 @@ export const legalCy: typeof legalEn = {
         title: "Beth rydyn ni'n ei gasglu",
         points: [
           "Eich cyfrif: cyfeiriad e-bost, enw arddangos, tref neu bentref, iaith, a'r dyddiad y cytunoch chi i'n telerau. Mae eich cyfrinair yn cael ei storio ar ffurf gudd, felly all neb ei ddarllen.",
-          "Yr hyn rydych chi'n ei bostio: hysbysebion, lluniau, digwyddiadau, adolygiadau a thudalennau busnes. Mae'r rhain yn gyhoeddus, gyda'ch enw arddangos neu enw eich busnes.",
+          "Yr hyn rydych chi'n ei bostio: hysbysebion, lluniau, digwyddiadau, adolygiadau a thudalennau busnes. Mae'r rhain yn gyhoeddus, gyda'ch enw arddangos neu enw eich busnes, a gall peiriannau chwilio fel Google eu rhestru. Mae eich tudalen proffil aelod yn cael ei chadw allan o beiriannau chwilio.",
           "Busnesau lleol rydyn ni'n eu rhestru: enw, math, cyfeiriad a gwefan, o OpenStreetMap a'r Asiantaeth Safonau Bwyd, nes i'r busnes ymuno. Os yw eich busnes chi yno, gallwch ei dynnu o'i dudalen heb gyfrif. Rydyn ni'n cadw'r enw a'r lle fel na fyddwn yn ei restru eto.",
           "Swyddi rydych chi'n eu postio: yr hysbyseb, gyda'r cyfeiriad e-bost, y rhif ffôn neu'r cyfeiriad gwe a rowch ar gyfer ceisiadau. Gall unrhyw un weld y rhain nes i'r swydd gau.",
           "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildSettings } from "../../scripts/site-state.mjs";
 import type { LaunchStage } from "@/lib/admin/access";
-import { invitationOnly, searchVisible, signUpsOpen } from "@/lib/site-state";
+import { invitationOnly, signUpsOpen } from "@/lib/site-state";
 
 const stages: LaunchStage[] = ["demo", "private_beta", "soft_launch", "public_live"];
 
@@ -11,22 +11,24 @@ describe("site state", () => {
     expect(signUpsOpen(null)).toBe(false);
     expect(stages.filter(invitationOnly)).toEqual(["private_beta"]);
   });
-  it("the deploy lets search engines in only at public live, matching the site's own rule", () => {
-    for (const stage of stages) {
-      expect(buildSettings([{ stage }], []).NEXT_PUBLIC_APP_ENVIRONMENT === "live").toBe(searchVisible(stage));
-    }
+  it("lets search engines in unless they were switched off", () => {
+    const build = (enabled: boolean) => buildSettings([{ key: "site.search_engines", enabled }]).NEXT_PUBLIC_SEARCH_ENGINES;
+    expect(build(true)).toBe("on");
+    expect(build(false)).toBe("off");
+    // The deploy that brings the switch in may run before the database has it.
+    expect(buildSettings([{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_SEARCH_ENGINES).toBe("on");
   });
-  it("refuses to guess when the launch state can't be read", () => {
-    expect(() => buildSettings([], [])).toThrow();
-    expect(() => buildSettings(null, null)).toThrow();
+  it("refuses to guess when the switches can't be read", () => {
+    expect(() => buildSettings([])).toThrow();
+    expect(() => buildSettings(null)).toThrow();
   });
   it("keeps the Puffin Card on unless it was switched off", () => {
-    expect(buildSettings([{ stage: "demo" }], []).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
-    expect(buildSettings([{ stage: "demo" }], [{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
-    expect(buildSettings([{ stage: "demo" }], [{ key: "module.puffin_card", enabled: false }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("off");
+    expect(buildSettings([{ key: "site.search_engines", enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
+    expect(buildSettings([{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
+    expect(buildSettings([{ key: "module.puffin_card", enabled: false }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("off");
   });
   it("shows the Puffin Card as coming soon only while the section is on", () => {
-    const build = (shown: boolean, soon: boolean) => buildSettings([{ stage: "demo" }], [
+    const build = (shown: boolean, soon: boolean) => buildSettings([
       { key: "module.puffin_coming_soon", enabled: soon }, { key: "module.puffin_card", enabled: shown },
     ]).NEXT_PUBLIC_PUFFIN_CARD;
     expect(build(true, true)).toBe("soon");

@@ -17,6 +17,7 @@ import type { UpdateItem } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsLink, distanceLabel } from "@/lib/places";
 import { href } from "@/lib/routes";
+import { usePageMeta } from "@/components/use-page-meta";
 import { getSupabase } from "@/lib/supabase/client";
 import {
   boardState, clockTime, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode, type TravelLink,
@@ -303,6 +304,8 @@ export function StopPage({ locale, t }: { locale: Locale; t: Dictionary }) {
     void supabase.rpc("stop_page", { p_id: id }).then(({ data }) => setS((data as StopDetail | null) ?? null));
     void supabase.from("rail_stations").select("crs, name_en, name_cy, on_island, sort").then(({ data }) => setStations((data ?? []) as RailStation[]));
   }, [supabase, id]);
+
+  usePageMeta({ locale, path: "stop", param: "id", value: id, title: s && stopLabel(s, locale) });
 
   if (!supabase) return <Notice tone="info">{t.travel.unavailable}</Notice>;
   if (s === undefined) return <p className="text-slate-600">{t.travel.loading}</p>;

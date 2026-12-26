@@ -12,7 +12,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteTheme } from "@/components/site-theme";
 import { VisitCounter } from "@/components/visits/visit-counter";
-import { isDemoEnvironment, publicEnv } from "@/lib/env";
+import { publicEnv, searchEnginesAllowed } from "@/lib/env";
 import { withBase } from "@/lib/routes";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { themeBootScript } from "@/lib/themes";
@@ -47,9 +47,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     // Opens full screen when added to an iPhone or iPad home screen.
     appleWebApp: { capable: true, title: t.meta.siteName, statusBarStyle: "default" },
-    // Search engines are kept out until the site launches.
-    robots: isDemoEnvironment ? { index: false, follow: false } : undefined,
-    alternates: { languages: { en: "/en/", cy: "/cy/", "x-default": "/en/" } },
+    // Set by an administrator (Admin → Settings). Private pages say noindex themselves.
+    robots: searchEnginesAllowed ? undefined : { index: false, follow: false },
     openGraph: { siteName: t.meta.siteName, locale: locale === "cy" ? "cy_GB" : "en_GB", type: "website" },
   };
 }

@@ -8,6 +8,7 @@ import { PageHero } from "@/components/page-hero";
 import { PassComingSoon } from "@/components/pass/coming-soon";
 import { PassLanding } from "@/components/pass/landing";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.pass.landing.title, description: puffinCardInBuild === "soon" ? t.pass.soon.body : t.pass.landing.intro, ...(puffinCardInBuild !== "off" ? {} : { robots: { index: false } }), alternates: { languages: { en: "/en/puffin-card/", cy: "/cy/puffin-card/" } } };
+  return { title: t.pass.landing.title, description: puffinCardInBuild === "soon" ? t.pass.soon.body : t.pass.landing.intro, ...(puffinCardInBuild !== "off" ? {} : { robots: { index: false } }), alternates: pageAlternates(locale, "puffin-card") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

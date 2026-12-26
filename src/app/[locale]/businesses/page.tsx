@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { BusinessDirectory } from "@/components/business/directory";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { pageAlternates } from "@/lib/page-meta";
 import { href } from "@/lib/routes";
 
 export const dynamicParams = false;
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: t.business.directory.title,
     description: t.business.directory.intro,
-    alternates: { languages: { en: "/en/businesses/", cy: "/cy/businesses/" } },
+    alternates: pageAlternates(locale, "businesses"),
   };
 }
 

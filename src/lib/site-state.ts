@@ -9,8 +9,3 @@ export function signUpsOpen(stage: LaunchStage | null): boolean {
 export function invitationOnly(stage: LaunchStage | null): boolean {
   return stage === "private_beta";
 }
-
-/** Whether a build for this stage lets search engines in (mirrored in scripts/site-state.mjs). */
-export function searchVisible(stage: LaunchStage | null): boolean {
-  return stage === "public_live";
-}

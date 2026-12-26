@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { StaySafe } from "@/components/jobs/board";
 import { DemoBadge, fieldLabel, localName, useMemberId } from "@/components/marketplace/shared";
+import { usePageMeta } from "@/components/use-page-meta";
 import { hostOf } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { closesText, jobState, payText, type JobDetail } from "@/lib/jobs";
@@ -42,6 +43,8 @@ export function JobView({ locale, t }: { locale: Locale; t: Dictionary }) {
       if (!error) setJob((data as JobDetail | null) ?? null);
     });
   }, [supabase, id, uid]);
+
+  usePageMeta({ locale, path: "job", param: "id", value: id, title: job && (job.live ? `${job.title}, ${job.employer}` : null), description: job?.description });
 
   if (!supabase) return <Notice tone="info">{t.jobs.unavailable}</Notice>;
   if (failed) return <Notice tone="error">{t.jobs.failed}</Notice>;
