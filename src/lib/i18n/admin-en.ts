@@ -24,6 +24,7 @@ export const adminEn = {
     reviews: "Reviews",
     pass: "Puffin Card",
     messages: "Messages",
+    visitors: "Visitors",
   },
   navGroups: { menu: "Admin menu", community: "Community", content: "Content", money: "Business and money", site: "Site" },
   access: {
@@ -58,6 +59,7 @@ export const adminEn = {
     expires: "Expires",
     noExpiry: "No expiry",
     adminOnly: "Administrators only",
+    mainAdminOnly: "The main administrator only",
   },
   dashboard: {
     stage: "Launch stage",

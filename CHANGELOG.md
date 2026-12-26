@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.51.0 — 2026-12-26 — Live visitor statistics
+
+### Added
+- Admin → Visitors, for the main administrator only: how many people are on the site now and what they're looking at, visits today, yesterday and over 7 and 30 days, a chart, the most opened pages, where visits came from, what device people used and which language. It refreshes every 10 seconds. In English and Welsh.
+- Visits are counted without cookies or anything that identifies a visitor. Staff visits and robots aren't counted.
+- "Don't count my visits" on the privacy page. Browsers set to "Do Not Track" or Global Privacy Control are left out too.
+
+### Changed
+- The privacy notice says how visits are counted.
+
 ## 0.50.0 — 2026-12-26 — A live map in every section with places
 
 ### Added

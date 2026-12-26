@@ -1,11 +1,11 @@
 import type { MemberStatus, Role } from "@/lib/auth/permissions";
 
-export const adminSections = ["dashboard", "members", "moderation", "bot", "commercial", "prospects", "communities", "news", "jobs", "places", "travel", "radio", "themes", "reviews", "messages", "pass", "interest", "settings", "launch", "audit"] as const;
+export const adminSections = ["dashboard", "members", "moderation", "bot", "commercial", "prospects", "communities", "news", "jobs", "places", "travel", "radio", "themes", "reviews", "messages", "pass", "interest", "settings", "launch", "audit", "visitors"] as const;
 export type AdminSection = (typeof adminSections)[number];
 
 /** Sections visible to a staff member. The database enforces the same split. */
-export function visibleSections(roles: readonly Role[]): AdminSection[] {
-  if (roles.includes("admin")) return [...adminSections];
+export function visibleSections(roles: readonly Role[], isMainAdmin = false): AdminSection[] {
+  if (roles.includes("admin")) return adminSections.filter((s) => s !== "visitors" || isMainAdmin);
   if (roles.includes("moderator")) return ["dashboard", "members", "moderation", "reviews", "messages"];
   return [];
 }
@@ -15,12 +15,12 @@ export const adminGroups = [
   { key: "community", sections: ["messages", "moderation", "bot", "reviews", "members"] },
   { key: "content", sections: ["news", "jobs", "places", "communities", "travel", "radio"] },
   { key: "money", sections: ["commercial", "prospects", "interest", "pass"] },
-  { key: "site", sections: ["themes", "settings", "launch", "audit"] },
+  { key: "site", sections: ["visitors", "themes", "settings", "launch", "audit"] },
 ] as const satisfies readonly { key: string; sections: readonly AdminSection[] }[];
 
 /** The menu for a staff member, leaving out groups with nothing in them for that person. */
-export function visibleGroups(roles: readonly Role[]) {
-  const visible = visibleSections(roles);
+export function visibleGroups(roles: readonly Role[], isMainAdmin = false) {
+  const visible = visibleSections(roles, isMainAdmin);
   return adminGroups
     .map(({ key, sections }) => ({ key, sections: sections.filter((s) => visible.includes(s)) as AdminSection[] }))
     .filter((g) => g.sections.length > 0);

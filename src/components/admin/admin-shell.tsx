@@ -43,7 +43,7 @@ type State =
   | { kind: "signedOut" }
   | { kind: "denied" }
   | { kind: "needsMfa"; userId: string; roles: Role[] }
-  | { kind: "ready"; userId: string; roles: Role[] };
+  | { kind: "ready"; userId: string; roles: Role[]; isMainAdmin: boolean };
 
 // Kept between admin pages so the menu stays put while each page checks access again.
 let lastReady: Extract<State, { kind: "ready" }> | null = null;
@@ -88,7 +88,9 @@ export function AdminShell({
     const roles = (roleRows ?? []).map((r) => r.role as Role);
     if (!isStaffRole(roles)) return settle({ kind: "denied" });
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    settle({ kind: aal?.currentLevel === "aal2" ? "ready" : "needsMfa", userId: auth.user.id, roles });
+    if (aal?.currentLevel !== "aal2") return settle({ kind: "needsMfa", userId: auth.user.id, roles });
+    const { data: isMainAdmin } = roles.includes("admin") ? await supabase.rpc("is_main_admin") : { data: false };
+    settle({ kind: "ready", userId: auth.user.id, roles, isMainAdmin: isMainAdmin === true });
   }, [supabase]);
 
   useEffect(() => {
@@ -152,7 +154,7 @@ export function AdminShell({
         <AdminContext.Provider
           value={{ supabase: supabase!, userId: state.userId, roles: state.roles, isAdmin: state.roles.includes("admin"), t, locale, counts, countsError, waiting, reloadCounts }}
         >
-          {visibleSections(state.roles).includes(section) ? children : <Notice tone="error">{a.common.adminOnly}</Notice>}
+          {visibleSections(state.roles, state.isMainAdmin).includes(section) ? children : <Notice tone="error">{section === "visitors" ? a.common.mainAdminOnly : a.common.adminOnly}</Notice>}
         </AdminContext.Provider>
       );
       break;
@@ -169,7 +171,7 @@ export function AdminShell({
 
   return (
     <div className="mx-auto max-w-7xl lg:flex">
-      <AdminNav locale={locale} t={t} roles={state.roles} section={section} waiting={waitingBySection(waiting)} />
+      <AdminNav locale={locale} t={t} roles={state.roles} isMainAdmin={state.isMainAdmin} section={section} waiting={waitingBySection(waiting)} />
       <div className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
         <h1 className="text-2xl text-sea-900 sm:text-3xl">{a.nav[section]}</h1>
         <div className="mt-5">{body}</div>

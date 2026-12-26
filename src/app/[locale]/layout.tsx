@@ -11,6 +11,7 @@ import { ServiceWorkerRegistration } from "@/components/service-worker-registrat
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteTheme } from "@/components/site-theme";
+import { VisitCounter } from "@/components/visits/visit-counter";
 import { isDemoEnvironment, publicEnv } from "@/lib/env";
 import { withBase } from "@/lib/routes";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
@@ -87,6 +88,7 @@ export default async function LocaleLayout({
         <SiteFooter locale={locale} t={t} />
         <RadioBar locale={locale} t={t} />
         <SiteTheme />
+        <VisitCounter />
         <ServiceWorkerRegistration />
         <InstallPrompt locale={locale} t={t.app} />
       </body>

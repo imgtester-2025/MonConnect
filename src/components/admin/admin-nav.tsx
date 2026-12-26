@@ -27,6 +27,7 @@ const icons: Record<AdminSection, string> = {
   interest: "M4 6h16v12H4zM4 7l8 6 8-6",
   settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM9 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   launch: "M12 3v9M7 6.3a8 8 0 1 0 10 0",
+  visitors: "M4 20h16M6.5 20v-6M12 20V5M17.5 20v-9",
   audit: "M12 21a9 9 0 1 0-9-9M3 6v6h6M12 7.5V12l3 2",
 };
 
@@ -40,8 +41,8 @@ function Badge({ count, t }: { count: number; t: Dictionary }) {
 }
 
 /** The admin menu: a column beside the page on wide screens, one button that opens it on small ones. */
-export function AdminNav({ locale, t, roles, section, waiting }: {
-  locale: Locale; t: Dictionary; roles: readonly Role[]; section: AdminSection; waiting: Partial<Record<AdminSection, number>>;
+export function AdminNav({ locale, t, roles, isMainAdmin, section, waiting }: {
+  locale: Locale; t: Dictionary; roles: readonly Role[]; isMainAdmin: boolean; section: AdminSection; waiting: Partial<Record<AdminSection, number>>;
 }) {
   const a = t.admin;
   const [open, setOpen] = useState(false);
@@ -80,7 +81,7 @@ export function AdminNav({ locale, t, roles, section, waiting }: {
         <p className="hidden px-3 pb-3 font-display text-lg font-semibold text-sea-900 lg:block">{a.title}</p>
         <ul>{item("dashboard")}</ul>
         <div className="sm:grid sm:grid-cols-2 sm:gap-x-4 lg:block">
-          {visibleGroups(roles).map((g) => (
+          {visibleGroups(roles, isMainAdmin).map((g) => (
             <div key={g.key} className="mt-4">
               <h2 id={`${id}-${g.key}`} className="px-3 pb-1 font-sans text-xs font-bold tracking-normal text-slate-500">{a.navGroups[g.key]}</h2>
               <ul aria-labelledby={`${id}-${g.key}`} className="space-y-0.5">{g.sections.map(item)}</ul>

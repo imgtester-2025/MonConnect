@@ -61,6 +61,7 @@
 | Suspended and banned members can't change business pages, offers, adverts or files | `app.guard_active_member`, storage policies, DB tests |
 | Members' profiles can't be listed: only the member, staff and people they have dealt with can read one | `profiles_read`, `app.knows_member`, DB test |
 | A public business record leaves out the contact person and the member who made it | Column grants on `organisations`, DB test |
+| Visits are counted without cookies, internet addresses or accounts: a random token held in the page's memory, stored only as a hash and deleted when the visit ends, leaving totals. Only the first administrator the site had (`app.main_admin`) can read them | `record_visit`, `admin_visitor_statistics`, DB and unit tests |
 | Visitors who aren't signed in have no write access to any table, whatever the policies say | Grants, DB test over every table |
 
 New columns on `organisations` need a `grant select` before the site can read them.

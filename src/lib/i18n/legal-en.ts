@@ -34,6 +34,7 @@ export const legalEn = {
           "If you donate to our charity: Stripe and the charity take your details, not us. We keep the amount and date, without your name.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
           "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
+          "Visits: how many there are, which sections are opened, the kind of site people came from (such as Facebook or Google), the kind of device and the language. These are totals. We don't keep your internet address or link a visit to you or your account.",
           "Moderation records: reports, automatic checks, decisions and the reasons for them, any strikes on your account, and what you say if you ask for a review.",
         ],
         cardPoints: [
@@ -47,6 +48,7 @@ export const legalEn = {
         points: [
           "To give you the service you signed up for: your account, posts, messages and anything you order (our contract with you).",
           "To keep the site safe, prevent fraud and deal with reports (our legitimate interests and our legal duties).",
+          "To see how the site is used and make it better (our legitimate interests). We only use totals.",
           "To keep payment records for tax (legal duty).",
           `To send you news about ${siteNames.en}, only if you asked for it (your consent, which you can withdraw at any time).`,
         ],
@@ -81,7 +83,7 @@ export const legalEn = {
           "The place you choose for the weather. If you use your location, we keep it to within about a kilometre.",
           "If you open the defibrillator map: a copy of the public list, so it still works with no signal. Your position on this or any other live map is never sent to us or saved.",
           "These make the site work as you asked, so there is no cookie banner. You can clear them in your browser settings.",
-          "We count how often adverts are seen and clicked without storing anything on your device or linking it to you.",
+          "We count visits, and how often adverts are seen and clicked, without storing anything on your device or linking it to you. You can ask not to have your visits counted, further down this page. If you do, we keep that choice on your device.",
         ],
       },
       keep: {
@@ -91,6 +93,7 @@ export const legalEn = {
           "Jobs you post: deleted 90 days after they close.",
           "Records of any payments: six years after the end of the tax year.",
           "Interest registrations: until you delete them, or 12 months after launch.",
+          "Visits: a random code for each visit is deleted within an hour of it ending. The totals are kept for two years.",
           "Records of moderation decisions and staff actions: up to six years. Automatic checks that found nothing: 90 days.",
         ],
         cardPoints: [
