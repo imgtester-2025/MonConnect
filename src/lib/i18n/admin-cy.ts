@@ -114,6 +114,7 @@ export const adminCy: Widen<typeof adminEn> = {
       feeds: "Ffrydiau newyddion a digwyddiadau nad ydynt yn diweddaru",
       jobs: "Swyddi Adzuna nad ydynt yn diweddaru",
       bookings: "Dolenni archebu bwrdd i'w gwirio",
+      listings: "Busnesau lleol i'w gwirio ar gyfer y cyfeiriadur",
     },
   },
   members: {
@@ -435,10 +436,6 @@ export const adminCy: Widen<typeof adminEn> = {
     total: "{count} o fusnesau",
     lastImport: "Mewnforiwyd ddiwethaf {date}",
     neverImported: "Heb ei fewnforio eto",
-    import: "Mewnforio o ddata agored",
-    importing: "Yn mewnforio… gall hyn gymryd munud",
-    imported: "Mewnforio wedi gorffen: {added} newydd, {updated} wedi'u diweddaru, {skipped} wedi'u hepgor.",
-    importProblems: "Ni wnaeth rhai ffynonellau ymateb: {problems}",
     importUnavailable: "Methu cyrraedd y gwasanaeth mewnforio. Gwiriwch fod y Swyddogaethau Edge wedi'u gosod a bod ALLOWED_ORIGINS yn Supabase → Edge Functions → Secrets yn cynnwys cyfeiriad y wefan hon.",
     addTitle: "Ychwanegu busnes â llaw",
     name: "Enw'r busnes",

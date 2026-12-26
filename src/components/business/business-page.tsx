@@ -8,6 +8,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import { FoundingBadge } from "@/components/business/founding";
 import { businessImageUrl, manageHref } from "@/components/business/shared";
+import { ClaimByInvitation, ListingSources, RemoveListing, UnclaimedBadge } from "@/components/business/unclaimed";
 import { DemoBadge, fieldLabel, formatDay, localName, SignInPrompt, useMemberId, type Named } from "@/components/marketplace/shared";
 import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
 import { errorText } from "@/lib/admin/access";
@@ -18,6 +19,7 @@ import { claimSchema, enquirySchema, socialNetworks, type DirectoryStatus } from
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { Reviews } from "@/components/reviews/reviews";
 import { href } from "@/lib/routes";
+import { signUpsOpen } from "@/lib/site-state";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface PageData {
@@ -70,7 +72,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const previewToken = params.get("preview");
   const uid = useMemberId(supabase);
   const [page, setPage] = useState<PageData | null | undefined>(undefined);
-  const { puffinCard } = useSiteState();
+  const { puffinCard, stage } = useSiteState();
   const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
   const [founding, setFounding] = useState(false);
@@ -121,6 +123,8 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   }
   if (page === undefined) return <p className="text-slate-600">{t.admin.common.loading}</p>;
 
+  // Listed from open data, with nobody from the business here yet.
+  const unclaimed = !page.claimed && !page.preview && page.status === "published";
   const social = Object.entries(page.social_links ?? {}).filter(([k]) => (socialNetworks as readonly string[]).includes(k));
   const hasContact = page.telephone || page.email || page.website || page.address;
   const layout = asLayout(page.category?.layout);
@@ -171,7 +175,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           // eslint-disable-next-line @next/next/no-img-element -- business cover from storage
           <img src={businessImageUrl(supabase, page.cover_path)} alt="" className="aspect-[3/1] w-full object-cover" />
         )}
-        {!page.cover_path && (
+        {!page.cover_path && !unclaimed && (
           <figure data-sample={showSamples ? "banner" : undefined}>
             <IllustrativePhoto photo={banner} t={t} className="aspect-[2/1] w-full sm:aspect-[3/1]" sizes="(min-width: 1152px) 70rem, 100vw" eager />
             <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-5 py-2 text-xs text-slate-600">
@@ -186,13 +190,14 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             <img src={businessImageUrl(supabase, page.logo_path)} alt="" className="h-20 w-20 rounded-lg object-cover ring-1 ring-slate-200" />
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap gap-1">{page.origin === "demo" && <DemoBadge t={t} />}{founding && <FoundingBadge t={t} />}</div>
+            <div className="flex flex-wrap gap-1">{page.origin === "demo" && <DemoBadge t={t} />}{founding && <FoundingBadge t={t} />}{unclaimed && <UnclaimedBadge t={t} />}</div>
             <h1 className="text-3xl font-bold text-sea-900">{page.name}</h1>
             <p className="text-slate-600">
               {localName(page.category, locale)}
               {page.locality && <> · {localName(page.locality, locale)}</>}
             </p>
             {page.is_mainland && <p className="text-sm font-semibold text-sea-800">{p.mainlandNote}</p>}
+            {unclaimed && <p className="pt-1 text-sm text-slate-700">{t.listings.notice}</p>}
             {page.summary && <p className="pt-1 text-lg text-slate-800">{page.summary}</p>}
           </div>
           <div className="flex flex-col items-end gap-2">
@@ -266,7 +271,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
         </div>
 
         <aside className="space-y-4">
-          {hasContact && (
+          {(hasContact || unclaimed) && (
             <section className="rounded-xl bg-white p-5 shadow-sm">
               <h2 className="text-lg font-bold text-sea-900">{p.contact}</h2>
               <dl className="mt-2 space-y-2 text-sm">
@@ -283,16 +288,17 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                   <div><dt className="font-medium text-slate-600">{p.address}</dt><dd className="whitespace-pre-wrap">{page.address}</dd></div>
                 )}
               </dl>
+              {unclaimed && <p className="mt-3 text-sm text-slate-600">{t.listings.contact}</p>}
             </section>
           )}
-          <section className="rounded-xl bg-white p-5 text-sm shadow-sm">
+          {!unclaimed && <section className="rounded-xl bg-white p-5 text-sm shadow-sm">
             <h2 className="text-lg font-bold text-sea-900">{p.serves}</h2>
             <p className="mt-1">
               {page.serves_whole_island
                 ? p.servesWholeIsland
                 : [page.locality, ...page.service_localities].filter(Boolean).map((l) => localName(l, locale)).filter((v, i, a) => a.indexOf(v) === i).join(", ")}
             </p>
-          </section>
+          </section>}
           {social.length > 0 && (
             <section className="rounded-xl bg-white p-5 text-sm shadow-sm">
               <h2 className="text-lg font-bold text-sea-900">{p.social}</h2>
@@ -305,14 +311,16 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
           )}
           <section className="space-y-2 text-xs text-slate-600">
             {page.last_verified_at && <p>{format(p.lastVerified, { date: formatDay(page.last_verified_at, locale) })}</p>}
-            {page.imported_source && !page.preview && <p>{format(p.imported, { source: page.imported_source })}</p>}
-            {!page.claimed && !page.preview && <p>{p.unclaimed}</p>}
+            {page.imported_source && !page.preview && <p>{unclaimed ? <ListingSources t={t} only={page.imported_source} /> : format(p.imported, { source: page.imported_source })}</p>}
           </section>
-          {page.status === "published" && !role && <Claim orgId={page.id} uid={uid ?? null} locale={locale} t={t} />}
+          {unclaimed && !uid && !signUpsOpen(stage)
+            ? <ClaimByInvitation t={t} businessName={page.name} />
+            : page.status === "published" && !role && <Claim orgId={page.id} uid={uid ?? null} locale={locale} t={t} />}
+          {unclaimed && <RemoveListing slug={page.slug} t={t} />}
           {page.preview && !role && previewToken && <Claim preview={{ slug: page.slug, token: previewToken }} uid={uid ?? null} locale={locale} t={t} />}
         </aside>
       </div>
-      {page.status === "published" && !page.preview && <div className="mt-6"><Reviews target="organisation" id={page.id} locale={locale} t={t} /></div>}
+      {page.status === "published" && !page.preview && !unclaimed && <div className="mt-6"><Reviews target="organisation" id={page.id} locale={locale} t={t} /></div>}
     </article>
   );
 }

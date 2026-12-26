@@ -30,9 +30,10 @@ export interface AdminCounts {
   feeds_failing?: number | null;
   jobs_failing?: number | null;
   booking_links_waiting?: number | null;
+  listings_to_check?: number | null;
 }
 
-export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings";
+export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "listings";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -57,6 +58,7 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
     { key: "feeds", section: "news", anchor: "sources-heading", count: counts?.feeds_failing },
     { key: "jobs", section: "jobs", count: counts?.jobs_failing },
     { key: "bookings", section: "places", count: counts?.booking_links_waiting },
+    { key: "listings", section: "prospects", anchor: "listings-heading", count: counts?.listings_to_check },
   ];
   return all.filter((w): w is Waiting => (w.count ?? 0) > 0);
 }
@@ -73,7 +75,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   messages: ["support_threads"],
   bot: ["moderation_rules", "moderation_strikes"],
   commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
-  prospects: ["business_prospects"],
+  prospects: ["business_prospects", "prospect_feed"],
   communities: ["communities", "councillors", "community_services", "help_lines", "history_entries", "history_links"],
   news: ["feed_sources", "feed_schedule", "community_updates", "events"],
   jobs: ["jobs", "job_feed"],

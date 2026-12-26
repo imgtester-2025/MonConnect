@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
+import { UnclaimedBadge } from "@/components/business/unclaimed";
 import { DemoBadge, localName, type Named } from "@/components/marketplace/shared";
 import type { DirectoryStatus } from "@/lib/business/model";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -21,7 +22,7 @@ export interface CategoryOption extends Option {
 
 /** Columns used by directory cards. Every query goes through row-level security. */
 export const businessCardColumns =
-  "id, slug, name, summary, is_mainland, serves_whole_island, origin, logo_path, founding_business, " +
+  "id, slug, name, summary, is_mainland, serves_whole_island, origin, logo_path, founding_business, unclaimed, " +
   "category:categories(slug, name_en, name_cy), locality:locations(name_en, name_cy)";
 
 export interface BusinessCardRow {
@@ -34,6 +35,7 @@ export interface BusinessCardRow {
   origin: "genuine" | "demo";
   logo_path: string | null;
   founding_business: boolean;
+  unclaimed: boolean;
   category: (Named & { slug: string }) | null;
   locality: Named | null;
 }
@@ -111,6 +113,7 @@ export function BusinessCard({ row, t, locale, supabase }: { row: BusinessCardRo
           <div className="flex flex-wrap gap-1">
             {row.origin === "demo" && <DemoBadge t={t} />}
             {row.founding_business && <span data-founding-badge className="rounded bg-sun-300 px-1.5 py-0.5 text-xs font-semibold text-sea-900">{t.founding.badge}</span>}
+            {row.unclaimed && <UnclaimedBadge t={t} />}
             {row.is_mainland && <span className="rounded bg-sea-100 px-1.5 py-0.5 text-xs font-semibold text-sea-800">{d.mainland}</span>}
           </div>
           <p className="font-semibold text-sea-900">{row.name}</p>

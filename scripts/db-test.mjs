@@ -1574,6 +1574,230 @@ try {
     if (!(await db.query("select 1 from audit_logs where entity_type = 'business_prospects' and entity_id = $1 and action = 'update'", [shop.id])).rowCount) throw new Error("outreach not audited");
   });
 
+  // Rows as the import-prospects Edge Function sends them.
+  const openRows = [
+    { source: "openstreetmap", source_ref: "node/1", name: "Siop Prawf", category: "retail", lat: 53.2557, lon: -4.3105, address: "1 High Street, Llangefni", postcode: "LL77 7AA", telephone: "01248 000000", email: "shop@example.test", website: "https://siop.example" },
+    { source: "fsa", source_ref: "11", name: "The Siop Prawf Ltd", category: "retail", lat: 53.2558, lon: -4.3106, postcode: "LL77 7AA" },
+    { source: "openstreetmap", source_ref: "node/2", name: "Caffi Prawf", category: "cafes-restaurants", lat: 53.2557, lon: -4.3105, website: "http://caffi.example" },
+    { source: "openstreetmap", source_ref: "node/3", name: "Karen's Cuts", category: "hair-beauty", lat: 53.2557, lon: -4.3105, hold: "person" },
+    { source: "openstreetmap", source_ref: "node/4", name: "Plymwr Ynys", category: "plumbers", lat: 53.2557, lon: -4.3105 },
+  ];
+  async function importOpenRows(admin, rows = openRows, complete = ["openstreetmap", "fsa"]) {
+    await as("authenticated", admin, "aal2");
+    const started = (await db.query("select prospects_feed_start() s")).rows[0].s;
+    await db.query("select prospects_feed_save($1::jsonb)", [JSON.stringify(rows)]);
+    // Everything in a test shares one now(), so the read is made to start before or after it by hand.
+    await db.query("select prospects_feed_done($1, $2, null)", [started, complete]);
+  }
+  const listing = async (ref) => {
+    await asOwner();
+    return (await db.query(`select p.id, p.listing, p.listing_hold, p.status, p.telephone, p.email, p.organisation_id, o.slug, o.directory_status, o.unclaimed
+                              from business_prospects p left join organisations o on o.id = p.organisation_id where p.source_ref = $1`, [ref])).rows[0];
+  };
+  async function listOne(admin, ref = "node/1") {
+    await importOpenRows(admin);
+    const { id } = await listing(ref);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_decide_listings($1)", [[id]]);
+    return listing(ref);
+  }
+
+  await test("the import publishes nothing, and queues each business once with one-person ones held back", async () => {
+    const admin = await makeStaff("admin");
+    await importOpenRows(admin);
+    const got = {};
+    for (const ref of ["node/1", "11", "node/2", "node/3", "node/4"]) {
+      const l = await listing(ref);
+      got[ref] = l.listing_hold ?? l.listing;
+    }
+    const want = { "node/1": "ready", 11: "duplicate", "node/2": "ready", "node/3": "person", "node/4": "category" };
+    for (const [k, v] of Object.entries(want)) if (got[k] !== v) throw new Error(`${k}: ${got[k]}, not ${v}`);
+    if ((await db.query("select 1 from organisations where unclaimed")).rowCount) throw new Error("published without approval");
+    await as("authenticated", admin, "aal2");
+    const view = (await db.query("select admin_listings('ready') l")).rows[0].l;
+    if (view.total !== 2 || view.counts.held !== 2 || view.rows[0].name !== "Caffi Prawf" || "telephone" in view.rows[0]) throw new Error(JSON.stringify(view));
+    if ((await db.query("select admin_dashboard() d")).rows[0].d.listings_to_check !== 2) throw new Error("not counted on the dashboard");
+  });
+
+  await test("only administrators or the schedule's secret can import or decide listings", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    await importOpenRows(admin);
+    const { id } = await listing("node/1");
+    await as("authenticated", mod, "aal2");
+    for (const sql of ["admin_listings()", `admin_decide_listings(array['${id}']::uuid[])`, `admin_list_held('${id}', 'A company')`, `admin_listing_change('${id}', true)`,
+      `admin_listing_still_open('${id}')`, `admin_take_down_listing('${id}', 'other')`, `admin_decide_listing_request('${id}', true)`,
+      `admin_reconsider_listing('${id}')`, "admin_set_prospect_feed(false)", "prospects_feed_start()", "prospects_feed_save('[]')", "prospects_feed_done(now(), '{}')"]) {
+      await expectError(`select ${sql}`, [], /Administrator/);
+    }
+    await asOwner();
+    await db.query("update app.prospect_feed set enabled = true, secret = 'right-secret' where id");
+    await as("anon", null);
+    await expectError("select prospects_feed_start('wrong')", [], /Administrator/);
+    await expectError("select prospects_feed_start(null)", [], /Administrator/);
+    await expectError("select admin_import_prospects('[]')", [], /permission denied/);
+    await db.query("select prospects_feed_start('right-secret')");
+    await db.query("select prospects_feed_save($1::jsonb, 'right-secret')", [JSON.stringify(openRows)]);
+    await asOwner();
+    await db.query("update app.prospect_feed set enabled = false where id");
+    await as("anon", null);
+    await expectError("select prospects_feed_start('right-secret')", [], /Administrator/);
+    await expectError("select 1 from listing_requests", [], /permission denied/);
+  });
+
+  await test("an approved business shows as unclaimed with no phone or email, and can't be reviewed or made a sample page", async () => {
+    const admin = await makeStaff("admin");
+    const member = await createUser();
+    const shop = await listOne(admin);
+    if (shop.listing !== "listed" || shop.slug !== "siop-prawf") throw new Error(JSON.stringify(shop));
+    await as("anon", null);
+    const row = (await db.query("select name, unclaimed, telephone, email, website from organisations where id = $1", [shop.organisation_id])).rows[0];
+    if (!row.unclaimed || row.telephone || row.email || row.website !== "https://siop.example") throw new Error(JSON.stringify(row));
+    const page = (await db.query("select business_page('siop-prawf') p")).rows[0].p;
+    if (page.claimed || page.telephone || page.email || page.serves_whole_island || page.address !== "1 High Street, Llangefni, LL77 7AA" || page.imported_source !== "OpenStreetMap") throw new Error(JSON.stringify(page));
+    await as("authenticated", member);
+    await expectError("select review_submit('organisation', $1, 5, '{}', 'Good', 'A very good shop indeed')", [shop.organisation_id], /joined yet/);
+    await db.query("insert into organisations (name, created_by, unclaimed) values ('Mine', $1, true)", [member]);
+    if ((await db.query("select unclaimed from organisations where name = 'Mine'")).rows[0].unclaimed) throw new Error("a member set the mark");
+    await expectError("update organisations set unclaimed = true where name = 'Mine'", [], /cannot be changed/);
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_create_prospect_page($1)", [shop.id], /already in the directory/);
+    await db.query("select admin_update_prospect($1, 'contacted', null)", [shop.id]);
+    await db.query("select admin_update_prospect($1, 'new', null)", [shop.id]);
+    if ((await listing("node/1")).status !== "new") throw new Error("marked as a sample page");
+    // Unclaimed ones aren't counted as businesses that have joined, and use no founding place.
+    await asOwner();
+    if ((await db.query("select 1 from founding_members where organisation_id = $1", [shop.organisation_id])).rowCount) throw new Error("took a founding place");
+  });
+
+  await test("a held business is listed only one at a time and with a reason", async () => {
+    const admin = await makeStaff("admin");
+    await importOpenRows(admin);
+    const { id } = await listing("node/3");
+    await as("authenticated", admin, "aal2");
+    const r = (await db.query("select admin_decide_listings($1) r", [[id]])).rows[0].r;
+    if (r.added !== 0) throw new Error("listed in bulk");
+    await expectError("select admin_list_held($1, '')", [id], /reason/i);
+    await db.query("select admin_list_held($1, 'A company with staff')", [id]);
+    if ((await listing("node/3")).listing !== "listed") throw new Error("not listed");
+  });
+
+  await test("the owner can take a listing down without an account, and no import brings it back", async () => {
+    const admin = await makeStaff("admin");
+    const shop = await listOne(admin);
+    await as("anon", null);
+    await expectError("select business_listing_request('siop-prawf', 'rude')", [], /reason/);
+    const said = (await db.query("select business_listing_request('siop-prawf', 'owner') r")).rows[0].r;
+    if (said !== "hidden") throw new Error(said);
+    if ((await db.query("select business_page('siop-prawf') p")).rows[0].p) throw new Error("still public");
+    await expectError("select business_listing_request('siop-prawf', 'owner')", [], /not found/);
+    await as("authenticated", admin, "aal2");
+    const req = (await db.query("select admin_listings('listed') l")).rows[0].l.requests;
+    if (req.length !== 1 || !req[0].hidden) throw new Error(JSON.stringify(req));
+    await db.query("select admin_decide_listing_request($1, true)", [req[0].id]);
+    let after = await listing("node/1");
+    if (after.listing !== "removed" || after.status !== "not_interested" || after.telephone || after.email || after.organisation_id) throw new Error(JSON.stringify(after));
+    if ((await db.query("select 1 from organisations where id = $1", [shop.organisation_id])).rowCount) throw new Error("the entry was kept");
+    // Again from the same source, from the other one, and mapped afresh under a new number.
+    await importOpenRows(admin, [...openRows, { ...openRows[0], source_ref: "way/9" }]);
+    after = await listing("node/1");
+    if (after.listing !== "removed" || after.telephone) throw new Error("the import brought it back");
+    for (const ref of ["11", "way/9"]) if ((await listing(ref)).listing !== "duplicate") throw new Error(`${ref} was offered again`);
+    // A mistake can be undone.
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_reconsider_listing($1)", [shop.id]);
+    const again = [(await listing("node/1")).listing, (await listing("way/9")).listing].sort().join();
+    if (again !== "duplicate,ready") throw new Error(`offered again as ${again}`);
+  });
+
+  await test("removal requests: a daily limit, one put back isn't hidden again, and other reasons wait for an administrator", async () => {
+    const admin = await makeStaff("admin");
+    await listOne(admin);
+    const cafe = await listing("node/2");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_decide_listings($1)", [[cafe.id]]);
+    const ask = async (slug, reason) => {
+      await as("anon", null);
+      return (await db.query("select business_listing_request($1, $2) r", [slug, reason])).rows[0].r;
+    };
+    const waiting = async () => {
+      await as("authenticated", admin, "aal2");
+      return (await db.query("select admin_listings('listed') l")).rows[0].l.requests;
+    };
+    if (await ask("siop-prawf", "closed") !== "waiting") throw new Error("a visitor's report hid it");
+    if (await ask("siop-prawf", "owner") !== "hidden") throw new Error("the owner's request was lost behind the report");
+    let [req] = await waiting();
+    await db.query("select admin_decide_listing_request($1, false)", [req.id]);
+    if ((await listing("node/1")).directory_status !== "published") throw new Error("not put back");
+    if (await ask("siop-prawf", "owner") !== "waiting") throw new Error("hidden again after an administrator put it back");
+    await asOwner();
+    await db.query("update site_settings set value = '1' where key = 'directory.removals_per_day'");
+    if (await ask("caffi-prawf", "owner") !== "waiting") throw new Error("the daily limit didn't hold");
+    if ((await waiting()).length !== 2) throw new Error("requests lost");
+  });
+
+  await test("claiming an entry clears the mark, and a business that signs up by itself replaces it", async () => {
+    const admin = await makeStaff("admin");
+    const owner = await createUser();
+    const shop = await listOne(admin);
+    await as("authenticated", owner);
+    const claim = (await db.query("select business_claim($1, 'I own this shop, call the number on our website.') id", [shop.organisation_id])).rows[0].id;
+    await as("anon", null);
+    if ((await db.query("select business_listing_request('siop-prawf', 'owner') r")).rows[0].r !== "waiting") throw new Error("hidden while somebody is claiming it");
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_take_down_listing($1, 'other')", [shop.id], /Decide the claim/);
+    await db.query("select admin_decide_claim($1, true, 'Checked by phone')", [claim]);
+    const after = await listing("node/1");
+    if (after.unclaimed || after.status !== "claimed") throw new Error(JSON.stringify(after));
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_take_down_listing($1, 'other')", [shop.id], /runs its page/);
+    await as("anon", null);
+    await expectError("select business_listing_request('siop-prawf', 'owner')", [], /not found/);
+
+    const cafe = await listing("node/2");
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_decide_listings($1)", [[cafe.id]]);
+    await as("authenticated", owner);
+    const own = (await db.query("insert into organisations (name, created_by, locality_id) select 'CAFFI PRAWF', $1, id from locations where slug = 'llangefni' returning id", [owner])).rows[0].id;
+    await asOwner();
+    await db.query("update organisations set directory_status = 'published' where id = $1", [own]);
+    if ((await listing("node/2")).listing !== "duplicate") throw new Error("listed twice");
+    await importOpenRows(admin);
+    if ((await listing("node/2")).listing !== "duplicate") throw new Error("offered again beside the business's own page");
+  });
+
+  await test("new details and closed businesses wait for an administrator", async () => {
+    const admin = await makeStaff("admin");
+    const shop = await listOne(admin);
+    const changed = [{ ...openRows[0], name: "Siop Newydd" }, ...openRows.slice(1)];
+    await importOpenRows(admin, changed);
+    const view = async (v) => {
+      await as("authenticated", admin, "aal2");
+      return (await db.query("select admin_listings($1) l", [v])).rows[0].l;
+    };
+    let l = await view("changed");
+    if (l.total !== 1 || l.rows[0].now.name !== "Siop Prawf" || l.rows[0].name !== "Siop Newydd") throw new Error(JSON.stringify(l));
+    await db.query("select admin_listing_change($1, false)", [shop.id]);
+    if ((await view("changed")).total) throw new Error("asked again about details already refused");
+    await importOpenRows(admin, [{ ...changed[0], name: "Siop Newydd Sbon" }]);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_listing_change($1, true)", [shop.id]);
+    await asOwner();
+    if ((await db.query("select name from organisations where id = $1", [shop.organisation_id])).rows[0].name !== "Siop Newydd Sbon") throw new Error("not updated");
+    if ((await view("gone")).total) throw new Error("called closed while still mapped");
+    await asOwner();
+    await db.query("update business_prospects set imported_at = now() - interval '8 days' where source_ref in ('node/1', '11')");
+    l = await view("gone");
+    if (l.total !== 1) throw new Error(JSON.stringify(l));
+    await db.query("select admin_listing_still_open($1)", [shop.id]);
+    if ((await view("gone")).total) throw new Error("asked again");
+    // An undecided one that has gone is no longer offered.
+    await asOwner();
+    await db.query("update business_prospects set imported_at = now() - interval '8 days' where source_ref = 'node/2'");
+    await importOpenRows(admin, []);
+    if ((await listing("node/2")).listing_hold !== "gone") throw new Error("a closed business was offered");
+  });
+
   await test("a sample page is private, opens only with its link, and is claimed through admin approval", async () => {
     const admin = await makeStaff("admin");
     const owner = await createUser();

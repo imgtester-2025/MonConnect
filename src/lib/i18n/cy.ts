@@ -16,6 +16,7 @@ import { placesCy } from "./places-cy";
 import { bookingsCy } from "./bookings-cy";
 import { donationsCy } from "./donations-cy";
 import { jobsCy } from "./jobs-cy";
+import { listingsCy } from "./listings-cy";
 import { visitorsCy } from "./visitors-cy";
 import { radioCy } from "./radio-cy";
 import { moderationCy } from "./moderation-cy";
@@ -193,6 +194,7 @@ export const cy: Dictionary = {
   liveMap: liveMapCy,
   donations: donationsCy,
   jobs: jobsCy,
+  listings: listingsCy,
   visitors: visitorsCy,
   radio: radioCy,
   news: newsCy,

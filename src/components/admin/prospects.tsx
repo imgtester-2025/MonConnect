@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminListings } from "@/components/admin/listings";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { localName, type Named } from "@/components/marketplace/shared";
-import { errorText } from "@/lib/admin/access";
 import { asLayout, previewLink } from "@/lib/business/layouts";
+import { businessHref } from "@/components/business/shared";
 import { ilikeTerm } from "@/lib/business/model";
-import { format } from "@/lib/i18n";
+import { format, type Locale } from "@/lib/i18n";
 import { basePath } from "@/lib/routes";
 
 const statuses = ["new", "contacted", "page_created", "claimed", "not_interested", "do_not_contact"] as const;
@@ -38,6 +40,7 @@ interface ProspectRow {
   contact_notes: string | null;
   last_contacted_at: string | null;
   organisation_id: string | null;
+  listing: string;
   locality: Named | null;
   organisation: { slug: string; preview_expires_at: string | null; directory_status: string } | null;
 }
@@ -66,7 +69,6 @@ export function AdminProspects() {
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<ProspectRow[] | null>(null);
   const [count, setCount] = useState(0);
-  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -88,7 +90,7 @@ export function AdminProspects() {
 
   const load = useCallback(async () => {
     let query = supabase.from("business_prospects")
-      .select("id, name, category_id, address_text, postcode, telephone, website, email, source, status, contact_notes, last_contacted_at, organisation_id, " +
+      .select("id, name, category_id, address_text, postcode, telephone, website, email, source, status, contact_notes, last_contacted_at, organisation_id, listing, " +
               "locality:locations(name_en, name_cy), organisation:organisations(slug, preview_expires_at, directory_status)", { count: "exact" })
       .order("name").range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
     if (applied.q.trim()) query = query.ilike("name", `%${ilikeTerm(applied.q)}%`);
@@ -110,23 +112,10 @@ export function AdminProspects() {
     void load();
   }, [load]);
 
-  async function runImport() {
-    setImporting(true);
-    feedback.clear();
-    const { data, error } = await supabase.functions.invoke("import-prospects", { body: {} });
-    setImporting(false);
-    if (error) {
-      const status = (error as { context?: { status?: number } }).context?.status;
-      return feedback.fail(status === 404 || status === undefined ? p.importUnavailable : errorText(error));
-    }
-    const r = data as { added: number; updated: number; skipped: number; problems: string[] };
-    feedback.ok(format(p.imported, { added: r.added, updated: r.updated, skipped: r.skipped }) +
-      (r.problems?.length ? ` ${format(p.importProblems, { problems: r.problems.join("; ") })}` : ""));
-    await Promise.all([load(), loadSummary()]);
-  }
-
   return (
     <div className="space-y-6">
+      <AdminListings categories={categories} onChanged={() => void Promise.all([load(), loadSummary()])} />
+
       <section className={card}>
         <p className="text-slate-700">{p.intro}</p>
         <p className="mt-2 text-sm text-slate-600">{p.licence}</p>
@@ -139,9 +128,6 @@ export function AdminProspects() {
               {statuses.filter((s) => summary.by_status[s]).map((s) => <span key={s}> · {p.status[s]}: {summary.by_status[s]}</span>)}
             </p>
           )}
-          <button type="button" className={buttonPrimary} disabled={importing} onClick={() => void runImport()}>
-            {importing ? p.importing : p.import}
-          </button>
         </div>
         {feedback.node}
       </section>
@@ -272,7 +258,9 @@ function ProspectItem({ row, categories, onChanged }: { row: ProspectRow; catego
   const category = categories.find((c) => c.id === row.category_id) ?? null;
   const blocked = row.status === "do_not_contact" || row.status === "not_interested";
   const claimed = row.status === "claimed";
-  const hasPage = Boolean(row.organisation_id && row.organisation);
+  // In the directory as an unclaimed entry, so there is no private sample page.
+  const listed = row.listing === "listed" && !claimed;
+  const hasPage = !listed && Boolean(row.organisation_id && row.organisation);
 
   async function update(status: ProspectStatus, extra: { notes?: string; category?: string } = {}) {
     const { error } = await supabase.rpc("admin_update_prospect", {
@@ -344,7 +332,7 @@ function ProspectItem({ row, categories, onChanged }: { row: ProspectRow; catego
               role="switch"
               className="peer sr-only"
               checked={hasPage}
-              disabled={busy || claimed || (blocked && !hasPage) || (!row.category_id && !hasPage)}
+              disabled={busy || claimed || listed || (blocked && !hasPage) || (!row.category_id && !hasPage)}
               onChange={(e) => {
                 const on = e.target.checked;
                 void (on ? makePage() : removePage());
@@ -366,6 +354,9 @@ function ProspectItem({ row, categories, onChanged }: { row: ProspectRow; catego
         </label>
       )}
 
+      {listed && row.organisation && (
+        <p className="text-sm text-slate-700">{t.listings.admin.listedNote} <Link className="font-semibold text-teal-700 underline" href={businessHref(locale as Locale, row.organisation.slug)}>{t.listings.admin.openPage}</Link></p>
+      )}
       {blocked && <p className="text-sm text-alert-700">{p.blockedNote}</p>}
       {claimed && <p className="text-sm text-teal-700">{p.claimedNote}</p>}
 

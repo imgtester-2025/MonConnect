@@ -110,6 +110,7 @@ export const adminEn = {
       feeds: "News and events feeds not updating",
       jobs: "Jobs from Adzuna not updating",
       bookings: "Table booking links to check",
+      listings: "Local businesses to check for the directory",
     },
   },
   members: {
@@ -431,10 +432,6 @@ export const adminEn = {
     total: "{count} businesses",
     lastImport: "Last import {date}",
     neverImported: "Not imported yet",
-    import: "Import from open data",
-    importing: "Importing… this can take a minute",
-    imported: "Import finished: {added} new, {updated} updated, {skipped} skipped.",
-    importProblems: "Some sources didn't respond: {problems}",
     importUnavailable: "Couldn't reach the import service. Check that the Edge Functions are deployed and that ALLOWED_ORIGINS in Supabase → Edge Functions → Secrets includes this site's address.",
     addTitle: "Add a business by hand",
     name: "Business name",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryFromOsm, chunk, cleanPostcode, cleanWebsite, fromFsa, fromOsm, mergeSources, overpassQuery } from "../../supabase/functions/_shared/prospects";
+import { categoryFromOsm, chunk, cleanPostcode, cleanWebsite, fromFsa, fromOsm, overpassQuery } from "../../supabase/functions/_shared/prospects";
 
 describe("prospect import mapping", () => {
   it("maps OpenStreetMap tags to niches", () => {
@@ -44,16 +44,6 @@ describe("prospect import mapping", () => {
     expect(cleanWebsite("javascript:alert(1)")).toBeNull();
     expect(cleanPostcode(" ll58 8aa ")).toBe("LL58 8AA");
     expect(cleanPostcode("Anglesey")).toBeNull();
-  });
-
-  it("drops Food Standards Agency duplicates of OpenStreetMap businesses", () => {
-    const base = { category: "takeaways", lat: null, lon: null, address: null, telephone: null, website: null, email: null };
-    const osm = [{ ...base, source: "openstreetmap" as const, source_ref: "node/1", name: "Fish & Chips Bach", postcode: "LL65 1AA" }];
-    const fsa = [
-      { ...base, source: "fsa" as const, source_ref: "1", name: "FISH AND CHIPS BACH", postcode: "LL65 1AA" },
-      { ...base, source: "fsa" as const, source_ref: "2", name: "Another Café", postcode: "LL65 1AA" },
-    ];
-    expect(mergeSources(osm, fsa).map((r) => r.source_ref)).toEqual(["node/1", "2"]);
   });
 
   it("queries only inside the Anglesey boundary and chunks uploads", () => {

@@ -2,6 +2,8 @@
 // Sources: OpenStreetMap via Overpass (© OpenStreetMap contributors, ODbL) and the
 // Food Standards Agency ratings API (Open Government Licence). Shared with unit tests.
 
+import { holdFsa, holdOsm, type Hold } from "./listings.ts";
+
 export interface ProspectRow {
   source: "openstreetmap" | "fsa";
   source_ref: string;
@@ -14,6 +16,8 @@ export interface ProspectRow {
   telephone: string | null;
   website: string | null;
   email: string | null;
+  /** Why it isn't offered for the public directory, if it isn't. */
+  hold?: Hold | null;
 }
 
 export interface OsmElement {
@@ -51,7 +55,7 @@ export function overpassQuery(): string {
       : `["${k}"]`;
     return `nwr${filter}["name"](area.a);`;
   }).join("\n  ");
-  return `[out:json][timeout:120];\narea["ISO3166-2"="GB-AGY"]->.a;\n(\n  ${body}\n);\nout center tags;`;
+  return `[out:json][timeout:35];\narea["ISO3166-2"="GB-AGY"]->.a;\n(\n  ${body}\n);\nout center tags;`;
 }
 
 const tradeCrafts: Record<string, string> = {
@@ -136,7 +140,7 @@ export function fromOsm(el: OsmElement): ProspectRow | null {
   const street = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
   const address = [tags["addr:housename"], street, tags["addr:city"] ?? tags["addr:place"]].filter(Boolean).join(", ");
   const email = clean(tags.email ?? tags["contact:email"], 200);
-  return {
+  const row: ProspectRow = {
     source: "openstreetmap",
     source_ref: `${el.type}/${el.id}`,
     name,
@@ -148,6 +152,7 @@ export function fromOsm(el: OsmElement): ProspectRow | null {
     website: cleanWebsite(tags.website ?? tags["contact:website"]),
     email: email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : null,
   };
+  return { ...row, hold: holdOsm(tags, row) };
 }
 
 const fsaTypes: Record<string, string | null> = {
@@ -176,8 +181,10 @@ export function fromFsa(e: FsaEstablishment): ProspectRow | null {
   if (!category) return null;
   const lat = Number(e.geocode?.latitude);
   const lon = Number(e.geocode?.longitude);
-  const address = [e.AddressLine1, e.AddressLine2, e.AddressLine3, e.AddressLine4].map((l) => clean(l, 100)).filter(Boolean).join(", ");
-  return {
+  // The first line often only repeats the name.
+  const address = [e.AddressLine1, e.AddressLine2, e.AddressLine3, e.AddressLine4].map((l) => clean(l, 100))
+    .filter((l): l is string => l !== null && norm(l) !== norm(name)).join(", ").replace(/,? *Isle of Anglesey$/i, "");
+  const row: ProspectRow = {
     source: "fsa",
     source_ref: String(e.FHRSID),
     name,
@@ -190,19 +197,10 @@ export function fromFsa(e: FsaEstablishment): ProspectRow | null {
     website: null,
     email: null,
   };
+  return { ...row, hold: holdFsa(e.BusinessType ?? "", row) };
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "");
-
-/**
- * Drops Food Standards Agency rows that are already in the OpenStreetMap results
- * (same name and postcode), so one business doesn't appear twice. OSM rows win because
- * they usually carry a website and opening details.
- */
-export function mergeSources(osm: ProspectRow[], fsa: ProspectRow[]): ProspectRow[] {
-  const seen = new Set(osm.filter((r) => r.postcode).map((r) => `${norm(r.name)}|${r.postcode}`));
-  return [...osm, ...fsa.filter((r) => !r.postcode || !seen.has(`${norm(r.name)}|${r.postcode}`))];
-}
 
 export function chunk<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];

@@ -8,6 +8,7 @@ import { AdSlot } from "@/components/business/ad-slot";
 import {
   BusinessCard, businessCardColumns, CategorySelect, loadBusinessOptions, type BusinessCardRow, type CategoryOption, type Option,
 } from "@/components/business/shared";
+import { ListingSources } from "@/components/business/unclaimed";
 import { fieldLabel, localName } from "@/components/marketplace/shared";
 import {
   directoryFiltersFromParams, directoryFiltersToParams, ilikeTerm, type DirectoryFilters,
@@ -62,7 +63,7 @@ export function BusinessDirectory({ locale, t }: { locale: Locale; t: Dictionary
     if (filters.base === "island") q = q.eq("is_mainland", false);
     if (filters.base === "mainland") q = q.eq("is_mainland", true);
     const from = (filters.page - 1) * PAGE_SIZE;
-    q.order("name").range(from, from + PAGE_SIZE - 1).then(({ data, count: total, error: err }) => {
+    q.order("unclaimed").order("name").order("id").range(from, from + PAGE_SIZE - 1).then(({ data, count: total, error: err }) => {
       if (!active) return;
       setError(Boolean(err));
       setRows(err ? [] : ((data ?? []) as unknown as BusinessCardRow[]));
@@ -155,6 +156,7 @@ export function BusinessDirectory({ locale, t }: { locale: Locale; t: Dictionary
           </>
         )}
         <p className="mt-6 text-xs text-slate-500">{d.orderNote}</p>
+        {rows?.some((r) => r.unclaimed) && <p className="mt-1 text-xs text-slate-500" data-listing-sources>{t.listings.directoryNote} <ListingSources t={t} /></p>}
       </section>
     </div>
   );
