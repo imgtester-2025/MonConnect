@@ -333,6 +333,14 @@ Staff use `moderation_decide`, `moderation_set_review`, `moderation_hide_respons
 
 Settings: `pass.resident_*`. Flags: `pass.business_interest` (inviting businesses to register interest), `pass.resident_card` (applications), `pass.visitor_card`, `module.puffin_card` for the whole section, and `module.puffin_coming_soon` to show it as coming soon (`app.puffin_card_on()` is true only when the section is on and not coming soon).
 
+### Visitor statistics (built)
+
+`record_visit` is called by every page (`VisitCounter`) as it opens and every 45 seconds while it is on screen. `app.visits_now`
+holds a hash of the visit's random token while it lasts (`leave_visit` removes it as the page closes); `app.visit_hours` and `app.visit_breakdown` hold only totals.
+Visits by staff, robots and people who ask not to be counted are left out. `admin_visitor_statistics` feeds Admin → Visitors
+and answers only the account in `app.main_admin`: the first administrator the site had. To hand that over, change the row in the
+Supabase SQL editor: `update app.main_admin set user_id = '…' where id;`
+
 ## Retention
 
 | Data | Retention |
@@ -343,5 +351,6 @@ Settings: `pass.resident_*`. Flags: `pass.business_interest` (inviting businesse
 | Bot decisions that found nothing | 90 days |
 | Audit logs | 6 years, append-only |
 | Interest registrations | Until unsubscribe + deletion request, or 12 months after launch without activation |
+| Visits | Token hash until 30 minutes after the visit; totals 2 years |
 | Ad events | Raw 13 months, then aggregated |
 | Deleted accounts | Soft-deleted 30 days for recovery, then purged; data export available beforehand |

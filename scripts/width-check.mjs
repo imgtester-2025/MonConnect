@@ -42,10 +42,21 @@ const session = JSON.stringify({
 
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 
+const totals = { visits: 12345, views: 67890 };
+const busy = (...values) => values.map((value) => ({ value, total: 12345 }));
+const visitors = {
+  generated_at: new Date().toISOString(), today: "2026-12-26", since: "2026-12-26T00:00:00Z", now: 12345,
+  now_pages: busy("home", "account"), periods: { today: totals, yesterday: totals, week: totals, month: totals },
+  chart: Array.from({ length: 24 }, (_, i) => ({ at: String(i).padStart(2, "0"), ...totals })),
+  breakdown: { page: busy("founding-business", "account"), source: busy("direct", "social"), device: busy("computer"), language: busy("en") },
+};
+
 function stub(url, wantsOneRow) {
   if (url.pathname === "/auth/v1/user") return user;
   if (url.pathname === "/rest/v1/user_roles") return [{ role: "member" }, { role: "admin" }];
   if (url.pathname === "/rest/v1/profiles" && wantsOneRow) return { id: user.id, display_name: "Member" };
+  if (url.pathname === "/rest/v1/rpc/is_main_admin") return true;
+  if (url.pathname === "/rest/v1/rpc/admin_visitor_statistics") return visitors;
   if (url.pathname.startsWith("/rest/v1/rpc/") || wantsOneRow) return null;
   if (url.pathname.startsWith("/rest/v1/")) return [];
   return undefined;

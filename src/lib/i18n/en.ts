@@ -17,6 +17,7 @@ import { placesEn } from "./places-en";
 import { bookingsEn } from "./bookings-en";
 import { donationsEn } from "./donations-en";
 import { jobsEn } from "./jobs-en";
+import { visitorsEn } from "./visitors-en";
 import { radioEn } from "./radio-en";
 import { moderationEn } from "./moderation-en";
 import { marketEn } from "./market-en";
@@ -192,6 +193,7 @@ export const en = {
   liveMap: liveMapEn,
   donations: donationsEn,
   jobs: jobsEn,
+  visitors: visitorsEn,
   radio: radioEn,
   news: newsEn,
   travel: travelEn,

@@ -143,6 +143,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |
 | `/{locale}/radio/`, `/radio/send/` | – | Community radio player, and the form artists send music with; hidden until an administrator turns it on |
 | `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required) |
+| `/{locale}/admin/visitors/` | – | Live visitor statistics, for the main administrator only |
 | `/{locale}/help/` | 9 | Help, safe exchange and scam guidance |
 
 Detail pages use query parameters (`?id=`) because the site is exported statically; they

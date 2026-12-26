@@ -28,6 +28,7 @@ export const adminCy: Widen<typeof adminEn> = {
     reviews: "Adolygiadau",
     pass: "Cerdyn Pâl",
     messages: "Negeseuon",
+    visitors: "Ymwelwyr",
   },
   navGroups: { menu: "Dewislen weinyddu", community: "Cymuned", content: "Cynnwys", money: "Busnes ac arian", site: "Y wefan" },
   access: {
@@ -62,6 +63,7 @@ export const adminCy: Widen<typeof adminEn> = {
     expires: "Yn dod i ben",
     noExpiry: "Dim dyddiad gorffen",
     adminOnly: "Gweinyddwyr yn unig",
+    mainAdminOnly: "Y prif weinyddwr yn unig",
   },
   dashboard: {
     stage: "Cam lansio",

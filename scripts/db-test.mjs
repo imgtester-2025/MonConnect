@@ -4215,6 +4215,88 @@ try {
     if ((await db.query("select 1 from jobs")).rowCount) throw new Error("jobs kept after switching off");
   });
 
+  const visit = (n, { page = "home", language = "en", view = true, isNew = true, source = "direct", device = "phone" } = {}) =>
+    db.query("select record_visit($1, $2, $3, $4, $5, $6, $7) ok", [`visit-number-000${n}`, page, language, view, isNew, source, device]).then((r) => r.rows[0].ok);
+  const statistics = async (days = 1) => (await db.query("select admin_visitor_statistics($1) s", [days])).rows[0].s;
+
+  await test("visits are counted as totals, and only the main administrator can see them", async () => {
+    const main = await makeStaff("admin");
+    const other = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    await as("anon");
+    await visit(1, { source: "facebook" });
+    await visit(1, { page: "travel" });
+    await visit(1, { page: "travel", view: false });
+    await visit(2, { language: "cy", device: "nonsense", source: "https://example.test/private" });
+    await visit(3, { isNew: false });
+    await expectError("select * from app.visits_now", [], /permission denied/);
+    await expectError("select admin_visitor_statistics(1)", [], /permission denied/);
+    const member = await createUser();
+    await as("authenticated", member);
+    if (!(await visit(4))) throw new Error("member not counted");
+    for (const staff of [main, other, mod]) {
+      await as("authenticated", staff);
+      if (await visit(5)) throw new Error("staff counted");
+    }
+    await as("authenticated", main);
+    await expectError("select admin_visitor_statistics(1)", [], /main administrator/);
+    for (const [uid, allowed] of [[main, true], [other, false], [mod, false], [member, false]]) {
+      await as("authenticated", uid, "aal2");
+      if ((await db.query("select is_main_admin() ok")).rows[0].ok !== allowed) throw new Error("wrong main administrator");
+      if (!allowed) await expectError("select admin_visitor_statistics(1)", [], /main administrator/);
+    }
+    await as("authenticated", main, "aal2");
+    const s = await statistics();
+    if (s.now !== 4 || s.periods.today.visits !== 3 || s.periods.today.views !== 5 || s.periods.yesterday.visits !== 0) throw new Error(JSON.stringify(s));
+    if (s.chart.length !== 24 || s.chart.reduce((n, h) => n + h.visits, 0) !== 3) throw new Error(JSON.stringify(s.chart));
+    const same = (kind, expected) => {
+      const got = Object.fromEntries(s.breakdown[kind].map((r) => [r.value, r.total]));
+      if (JSON.stringify(got) !== JSON.stringify(expected)) throw new Error(`${kind}: ${JSON.stringify(got)}`);
+    };
+    same("page", { home: 4, travel: 1 });
+    same("source", { direct: 2, facebook: 1 });
+    same("device", { phone: 2, computer: 1 });
+    same("language", { en: 2, cy: 1 });
+    await as("anon");
+    await db.query("select leave_visit('visit-number-0002')");
+    if (!(await visit(2, { view: false, isNew: false }))) throw new Error("couldn't come back");
+    await db.query("select leave_visit('visit-number-0001')");
+    await as("authenticated", main, "aal2");
+    const after = await statistics();
+    if (after.now !== 3 || after.periods.today.visits !== 3) throw new Error(JSON.stringify(after));
+    if ((await statistics(30)).chart.length !== 30) throw new Error("wrong number of days");
+  });
+
+  await test("finished visits leave only totals, and made-up ones are limited", async () => {
+    const main = await makeStaff("admin");
+    await as("anon");
+    for (const page of ["Home", "../x", "a".repeat(41), ""]) if (await visit(1, { page })) throw new Error(`took ${page}`);
+    if (await visit(1, { language: "fr" })) throw new Error("took a language the site doesn't have");
+    await visit(1);
+    await asOwner();
+    await db.query("update app.visits_now set seen_at = now() - interval '3 minutes'");
+    await as("authenticated", main, "aal2");
+    if ((await statistics()).now !== 0) throw new Error("someone who left is still here");
+    await asOwner();
+    await db.query("update app.visits_now set seen_at = now() - interval '31 minutes'");
+    await db.query("select app.clear_visits()");
+    if ((await db.query("select 1 from app.visits_now")).rowCount) throw new Error("finished visit kept");
+    await db.query("insert into app.visits_now (visit_hash, page) select 'x' || n, 'home' from generate_series(1, 300) n");
+    await as("anon");
+    if (await visit(2)) throw new Error("no limit on new visits");
+    await as("authenticated", main, "aal2");
+    if ((await statistics()).periods.today.visits !== 1) throw new Error("totals changed");
+  });
+
+  await test("another administrator can't become the main one", async () => {
+    const main = await makeStaff("admin");
+    const other = await makeStaff("admin");
+    await as("authenticated", other, "aal2");
+    await db.query("select admin_set_role($1, 'admin', false, 'Taking over')", [main]);
+    await db.query("select admin_set_role($1, 'moderator', true, 'Testing')", [other]);
+    if ((await db.query("select is_main_admin() ok")).rows[0].ok) throw new Error("took over");
+  });
+
   await test("visitors can't write to any table, and every table has row-level security", async () => {
     await asOwner();
     const { rows } = await db.query(`select c.relname, c.relrowsecurity rls,

@@ -34,6 +34,7 @@ export const legalCy: typeof legalEn = {
           "Os ydych chi'n rhoi i'n helusen: Stripe a'r elusen sy'n cymryd eich manylion, nid ni. Rydyn ni'n cadw'r swm a'r dyddiad, heb eich enw.",
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
           "Os ydych chi'n anfon cerddoriaeth atom ar gyfer y radio: y recordiad, eich enw, y caniatâd a roesoch a phryd. Gall y teitl, enw'r artist, o ble rydych chi'n dod a'ch dolen fod yn gyhoeddus. Rydyn ni'n cadw cofnod o'r caniatâd ar ôl i drac gael ei dynnu'n ôl.",
+          "Ymweliadau: faint sydd, pa adrannau sy'n cael eu hagor, y math o wefan y daeth pobl ohoni (fel Facebook neu Google), y math o ddyfais a'r iaith. Cyfansymiau yw'r rhain. Dydyn ni ddim yn cadw eich cyfeiriad rhyngrwyd nac yn cysylltu ymweliad â chi na'ch cyfrif.",
           "Cofnodion cymedroli: adroddiadau, gwiriadau awtomatig, penderfyniadau a'r rhesymau drostyn nhw, unrhyw rybuddion ar eich cyfrif, a'r hyn rydych chi'n ei ddweud os ydych chi'n gofyn am adolygiad.",
         ],
         cardPoints: [
@@ -47,6 +48,7 @@ export const legalCy: typeof legalEn = {
         points: [
           "I roi'r gwasanaeth y gwnaethoch chi gofrestru ar ei gyfer: eich cyfrif, postiadau, negeseuon ac unrhyw beth rydych chi'n ei archebu (ein contract gyda chi).",
           "I gadw'r safle'n ddiogel, atal twyll a delio ag adroddiadau (ein buddiannau dilys a'n dyletswyddau cyfreithiol).",
+          "I weld sut mae'r wefan yn cael ei defnyddio a'i gwella (ein buddiannau dilys). Dim ond cyfansymiau rydyn ni'n eu defnyddio.",
           "I gadw cofnodion taliadau ar gyfer treth (dyletswydd gyfreithiol).",
           `I anfon newyddion am ${siteNames.cy} atoch, dim ond os gwnaethoch chi ofyn amdano (eich caniatâd, y gallwch ei dynnu'n ôl unrhyw bryd).`,
         ],
@@ -81,7 +83,7 @@ export const legalCy: typeof legalEn = {
           "Y lle a ddewiswch ar gyfer y tywydd. Os ydych chi'n defnyddio eich lleoliad, rydyn ni'n ei gadw o fewn tua chilometr.",
           "Os ydych chi'n agor y map diffibrilwyr: copi o'r rhestr gyhoeddus, fel ei fod yn dal i weithio heb signal. Dydy eich lleoliad ar hwn nac ar unrhyw fap byw arall byth yn cael ei anfon atom ni na'i gadw.",
           "Mae'r rhain yn gwneud i'r safle weithio fel y gofynnoch chi, felly does dim baner cwcis. Gallwch eu clirio yng ngosodiadau eich porwr.",
-          "Rydyn ni'n cyfrif pa mor aml mae hysbysebion yn cael eu gweld a'u clicio heb storio dim ar eich dyfais na'i gysylltu â chi.",
+          "Rydyn ni'n cyfrif ymweliadau, a pha mor aml mae hysbysebion yn cael eu gweld a'u clicio, heb storio dim ar eich dyfais na'i gysylltu â chi. Gallwch ofyn i ni beidio â chyfrif eich ymweliadau, ymhellach i lawr y dudalen hon. Os gwnewch chi, rydyn ni'n cadw'r dewis hwnnw ar eich dyfais.",
         ],
       },
       keep: {
@@ -91,6 +93,7 @@ export const legalCy: typeof legalEn = {
           "Swyddi rydych chi'n eu postio: wedi'u dileu 90 diwrnod ar ôl iddyn nhw gau.",
           "Cofnodion unrhyw daliadau: chwe blynedd ar ôl diwedd y flwyddyn dreth.",
           "Cofrestriadau diddordeb: nes i chi eu dileu, neu 12 mis ar ôl lansio.",
+          "Ymweliadau: mae cod ar hap ar gyfer pob ymweliad yn cael ei ddileu o fewn awr i'r ymweliad ddod i ben. Mae'r cyfansymiau'n cael eu cadw am ddwy flynedd.",
           "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd. Gwiriadau awtomatig na ddaeth o hyd i ddim: 90 diwrnod.",
         ],
         cardPoints: [

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { OperatorDetails } from "@/components/legal/operator-details";
 import { Sections } from "@/components/legal/sections";
 import { PhotoPanelPage } from "@/components/photo-panel-page";
+import { VisitChoice } from "@/components/visits/visit-choice";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -22,6 +23,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <p className="mt-3 text-lg text-slate-700">{p.intro}</p>
       <p className="mt-1 text-sm text-slate-600">{t.legal.updated}</p>
       <Sections sections={p.sections} />
+      <VisitChoice t={t} />
       <OperatorDetails t={t} />
     </PhotoPanelPage>
   );
