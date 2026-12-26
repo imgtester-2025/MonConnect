@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.53.1 — 2026-12-26 — A fresh sitemap after each update
+
+### Fixed
+- The web host kept serving an old copy of the sitemap after the site updated. The sitemap and robots.txt are now checked for changes each time they are read.
+
 ## 0.53.0 — 2026-12-26 — Open to Google
 
 ### Added

@@ -30,7 +30,8 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(html|webmanifest|json)$|^sw\.js$">
+  # So must the sitemap and robots.txt: the host's own cache otherwise serves old copies after a deploy.
+  <FilesMatch "\.(html|webmanifest|json|xml|txt)$|^sw\.js$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
