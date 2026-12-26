@@ -7,7 +7,6 @@ import { Notice } from "@/components/auth/field";
 import { DefibAdvice, HelpPlaceEntry, LocalHelpCard } from "@/components/community/local-help";
 import { HistoryTeaser } from "@/components/community/local-history";
 import { PhotoFigure } from "@/components/content-photo";
-import { UnclaimedBadge } from "@/components/business/unclaimed";
 import { DemoBadge, formatDay, localName, type Named } from "@/components/marketplace/shared";
 import {
   COUNTY_COUNCIL_URL, formatKm, isStale, NORTH_WALES_POLICE_URL, osmMapLink, TRAVELINE_URL,
@@ -81,7 +80,7 @@ interface PageData {
   nearby: Nearby[];
   police: PoliceTeam[];
   buses: BusRoute[];
-  businesses: { count: number; sample: { slug: string; name: string; origin: "genuine" | "demo"; unclaimed: boolean; category: Named | null }[] };
+  businesses: { count: number; sample: { slug: string; name: string; origin: "genuine" | "demo"; category: Named | null }[] };
   stale_days: number;
 }
 
@@ -305,7 +304,6 @@ export function CommunityPage({ locale, t }: { locale: Locale; t: Dictionary }) 
                   <Link className={`font-semibold ${link}`} href={`${href(locale, "business")}?slug=${b.slug}`}>{b.name}</Link>
                   {b.origin === "demo" && <> <DemoBadge t={t} /></>}
                   {b.category && <span className="text-slate-600"> · {localName(b.category, locale)}</span>}
-                  {b.unclaimed && <> <UnclaimedBadge t={t} /></>}
                 </li>
               ))}
             </ul>

@@ -2,18 +2,12 @@ import { siteNames } from "./config";
 
 /** Directory entries made from open data, before the business has joined. */
 export const listingsEn = {
-  badge: "Not yet claimed",
   notice: `This business hasn't joined ${siteNames.en}. We listed it from public information, so the details may be out of date.`,
   contact: "Phone and email appear here once the business joins.",
-  directoryNote: `Businesses marked "Not yet claimed" haven't joined. We listed them from public information.`,
+  joined: "has joined",
+  directoryNote: "Businesses with a green edge have joined. We listed the others from public information.",
   sources: { openstreetmap: "© OpenStreetMap contributors", fsa: "Food Standards Agency, under the Open Government Licence" },
   sourcesLabel: "Details from:",
-  claim: {
-    title: "Is this yours? Claim it",
-    intro: "It's free. You can correct the details, add your phone number and say what you do.",
-    invitation: "Businesses are joining by invitation at the moment. Email us and we'll send you a link:",
-    invitationSoon: "Claiming isn't open yet. Please check back soon.",
-  },
   remove: {
     open: "Remove it or report a mistake",
     title: "Remove it or report a mistake",
@@ -31,7 +25,7 @@ export const listingsEn = {
   },
   admin: {
     title: "Fill the directory",
-    intro: "New local businesses are found by themselves and wait here. Nothing shows on the site until you add it. Each one shows its name, type, address and website, marked \"Not yet claimed\". Phone numbers and emails are never shown.",
+    intro: "New local businesses are found by themselves and wait here. Nothing shows on the site until you add it. Each one shows its name, type, address and website, and its page says the business hasn't joined. Phone numbers and emails are never shown.",
     scheduleOn: "Checks for new businesses every {days} days.",
     scheduleOff: "Automatic checks are off.",
     scheduleNone: "Automatic checks aren't available on this database. Use the button instead.",
@@ -61,7 +55,7 @@ export const listingsEn = {
       changed: "The public source now has different details for these.",
       gone: "The public source no longer lists these, so they may have closed.",
       held: "These may be one person's business or run from home, or the details look unsuitable. A person's name and address are personal details, so only add one if you know it's a company or has staff, or you've told the owner.",
-      listed: "Not yet claimed by the business. Take one down here if the owner asks you.",
+      listed: "These businesses haven't joined. Take one down here if the owner asks you.",
       left_out: "You chose not to list these.",
       removed: "Taken down. They won't be listed again unless you ask for it here.",
     },
@@ -90,7 +84,7 @@ export const listingsEn = {
     reasons: { owner: "The owner asked", closed: "It has closed", other: "Another reason" },
     offerAgain: "Offer it again",
     showing: "{from} to {to} of {count}",
-    listedNote: "In the directory, not yet claimed.",
+    listedNote: "In the directory. The business hasn't joined.",
     openPage: "See its page",
   },
 };

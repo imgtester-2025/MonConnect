@@ -5,18 +5,12 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 
 // Draft Welsh; to be reviewed by a fluent Welsh speaker.
 export const listingsCy: Widen<typeof listingsEn> = {
-  badge: "Heb ei hawlio eto",
   notice: `Nid yw'r busnes hwn wedi ymuno â ${siteNames.cy}. Fe'i rhestrwyd gennym ni o wybodaeth gyhoeddus, felly gall y manylion fod wedi dyddio.`,
   contact: "Bydd rhif ffôn ac e-bost yn ymddangos yma pan fydd y busnes yn ymuno.",
-  directoryNote: "Nid yw busnesau sydd wedi'u marcio \"Heb ei hawlio eto\" wedi ymuno. Fe'u rhestrwyd gennym ni o wybodaeth gyhoeddus.",
+  joined: "wedi ymuno",
+  directoryNote: "Mae busnesau ag ymyl werdd wedi ymuno. Fe restron ni'r lleill o wybodaeth gyhoeddus.",
   sources: { openstreetmap: "© cyfranwyr OpenStreetMap", fsa: "Asiantaeth Safonau Bwyd, dan y Drwydded Llywodraeth Agored" },
   sourcesLabel: "Manylion o:",
-  claim: {
-    title: "Ai chi biau hwn? Hawliwch ef",
-    intro: "Mae am ddim. Gallwch gywiro'r manylion, ychwanegu eich rhif ffôn a dweud beth rydych chi'n ei wneud.",
-    invitation: "Mae busnesau'n ymuno drwy wahoddiad ar hyn o bryd. Anfonwch e-bost atom ac fe anfonwn ni ddolen atoch:",
-    invitationSoon: "Nid yw'n bosibl hawlio busnes eto. Dewch yn ôl cyn bo hir.",
-  },
   remove: {
     open: "Tynnu'r rhestriad neu roi gwybod am gamgymeriad",
     title: "Tynnu'r rhestriad neu roi gwybod am gamgymeriad",
@@ -34,7 +28,7 @@ export const listingsCy: Widen<typeof listingsEn> = {
   },
   admin: {
     title: "Llenwi'r cyfeiriadur",
-    intro: "Mae busnesau lleol newydd yn cael eu canfod yn awtomatig ac yn aros yma. Does dim yn ymddangos ar y wefan nes i chi ei ychwanegu. Mae pob un yn dangos enw, math, cyfeiriad a gwefan, wedi'i farcio \"Heb ei hawlio eto\". Nid yw rhifau ffôn nac e-byst byth yn cael eu dangos.",
+    intro: "Mae busnesau lleol newydd yn cael eu canfod yn awtomatig ac yn aros yma. Does dim yn ymddangos ar y wefan nes i chi ei ychwanegu. Mae pob un yn dangos enw, math, cyfeiriad a gwefan, ac mae ei dudalen yn dweud nad yw'r busnes wedi ymuno. Nid yw rhifau ffôn nac e-byst byth yn cael eu dangos.",
     scheduleOn: "Yn chwilio am fusnesau newydd bob {days} diwrnod.",
     scheduleOff: "Mae gwiriadau awtomatig wedi'u diffodd.",
     scheduleNone: "Nid yw gwiriadau awtomatig ar gael ar y gronfa ddata hon. Defnyddiwch y botwm yn lle hynny.",
@@ -64,7 +58,7 @@ export const listingsCy: Widen<typeof listingsEn> = {
       changed: "Mae gan y ffynhonnell gyhoeddus fanylion gwahanol i'r rhain erbyn hyn.",
       gone: "Nid yw'r ffynhonnell gyhoeddus yn rhestru'r rhain bellach, felly efallai eu bod wedi cau.",
       held: "Gall y rhain fod yn fusnes i un person neu'n cael eu rhedeg o gartref, neu mae'r manylion yn edrych yn anaddas. Mae enw a chyfeiriad person yn fanylion personol, felly dim ond os ydych chi'n gwybod ei fod yn gwmni neu fod ganddo staff, neu os ydych wedi dweud wrth y perchennog, y dylech ychwanegu un.",
-      listed: "Heb eu hawlio gan y busnes eto. Tynnwch un i lawr yma os bydd y perchennog yn gofyn i chi.",
+      listed: "Nid yw'r busnesau hyn wedi ymuno. Tynnwch un i lawr yma os bydd y perchennog yn gofyn i chi.",
       left_out: "Fe ddewisoch chi beidio â rhestru'r rhain.",
       removed: "Wedi'u tynnu i lawr. Ni fyddant yn cael eu rhestru eto oni bai eich bod yn gofyn am hynny yma.",
     },
@@ -93,7 +87,7 @@ export const listingsCy: Widen<typeof listingsEn> = {
     reasons: { owner: "Gofynnodd y perchennog", closed: "Mae wedi cau", other: "Rheswm arall" },
     offerAgain: "Ei gynnig eto",
     showing: "{from} i {to} o {count}",
-    listedNote: "Yn y cyfeiriadur, heb ei hawlio eto.",
+    listedNote: "Yn y cyfeiriadur. Nid yw'r busnes wedi ymuno.",
     openPage: "Gweld ei dudalen",
   },
 };

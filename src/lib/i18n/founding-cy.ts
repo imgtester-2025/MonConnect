@@ -22,7 +22,7 @@ export const foundingCy: Widen<typeof foundingEn> = {
     badgeNote: "Bathodyn “Busnes sefydlu” ar eich tudalen ac yn y cyfeiriadur, a chi fydd biau hwnnw am byth.",
     howTitle: "Sut i ymuno",
     step1: "Crëwch gyfrif am ddim.",
-    step2: "Ychwanegwch eich busnes, neu ei hawlio os yw wedi'i restru'n barod, a'i gyflwyno i'r cyfeiriadur.",
+    step2: "Ychwanegwch eich busnes, hyd yn oed os ydym yn ei restru'n barod, a'i gyflwyno i'r cyfeiriadur.",
     step3: "Cymerwch eich lle sefydlu. Bydd eich {months} yn dechrau pan fydd eich busnes yn ymddangos yn y cyfeiriadur.",
     step3Launch: `Cymerwch eich lle sefydlu. Bydd eich {months} yn dechrau ar y diwrnod y bydd ${siteNames.cy} yn lansio i bawb.`,
     fromLaunch: `Fydd eich {months} ddim yn dechrau nes bydd ${siteNames.cy} yn lansio i bawb. Ymunwch yn gynnar a defnyddiwch eich cynllun yn y cyfamser heb gost. Ar ddiwrnod y lansiad bydd y cloc yn dechrau'n awtomatig a byddwn ni'n anfon y dyddiad gorffen atoch chi.`,

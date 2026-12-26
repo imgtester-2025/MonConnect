@@ -139,6 +139,9 @@ export function BusinessDirectory({ locale, t }: { locale: Locale; t: Dictionary
         ) : (
           <>
             <p className="mb-3 text-sm text-slate-600">{count === 1 ? d.oneResult : format(d.results, { count })}</p>
+            {rows.some((r) => r.unclaimed) && (
+              <p className="mb-3 border-l-4 border-teal-600 pl-2 text-sm text-slate-700" data-listing-key>{t.listings.directoryNote}</p>
+            )}
             <ul className="grid gap-4 sm:grid-cols-2">
               {rows.map((r) => <BusinessCard key={r.id} row={r} t={t} locale={locale} supabase={supabase} />)}
             </ul>
@@ -156,7 +159,7 @@ export function BusinessDirectory({ locale, t }: { locale: Locale; t: Dictionary
           </>
         )}
         <p className="mt-6 text-xs text-slate-500">{d.orderNote}</p>
-        {rows?.some((r) => r.unclaimed) && <p className="mt-1 text-xs text-slate-500" data-listing-sources>{t.listings.directoryNote} <ListingSources t={t} /></p>}
+        {rows?.some((r) => r.unclaimed) && <p className="mt-1 text-xs text-slate-500" data-listing-sources><ListingSources t={t} /></p>}
       </section>
     </div>
   );

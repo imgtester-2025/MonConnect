@@ -8,7 +8,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import { FoundingBadge } from "@/components/business/founding";
 import { businessImageUrl, manageHref } from "@/components/business/shared";
-import { ClaimByInvitation, ListingSources, RemoveListing, UnclaimedBadge } from "@/components/business/unclaimed";
+import { ListingSources, RemoveListing } from "@/components/business/unclaimed";
 import { DemoBadge, fieldLabel, formatDay, localName, SignInPrompt, useMemberId, type Named } from "@/components/marketplace/shared";
 import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
 import { errorText } from "@/lib/admin/access";
@@ -19,7 +19,6 @@ import { claimSchema, enquirySchema, socialNetworks, type DirectoryStatus } from
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { Reviews } from "@/components/reviews/reviews";
 import { href } from "@/lib/routes";
-import { signUpsOpen } from "@/lib/site-state";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface PageData {
@@ -72,7 +71,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const previewToken = params.get("preview");
   const uid = useMemberId(supabase);
   const [page, setPage] = useState<PageData | null | undefined>(undefined);
-  const { puffinCard, stage } = useSiteState();
+  const { puffinCard } = useSiteState();
   const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
   const [founding, setFounding] = useState(false);
@@ -190,7 +189,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             <img src={businessImageUrl(supabase, page.logo_path)} alt="" className="h-20 w-20 rounded-lg object-cover ring-1 ring-slate-200" />
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap gap-1">{page.origin === "demo" && <DemoBadge t={t} />}{founding && <FoundingBadge t={t} />}{unclaimed && <UnclaimedBadge t={t} />}</div>
+            <div className="flex flex-wrap gap-1">{page.origin === "demo" && <DemoBadge t={t} />}{founding && <FoundingBadge t={t} />}</div>
             <h1 className="text-3xl font-bold text-sea-900">{page.name}</h1>
             <p className="text-slate-600">
               {localName(page.category, locale)}
@@ -313,11 +312,8 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             {page.last_verified_at && <p>{format(p.lastVerified, { date: formatDay(page.last_verified_at, locale) })}</p>}
             {page.imported_source && !page.preview && <p>{unclaimed ? <ListingSources t={t} only={page.imported_source} /> : format(p.imported, { source: page.imported_source })}</p>}
           </section>
-          {unclaimed && !uid && !signUpsOpen(stage)
-            ? <ClaimByInvitation t={t} businessName={page.name} />
-            : page.status === "published" && !role && <Claim orgId={page.id} uid={uid ?? null} locale={locale} t={t} />}
           {unclaimed && <RemoveListing slug={page.slug} t={t} />}
-          {page.preview && !role && previewToken && <Claim preview={{ slug: page.slug, token: previewToken }} uid={uid ?? null} locale={locale} t={t} />}
+          {page.preview && !role && previewToken && <ClaimPreview slug={page.slug} token={previewToken} uid={uid ?? null} locale={locale} t={t} />}
         </aside>
       </div>
       {page.status === "published" && !page.preview && !unclaimed && <div className="mt-6"><Reviews target="organisation" id={page.id} locale={locale} t={t} /></div>}
@@ -325,27 +321,22 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   );
 }
 
-function Claim({ orgId, preview, uid, locale, t }: {
-  orgId?: string; preview?: { slug: string; token: string }; uid: string | null; locale: Locale; t: Dictionary;
-}) {
+/** Only on a private sample page, opened with the link an administrator sent to the business. */
+function ClaimPreview({ slug, token, uid, locale, t }: { slug: string; token: string; uid: string | null; locale: Locale; t: Dictionary }) {
   const supabase = getSupabase()!;
-  const [open, setOpen] = useState(false);
   const [evidence, setEvidence] = useState("");
   const [phone, setPhone] = useState("");
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const c = t.business.claim;
   const pv = t.business.preview;
   if (!uid) {
-    return preview ? (
+    return (
       <section className="space-y-2 rounded-xl bg-white p-5 shadow-sm">
         <h2 className="text-lg font-bold text-sea-900">{pv.claimTitle}</h2>
         <p className="text-sm text-slate-700">{pv.claimIntro}</p>
         <SignInPrompt locale={locale} text={pv.signIn} />
       </section>
-    ) : <SignInPrompt locale={locale} text={c.signIn} />;
-  }
-  if (!open && !preview) {
-    return <button type="button" className={buttonSecondary} onClick={() => setOpen(true)}>{c.open}</button>;
+    );
   }
   return (
     <form
@@ -354,14 +345,12 @@ function Claim({ orgId, preview, uid, locale, t }: {
         e.preventDefault();
         const parsed = claimSchema.safeParse({ evidence, phone });
         if (!parsed.success) return setStatus({ ok: false, text: c.evidenceHint });
-        const { error } = preview
-          ? await supabase.rpc("business_claim_preview", { p_slug: preview.slug, p_token: preview.token, p_evidence: parsed.data.evidence, p_phone: parsed.data.phone || null })
-          : await supabase.rpc("business_claim", { p_org: orgId, p_evidence: parsed.data.evidence, p_phone: parsed.data.phone || null });
-        setStatus(error ? { ok: false, text: errorText(error) } : { ok: true, text: preview ? pv.claimSent : c.sent });
+        const { error } = await supabase.rpc("business_claim_preview", { p_slug: slug, p_token: token, p_evidence: parsed.data.evidence, p_phone: parsed.data.phone || null });
+        setStatus(error ? { ok: false, text: errorText(error) } : { ok: true, text: pv.claimSent });
       }}
     >
-      <h2 className="text-lg font-bold text-sea-900">{preview ? pv.claimTitle : c.title}</h2>
-      <p className="text-sm text-slate-700">{preview ? pv.claimIntro : c.intro}</p>
+      <h2 className="text-lg font-bold text-sea-900">{pv.claimTitle}</h2>
+      <p className="text-sm text-slate-700">{pv.claimIntro}</p>
       <label className={fieldLabel}>
         {c.evidence}
         <textarea value={evidence} onChange={(e) => setEvidence(e.target.value)} rows={4} maxLength={2000} className={inputClass} aria-describedby="claim-hint" />
