@@ -81,6 +81,7 @@ export const exploreEn = {
     links: {
       localHelp: "Food banks, advice, defibrillators and someone to talk to",
       community: "Local surgeries, pharmacies and councillors",
+      jobs: "Local jobs",
       free: "Free items",
       sell: "Items for sale",
       business: "Local businesses and trades",

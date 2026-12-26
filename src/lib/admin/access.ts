@@ -1,6 +1,6 @@
 import type { MemberStatus, Role } from "@/lib/auth/permissions";
 
-export const adminSections = ["dashboard", "members", "moderation", "bot", "commercial", "prospects", "communities", "news", "places", "travel", "radio", "themes", "reviews", "messages", "pass", "interest", "settings", "launch", "audit"] as const;
+export const adminSections = ["dashboard", "members", "moderation", "bot", "commercial", "prospects", "communities", "news", "jobs", "places", "travel", "radio", "themes", "reviews", "messages", "pass", "interest", "settings", "launch", "audit"] as const;
 export type AdminSection = (typeof adminSections)[number];
 
 /** Sections visible to a staff member. The database enforces the same split. */
@@ -13,7 +13,7 @@ export function visibleSections(roles: readonly Role[]): AdminSection[] {
 /** The admin menu. Every section sits in one group; the dashboard stands alone above them. */
 export const adminGroups = [
   { key: "community", sections: ["messages", "moderation", "bot", "reviews", "members"] },
-  { key: "content", sections: ["news", "places", "communities", "travel", "radio"] },
+  { key: "content", sections: ["news", "jobs", "places", "communities", "travel", "radio"] },
   { key: "money", sections: ["commercial", "prospects", "interest", "pass"] },
   { key: "site", sections: ["themes", "settings", "launch", "audit"] },
 ] as const satisfies readonly { key: string; sections: readonly AdminSection[] }[];

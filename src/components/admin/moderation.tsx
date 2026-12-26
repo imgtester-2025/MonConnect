@@ -8,6 +8,7 @@ import { isValidReason } from "@/lib/admin/access";
 import { inputClass } from "@/components/auth/field";
 import { imageUrl } from "@/components/marketplace/shared";
 import { format, type Locale } from "@/lib/i18n";
+import { closesText, payText, type JobDetail } from "@/lib/jobs";
 import { reasonText, strikeCategories } from "@/lib/moderation";
 import { href } from "@/lib/routes";
 
@@ -27,6 +28,7 @@ interface ReportRow {
   target_listing: { id: string; title: string; status: string } | null;
   target_message: { body: string } | null;
   target_review: { id: string; rating: number; title: string | null; body: string | null; status: string } | null;
+  target_job: { id: string; title: string; moderation: string } | null;
 }
 
 interface QueueRow {
@@ -41,7 +43,10 @@ interface QueueRow {
   event: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; description: string | null; starts_at: string; source_name: string | null } | null;
   update: { id: string; title_en: string | null; title_cy: string | null; summary_en: string | null; summary_cy: string | null; link_url: string | null; source_name: string | null } | null;
   review: { id: string; target: string; rating: number; title: string | null; body: string | null } | null;
+  job: JobRow | null;
 }
+
+type JobRow = Pick<JobDetail, "id" | "title" | "employer" | "description" | "pay_min" | "pay_max" | "pay_period" | "pay_note" | "location_text" | "apply_url" | "apply_email" | "apply_phone" | "closes_on">;
 
 export function AdminModeration() {
   return (
@@ -65,7 +70,7 @@ function Reports() {
       .select(
         "id, reason, details, status, assigned_to, resolution_note, created_at, target_profile:profiles!reports_target_profile_id_fkey(display_name), target_org:organisations!reports_target_organisation_id_fkey(name), " +
         "target_listing:marketplace_listings!reports_target_listing_id_fkey(id, title, status), target_message:messages!reports_target_message_id_fkey(body), " +
-        "target_review:reviews!reports_target_review_id_fkey(id, rating, title, body, status)",
+        "target_review:reviews!reports_target_review_id_fkey(id, rating, title, body, status), target_job:jobs!reports_target_job_id_fkey(id, title, moderation)",
       )
       .order("created_at", { ascending: true })
       .limit(100);
@@ -108,7 +113,7 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
   const feedback = useFeedback(t);
   const target = report.target_profile?.display_name ?? report.target_org?.name ??
     (report.target_listing ? `${mo.listing}: ${report.target_listing.title}` : report.target_message ? mo.message
-      : report.target_review ? `${mo.review}: ${report.target_review.rating}/5` : "—");
+      : report.target_review ? `${mo.review}: ${report.target_review.rating}/5` : report.target_job ? `${mo.job}: ${report.target_job.title}` : "—");
   const open = report.status === "open" || report.status === "in_review";
 
   async function run(fn: string, args: Record<string, unknown>) {
@@ -142,6 +147,7 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
           {mo.viewListing}
         </Link>
       )}
+      {report.target_job && <Link href={`${href(locale as Locale, "job")}?id=${report.target_job.id}`} className="mt-1 inline-block text-sm font-semibold text-teal-700 underline">{mo.viewJob}</Link>}
       {report.details && <p className="mt-2 whitespace-pre-wrap rounded bg-slate-50 p-2 text-sm">{report.details}</p>}
       {report.resolution_note && <p className="mt-2 text-sm text-slate-600">{report.resolution_note}</p>}
       {open && (
@@ -165,6 +171,12 @@ function ReportCard({ report, locale, onChanged }: { report: ReportRow; locale: 
               <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)}
                 onClick={() => run("moderation_remove_listing", { p_listing: report.target_listing!.id, p_reason: note })}>
                 {mo.removeListing}
+              </button>
+            )}
+            {report.target_job && report.target_job.moderation !== "removed" && (
+              <button type="button" className={buttonSecondary} disabled={busy || !isValidReason(note)}
+                onClick={() => run("moderation_set_job", { p_id: report.target_job!.id, p_remove: true, p_reason: note })}>
+                {mo.removeJob}
               </button>
             )}
             {report.target_review && report.target_review.status !== "removed" && (
@@ -193,7 +205,8 @@ function Queue() {
       .select("id, content_kind, reasons, bot_note, submitted_by, created_at, organisation:organisations(name, slug, summary), listing:marketplace_listings(id, title, description, kind, images:listing_images(storage_path, alt_text, position)), " +
         "event:events(id, title_en, title_cy, summary_en, description, starts_at, source_name), " +
         "update:community_updates(id, title_en, title_cy, summary_en, summary_cy, link_url, source_name), " +
-        "review:reviews(id, target, rating, title, body)")
+        "review:reviews(id, target, rating, title, body), " +
+        "job:jobs(id, title, employer, description, pay_min, pay_max, pay_period, pay_note, location_text, apply_url, apply_email, apply_phone, closes_on)")
       .eq("status", "pending")
       .order("created_at", { ascending: true })
       .limit(100);
@@ -250,7 +263,7 @@ function QueueCard({ item, locale, onChanged, onStrike }: { item: QueueRow; loca
         <p className="font-semibold">{item.organisation?.name ?? (item.listing ? `${mo.listing}: ${item.listing.title}`
           : item.event ? `${mo.event}: ${item.event.title_en ?? item.event.title_cy}`
           : item.update ? `${mo.update}: ${item.update.title_en ?? item.update.title_cy}`
-          : item.review ? `${mo.review}: ${item.review.rating}/5` : item.content_kind)}</p>
+          : item.review ? `${mo.review}: ${item.review.rating}/5` : item.job ? `${mo.job}: ${item.job.title}` : item.content_kind)}</p>
         <p className="text-xs text-slate-500">{mo.submitted} {formatDate(item.created_at, locale)}</p>
       </div>
       {item.organisation && (
@@ -297,6 +310,15 @@ function QueueCard({ item, locale, onChanged, onStrike }: { item: QueueRow; loca
         <div className="mt-2 rounded bg-slate-50 p-2 text-sm">
           {item.review.title && <p className="font-medium">{item.review.title}</p>}
           {item.review.body && <p className="line-clamp-6 whitespace-pre-wrap">{item.review.body}</p>}
+        </div>
+      )}
+      {item.job && (
+        <div className="mt-2 space-y-1 rounded bg-slate-50 p-2 text-sm [overflow-wrap:anywhere]">
+          <p className="font-medium">{[item.job.employer, item.job.location_text].filter(Boolean).join(" · ")}</p>
+          <p>{[payText(item.job, t), item.job.pay_note, closesText(item.job.closes_on, t, locale as Locale)].filter(Boolean).join(" · ")}</p>
+          <p className="max-h-48 overflow-y-auto whitespace-pre-wrap">{item.job.description}</p>
+          <p>{t.jobs.page.apply}: {[item.job.apply_url, item.job.apply_email, item.job.apply_phone].filter(Boolean).join(" · ")}</p>
+          <Link href={`${href(locale as Locale, "job")}?id=${item.job.id}`} className="font-semibold text-teal-700 underline">{mo.viewJob}</Link>
         </div>
       )}
       <p className="mt-1 text-sm"><span className="font-medium">{mo.flags}:</span> {item.reasons.map((r) => reasonText(t, r)).join(", ") || "—"}</p>

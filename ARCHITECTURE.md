@@ -139,6 +139,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/business/` | 5 | Business dashboard |
 | `/{locale}/advertise/` | 5 | Plans, campaign management |
 | `/{locale}/eat-drink/`, `/{locale}/places/`, `/{locale}/sport-leisure/`, `/{locale}/whats-on/`, `/{locale}/updates/` | 6 | Discovery and events, list and map views |
+| `/{locale}/jobs/`, `/jobs/post/`, `/{locale}/job/?id=` | – | Jobs board: jobs posted by members and jobs from Adzuna, which open on Adzuna |
 | `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |
 | `/{locale}/radio/`, `/radio/send/` | – | Community radio player, and the form artists send music with; hidden until an administrator turns it on |
 | `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required) |
@@ -164,6 +165,8 @@ a clear unavailable/stale state instead of breaking a page.
 | Traffic Wales | Roads, A55, Britannia Bridge | Feed access and terms |
 | Community radio (AzuraCast, hosted) | Automatic playing, stream, live desk | Not signed up yet. `radio-now` reads the station's public now-playing feed; the audio goes straight to listeners |
 | Ferry operators (Holyhead) | Schedules/status | No licensed feed found (Dec 2026). Irish Ferries' published timetable is kept by hand in `ferry_sailings`; live status is a link to each operator. Stena Line's website terms need its written consent before its times are reused |
+| Adzuna (jobs) | Job adverts on Anglesey | Needs a free key. Terms (Dec 2026): name and link on every advert, closed jobs removed, no published counts or averages. The free tier is described as for evaluation, so written confirmation is needed. Never yet called with a real key |
+| Find a Job, NHS Jobs, council jobs, Reed | Links only | No terms found that allow their adverts to be republished |
 | Met Office / licensed tide provider | Forecast, warnings, tides | Licence and fees |
 | OpenStreetMap, Wikidata, Visit Wales, council data | Places, attractions, eateries | Attribution; ODbL obligations for OSM |
 

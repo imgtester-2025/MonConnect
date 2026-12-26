@@ -70,6 +70,10 @@ verify_jwt = false
 [functions.check-bookings]
 verify_jwt = false
 
+# Called by pg_cron with a database-generated secret, or by an administrator's "Fetch jobs now".
+[functions.fetch-jobs]
+verify_jwt = false
+
 [functions.donation-checkout]
 verify_jwt = false
 

@@ -42,6 +42,7 @@
 | Private messages readable only by the two members; staff see a message only once it's reported | `messages_parties` policy, DB test |
 | Messages sent only through checked functions: blocks, hourly limit, daily new-contact limit, same-text-to-many detection | `app.send_message`, `marketplace_contact_seller`, DB tests |
 | One live hand-over per item; only the named receiver can confirm or dispute; confirmed hand-overs can't be cancelled | `exchanges_one_per_listing`, `marketplace_*_exchange`, DB tests |
+| Members can't publish a job past approval, post one as Adzuna's or read other people's unapproved jobs; closed jobs stop showing without waiting for a clean-up; jobs from the feed can only link to Adzuna | `job_save`, `app.job_public`, `jobs` policies, `jobs_feed_save`, DB tests, unit tests |
 | Members can report only listings that aren't theirs and messages sent to them | `app.can_report`, DB test |
 | Photos stored under the owner's folder in storage, checked against the listing's owner, JPEG/PNG/WebP up to 5 MB | Storage policies, `app.check_listing_image`, bucket limits, DB test |
 | Collection shown by town or village only; no address field exists | Schema |

@@ -15,6 +15,7 @@ import { photosEn } from "./photos-en";
 import { placesEn } from "./places-en";
 import { bookingsEn } from "./bookings-en";
 import { donationsEn } from "./donations-en";
+import { jobsEn } from "./jobs-en";
 import { radioEn } from "./radio-en";
 import { moderationEn } from "./moderation-en";
 import { marketEn } from "./market-en";
@@ -50,6 +51,7 @@ export const en = {
     communities: "Communities",
     whatsOn: "What's On",
     updates: "Island Updates",
+    jobs: "Jobs",
     defibrillators: "Find a defibrillator",
     help: "Help",
     advertise: "Advertise",
@@ -128,6 +130,7 @@ export const en = {
     businesses: { title: "Businesses", body: "Trades, services and shops on Anglesey and serving the island." },
     communities: { title: "Communities", body: "Your nearest surgery, pharmacy, police team, buses and councillors, for every community on the island." },
     whatsOn: { title: "What's On", body: "Shows, festivals, music, markets, sport and Welsh cultural events." },
+    jobs: { title: "Jobs", body: "Local vacancies, and somewhere to advertise your own." },
     updates: { title: "Island Updates", body: "Notices, official weather warnings and local news headlines." },
     help: { title: "Help", body: `How ${siteNames.en} works, safe exchanges and getting in touch.` },
     advertise: { title: "Advertise", body: "Business plans and advertising for Anglesey businesses." },
@@ -186,6 +189,7 @@ export const en = {
   history: historyEn,
   defibs: defibEn,
   donations: donationsEn,
+  jobs: jobsEn,
   radio: radioEn,
   news: newsEn,
   travel: travelEn,

@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 import type { legalEn } from "./legal-en";
 
 export const legalCy: typeof legalEn = {
-  updated: "Diweddarwyd ddiwethaf 25 Rhagfyr 2026",
+  updated: "Diweddarwyd ddiwethaf 26 Rhagfyr 2026",
   operator: {
     title: `Pwy sy'n rhedeg ${siteNames.cy}`,
     name: "Enw",
@@ -28,6 +28,7 @@ export const legalCy: typeof legalEn = {
         points: [
           "Eich cyfrif: cyfeiriad e-bost, enw arddangos, tref neu bentref, iaith, a'r dyddiad y cytunoch chi i'n telerau. Mae eich cyfrinair yn cael ei storio ar ffurf gudd, felly all neb ei ddarllen.",
           "Yr hyn rydych chi'n ei bostio: hysbysebion, lluniau, digwyddiadau, adolygiadau a thudalennau busnes. Mae'r rhain yn gyhoeddus, gyda'ch enw arddangos neu enw eich busnes.",
+          "Swyddi rydych chi'n eu postio: yr hysbyseb, gyda'r cyfeiriad e-bost, y rhif ffôn neu'r cyfeiriad gwe a rowch ar gyfer ceisiadau. Gall unrhyw un weld y rhain nes i'r swydd gau.",
           "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",
           "Os ydych chi'n ein talu: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",
           "Os ydych chi'n rhoi i'n helusen: Stripe a'r elusen sy'n cymryd eich manylion, nid ni. Rydyn ni'n cadw'r swm a'r dyddiad, heb eich enw.",
@@ -55,6 +56,7 @@ export const legalCy: typeof legalEn = {
         points: [
           "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. Unlimited Web Hosting UK sy'n cynnal y wefan.",
           "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
+          "Daw rhai swyddi o Adzuna. Does dim byd amdanoch chi'n cael ei anfon at Adzuna oni bai eich bod yn agor un, sy'n mynd â chi i'w gwefan.",
           "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd a'r ardal rydych chi'n edrych arni pan fyddwch chi'n agor un. Ar y map diffibrilwyr, gall honno fod yr ardal o'ch cwmpas. Os gofynnwch am gyfarwyddiadau, eich ap mapiau eich hun sy'n eu rhoi.",
           "Os ydych chi'n chwarae'r radio, daw'r sain o'n cwmni ffrydio, sy'n gweld eich cyfeiriad rhyngrwyd tra byddwch chi'n gwrando.",
           "Ar gyfer y tywydd, rydyn ni'n anfon y lle a ddewiswch, neu eich lleoliad o fewn tua chilometr, at MET Norway heb ddim sy'n eich adnabod.",
@@ -86,6 +88,7 @@ export const legalCy: typeof legalEn = {
         title: "Am faint rydyn ni'n ei gadw",
         points: [
           "Eich cyfrif, postiadau a negeseuon: nes i chi ofyn i ni eu dileu.",
+          "Swyddi rydych chi'n eu postio: wedi'u dileu 90 diwrnod ar ôl iddyn nhw gau.",
           "Cofnodion unrhyw daliadau: chwe blynedd ar ôl diwedd y flwyddyn dreth.",
           "Cofrestriadau diddordeb: nes i chi eu dileu, neu 12 mis ar ôl lansio.",
           "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd. Gwiriadau awtomatig na ddaeth o hyd i ddim: 90 diwrnod.",
@@ -124,6 +127,7 @@ export const legalCy: typeof legalEn = {
           `Chi sy'n dal i fod yn berchen arno, ac rydych chi'n gadael i ni ei ddangos ar ${siteNames.cy} tra bydd wedi'i bostio.`,
           "Peidiwch â phostio dim sy'n anghyfreithlon, yn fygythiol, yn atgas, yn sarhaus, yn rhywiol, yn gamarweiniol neu'n dwyllodrus, na manylion preifat rhywun arall. Peidiwch â rhegi, os gwelwch yn dda.",
           "Mae rhai pethau na ellir eu hysbysebu o gwbl, fel arfau, meddyginiaethau, alcohol, tybaco ac anifeiliaid byw.",
+          "Rhaid i swyddi fod yn rhai go iawn, talu o leiaf yr isafswm cyflog a dilyn cyfraith cydraddoldeb. Chewch chi ddim codi tâl ar bobl i wneud cais nac i ddechrau. Rydyn ni'n gwirio pob un cyn iddi ymddangos. Rhyngoch chi a'r cyflogwr mae'r cais.",
           "Rhaid i adolygiadau ddisgrifio profiad go iawn a gawsoch chi. All busnesau ddim talu i'w newid na'u tynnu.",
         ],
       },
@@ -147,7 +151,7 @@ export const legalCy: typeof legalEn = {
       report: {
         title: "Adroddiadau, tynnu cynnwys ac apeliadau",
         points: [
-          "Defnyddiwch y botwm Rhoi gwybod ar hysbyseb neu neges, neu cysylltwch â ni. Does dim angen cyfrif i anfon e-bost atom am gynnwys anghyfreithlon.",
+          "Defnyddiwch y botwm Rhoi gwybod ar hysbyseb, swydd neu neges, neu cysylltwch â ni. Does dim angen cyfrif i anfon e-bost atom am gynnwys anghyfreithlon.",
           "Rydyn ni'n edrych ar bob adroddiad. Rydyn ni'n tynnu cynnwys anghyfreithlon cyn gynted ag y gallwn ar ôl dod i wybod amdano, a gallwn ddweud wrth yr heddlu.",
           "Gallwn dynnu postiadau, neu gyfyngu neu gau cyfrifon, sy'n torri'r rheolau hyn.",
           "Os ydyn ni'n tynnu rhywbeth o'ch eiddo, neu os ydych chi'n meddwl bod penderfyniad yn anghywir, dywedwch wrthym pam a byddwn ni'n edrych arno eto ac yn ateb.",
@@ -184,7 +188,7 @@ export const legalCy: typeof legalEn = {
       info: {
         title: "Gwybodaeth ar y safle",
         points: [
-          "Mae amseroedd bysiau a threnau, rhybuddion tywydd, manylion agor a sgoriau hylendid yn dod gan sefydliadau eraill a gallan nhw newid. Gwiriwch gyda nhw cyn dibynnu arnyn nhw.",
+          "Mae amseroedd bysiau a threnau, rhybuddion tywydd, manylion agor, sgoriau hylendid a hysbysebion swyddi Adzuna yn dod gan sefydliadau eraill a gallan nhw newid. Gwiriwch gyda nhw cyn dibynnu arnyn nhw.",
           "Rydyn ni'n gweithio i gadw'r safle i redeg ond allwn ni ddim addo y bydd ar gael bob amser.",
         ],
       },

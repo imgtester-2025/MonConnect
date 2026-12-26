@@ -14,6 +14,7 @@ import { photosCy } from "./photos-cy";
 import { placesCy } from "./places-cy";
 import { bookingsCy } from "./bookings-cy";
 import { donationsCy } from "./donations-cy";
+import { jobsCy } from "./jobs-cy";
 import { radioCy } from "./radio-cy";
 import { moderationCy } from "./moderation-cy";
 import { marketCy } from "./market-cy";
@@ -50,6 +51,7 @@ export const cy: Dictionary = {
     communities: "Cymunedau",
     whatsOn: "Beth Sydd Ymlaen",
     updates: "Newyddion yr Ynys",
+    jobs: "Swyddi",
     defibrillators: "Dod o hyd i ddiffibriliwr",
     help: "Help",
     advertise: "Hysbysebu",
@@ -128,6 +130,7 @@ export const cy: Dictionary = {
     businesses: { title: "Busnesau", body: "Crefftau, gwasanaethau a siopau ar Ynys Môn ac yn gwasanaethu'r ynys." },
     communities: { title: "Cymunedau", body: "Eich meddygfa, fferyllfa, tîm heddlu, bysiau a chynghorwyr agosaf, ar gyfer pob cymuned ar yr ynys." },
     whatsOn: { title: "Beth Sydd Ymlaen", body: "Sioeau, gwyliau, cerddoriaeth, marchnadoedd, chwaraeon a digwyddiadau diwylliant Cymreig." },
+    jobs: { title: "Swyddi", body: "Swyddi gwag lleol, a lle i hysbysebu eich rhai chi." },
     updates: { title: "Newyddion yr Ynys", body: "Hysbysiadau, rhybuddion tywydd swyddogol a phenawdau newyddion lleol." },
     help: { title: "Help", body: `Sut mae ${siteNames.cy} yn gweithio, cyfnewid yn ddiogel a chysylltu â ni.` },
     advertise: { title: "Hysbysebu", body: "Cynlluniau busnes a hysbysebu i fusnesau Ynys Môn." },
@@ -186,6 +189,7 @@ export const cy: Dictionary = {
   history: historyCy,
   defibs: defibCy,
   donations: donationsCy,
+  jobs: jobsCy,
   radio: radioCy,
   news: newsCy,
   travel: travelCy,

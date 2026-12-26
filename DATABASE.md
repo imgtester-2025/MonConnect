@@ -258,6 +258,18 @@ ETag) and `feed_runs` (a log of each run, kept for `feeds.run_log_days`). The pr
 through `feeds_due` and `feeds_ingest`, which accept an administrator or the schedule
 secret. `moderation_queue` gains `event_id` and `update_id`.
 
+### Jobs
+
+`jobs` holds both kinds of vacancy: `source` is `member` (posted here, with a closing date, at least
+one way to apply and a `moderation` state) or `adzuna` (a short extract, a link to Adzuna and
+`last_seen_at`). Members read only their own rows; the public reads through `jobs_list` and
+`job_page`, which show approved jobs that haven't closed. Members write through `job_save` and
+`job_delete`; `moderation_queue.job_id` and `reports.target_job_id` tie jobs to moderation. The
+feed writes through `jobs_feed_plan` and `jobs_feed_save`, which accept an administrator or the
+schedule secret in the private `app.job_feed`. Only a complete read closes jobs it didn't see, and
+Adzuna jobs not seen for `jobs.adzuna_stale_hours` stop showing. Limits, the search area and the
+words that need a second look are `jobs.*` in `site_settings`.
+
 ### Travel (Phase 7, first part built)
 
 `transport_stops` (NaPTAN: ATCO code, name, indicator, street, landmark, bearing, stop type,

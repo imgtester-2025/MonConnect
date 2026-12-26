@@ -63,6 +63,8 @@ export const moderationCy: typeof moderationEn = {
       member_needs_approval: "Mae angen cymeradwyo postiadau'r aelod hwn",
       "module_approval:business": "Mae angen cymeradwyo tudalennau busnes",
       "module_approval:event": "Mae angen cymeradwyo digwyddiadau",
+      "module_approval:job": "Mae angen cymeradwyo swyddi",
+      "flag:job_scam": "Geiriad sy'n gyffredin mewn twyll swyddi",
       "module_approval:listing": "Mae angen cymeradwyo hysbysebion",
       policy: "Mae angen cymeradwyo adolygiadau",
       burst: "Llawer o adolygiadau mewn amser byr",

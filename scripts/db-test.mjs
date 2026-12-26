@@ -4024,6 +4024,197 @@ try {
     await db.query("insert into consents (user_id, consent_type, document_version, granted) values ($1, 'marketing', 'x', true)", [uid]);
   });
 
+  // Jobs board
+  const soon = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  const job = (o = {}) => JSON.stringify({
+    title: "Kitchen assistant", employer: "Caffi Enghraifft", description: "Help in a busy kitchen, three days a week.", category: "hospitality",
+    hours: "part_time", contract: "permanent", pay_min: "13", pay_max: "", pay_period: "hour", welsh: "desirable", community: "beaumaris",
+    apply_email: "jobs@example.test", closes_on: soon(20), ...o,
+  });
+  const rpc = async (sql, params = []) => Object.values((await db.query(`select ${sql}`, params)).rows[0])[0];
+  const approveJob = async (id) => {
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    const { rows } = await db.query("select id from moderation_queue where job_id = $1 and status = 'pending'", [id]);
+    await db.query("select moderation_decide($1, 'approved')", [rows[0].id]);
+  };
+
+  await test("a member's job waits for a person, shows once approved, and comes down after its closing date", async () => {
+    const member = await createUser();
+    await as("anon", null);
+    await expectError("select job_save(null, $1)", [job()], /permission denied/);
+    await expectError("select * from jobs", [], /permission denied/);
+    await as("authenticated", member);
+    await expectError("insert into jobs (title) values ('Direct')", [], /permission denied/);
+    await expectError("select job_save(null, $1)", [job({ closes_on: soon(-2) })], /closing date/);
+    await expectError("select job_save(null, $1)", [job({ closes_on: soon(90) })], /60 days/);
+    await expectError("select job_save(null, $1)", [job({ apply_email: "" })], /way to apply/);
+    await expectError("select job_save(null, $1)", [job({ apply_email: "", apply_url: "http://example.test" })], /violates/);
+    await expectError("select job_save(null, $1)", [job({ community: "atlantis" })], /community/);
+    await expectError("select job_save(null, $1)", [job({ description: "A shit job for somebody who can cook" })], /wording/);
+    const saved = await rpc("job_save(null, $1)", [job()]);
+    if (saved.moderation !== "awaiting_approval") throw new Error(JSON.stringify(saved));
+    if ((await rpc("job_page($1)", [saved.id]))?.mine !== true) throw new Error("own job hidden");
+    for (const [role, uid] of [["anon", null], ["authenticated", await createUser()]]) {
+      await as(role, uid);
+      if ((await rpc("job_page($1)", [saved.id])) !== null || (await rpc("jobs_list()")).jobs.length) throw new Error("waiting job is public");
+    }
+    if ((await db.query("select 1 from jobs")).rowCount) throw new Error("table shows other people's jobs");
+    await approveJob(saved.id);
+    await as("anon", null);
+    const list = await rpc("jobs_list()");
+    if (list.jobs.length !== 1 || list.more || list.jobs[0].community.slug !== "beaumaris" || list.jobs[0].apply_email !== undefined) throw new Error(JSON.stringify(list));
+    const page = await rpc("job_page($1)", [saved.id]);
+    if (page.apply_email !== "jobs@example.test" || page.submitted_by !== undefined || page.mine) throw new Error(JSON.stringify(page));
+    for (const [sql, n] of [["'kitchen'", 1], ["'plumber'", 0], ["null, 'retail'", 0], ["null, null, 'part_time'", 1], ["null, null, null, 'amlwch'", 0]]) {
+      if ((await rpc(`jobs_list(${sql})`)).jobs.length !== n) throw new Error(`filter ${sql}`);
+    }
+    await asOwner();
+    await db.query("update jobs set closes_on = app.uk_today() where id = $1", [saved.id]);
+    if ((await rpc("jobs_list()")).jobs.length !== 1) throw new Error("gone on its closing date");
+    await db.query("update jobs set closes_on = app.uk_today() - 1 where id = $1", [saved.id]);
+    await as("anon", null);
+    if ((await rpc("jobs_list()")).jobs.length || (await rpc("job_page($1)", [saved.id])) !== null) throw new Error("closed job still shows");
+    await asOwner();
+    await db.query("update jobs set closes_on = app.uk_today() - 91 where id = $1", [saved.id]);
+    await db.query("select app.run_jobs()");
+    if ((await db.query("select 1 from jobs")).rowCount) throw new Error("closed job never cleared out");
+  });
+
+  await test("changing a job sends it back for approval, and only its poster can change or delete it", async () => {
+    const [member, other] = [await createUser(), await createUser()];
+    await as("authenticated", member);
+    const { id } = await rpc("job_save(null, $1)", [job()]);
+    await approveJob(id);
+    await as("authenticated", other);
+    await expectError("select job_save($1, $2)", [id, job()], /not found/);
+    await expectError("select job_delete($1)", [id], /not found/);
+    await as("authenticated", member);
+    if ((await rpc("job_save($1, $2)", [id, job({ title: "Head chef" })])).moderation !== "awaiting_approval") throw new Error("change went live unseen");
+    await as("anon", null);
+    if ((await rpc("jobs_list()")).jobs.length) throw new Error("unapproved change is public");
+    // Deleting must work after decisions have been made, and must leave the record of them.
+    await as("authenticated", member);
+    await db.query("select job_delete($1)", [id]);
+    await asOwner();
+    if (!(await db.query("select 1 from moderation_actions where detail ->> 'job_id' = $1", [id])).rowCount) throw new Error("decision lost");
+  });
+
+  await test("job wording is pointed out to whoever approves it, never punished, and limits and switches hold", async () => {
+    const member = await createUser();
+    await as("authenticated", member);
+    const { id } = await rpc("job_save(null, $1)", [job({ title: "Carer, adult services", description: "You will pay a registration fee and message us on WhatsApp." })]);
+    await asOwner();
+    const q = (await db.query("select reasons, bot_note from moderation_queue where job_id = $1", [id])).rows[0];
+    if (!["bot:sexual", "flag:job_scam", "module_approval:job"].every((r) => q.reasons.includes(r)) || !/whatsapp/.test(q.bot_note)) throw new Error(JSON.stringify(q));
+    if ((await db.query("select 1 from moderation_strikes")).rowCount) throw new Error("a job advert earned a strike");
+    await db.query("update site_settings set value = 'false' where key = 'jobs.approve_all'");
+    await db.query("update site_settings set value = '2' where key = 'jobs.max_open_per_member'");
+    await as("authenticated", member);
+    if ((await rpc("job_save(null, $1)", [job()])).moderation !== "published") throw new Error("approval setting ignored");
+    await expectError("select job_save(null, $1)", [job()], /limit/);
+    await asOwner();
+    await db.query("update feature_flags set enabled = false where key = 'module.jobs_posting'");
+    await as("authenticated", await createUser());
+    await expectError("select job_save(null, $1)", [job()], /isn't open/);
+    await asOwner();
+    await db.query("update feature_flags set enabled = false where key = 'module.jobs'");
+    await as("anon", null);
+    const list = await rpc("jobs_list()");
+    if (list.open || list.jobs.length) throw new Error("switched off but still listed");
+    await asOwner();
+    await db.query("update feature_flags set enabled = true where key like 'module.jobs%'");
+    await db.query("update user_moderation_settings set status = 'banned', reason = 'test' where user_id = $1", [member]);
+    await as("authenticated", member);
+    await expectError("select job_save(null, $1)", [job()], /cannot/);
+    await as("anon", null);
+    if ((await rpc("jobs_list()")).jobs.length) throw new Error("banned member's job still shows");
+  });
+
+  await test("jobs can be reported once, and staff remove and restore them with a reason", async () => {
+    const [member, reporter] = [await createUser(), await createUser()];
+    await as("authenticated", member);
+    const { id } = await rpc("job_save(null, $1)", [job()]);
+    await approveJob(id);
+    await as("authenticated", member);
+    await expectError("select job_report($1, 'scam')", [id], /not found/);
+    await expectError("select moderation_set_job($1, true, 'because')", [id], /Staff/);
+    await as("authenticated", reporter);
+    await db.query("select job_report($1, 'scam', 'Asked me for money')", [id]);
+    await db.query("select job_report($1, 'scam')", [id]);
+    const mod = await makeStaff("moderator");
+    await as("authenticated", mod, "aal2");
+    if ((await db.query("select 1 from reports where target_job_id = $1", [id])).rowCount !== 1) throw new Error("report count");
+    await expectError("select moderation_set_job($1, true, '')", [id], /reason/);
+    await expectError("select admin_jobs()", [], /Administrator/);
+    await db.query("select moderation_set_job($1, true, 'Asks for money')", [id]);
+    await as("anon", null);
+    if ((await rpc("jobs_list()")).jobs.length) throw new Error("removed job still shows");
+    await as("authenticated", member);
+    if ((await rpc("job_page($1)", [id])).moderation_note !== "Asks for money") throw new Error("poster isn't told why");
+    await expectError("select job_save($1, $2)", [id, job()], /no longer/);
+    await expectError("select job_delete($1)", [id], /not found/);
+    await as("authenticated", mod, "aal2");
+    await db.query("select moderation_set_job($1, false, 'Checked with them')", [id]);
+    await as("anon", null);
+    if ((await rpc("jobs_list()")).jobs.length !== 1) throw new Error("not restored");
+  });
+
+  await test("Adzuna jobs: only the feed can add them, only Anglesey ones stay, and closed ones go", async () => {
+    const admin = await makeStaff("admin");
+    const one = (ref, o = {}) => ({ ref, title: `Job ${ref}`, employer: "Example Ltd", summary: "Short extract", category: "retail", hours: "full_time", contract: null,
+      pay_min: 25000, pay_max: 28000, location: "Holyhead, Isle Of Anglesey", on_island: true, has_town: true, lat: 53.309, lon: -4.633,
+      url: `https://www.adzuna.co.uk/jobs/land/ad/${ref}?se=x`, posted_at: new Date().toISOString(), ...o });
+    const read = async (jobs, status = "ok") => {
+      const plan = await rpc("jobs_feed_plan()");
+      return rpc("jobs_feed_save($1)", [JSON.stringify({ status, jobs, started_at: plan.started_at })]);
+    };
+    for (const [role, uid] of [["anon", null], ["authenticated", await createUser()]]) {
+      await as(role, uid);
+      await expectError("select jobs_feed_plan('guess')", [], /Not allowed/);
+      await expectError("select jobs_feed_save('{\"status\":\"ok\"}', null)", [], /Not allowed/);
+    }
+    await expectError("select admin_set_job_feed(false)", [], /Administrator/);
+    await as("authenticated", admin, "aal2");
+    const first = await read([
+      one("1"), one("2", { location: "Isle Of Anglesey, Wales", has_town: false, lat: 53.28, lon: -4.35 }),
+      one("3", { location: "Bangor, Gwynedd", on_island: false, lat: 53.227, lon: -4.129 }),
+      one("4", { url: "https://evil.example/adzuna.co.uk/" }), one("5", { url: "javascript:alert(1)" }),
+    ]);
+    if (first.added !== 2 || first.elsewhere !== 1) throw new Error(JSON.stringify(first));
+    await as("anon", null);
+    let jobs = (await rpc("jobs_list()")).jobs;
+    const town = jobs.find((j) => j.title === "Job 1");
+    if (jobs.length !== 2 || town.community?.slug !== "holyhead" || jobs.find((j) => j.title === "Job 2").community || !town.url) throw new Error(JSON.stringify(jobs));
+    if ((await rpc("job_page($1)", [town.id])) !== null) throw new Error("Adzuna job has a page of its own");
+    // A removed one stays removed; a part-read closes nothing; a full read does.
+    await as("authenticated", admin, "aal2");
+    await db.query("select moderation_set_job($1, true, 'Not a real job')", [town.id]);
+    await read([one("1")], "partial");
+    await as("anon", null);
+    if ((await rpc("jobs_list()")).jobs.map((j) => j.title).join() !== "Job 2") throw new Error("part-read");
+    await as("authenticated", admin, "aal2");
+    const next = await read([one("6")]);
+    if (next.closed !== 2 || next.added !== 1) throw new Error(JSON.stringify(next));
+    await rpc("jobs_feed_save($1)", [JSON.stringify({ status: "error", error: "Adzuna returned 500" })]);
+    const status = await rpc("admin_jobs_status()");
+    if (status.last_status !== "error" || status.live_adzuna !== 1 || status.last_result.added !== 1) throw new Error(JSON.stringify(status));
+    await asOwner();
+    await db.query("update site_settings set value = '5' where key = 'jobs.adzuna_mainland_km'");
+    await as("authenticated", admin, "aal2");
+    if ((await read([one("3", { location: "Bangor, Gwynedd", on_island: false, lat: 53.227, lon: -4.129 })])).added !== 1) throw new Error("mainland setting ignored");
+    // Too old to trust: hidden, then cleared out.
+    await asOwner();
+    await db.query("update jobs set last_seen_at = now() - interval '3 days'");
+    await as("anon", null);
+    if ((await rpc("jobs_list()")).jobs.length) throw new Error("stale job shows");
+    await as("authenticated", admin, "aal2");
+    await read([one("7")]);
+    await db.query("select admin_set_job_feed(false)");
+    await asOwner();
+    if ((await db.query("select 1 from jobs")).rowCount) throw new Error("jobs kept after switching off");
+  });
+
   await test("visitors can't write to any table, and every table has row-level security", async () => {
     await asOwner();
     const { rows } = await db.query(`select c.relname, c.relrowsecurity rls,

@@ -51,8 +51,9 @@ const huts: { slug: Slug; roof: string; wall: string }[] = [
   { slug: "freebay", roof: "var(--color-sea-800)", wall: "bg-sun-400" },
   { slug: "for-sale", roof: "var(--color-sea-900)", wall: "bg-coral-500" },
   { slug: "businesses", roof: "var(--color-teal-700)", wall: "bg-mint-300" },
+  { slug: "jobs", roof: "var(--color-sea-900)", wall: "bg-sea-100" },
   { slug: "communities", roof: "var(--color-sea-800)", wall: "bg-sun-300" },
-  { slug: "updates", roof: "var(--color-coral-500)", wall: "bg-sea-100" },
+  { slug: "updates", roof: "var(--color-coral-500)", wall: "bg-mint-300" },
 ];
 
 /** The everyday side of the island, as a row of beach huts. */
@@ -60,11 +61,11 @@ export function IslandLife({ locale, t }: Props) {
   return (
     <section aria-labelledby="life-heading">
       <Heading id="life-heading" title={t.home.lifeTitle} body={t.home.lifeBody} />
-      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 border-b-8 border-sand-200 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 border-b-8 border-sand-200 sm:grid-cols-3 lg:grid-cols-6">
         {huts.map(({ slug, roof, wall }) => {
           const m = route(slug);
           return (
-            <li key={slug} className="last:max-sm:col-span-2">
+            <li key={slug}>
               <Link href={href(locale, slug)} className="group flex h-full flex-col transition hover:-translate-y-1">
                 <svg aria-hidden="true" viewBox="0 0 200 56" preserveAspectRatio="none" className="block h-12 w-full sm:h-14">
                   <path d="M100 0l100 44v12H0V44z" fill={roof} />
@@ -135,7 +136,7 @@ export function NameStories({ locale, t }: Props) {
 export function HandyToKnow({ locale, t }: Props) {
   const h = t.explore.handy;
   const lists = [
-    { title: h.live, edge: "border-coral-500", links: [["localHelp", "local-help"], ["community", "communities"], ["business", "businesses"], ["free", "freebay"], ["sell", "for-sale"], ["news", "updates"]] },
+    { title: h.live, edge: "border-coral-500", links: [["localHelp", "local-help"], ["community", "communities"], ["jobs", "jobs"], ["business", "businesses"], ["free", "freebay"], ["sell", "for-sale"], ["news", "updates"]] },
     { title: h.visiting, edge: "border-mint-300", links: [["map", "places/?view=map"], ["beaches", "places/?type=beach"], ["food", "eat-drink"], ["sport", "sport-leisure"], ["travel", "travel"], ["card", "puffin-card"]] },
   ] as const;
   const card = "rounded-2xl border-t-8 bg-white p-6 shadow-sm";
