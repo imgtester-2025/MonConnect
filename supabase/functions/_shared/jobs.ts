@@ -111,15 +111,41 @@ export function parseAdzuna(body: unknown): { jobs: FeedJob[]; size: number; tot
   return { jobs, size: b.results.length, total: number(b.count) ?? b.results.length };
 }
 
+const plain = (v: string | null) => (v ?? "").toLowerCase().replace(/[^\p{L}\p{N}£]+/gu, " ").trim();
+const company = (v: string | null) => plain(v).replace(/( (ltd|limited|plc|llp|group|uk))+$/, "");
+/** An employer's or agency's own number for the vacancy, such as "Job ID: 3459/2". */
+const reference = /\b(?:job|vacancy)?\s*(?:id|ref|reference)(?: (?:no|number))?\b\s*[:#]\s*[a-z]*[-/]?\d/i;
+const nearbyKm = 3;
+
+function kmApart(a: FeedJob, b: FeedJob): number {
+  if (a.lat === null || a.lon === null || b.lat === null || b.lon === null) return Infinity;
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  return Math.hypot(x, (b.lat - a.lat) * rad) * 6371;
+}
+
+/**
+ * Whether two adverts are for one vacancy: the same title and employer, no disagreement over pay, the same opening
+ * words, and either in the same place, close together or quoting a job number. Chains use one text for many towns, so matching words
+ * alone aren't enough.
+ */
+export function sameJob(a: FeedJob, b: FeedJob): boolean {
+  if (a.ref === b.ref) return true;
+  // The database leaves mainland jobs out, so one of those must never stand in for a job on the island.
+  if (a.on_island !== b.on_island || plain(a.title) !== plain(b.title) || company(a.employer) !== company(b.employer)) return false;
+  if (a.pay_min !== null && b.pay_min !== null && (a.pay_min !== b.pay_min || a.pay_max !== b.pay_max)) return false;
+  const words = plain(a.summary);
+  if (words !== plain(b.summary)) return false;
+  if (plain(a.location) === plain(b.location)) return true;
+  if (!a.employer || words.length < 80) return false;
+  return kmApart(a, b) <= nearbyKm || reference.test(a.summary ?? "");
+}
+
 /** The same vacancy is often advertised several times. Keeps the first of each, which is the newest. */
 export function withoutRepeats(jobs: FeedJob[]): FeedJob[] {
-  const seen = new Set<string>();
-  return jobs.filter((j) => {
-    const keys = [`ref:${j.ref}`, [j.title, j.employer, j.location].map((v) => (v ?? "").toLowerCase()).join("|")];
-    if (keys.some((k) => seen.has(k))) return false;
-    keys.forEach((k) => seen.add(k));
-    return true;
-  });
+  const kept: FeedJob[] = [];
+  for (const job of jobs) if (!kept.some((k) => sameJob(k, job))) kept.push(job);
+  return kept;
 }
 
 export function adzunaUrl(plan: JobsPlan, page: number, id: string, key: string, base = adzunaApi): string {

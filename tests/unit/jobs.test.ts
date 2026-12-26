@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getDictionary } from "@/lib/i18n";
 import { closesText, jobProblems, jobState, payText, type JobDraft } from "@/lib/jobs";
-import { adzunaLink, adzunaUrl, parseAdzuna, readAdzuna, type JobsPlan } from "../../supabase/functions/_shared/jobs";
+import { adzunaLink, adzunaUrl, parseAdzuna, readAdzuna, sameJob, type JobsPlan } from "../../supabase/functions/_shared/jobs";
 
 const en = getDictionary("en");
 const cy = getDictionary("cy");
@@ -64,6 +64,39 @@ describe("reading Adzuna", () => {
     const same = { company: { display_name: "Same Ltd" } };
     const r = await readAdzuna(plan, pages({ count: 2, results: [advert("1", same), advert("2", same)] }));
     expect(r.status === "ok" && r.jobs.length).toBe(1);
+  });
+});
+
+describe("the same job advertised twice", () => {
+  const text = "We are looking for a clerk to join us at our head office. If you've ever tackled a home improvement project, you've probably heard of us.";
+  const job = (id: string, o: Record<string, unknown> = {}) => parseAdzuna({ results: [advert(id, { description: text, company: { display_name: "Example Builders Limited" }, ...o })] })!.jobs[0];
+  const at = (town: string, latitude: number, longitude: number) => ({ location: { area: ["UK", "Wales", "Isle Of Anglesey", town], display_name: `${town}, Llangefni` }, latitude, longitude });
+  const llangefni = job("1", at("Llangefni", 53.256, -4.311));
+
+  it("is one job when only the village, company ending or punctuation differs", () => {
+    expect(sameJob(llangefni, job("2", { ...at("Rhosmeirch", 53.274, -4.311), description: text.replaceAll("'", "’"), company: { display_name: "Example Builders Group" }, salary_min: null, salary_max: null }))).toBe(true);
+  });
+  it("is two jobs when the towns, pay, title, employer or wording differ", () => {
+    const near = at("Rhosmeirch", 53.274, -4.311);
+    expect(sameJob(llangefni, job("2", at("Holyhead", 53.309, -4.633)))).toBe(false);
+    expect(sameJob(llangefni, job("2", { ...near, salary_min: 30000 }))).toBe(false);
+    expect(sameJob(llangefni, job("2", { ...near, title: "Senior Care Assistant & Driver" }))).toBe(false);
+    expect(sameJob(llangefni, job("2", { ...near, company: { display_name: "Another Firm" } }))).toBe(false);
+    expect(sameJob(llangefni, job("2", { ...near, description: `Night shifts. ${text}` }))).toBe(false);
+    expect(sameJob(llangefni, job("2", { ...near, latitude: null, longitude: null }))).toBe(false);
+  });
+  it("is two jobs in the same place when the pay or wording differs", () => {
+    expect(sameJob(llangefni, job("2", at("Llangefni", 53.256, -4.311)))).toBe(true);
+    expect(sameJob(llangefni, job("2", { ...at("Llangefni", 53.256, -4.311), salary_min: 30000 }))).toBe(false);
+    expect(sameJob(llangefni, job("2", { ...at("Llangefni", 53.256, -4.311), description: `Night shifts. ${text}` }))).toBe(false);
+  });
+  it("is one job further apart when both quote the job number", () => {
+    const quoted = { description: `Position: Marine Electrician Job ID: 3459/2 ${text}` };
+    expect(sameJob(job("1", { ...quoted, ...at("Holyhead", 53.309, -4.633) }), job("2", { ...quoted, ...at("Gorad", 53.292, -4.56) }))).toBe(true);
+  });
+  it("never lets a mainland advert hide one on the island", () => {
+    const bangor = job("1", { location: { area: ["UK", "Wales", "Gwynedd", "Bangor"], display_name: "Bangor, Gwynedd" }, latitude: 53.228, longitude: -4.14 });
+    expect(sameJob(bangor, job("2", at("Menai Bridge", 53.226, -4.165)))).toBe(false);
   });
 });
 
