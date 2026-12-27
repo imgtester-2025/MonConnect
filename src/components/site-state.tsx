@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { LaunchStage } from "@/lib/admin/access";
 import type { DonationPage } from "@/lib/donations";
-import { puffinCardInBuild } from "@/lib/env";
+import { charityInBuild, puffinCardInBuild } from "@/lib/env";
 import { parseSocialLinks, type SocialLinks } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -14,6 +14,8 @@ interface SiteState {
   puffinCard: boolean;
   /** The Puffin Card is shown, but only as coming soon. */
   puffinSoon: boolean;
+  /** The charity pages and promise are shown. */
+  charity: boolean;
   localRadio: boolean;
   radio: boolean;
   /** Null until it has loaded, or if it couldn't be. */
@@ -23,7 +25,7 @@ interface SiteState {
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", charity: charityInBuild, localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -36,7 +38,7 @@ export async function refreshSiteState(): Promise<void> {
   } else {
     const [launch, flags, donations, social] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
-      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.local_radio", "module.radio"]),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.charity", "module.local_radio", "module.radio"]),
       supabase.rpc("donation_page"),
       supabase.from("site_settings").select("value").eq("key", "social.links").maybeSingle(),
     ]);
@@ -48,6 +50,7 @@ export async function refreshSiteState(): Promise<void> {
       stage: (launch.data?.stage as LaunchStage | undefined) ?? null,
       puffinCard: shown && !soon,
       puffinSoon: shown && soon,
+      charity: flag("module.charity", state.charity),
       localRadio: flag("module.local_radio", state.localRadio),
       radio: flag("module.radio", state.radio),
       donations: (donations.data as DonationPage | null) ?? null,
@@ -78,6 +81,11 @@ export function useSiteState(): SiteState {
 export function PuffinCardOnly({ children, soon = null, fallback = null }: { children: React.ReactNode; soon?: React.ReactNode; fallback?: React.ReactNode }) {
   const { puffinCard, puffinSoon } = useSiteState();
   return <>{puffinCard ? children : puffinSoon ? soon : fallback}</>;
+}
+
+/** Shows its children only while the charity section is on, and `fallback` while it is off. */
+export function CharityOnly({ children, fallback = null }: { children: React.ReactNode; fallback?: React.ReactNode }) {
+  return <>{useSiteState().charity ? children : fallback}</>;
 }
 
 /** Shows its children only while the community radio is switched on. */

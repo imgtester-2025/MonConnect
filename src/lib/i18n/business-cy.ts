@@ -316,6 +316,7 @@ export const businessCy: Widen<typeof businessEn> = {
   },
   transparency: {
     title: "Ein hymrwymiad elusennol",
+    off: { title: "Dydy'r dudalen hon ddim ar gael", body: "Mae wedi'i diffodd ar hyn o bryd. Mae gweddill y safle ar agor fel arfer." },
     intro: `Mae ${siteNames.cy} am ddim i drigolion. Mae cyfran o unrhyw incwm o gynlluniau busnes a hysbysebion yn mynd i elusen.`,
     pledge: `Mae {percent}% o holl refeniw ${siteNames.cy} yn mynd i elusen, a ddewisir bob blwyddyn.`,
     rest: "Mae'r gweddill yn talu am letya, cynnal a datblygu'r wefan yn y dyfodol.",

@@ -8,14 +8,16 @@ import { DonationsAdmin } from "@/components/admin/donations";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
-import { inputClass } from "@/components/auth/field";
+import { inputClass, Notice } from "@/components/auth/field";
 import { businessHref, creativeStorageUrl, DirectoryStatusBadge } from "@/components/business/shared";
 import { DemoBadge } from "@/components/marketplace/shared";
+import { useSiteState } from "@/components/site-state";
 import { isValidReason } from "@/lib/admin/access";
 import { adminCampaignActions, creativeSrc, formatPence, ilikeTerm, isoFromLocal, isPlanLive, type CampaignStatus, type DirectoryStatus } from "@/lib/business/model";
 import { advertState } from "@/lib/business/advert-maker";
 import { poundsToPence } from "@/lib/donations";
 import { format, type Locale } from "@/lib/i18n";
+import { href } from "@/lib/routes";
 
 /** Administrator tools for claims, campaigns, complimentary plans and duplicates. Every RPC re-checks admin + MFA. */
 export function AdminCommercial() {
@@ -618,6 +620,7 @@ function DiscountCodes() {
 }
 
 function Charity() {
+  const { charity } = useSiteState();
   const { supabase, t, locale } = useAdmin();
   const c = t.admin.commercial;
   const thisYear = new Date().getFullYear();
@@ -669,6 +672,7 @@ function Charity() {
     <section className={card}>
       <h2 className="text-lg font-bold text-sea-900">{c.charityTitle}</h2>
       <p className="mt-1 text-sm text-slate-600">{c.charityIntro}</p>
+      {!charity && <Notice tone="info">{c.charityHidden} <Link href={href(locale, "admin/settings")} className="font-semibold underline">{c.charityHiddenLink}</Link></Notice>}
       {flag !== null && (
         <label className="mt-3 flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" checked={flag} onChange={async (e) => {

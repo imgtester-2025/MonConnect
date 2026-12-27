@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { DonationsOnly } from "@/components/donations/shared";
 import { SocialLinks } from "@/components/social-links";
-import { PuffinCardOnly, RadioOnly } from "@/components/site-state";
+import { CharityOnly, PuffinCardOnly, RadioOnly } from "@/components/site-state";
 import { Wave } from "@/components/wave";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, moduleRoutes } from "@/lib/routes";
@@ -42,7 +42,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <li><Link className="hover:underline" href={href(locale, "my-guide")}>{t.explore.guide.nav}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "app")}>{t.app.nav}</Link></li>
           <DonationsOnly><li><Link className="hover:underline" href={href(locale, "donate")}>{t.donations.title}</Link></li></DonationsOnly>
-          <li><Link className="hover:underline" href={href(locale, "transparency")}>{t.business.transparency.title}</Link></li>
+          <CharityOnly><li><Link className="hover:underline" href={href(locale, "transparency")}>{t.business.transparency.title}</Link></li></CharityOnly>
           <li><Link className="hover:underline" href={href(locale, "photo-credits")}>{t.photos.title}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "privacy")}>{t.footer.privacy}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "terms")}>{t.footer.terms}</Link></li>

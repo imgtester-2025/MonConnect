@@ -29,6 +29,7 @@ export function AdminSettings() {
 
 const PUFFIN_FLAG = "module.puffin_card";
 const PUFFIN_SOON_FLAG = "module.puffin_coming_soon";
+const CHARITY_FLAG = "module.charity";
 const SEARCH_FLAG = "site.search_engines";
 const LOCAL_RADIO_FLAG = "module.local_radio";
 
@@ -46,6 +47,9 @@ function MainSwitches() {
       </SectionSwitch>
       <SectionSwitch flag={PUFFIN_SOON_FLAG} name="puffin-soon" title={s.puffinSoonTitle} label={s.puffinSoonSwitch} onText={s.puffinSoonOn} offText={s.puffinSoonOff}>
         <p className="mt-2 text-sm text-slate-600">{s.puffinSoonNote}</p>
+      </SectionSwitch>
+      <SectionSwitch flag={CHARITY_FLAG} name="charity" title={s.charityTitle} label={s.charitySwitch} onText={s.charityOn} offText={s.charityOff}>
+        <p className="mt-2 text-sm text-slate-600">{s.charityNote}</p>
       </SectionSwitch>
       <SectionSwitch flag={LOCAL_RADIO_FLAG} name="radio" title={s.radioTitle} label={s.radioSwitch} onText={s.radioOn} offText={s.radioOff} />
       <RadioSwitch>
@@ -65,7 +69,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${CHARITY_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps

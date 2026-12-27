@@ -48,7 +48,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
         designs: "lluniau", discount: "hysbysebion", visits: "defnydd sganiau",
       },
       settings: {
-        switches: "Google peiriannau chwilio Pâl radio ymlaen i ffwrdd", operator: "cwmni cyfreithiol cyfeiriad ICO e-bost", social: "Facebook Instagram TikTok troedyn",
+        switches: "Google peiriannau chwilio Pâl elusen radio ymlaen i ffwrdd", operator: "cwmni cyfreithiol cyfeiriad ICO e-bost", social: "Facebook Instagram TikTok troedyn",
         features: "modiwlau ymlaen i ffwrdd", categories: "gwaharddedig cymeradwyaeth", site: "terfynau uwch", wording: "testun cyfieithiadau Cymraeg",
       },
       launch: { live: "demo mynd yn fyw", invitations: "gwahodd dolenni busnesau", stage: "cynnal a chadw lansio meddal", readiness: "barod" },

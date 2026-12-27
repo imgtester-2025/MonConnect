@@ -32,11 +32,13 @@ export const legalEn = {
           "Jobs you post: the advert, with the email address, phone number or web address you give for applications. Anyone can see these until the job closes.",
           "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",
           "If you pay us: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
-          "If you donate to our charity: Stripe and the charity take your details, not us. We keep the amount and date, without your name.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
           "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
           "Visits: how many there are, which sections are opened, the kind of site people came from (such as Facebook or Google), the kind of device, the language and the country. The country comes from your internet connection; we don't work out your town. These are totals. We don't keep your internet address or link a visit to you or your account.",
           "Moderation records: reports, automatic checks, decisions and the reasons for them, any strikes on your account, and what you say if you ask for a review.",
+        ],
+        charityPoints: [
+          "If you donate to our charity: Stripe and the charity take your details, not us. We keep the amount and date, without your name.",
         ],
         cardPoints: [
           "Resident Puffin Card applications: your name and home address, and how you proved it. If you show us a document, we look at it and hand it back. We never copy or store it.",

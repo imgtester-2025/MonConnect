@@ -6,6 +6,7 @@ import { Notice } from "@/components/auth/field";
 import { businessHref } from "@/components/business/shared";
 import { PassCard } from "@/components/pass/pass-card";
 import { usePassCatalogue } from "@/components/pass/use-catalogue";
+import { CharityOnly } from "@/components/site-state";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { formatPrice, localName, type PassCatalogue, type PassOfferRow } from "@/lib/pass";
 import { href } from "@/lib/routes";
@@ -36,7 +37,7 @@ export function PassLanding({ locale, t }: { locale: Locale; t: Dictionary }) {
         <div>
           <h2 id="pass-how" className="text-2xl font-bold text-sea-900">{p.residentHowTitle}</h2>
           <Steps steps={[p.residentHow1, p.residentHow2, format(p.residentHow3, { months: catalogue.valid_months })]} />
-          <p className="mt-4 text-slate-600">{p.charity}</p>
+          <CharityOnly><p className="mt-4 text-slate-600">{p.charity}</p></CharityOnly>
         </div>
         <PassCard resident design="puffin_island" name={t.pass.sampleName} detail={format(t.pass.validTo, { date: "…" })} chip={t.pass.sampleChip}
           label={format(t.pass.cardLabel, { design: localName({ name_en: "Puffin Island", name_cy: "Ynys Seiriol" }, locale), name: t.pass.sampleName })}

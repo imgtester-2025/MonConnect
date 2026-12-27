@@ -13,6 +13,7 @@ export function buildSettings(flags) {
     // Separate from launching, so the site can be found while joining is by invitation.
     NEXT_PUBLIC_SEARCH_ENGINES: flag("site.search_engines", true) ? "on" : "off",
     NEXT_PUBLIC_PUFFIN_CARD: !flag("module.puffin_card", true) ? "off" : flag("module.puffin_coming_soon", false) ? "soon" : "on",
+    NEXT_PUBLIC_CHARITY: flag("module.charity", false) ? "on" : "off",
   };
 }
 
@@ -32,7 +33,7 @@ async function read(path) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const flags = await read("feature_flags?select=key,enabled&key=in.(site.search_engines,module.puffin_card,module.puffin_coming_soon)");
+    const flags = await read("feature_flags?select=key,enabled&key=in.(site.search_engines,module.puffin_card,module.puffin_coming_soon,module.charity)");
     for (const [k, v] of Object.entries(buildSettings(flags))) {
       console.log(`${k}=${v}`);
       console.error(`${k}=${v}`);
