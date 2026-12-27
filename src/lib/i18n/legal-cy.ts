@@ -135,6 +135,7 @@ export const legalCy: typeof legalEn = {
         points: [
           "Rhaid i chi fod yn 18 oed neu'n hŷn i gael cyfrif.",
           "Rhowch fanylion cywir, cadwch eich cyfrinair i chi'ch hun, a defnyddiwch un cyfrif.",
+          "Efallai y bydd angen ein cymeradwyaeth ar gyfrif newydd cyn y gall bostio, anfon neges at aelodau neu archebu unrhyw beth, a gallwn wrthod un. Os gwnawn ni, byddwn yn dweud pam a gallwch ateb. Nid yw cymeradwyo cyfrif yn golygu ein bod wedi gwirio pwy yw'r aelod.",
           "Gallwch gau eich cyfrif unrhyw bryd drwy gysylltu â ni.",
         ],
       },

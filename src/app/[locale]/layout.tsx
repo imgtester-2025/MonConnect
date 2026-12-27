@@ -3,6 +3,7 @@ import { Fredoka, Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import "../seasons/seasons.css";
+import { ApprovalNotice } from "@/components/auth/approval-notice";
 import { SiteAdSlot } from "@/components/business/site-ad-slot";
 import { InstallPrompt } from "@/components/app/install-prompt";
 import { OfflineNotice } from "@/components/app/offline-notice";
@@ -79,6 +80,7 @@ export default async function LocaleLayout({
         </a>
         <SiteHeader locale={locale} t={t} />
         <OfflineNotice t={t.app} />
+        <ApprovalNotice locale={locale} t={t} />
         <SiteAdSlot placement="header" t={t} />
         <main id="main" className="relative flex-1">
           <PublicOnly locale={locale}><div aria-hidden="true" className="season-garland" /></PublicOnly>

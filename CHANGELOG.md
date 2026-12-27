@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.61.0 — 2026-12-27 — Approve new members
+
+### Added
+- New members wait for approval before they can post, message other members, or order or apply for a card. They can sign in, look around and write to the team, and a notice on every page says where they stand.
+- Admin → Members → Waiting to join: approve someone, or turn them down with a reason they see in their messages. The dashboard counts who is waiting. Someone turned down can still be approved later.
+- Admin → Settings → Approve new members: one switch, on from the start. Switching it off lets new members straight in, and leaves anyone already waiting on the list.
+- People who join with an invitation link aren't held, and existing members aren't affected.
+
+### Changed
+- The terms say that a new account may need approval and can be turned down, and that approval isn't an identity check.
+
 ## 0.60.1 — 2026-12-27 — Admin menu scrolls to the end
 
 ### Fixed

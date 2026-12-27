@@ -19,6 +19,7 @@ export const adminToolsEn = {
         visitors: "statistics stats traffic views visits country",
         audit: "history changes who",
       },
+      members: { all: "search ban suspend roles", waiting: "approve new sign-ups signups join" },
       moderation: { reports: "complaints flagged", queue: "approve pending listings waiting" },
       bot: { appeals: "strikes review", decisions: "log held blocked", rules: "strikes ban photos AI", words: "swearing banned blocked" },
       commercial: {
@@ -43,7 +44,7 @@ export const adminToolsEn = {
         designs: "pictures", discount: "adverts", visits: "used scans",
       },
       settings: {
-        switches: "Google search engines Puffin charity radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
+        switches: "Google search engines approve sign-ups members Puffin charity radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
         features: "modules on off", categories: "prohibited approval", site: "limits advanced", wording: "text translations Welsh",
         alerts: "notify reported illegal urgent email",
       },
@@ -51,6 +52,7 @@ export const adminToolsEn = {
     },
   },
   tools: {
+    members: { all: "All members", waiting: "Waiting to join" },
     moderation: { reports: "Reports", queue: "Approval queue" },
     bot: { appeals: "Reviews asked for", decisions: "What it did", rules: "How it works", words: "Words" },
     commercial: {

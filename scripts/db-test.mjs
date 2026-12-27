@@ -109,6 +109,102 @@ try {
     await as("authenticated", adminId, "aal2");
     if ((await flip()).rowCount !== 1) throw new Error("admin couldn't change the switch");
   });
+  await test("new accounts wait for approval from the start, and only admins can switch that", async () => {
+    const m = await createUser();
+    const adminId = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    const off = () => db.query("update feature_flags set enabled = false where key = 'signups.approval'");
+    await as("authenticated", m);
+    const { rows } = await db.query("select user_id, state from signup_approvals");
+    if (rows.length !== 1 || rows[0].user_id !== m || rows[0].state !== "waiting") throw new Error(JSON.stringify(rows));
+    if ((await off()).rowCount) throw new Error("a member changed the switch");
+    await as("authenticated", moderator, "aal2");
+    if ((await off()).rowCount) throw new Error("a moderator changed the switch");
+    await as("authenticated", adminId, "aal2");
+    if ((await off()).rowCount !== 1) throw new Error("admin couldn't change the switch");
+    const later = await createUser();
+    await asOwner();
+    const held = (await db.query("select user_id from signup_approvals where user_id = any($1)", [[m, later]])).rows.map((r) => r.user_id);
+    if (held.join() !== m) throw new Error("switching off should leave those waiting and hold nobody new");
+    if ((await db.query("select app.member_status($1) s", [later])).rows[0].s !== "active") throw new Error("not active");
+  });
+  await test("a held account can't post, message, order or approve itself, but can write to the team", async () => {
+    const m = await createUser();
+    await as("authenticated", m);
+    await expectError("select marketplace_contact_seller($1, 'hello')", [m], /waiting for approval/);
+    await expectError("select event_save(null, '{}')", [], /waiting for approval/);
+    await expectError("insert into organisations (name, slug, created_by) values ('X', 'x', $1)", [m], /cannot do this|row-level security/);
+    await expectError(`insert into marketplace_listings (kind, category_id, title, description, condition, locality_id)
+      values ('freebay', (select id from categories where module = 'freebay' limit 1), 'Table', 'A small table', 'good', (select id from locations where slug = 'llangefni'))`, [], /cannot create listings/);
+    await expectError("select admin_decide_signup($1, true)", [m], /Staff access/);
+    await expectError("select admin_signups()", [], /Staff access/);
+    await expectError("update signup_approvals set state = 'approved'", [], /permission denied/);
+    await expectError("delete from signup_approvals", [], /permission denied/);
+    await expectError("select decided_by from signup_approvals", [], /permission denied/);
+    await db.query("select support_start('My account', 'When will it be approved?')");
+    await asOwner();
+    await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [m]);
+    await expectError("insert into pass_orders (user_id) values ($1)", [m], /approved first/);
+    await expectError("insert into resident_applications (user_id) values ($1)", [m], /approved first/);
+  });
+  await test("staff approve or turn down a new account, the member is told, and it is audited", async () => {
+    const yes = await createUser({ display_name: "Siân", locale: "cy", locality: "llangefni" });
+    const no = await createUser();
+    const unconfirmed = await createUser();
+    const adminId = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    await db.query("delete from signup_approvals where user_id = any($1)", [[adminId, moderator]]);
+    await db.query("update auth.users set email_confirmed_at = null where id = $1", [unconfirmed]);
+
+    await as("authenticated", adminId, "aal1");
+    await expectError("select admin_decide_signup($1, true)", [yes], /Staff access/);
+    await as("authenticated", moderator, "aal2");
+    const mod = (await db.query("select admin_signups() s")).rows[0].s;
+    if (mod.total !== 2 || mod.unconfirmed !== 1 || mod.rows.some((r) => r.email)) throw new Error(JSON.stringify(mod));
+    const counts = (await db.query("select admin_dashboard() d")).rows[0].d;
+    if (counts.signups_waiting !== 2 || counts.members_restricted !== 0) throw new Error(JSON.stringify(counts));
+    await as("authenticated", adminId, "aal2");
+    const list = (await db.query("select admin_signups() s")).rows[0].s;
+    if (list.rows.length !== 2 || !list.rows.every((r) => r.email)) throw new Error(JSON.stringify(list));
+
+    await db.query("select admin_decide_signup($1, true)", [yes]);
+    await expectError("select admin_decide_signup($1, false, 'changed my mind')", [yes], /already decided/);
+    await expectError("select admin_decide_signup($1, false, '')", [no], /reason/i);
+    await db.query("select admin_decide_signup($1, false, 'Looks like a duplicate account')", [no]);
+    const row = (await db.query("select signup, signup_reason from admin_search_members() where id = $1", [no])).rows[0];
+    if (row.signup !== "declined" || row.signup_reason !== "Looks like a duplicate account") throw new Error(JSON.stringify(row));
+
+    await as("authenticated", no);
+    await expectError("select event_save(null, '{}')", [], /cannot do this/);
+    await as("authenticated", yes);
+    if ((await db.query("select my_moderation() ->> 'status' s")).rows[0].s !== "active") throw new Error("still held");
+    await asOwner();
+    const told = (await db.query("select t.member_id, t.subject, m.body from support_threads t join support_messages m on m.thread_id = t.id")).rows;
+    if (told.length !== 2 || !/gymeradwyo/.test(told.find((r) => r.member_id === yes).subject)
+        || !told.find((r) => r.member_id === no).body.includes("duplicate account")) throw new Error(JSON.stringify(told));
+    const log = (await db.query("select actor_id, action from audit_logs where entity_type = 'signup_approvals' order by action")).rows;
+    if (log.map((r) => r.action).join() !== "signup_approved,signup_declined" || log.some((r) => r.actor_id !== adminId)) throw new Error(JSON.stringify(log));
+
+    // A person turned down can still be let in, and a ban counts whatever the approval says.
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_decide_signup($1, true)", [no]);
+    await asOwner();
+    if ((await db.query("select app.member_status($1) s", [no])).rows[0].s !== "active") throw new Error("not let in");
+    await db.query("update user_moderation_settings set status = 'banned', reason = 'scams' where user_id = $1", [unconfirmed]);
+    if ((await db.query("select app.member_status($1) s", [unconfirmed])).rows[0].s !== "banned") throw new Error("ban hidden");
+  });
+  await test("someone who joins with an invitation link isn't held", async () => {
+    const adminId = await makeStaff("admin");
+    await as("authenticated", adminId, "aal2");
+    const { token } = (await db.query("select admin_create_invitation('Siop Prawf') i")).rows[0].i;
+    const invited = await createUser({ invite: token });
+    const reused = await createUser({ invite: token });
+    const faked = await createUser({ invited: true, invite: "made-up" });
+    const held = (await db.query("select user_id from signup_approvals where user_id = any($1)", [[invited, reused, faked]])).rows.map((r) => r.user_id);
+    if (held.includes(invited) || held.length !== 2) throw new Error("wrong accounts held");
+  });
+  // The other tests are about members who are already in.
+  await db.query("update feature_flags set enabled = false where key = 'signups.approval'");
   // The donation tests are about the section once it is on.
   await db.query("update feature_flags set enabled = true where key = 'module.charity'");
   // The other Puffin Card tests are about the card once it has opened.

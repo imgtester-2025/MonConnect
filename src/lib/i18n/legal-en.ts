@@ -135,6 +135,7 @@ export const legalEn = {
         points: [
           "You must be 18 or over to have an account.",
           "Give accurate details, keep your password to yourself, and have one account.",
+          "A new account may need our approval before it can post, message members or order anything, and we can turn one down. If we do, we tell you why and you can reply. Approving an account doesn't mean we have checked who the member is.",
           "You can close your account at any time by contacting us.",
         ],
       },

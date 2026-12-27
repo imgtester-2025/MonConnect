@@ -85,6 +85,8 @@ const spotRow = {
   parking: "paid", parking_en: cost.en, parking_cy: cost.cy, parking_url: cost.url, parking_until: null, parking_checked: cost.checked,
 };
 
+const signup = { id: "1", display_name: longName, email: `${"a".repeat(60)}@example.test`, locality_en: "Llangefni", locality_cy: "Llangefni", created_at: "2026-12-26T00:00:00Z" };
+
 function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
   if (url.pathname === "/auth/v1/user") return user;
@@ -94,6 +96,8 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/rpc/admin_visitor_statistics") return visitors;
   if (url.pathname === "/rest/v1/rpc/admin_alerts") return alerts;
   if (url.pathname === "/functions/v1/moderation-alerts") return { configured: true };
+  if (url.pathname === "/rest/v1/rpc/admin_signups") return { total: 12345, unconfirmed: 12345, rows: [signup] };
+  if (url.pathname === "/rest/v1/signup_approvals") return wantsOneRow ? { state: "waiting" } : [{ state: "waiting" }];
   if (url.pathname === "/rest/v1/rpc/admin_listings") return listings;
   if (url.pathname === "/rest/v1/rpc/admin_bookings_list") return [booking];
   if (url.pathname === "/rest/v1/rpc/explore_spots_list") return [spot];

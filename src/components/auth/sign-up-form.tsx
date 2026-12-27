@@ -24,6 +24,8 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const site = useSiteState();
   const invitation = useInvitation();
   const byInvitation = invitationOnly(site.stage);
+  // Someone with a good invitation has already been chosen.
+  const approval = site.signupApproval && invitation.status !== "ok";
   const open = signUpsOpen(site.stage) || (byInvitation && invitation.status === "ok");
   const [localities, setLocalities] = useState<Locality[]>([]);
   const [termsVersion, setTermsVersion] = useState<string | null>(null);
@@ -103,7 +105,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
     });
     setPending(false);
     captcha.current?.reset();
-    setMessage(error ? { tone: "error", text: error.code === "over_email_send_rate_limit" ? t.auth.emailLimit : t.auth.genericError } : { tone: "info", text: t.auth.checkEmail });
+    setMessage(error ? { tone: "error", text: error.code === "over_email_send_rate_limit" ? t.auth.emailLimit : t.auth.genericError } : { tone: "info", text: approval ? t.auth.approval.after : t.auth.checkEmail });
   }
 
   return (
@@ -157,6 +159,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
           {t.legal.acceptAnd} <Link className="text-teal-700 underline" href={href(locale, "privacy")} target="_blank">{t.legal.privacy.title}</Link>
         </span>
       </label>
+      {approval && <p className="text-sm text-slate-700" data-signup-approval>{t.auth.approval.before}</p>}
       <Captcha ref={captcha} locale={locale} onToken={setCaptchaToken} />
       <button
         type="submit"

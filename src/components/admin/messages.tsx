@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import type { SignupHold } from "@/components/admin/signups";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { DemoBadge } from "@/components/marketplace/shared";
 import { announceMessagesChanged } from "@/components/messages/use-unread";
+import type { MemberStatus } from "@/lib/auth/permissions";
 import { format } from "@/lib/i18n";
 
 interface StaffThreadRow {
@@ -27,7 +29,8 @@ interface StaffThread {
   origin: "genuine" | "demo";
   member_id: string;
   member_name: string;
-  member_status: string;
+  member_status: MemberStatus;
+  member_signup: SignupHold | null;
   messages: { id: string; from_staff: boolean; body: string; created_at: string; sender_name: string | null }[];
 }
 
@@ -152,7 +155,7 @@ function StaffThreadView({ id, onChanged }: { id: string; onChanged: () => void 
     <section className={`${card} flex flex-col`} aria-labelledby="staff-thread-heading" data-admin-thread-view>
       <h2 id="staff-thread-heading" className="text-lg font-bold text-sea-900">{thread.subject} {thread.origin === "demo" && <DemoBadge t={t} />}</h2>
       <p className="text-sm text-slate-600">
-        {format(s.member, { name: thread.member_name })} · {format(s.memberStatus, { status: thread.member_status.replace("_", " ") })}
+        {format(s.member, { name: thread.member_name })} · {format(s.memberStatus, { status: thread.member_signup ? t.admin.members.signup.states[thread.member_signup] : t.admin.members.statuses[thread.member_status] })}
       </p>
       <ol className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto" aria-live="polite">
         {thread.messages.map((m) => (

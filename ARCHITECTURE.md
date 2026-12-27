@@ -65,6 +65,11 @@ and carries `?invite=` on to sign-up. A trigger on `auth.users` (`app.check_invi
 added in the Supabase dashboard are refused at this stage too. Moving to `public_live` opens sign-up to everyone
 and starts the founding businesses' free months.
 
+**Approving members.** While `signups.approval` is on (Admin → Settings, on from the start), a new account can sign
+in and look around, but can't post, message members or order anything until staff approve it in Admin → Members.
+Accounts made with an invitation link skip this. Switching it off affects accounts made from then on; it doesn't
+approve anyone already waiting.
+
 **Switching.** The one hosted project moves from demo to live with the switch on Admin → Launch. Sign-up
 follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. Page metadata,
 the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches

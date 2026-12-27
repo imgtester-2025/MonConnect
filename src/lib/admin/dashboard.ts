@@ -8,6 +8,7 @@ export interface AdminCounts {
   members_total: number;
   members_new_7d: number;
   members_restricted: number;
+  signups_waiting?: number | null;
   organisations_total: number;
   reports_open: number;
   queue_pending: number;
@@ -35,7 +36,7 @@ export interface AdminCounts {
   explore_prices_due?: number | null;
 }
 
-export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "gems" | "spotPrices" | "listings";
+export type WaitingKey = "messages" | "signups" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "gems" | "spotPrices" | "listings";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -48,6 +49,7 @@ export interface Waiting {
 export function waitingItems(counts: AdminCounts | null, unreadMessages: number): Waiting[] {
   const all: (Omit<Waiting, "count"> & { count: number | null | undefined })[] = [
     { key: "messages", section: "messages", count: unreadMessages },
+    { key: "signups", section: "members", tool: "waiting", count: counts?.signups_waiting },
     { key: "reports", section: "moderation", tool: "reports", count: counts?.reports_open },
     { key: "queue", section: "moderation", tool: "queue", count: counts?.queue_pending },
     { key: "appeals", section: "bot", tool: "appeals", count: counts?.appeals_waiting },
@@ -75,7 +77,7 @@ export function waitingBySection(items: readonly Waiting[]): Partial<Record<Admi
 }
 
 const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
-  members: ["user_roles", "user_moderation_settings"],
+  members: ["user_roles", "user_moderation_settings", "signup_approvals"],
   messages: ["support_threads"],
   bot: ["moderation_rules", "moderation_strikes"],
   commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],

@@ -1,9 +1,11 @@
 "use client";
 
+import { AdminTools } from "@/components/admin/admin-tools";
 import { MessageMember } from "@/components/admin/messages";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
+import { DecideSignup, Signups, type SignupHold } from "@/components/admin/signups";
 import { inputClass } from "@/components/auth/field";
 import { futureIsoOrNull, isValidReason, settableStatuses } from "@/lib/admin/access";
 import { roles as allRoles, type MemberStatus, type Role } from "@/lib/auth/permissions";
@@ -17,6 +19,9 @@ interface MemberRow {
   locality: string | null;
   roles: Role[];
   status: MemberStatus;
+  /** Set while the account is waiting for approval, or was turned down. */
+  signup: SignupHold | null;
+  signup_reason: string | null;
   status_reason: string | null;
   status_expires_at: string | null;
   created_at: string;
@@ -27,6 +32,10 @@ interface MemberRow {
 const PAGE = 25;
 
 export function AdminMembers() {
+  return <AdminTools section="members" panels={{ all: <AllMembers />, waiting: <Signups /> }} />;
+}
+
+function AllMembers() {
   const { supabase, t, locale, roles, userId, isAdmin } = useAdmin();
   const m = t.admin.members;
   const [query, setQuery] = useState("");
@@ -93,7 +102,7 @@ export function AdminMembers() {
                   {isAdmin && <td data-label={m.email} className="px-3 py-2">{r.email}</td>}
                   <td data-label={m.locality} className="px-3 py-2">{r.locality}</td>
                   <td data-label={m.roles} className="px-3 py-2">{r.roles.map((role) => m.roleNames[role]).join(", ")}</td>
-                  <td data-label={m.status} className="px-3 py-2">{m.statuses[r.status]}</td>
+                  <td data-label={m.status} className="px-3 py-2">{r.signup && r.status !== "banned" ? m.signup.states[r.signup] : m.statuses[r.status]}</td>
                   <td data-label={m.joined} className="px-3 py-2 whitespace-nowrap">{formatDate(r.created_at, locale)}</td>
                 </tr>
               ))}
@@ -144,6 +153,8 @@ function MemberPanel({
   const [roleReason, setRoleReason] = useState("");
   const [busy, setBusy] = useState(false);
   const feedback = useFeedback(t);
+  const held = member.status === "banned" ? null : member.signup;
+  const reasonShown = held ? member.signup_reason : member.status_reason;
   const panel = useRef<HTMLElement>(null);
 
   // On a phone the panel is under the list, so go to it.
@@ -179,17 +190,21 @@ function MemberPanel({
     <aside ref={panel} className={card + " h-fit scroll-mt-16 space-y-5"} aria-label={member.display_name}>
       <div>
         <h2 className="text-lg font-bold text-sea-900">{member.display_name}</h2>
-        <p className="text-sm text-slate-600">{m.statuses[member.status]}{member.status_reason ? ` · ${member.status_reason}` : ""}</p>
+        <p className="text-sm text-slate-600">
+          {held ? m.signup.states[held] : m.statuses[member.status]}{reasonShown ? `: ${reasonShown}` : ""}
+        </p>
         {member.status_expires_at && (
           <p className="text-sm text-slate-600">{t.admin.common.expires}: {formatDate(member.status_expires_at, locale)}</p>
         )}
       </div>
 
+      {!isSelf && held && <DecideSignup member={member} state={held} onDecided={onChanged} />}
+
       {!isSelf && <MessageMember key={member.id} memberId={member.id} />}
 
       <MemberStrikes memberId={member.id} canRemove={isAdmin && !isSelf} onRemoved={onChanged} />
 
-      {!isSelf && (
+      {!isSelf && !held && (
         <form onSubmit={saveStatus} className="space-y-3">
           <h3 className="font-semibold">{m.changeStatus}</h3>
           <label className="block">

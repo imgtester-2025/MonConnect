@@ -28,10 +28,10 @@ describe("admin menu", () => {
     expect(visibleGroups(["member"])).toEqual([]);
   });
   it("adds up what is waiting and leaves out zeros and unknowns", () => {
-    const counts = { reports_open: 2, queue_pending: 3, claims_pending: null, radio_waiting: 0, card_partners_waiting: 4, appeals_waiting: 1 } as AdminCounts;
+    const counts = { signups_waiting: 2, reports_open: 2, queue_pending: 3, claims_pending: null, radio_waiting: 0, card_partners_waiting: 4, appeals_waiting: 1 } as AdminCounts;
     const items = waitingItems(counts, 1);
-    expect(items.map((i) => i.key)).toEqual(["messages", "reports", "queue", "appeals", "partners"]);
-    expect(waitingBySection(items)).toEqual({ messages: 1, moderation: 5, bot: 1, pass: 4 });
+    expect(items.map((i) => i.key)).toEqual(["messages", "signups", "reports", "queue", "appeals", "partners"]);
+    expect(waitingBySection(items)).toEqual({ messages: 1, members: 2, moderation: 5, bot: 1, pass: 4 });
     expect(waitingItems(null, 0)).toEqual([]);
     expect(waitingItems({ booking_links_waiting: 1 } as AdminCounts, 0)).toEqual([{ key: "bookings", section: "places", tool: "bookings", count: 1 }]);
   });

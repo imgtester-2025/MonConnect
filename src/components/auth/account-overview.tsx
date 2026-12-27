@@ -13,6 +13,7 @@ interface Overview {
   displayName: string;
   roles: string[];
   status: string;
+  signup: "waiting" | "declined" | null;
 }
 
 export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }) {
@@ -32,13 +33,14 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
         return;
       }
       const uid = auth.user.id;
-      const [profile, roles, moderation, orders] = await Promise.all([
+      const [profile, roles, moderation, orders, signup] = await Promise.all([
         supabase.from("profiles").select("display_name").eq("id", uid).single(),
         supabase.from("user_roles").select("role").eq("user_id", uid),
         supabase.from("user_moderation_settings").select("status").eq("user_id", uid).single(),
         supabase.from("pass_orders").select("id").eq("user_id", uid).limit(1),
+        supabase.from("signup_approvals").select("state").neq("state", "approved").maybeSingle(),
       ]);
-      if (profile.error || roles.error || moderation.error) {
+      if (profile.error || roles.error || moderation.error || signup.error) {
         setError(true);
         return;
       }
@@ -47,6 +49,7 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
         displayName: profile.data.display_name,
         roles: roles.data.map((r) => r.role as string),
         status: moderation.data.status,
+        signup: (signup.data?.state as Overview["signup"] | undefined) ?? null,
       });
     })();
   }, [supabase, locale, router]);
@@ -62,7 +65,7 @@ export function AccountOverview({ locale, t }: { locale: Locale; t: Dictionary }
         <dt className="font-medium">{t.account.roles}</dt>
         <dd>{overview.roles.join(", ")}</dd>
         <dt className="font-medium">{t.account.status}</dt>
-        <dd>{overview.status.replace("_", " ")}</dd>
+        <dd>{overview.signup && overview.status !== "banned" ? t.auth.approval.status[overview.signup] : overview.status.replace("_", " ")}</dd>
       </dl>
       <nav aria-label={t.account.title} className="flex flex-wrap gap-2">
         {([["account/listings", t.market.account.listings], ["account/messages", t.market.account.messages], ["account/saved", t.market.account.saved], ["account/business", t.business.account.link], ["account/puffin-card", t.pass.mine.title]] as const)
