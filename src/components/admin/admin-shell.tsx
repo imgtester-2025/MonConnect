@@ -179,7 +179,7 @@ export function AdminShell({
       <div className="min-h-dvh lg:flex">
         <AdminSidebar {...menu} />
         <div className="min-w-0 flex-1">
-          <div className="sticky top-0 z-20 flex min-h-14 items-center gap-1 border-b border-slate-200 bg-white px-2 lg:gap-4 lg:px-8">
+          <div data-admin-bar className="sticky top-0 z-40 flex min-h-14 items-center gap-1 border-b border-slate-200 bg-white px-2 lg:gap-4 lg:px-8">
             <AdminMenuButton {...menu} />
             <h1 className="min-w-0 flex-1 text-xl leading-tight text-sea-900 lg:text-2xl">{a.nav[section]}</h1>
             <AdminFind />

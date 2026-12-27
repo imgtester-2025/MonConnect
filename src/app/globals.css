@@ -64,6 +64,11 @@ body {
   outline-offset: 2px;
 }
 
+/* The page stays still behind the open admin menu, so swiping moves the menu. */
+@media (max-width: 63.99rem) {
+  html:has([data-admin-menu-open]) { overflow: hidden; }
+}
+
 /* Admin tables on a phone: each row becomes a short labelled list, so nothing needs sideways scrolling. */
 @media (max-width: 39.99rem) {
   .admin-rows, .admin-rows tbody, .admin-rows tr, .admin-rows td { display: block; }
