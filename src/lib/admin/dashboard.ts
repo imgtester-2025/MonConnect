@@ -57,7 +57,7 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
     { key: "radio", section: "radio", count: counts?.radio_waiting },
     { key: "feeds", section: "news", anchor: "sources-heading", count: counts?.feeds_failing },
     { key: "jobs", section: "jobs", count: counts?.jobs_failing },
-    { key: "bookings", section: "places", count: counts?.booking_links_waiting },
+    { key: "bookings", section: "places", anchor: "bookings-attention-heading", count: counts?.booking_links_waiting },
     { key: "listings", section: "prospects", anchor: "listings-heading", count: counts?.listings_to_check },
   ];
   return all.filter((w): w is Waiting => (w.count ?? 0) > 0);

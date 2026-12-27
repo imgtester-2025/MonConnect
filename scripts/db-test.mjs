@@ -3765,6 +3765,24 @@ try {
     if (await shownLink(id)) throw new Error("shown for a hidden place");
   });
 
+  await test("booking links: the menu counts exactly the links listed as needing attention", async () => {
+    const id = await bookingPlace();
+    const admin = await makeStaff("admin");
+    const run = async (sql, params) => { await as("authenticated", admin, "aal2"); return db.query(sql, params); };
+    const counted = async () => (await run("select admin_dashboard() d")).rows[0].d.booking_links_waiting;
+    const listed = async () => (await run("select admin_bookings_list('review', null, 300) l")).rows[0].l;
+    const before = await counted();
+    await run("select booking_save($1, $2)", [id, bookingResult("unsure", { candidates: ["https://book.example.com/x"] })]);
+    if ((await counted()) !== before + 1 || !(await listed()).some((r) => r.id === id)) throw new Error("not counted and listed");
+    await asOwner();
+    await db.query("update places set hidden = true, hidden_reason = 'Closed down' where id = $1", [id]);
+    if ((await counted()) !== before || (await listed()).some((r) => r.id === id)) throw new Error("a hidden place still waits");
+    await asOwner();
+    await db.query("update places set hidden = false, hidden_reason = null where id = $1", [id]);
+    await run("select admin_set_booking($1, 'never')", [id]);
+    if ((await counted()) !== before || (await listed()).length !== before) throw new Error("still waiting after a decision");
+  });
+
   await test("booking links: an administrator's choice survives later checks", async () => {
     const id = await bookingPlace();
     const admin = await makeStaff("admin");
