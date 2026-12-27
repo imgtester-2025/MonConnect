@@ -4,7 +4,7 @@
 // Copyright: feed items keep only a headline, a short excerpt and a link back to the
 // publisher. Article text is never stored or republished.
 
-export type FeedKind = "rss" | "ical";
+export type FeedKind = "rss" | "ical" | "page";
 export type FeedContent = "news" | "alerts" | "events";
 export type Recurrence = "none" | "weekly" | "fortnightly" | "monthly_date" | "monthly_weekday";
 
@@ -13,6 +13,8 @@ export interface FeedSource {
   kind: FeedKind;
   url: string;
   content: FeedContent;
+  /** How a web page is read; only for the kind "page". */
+  reader?: string | null;
   excerpt_chars: number;
   require_local_match: boolean;
   etag: string | null;
@@ -301,7 +303,7 @@ export function newsItems(source: FeedSource, items: RawFeedItem[], terms: Place
   return { items: out, skipped: skipped + Math.max(0, items.length - max) };
 }
 
-export function eventItems(source: FeedSource, events: RawEvent[], terms: PlaceTerm[], now = new Date(), max = 200): { items: IngestItem[]; skipped: number } {
+export function eventItems(source: FeedSource, events: RawEvent[], terms: PlaceTerm[], now = new Date(), max = 200): { items: IngestItem[]; skipped: number; complete: boolean } {
   const out: IngestItem[] = [];
   let skipped = 0;
   // Keep upcoming events and repeating ones that are still running.
@@ -340,5 +342,5 @@ export function eventItems(source: FeedSource, events: RawEvent[], terms: PlaceT
       cancelled: e.cancelled,
     });
   }
-  return { items: out, skipped: skipped + Math.max(0, live.length - max) };
+  return { items: out, skipped: skipped + Math.max(0, live.length - max), complete: events.length > 0 && live.length <= max };
 }

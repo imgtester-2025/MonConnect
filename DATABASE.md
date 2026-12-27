@@ -269,6 +269,13 @@ ETag) and `feed_runs` (a log of each run, kept for `feeds.run_log_days`). The pr
 through `feeds_due` and `feeds_ingest`, which accept an administrator or the schedule
 secret. `moderation_queue` gains `event_id` and `update_id`.
 
+A `feed_sources` row of kind `page` reads an organiser's own web page; `reader` names the parser in
+`supabase/functions/_shared/event-pages.ts` (`schema`, `cadw`, `ucheldre`). `permission` is `open`, `needed` or
+`granted`: a source that still needs a yes can't be active, and `granted` needs a `permission_note`.
+`events.missing_since` is set when a complete read no longer lists an event; after `feeds.event_missing_hours`
+it comes down, and it goes back up if it returns. `admin_decide_events` approves or leaves out up to 100
+waiting events through `moderation_decide`.
+
 ### Jobs
 
 `jobs` holds both kinds of vacancy: `source` is `member` (posted here, with a closing date, at least

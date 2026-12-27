@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.55.0 — 2026-12-27 — What's On fills itself
+
+### Added
+- What's On finds events on organisers' own websites once a day. It keeps the title, date, venue, price and a link. Cadw's events on Anglesey are on from the start. The Ucheldre Centre's programme is ready and switches on once its team agrees.
+- Admin → News and events has a tick-list of events waiting, 25 at a time, to add or leave out together. It starts with nine dates checked by hand, including the Anglesey Show, Gottwood and Tour de Môn.
+- An event that its organiser no longer lists comes down by itself, and the same event from two sources is listed once.
+
 ## 0.54.0 — 2026-12-27 — Visits by country
 
 ### Added

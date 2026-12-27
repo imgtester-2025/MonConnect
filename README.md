@@ -281,6 +281,16 @@ allow headline use. Feeds set to **Moderator reviews each item**, and items matc
 `feeds.review_terms`, wait in the moderation approval queue. Members' events need
 approval while `moderation.policy → module_approval.event` is true, which is the default.
 
+What's On also reads organisers' own web pages once a day: title, date, venue, price and a link, never their
+descriptions or pictures. New events wait under **Events waiting for you** in Admin → News and events, to be ticked
+and added together. An event that its organiser drops comes down by itself after about a day and a half.
+- **Cadw** (Anglesey sites only) is on. Its text is under the Open Government Licence.
+- **Canolfan Ucheldre Centre** is off until its team agrees. Record who said yes in the same place to switch it on.
+- For another organiser, ask first, then use **Add a feed** with a calendar address (.ics) or an event page whose
+  site has schema.org event markup. A page without that markup needs its own parser in `_shared/event-pages.ts`.
+Visit Anglesey, Visit Wales, Eventbrite, Skiddle and Ticketmaster are not read: their terms need permission first,
+or don't allow this use.
+
 ## Jobs board
 
 Members' jobs need nothing setting up: they wait in Admin → Moderation, and come down on their closing date.

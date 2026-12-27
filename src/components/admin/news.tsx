@@ -8,7 +8,7 @@ import { inputClass } from "@/components/auth/field";
 import { localName } from "@/components/marketplace/shared";
 import { isValidReason } from "@/lib/admin/access";
 import { publicEnv } from "@/lib/env";
-import { eventCategories, pick, sourceName, ukLocalToIso, type CommunityBrief, type EventCategory, type EventOccurrence } from "@/lib/events";
+import { eventCategories, formatEventWhen, pick, sourceName, ukLocalToIso, type Bilingual, type CommunityBrief, type EventCategory, type EventOccurrence } from "@/lib/events";
 import { format, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 
@@ -16,7 +16,9 @@ type Content = "news" | "alerts" | "events";
 interface Source {
   id: string;
   name: string;
-  kind: "rss" | "ical";
+  kind: "rss" | "ical" | "page";
+  permission: "open" | "needed" | "granted";
+  permission_note: string | null;
   url: string;
   content: Content;
   publish_mode: "auto" | "review";
@@ -55,6 +57,7 @@ interface FetchResult {
   updated?: number;
   held?: number;
   skipped?: number;
+  gone?: number;
 }
 
 const functionUrl = () => (publicEnv.NEXT_PUBLIC_SUPABASE_URL ? `${publicEnv.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "")}/functions/v1/fetch-feeds` : "");
@@ -69,6 +72,7 @@ export function AdminNews() {
     <div className="space-y-8">
       <p className="text-slate-700">{t.admin.news.intro}</p>
       <Schedule tick={tick} />
+      <WaitingEvents tick={tick} onChanged={refresh} />
       <Sources onLoaded={setSources} tick={tick} onChanged={refresh} />
       <Runs sources={sources} tick={tick} />
       <Notices />
@@ -143,7 +147,7 @@ function Sources({ onLoaded, tick, onChanged }: { onLoaded: (s: Source[]) => voi
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from("feed_sources")
-      .select("id, name, kind, url, content, publish_mode, active, last_fetched_at, last_status, last_error, last_item_count, consecutive_failures, fetch_every_minutes")
+      .select("id, name, permission, permission_note, kind, url, content, publish_mode, active, last_fetched_at, last_status, last_error, last_item_count, consecutive_failures, fetch_every_minutes")
       .order("content").order("name");
     if (error) return feedback.fail(error);
     setRows(data as Source[]);
@@ -169,7 +173,7 @@ function Sources({ onLoaded, tick, onChanged }: { onLoaded: (s: Source[]) => voi
       const name = names.get(r.source) ?? "";
       if (r.status === "error") return format(a.fetchFailed, { name, error: r.error ?? "" });
       if (r.status === "not_modified") return format(a.fetchNotModified, { name });
-      return format(a.fetchResult, { name, added: r.added ?? 0, updated: r.updated ?? 0, held: r.held ?? 0, skipped: r.skipped ?? 0 });
+      return format(a.fetchResult, { name, added: r.added ?? 0, updated: r.updated ?? 0, held: r.held ?? 0, skipped: r.skipped ?? 0 }) + (r.gone ? ` ${format(a.fetchGone, { count: r.gone })}` : "");
     }));
     onChanged();
   }
@@ -207,8 +211,8 @@ function Sources({ onLoaded, tick, onChanged }: { onLoaded: (s: Source[]) => voi
               <p className="font-semibold">
                 {s.name} <span className="text-sm font-normal text-slate-600">· {a.content[s.content]}</span>
               </p>
-              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${!s.active ? "bg-slate-100 text-slate-700" : s.last_status === "error" ? "bg-alert-100 text-alert-700" : "bg-teal-100 text-teal-800"}`}>
-                {!s.active ? a.paused : s.last_status ? a.statuses[s.last_status] : a.never}
+              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${s.permission === "needed" ? "bg-amber-100 text-amber-900" : !s.active ? "bg-slate-100 text-slate-700" : s.last_status === "error" ? "bg-alert-100 text-alert-700" : "bg-teal-100 text-teal-800"}`}>
+                {s.permission === "needed" ? a.needsPermission : !s.active ? a.paused : s.last_status ? a.statuses[s.last_status] : a.never}
               </span>
             </div>
             <p className="break-all text-xs text-slate-500">{s.url}</p>
@@ -218,11 +222,13 @@ function Sources({ onLoaded, tick, onChanged }: { onLoaded: (s: Source[]) => voi
               {s.consecutive_failures > 0 && <> · {format(a.failures, { count: s.consecutive_failures })}</>}
             </p>
             {s.last_error && <p className="text-sm text-alert-700">{s.last_error}</p>}
+            {s.permission === "granted" && s.permission_note && <p className="text-sm text-slate-600">{format(a.permissionGiven, { note: s.permission_note })}</p>}
+            {s.permission === "needed" && <Permission id={s.id} name={s.name} onSave={(note) => update(s.id, { permission: "granted", permission_note: note, active: true })} />}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button type="button" className={buttonSecondary} disabled={busy !== null || !s.active} onClick={() => fetchNow(s)}>
                 {busy === s.id ? a.fetching : a.fetchOne}
               </button>
-              <button type="button" className={buttonSecondary} onClick={() => update(s.id, { active: !s.active })}>{s.active ? a.pause : a.activate}</button>
+              {s.permission !== "needed" && <button type="button" className={buttonSecondary} onClick={() => update(s.id, { active: !s.active })}>{s.active ? a.pause : a.activate}</button>}
               <label className="text-sm">
                 <span className="sr-only">{a.mode}</span>
                 <select className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm" value={s.publish_mode}
@@ -241,18 +247,117 @@ function Sources({ onLoaded, tick, onChanged }: { onLoaded: (s: Source[]) => voi
   );
 }
 
+/** A source that needs its organiser's yes stays off until an administrator records who gave it. */
+function Permission({ id, name, onSave }: { id: string; name: string; onSave: (note: string) => void }) {
+  const { t } = useAdmin();
+  const a = t.admin.news;
+  const [note, setNote] = useState("");
+  return (
+    <div className="mt-2 rounded-md bg-amber-50 p-3 text-sm">
+      <p className="text-slate-800">{format(a.permissionIntro, { name })}</p>
+      <label className="mt-2 block font-medium" htmlFor={`permission-${id}`}>{a.permissionNote}</label>
+      <input id={`permission-${id}`} className={inputClass} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+      <button type="button" className={`${buttonPrimary} mt-2`} disabled={note.trim().length < 5} onClick={() => onSave(note.trim())}>{a.permissionSave}</button>
+    </div>
+  );
+}
+
+interface WaitingEvent extends Bilingual {
+  id: string;
+  starts_at: string;
+  ends_at: string | null;
+  all_day: boolean;
+  venue_name: string | null;
+  source_name: string | null;
+  source_url: string | null;
+}
+const waitingPage = 25;
+
+/** Events found by feeds that wait for an administrator: tick the ones to add, all in one go. */
+function WaitingEvents({ tick, onChanged }: { tick: number; onChanged: () => void }) {
+  const { supabase, t, locale } = useAdmin();
+  const a = t.admin.news;
+  const feedback = useFeedback(t);
+  const [rows, setRows] = useState<WaitingEvent[]>([]);
+  const [total, setTotal] = useState(0);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data, count, error } = await supabase.from("events")
+      .select("id, title_en, title_cy, starts_at, ends_at, all_day, venue_name, source_name, source_url", { count: "exact" })
+      .eq("moderation", "awaiting_approval").is("submitted_by", null).order("starts_at").order("id").limit(waitingPage);
+    if (error) return feedback.fail(error);
+    const list = (data ?? []) as WaitingEvent[];
+    setRows(list);
+    setTotal(count ?? list.length);
+    setPicked(new Set(list.map((e) => e.id)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase]);
+  useEffect(() => {
+    void load();
+  }, [load, tick]);
+
+  async function decide(add: boolean) {
+    setBusy(true);
+    feedback.clear();
+    const ids = [...picked];
+    const { error } = await supabase.rpc("admin_decide_events", { p_add: add ? ids : [], p_leave: add ? [] : ids });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    feedback.ok(format(add ? a.waitingAdded : a.waitingLeft, { count: ids.length }));
+    onChanged();
+  }
+  const toggle = (id: string) => setPicked((old) => {
+    const next = new Set(old);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
+
+  return (
+    <section className={card} aria-labelledby="waiting-heading">
+      <h2 id="waiting-heading" className="text-lg font-bold text-sea-900">{a.waitingTitle}</h2>
+      {feedback.node}
+      {rows.length === 0 ? <p className="mt-2 text-sm text-slate-600">{a.waitingNone}</p> : (
+        <>
+          <p className="mt-1 text-sm text-slate-700">{format(a.waitingIntro, { shown: rows.length, total })}</p>
+          <ul className="mt-3 divide-y divide-slate-100" data-waiting-events>
+            {rows.map((e) => (
+              <li key={e.id} className="flex items-start gap-3 py-2">
+                <input id={`waiting-${e.id}`} type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={picked.has(e.id)} onChange={() => toggle(e.id)} />
+                <div className="min-w-0 text-sm">
+                  <label htmlFor={`waiting-${e.id}`} className="font-semibold text-sea-900">{pick(e, "title", locale as Locale)}</label>
+                  <p className="text-slate-600">{[formatEventWhen(e.starts_at, e.ends_at, e.all_day, locale as Locale), e.venue_name].filter(Boolean).join(" · ")}</p>
+                  {e.source_url && <a href={e.source_url} target="_blank" rel="noopener noreferrer nofollow" className="text-teal-700 underline">{format(a.fromFeed, { source: e.source_name ?? "" })}</a>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className={buttonPrimary} disabled={busy || picked.size === 0} onClick={() => decide(true)}>{format(a.waitingAdd, { count: picked.size })}</button>
+            <button type="button" className={buttonSecondary} disabled={busy || picked.size === 0} onClick={() => decide(false)}>{a.waitingLeave}</button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 function AddSource({ onAdded }: { onAdded: () => void }) {
   const { supabase, t } = useAdmin();
   const a = t.admin.news;
   const feedback = useFeedback(t);
-  const blank = { name: "", url: "", content: "news" as Content, publish_mode: "review", excerpt_chars: 200, require_local_match: false, locale: "en", default_category: "community" as EventCategory, fetch_every_minutes: 60, homepage_alerts: false, licence: "" };
+  const blank = { name: "", url: "", content: "news" as Content, publish_mode: "review", excerpt_chars: 200, require_local_match: false, locale: "en", default_category: "community" as EventCategory, fetch_every_minutes: 60, homepage_alerts: false, licence: "", page: false, permission_note: "" };
   const [f, setF] = useState(blank);
   const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setF((p) => ({ ...p, [k]: v }));
 
   async function add() {
     feedback.clear();
+    const { page, permission_note, ...rest } = f;
+    const isPage = f.content === "events" && page;
     const { error } = await supabase.from("feed_sources").insert({
-      ...f, name: f.name.trim(), url: f.url.trim(), kind: f.content === "events" ? "ical" : "rss", licence: f.licence.trim() || null,
+      ...rest, name: f.name.trim(), url: f.url.trim(), kind: isPage ? "page" : f.content === "events" ? "ical" : "rss",
+      ...(isPage ? { reader: "schema", permission: "granted", permission_note: permission_note.trim() } : {}), licence: f.licence.trim() || null,
       homepage_alerts: f.content === "alerts" && f.homepage_alerts,
     });
     if (error) return feedback.fail(error);
@@ -288,6 +393,17 @@ function AddSource({ onAdded }: { onAdded: () => void }) {
           </select>
         </label>
         {f.content === "events" && (
+          <label className={label}>{a.kind}
+            <select className={inputClass} value={f.page ? "page" : "ical"} onChange={(e) => set("page", e.target.value === "page")}>
+              <option value="ical">{a.kinds.ical}</option>
+              <option value="page">{a.kinds.page}</option>
+            </select>
+          </label>
+        )}
+        {f.content === "events" && f.page && (
+          <label className={label}>{a.permissionNote}<input className={inputClass} maxLength={500} value={f.permission_note} onChange={(e) => set("permission_note", e.target.value)} /></label>
+        )}
+        {f.content === "events" && (
           <label className={label}>{a.category}
             <select className={inputClass} value={f.default_category} onChange={(e) => set("default_category", e.target.value as EventCategory)}>
               {eventCategories.map((c) => <option key={c} value={c}>{t.news.categories[c]}</option>)}
@@ -304,7 +420,7 @@ function AddSource({ onAdded }: { onAdded: () => void }) {
           </label>
         )}
       </div>
-      <button type="button" className={`${buttonPrimary} mt-3`} disabled={f.name.trim().length < 2 || !/^https:\/\/\S+$/.test(f.url.trim())} onClick={add}>{a.add}</button>
+      <button type="button" className={`${buttonPrimary} mt-3`} disabled={f.name.trim().length < 2 || !/^https:\/\/\S+$/.test(f.url.trim()) || (f.content === "events" && f.page && f.permission_note.trim().length < 5)} onClick={add}>{a.add}</button>
       {feedback.node}
     </details>
   );
