@@ -89,6 +89,7 @@ erDiagram
 | `roles` | PK `code` | member, business, moderator, admin | Public read |
 | `user_roles` | PK (`user_id`, `role`) | Granted by admins only; audited | Own + staff read; admin write |
 | `user_moderation_settings` | PK `user_id` | Status, reason (required when restricted), expiry | Own + staff read; staff update; audited |
+| `signup_approvals` | PK `user_id` | Accounts held at sign-up: waiting, approved or declined, reason (required when declined), who and when | Own state and reason; staff through `admin_signups` and `admin_decide_signup`; audited |
 | `consents` | PK `id`; idx (`user_id`, `consent_type`, `recorded_at`) | Append-only history of terms/privacy/marketing consent | Own + admin |
 | `organisations` | PK `id` | Separate from people and from subscriptions; origin | Public read; creator inserts; owners/managers/admin update |
 | `organisation_members` | PK (`organisation_id`, `user_id`) | owner / manager / editor; audited | Members + staff read; owner/admin write |
@@ -96,6 +97,8 @@ erDiagram
 
 New accounts are bootstrapped by `app.handle_new_user()`: profile, `member` role,
 moderation row and consent records. Roles are never read from sign-up metadata.
+`app.hold_signup()` then adds a `signup_approvals` row while the `signups.approval` flag is on, unless the account
+came with a valid invitation. No row means the account was never held.
 
 ### Reference and configuration (Phase 1, built)
 

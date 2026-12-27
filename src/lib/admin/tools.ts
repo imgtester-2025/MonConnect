@@ -6,6 +6,7 @@ import type { AdminSection } from "@/lib/admin/access";
  * line in the admin search. Pages with one job have no entry.
  */
 export const adminTools = {
+  members: ["all", "waiting"],
   moderation: ["reports", "queue"],
   bot: ["appeals", "decisions", "rules", "words"],
   commercial: ["claims", "adverts", "founding", "prices", "codes", "plans", "charity", "businesses"],

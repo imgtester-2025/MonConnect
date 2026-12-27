@@ -18,7 +18,7 @@ interface AuditRow {
 }
 
 const PAGE = 50;
-const entityTypes = ["user_roles", "user_moderation_settings", "launch_state", "site_settings", "feature_flags", "categories", "translations", "organisation_members"];
+const entityTypes = ["user_roles", "user_moderation_settings", "signup_approvals", "launch_state", "site_settings", "feature_flags", "categories", "translations", "organisation_members"];
 
 /** Lists only the fields that changed, so entries are readable at a glance. */
 function changes(row: AuditRow): string {
