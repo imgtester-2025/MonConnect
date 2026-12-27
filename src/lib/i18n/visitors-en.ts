@@ -51,6 +51,7 @@ export const visitorsEn = {
     defibrillators: "Find a defibrillator",
     donate: "Donate",
     event: "Event pages",
+    "explore-anglesey": "Explore Anglesey",
     "founding-business": "Founding business offer",
     job: "Job adverts",
     listing: "Listings",

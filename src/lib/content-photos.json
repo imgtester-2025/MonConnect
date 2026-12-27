@@ -3690,6 +3690,42 @@
     640
    ],
    "ratio": 1.333
+  },
+  "parys-mountain": {
+   "title": "Parys Mountain Copper Mines",
+   "author": "Ben Salter from near Cardiff, Wales",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parys_Mountain_Copper_Mines_(48128275128).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.501
+  },
+  "plas-newydd": {
+   "title": "Plas Newydd and Strait",
+   "author": "Sterim64",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plas_Newydd_and_Strait.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.504
+  },
+  "south-stack-lighthouse": {
+   "title": "South Stack Lighthouse on the Edge of the Cliffs – Anglesey, Wales",
+   "author": "TXGemGem",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:South_Stack_Lighthouse_on_the_Edge_of_the_Cliffs_%E2%80%93_Anglesey,_Wales.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.778
   }
  },
  "places": {
@@ -4182,5 +4218,28 @@
   "cinema": [
    "illustration-cinema-1"
   ]
+ },
+ "explore": {
+  "breakwater-country-park": "breakwater-quarry",
+  "trearddur-bay": "trearddur-bay",
+  "penrhos-feilw": "penrhos-feilw-standing-stones",
+  "rhoscolyn": "borth-wen",
+  "church-bay": "church-bay",
+  "cemaes": "cemaes",
+  "benllech": "benllech",
+  "din-lligwy": "din-lligwy-ancient-village",
+  "moelfre": "moelfre",
+  "capel-lligwy": "capel-lligwy",
+  "beaumaris-castle": "beaumaris-castle",
+  "penmon": "penmon-priory",
+  "bryn-celli-ddu": "bryn-celli-ddu-burial-chamber",
+  "llanddwyn": "newborough-warren-and-ynys-llanddwyn",
+  "barclodiad-y-gawres": "barclodiad-y-gawres-burial-chamber",
+  "rhosneigr": "rhosneigr",
+  "llys-rhosyr": "llys-rhosyr",
+  "dingle": "nant-y-pandy-the-dingle",
+  "south-stack-lighthouse": "south-stack-lighthouse",
+  "parys-mountain": "parys-mountain",
+  "plas-newydd": "plas-newydd"
  }
 }

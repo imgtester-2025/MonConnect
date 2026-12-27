@@ -5,6 +5,7 @@ import { liveMapEn } from "./live-map-en";
 import { helpNearEn } from "./help-near-en";
 import { historyEn } from "./history-en";
 import { exploreEn } from "./explore-en";
+import { spotsEn } from "./spots-en";
 import { legalEn } from "./legal-en";
 import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
@@ -47,6 +48,7 @@ export const en = {
     eatDrink: "Eat & Drink",
     places: "Places to Visit",
     sport: "Sport & Leisure",
+    exploreMap: "Explore Anglesey",
     cameras: "Live Cameras",
     freebay: "Freebay",
     forSale: "For Sale",
@@ -205,6 +207,7 @@ export const en = {
   app: appEn,
   photos: photosEn,
   explore: exploreEn,
+  spots: spotsEn,
   legal: legalEn,
   support: supportEn,
   places: placesEn,

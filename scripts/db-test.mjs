@@ -2025,6 +2025,43 @@ try {
     }
   });
 
+  await test("hidden gems stay private until an administrator approves them, and old prices aren't shown", async () => {
+    const list = async () => (await db.query("select explore_spots_list() l")).rows[0].l;
+    await as("anon", null);
+    const shown = await list();
+    if (shown.length < 15 || shown.some((s) => s.kind === "gem")) throw new Error(`unexpected list: ${shown.map((s) => s.slug)}`);
+    if ((await db.query("select 1 from explore_spots where status <> 'approved'")).rowCount) throw new Error("a waiting gem is public");
+    if (!shown.find((s) => s.slug === "beaumaris-castle").entry.en) throw new Error("a current price is missing");
+    await expectError("update explore_spots set status = 'approved'", [], /permission denied/);
+    await expectError("select admin_explore_spots()", [], /permission denied/);
+    const member = await createUser();
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    for (const [who, aal] of [[member, "aal1"], [mod, "aal2"], [admin, "aal1"]]) {
+      await as("authenticated", who, aal);
+      if ((await db.query("update explore_spots set status = 'approved' where slug = 'penrhos-feilw'")).rowCount) throw new Error("a non-administrator approved a gem");
+      await expectError("select admin_explore_spots()", [], /Administrator access/);
+    }
+    await as("authenticated", admin, "aal2");
+    const before = (await db.query("select admin_dashboard() d")).rows[0].d;
+    await db.query("update explore_spots set status = 'approved' where slug = 'penrhos-feilw'");
+    await db.query("update explore_spots set parking_checked = current_date - 100 where slug = 'benllech'");
+    await db.query("update explore_spots set parking_checked = current_date - 200, entry_until = current_date - 1 where slug = 'beaumaris-castle'");
+    const after = (await db.query("select admin_dashboard() d")).rows[0].d;
+    if (after.gems_waiting !== before.gems_waiting - 1) throw new Error("the count of gems didn't fall");
+    const due = (await db.query("select admin_explore_spots() l")).rows[0].l.filter((s) => s.due).map((s) => s.slug);
+    if (!due.includes("benllech") || !due.includes("beaumaris-castle") || after.explore_prices_due !== due.length) throw new Error(`due: ${due}`);
+    await expectError("update explore_spots set entry_url = null where slug = 'beaumaris-castle'", [], /explore_entry_sourced/);
+    await as("anon", null);
+    const now = await list();
+    if (!now.some((s) => s.slug === "penrhos-feilw")) throw new Error("the approved gem isn't shown");
+    const castle = now.find((s) => s.slug === "beaumaris-castle");
+    if (castle.entry.en || castle.parking.en || !castle.entry.url) throw new Error("an old price is still shown");
+    if (!now.find((s) => s.slug === "benllech").parking.en) throw new Error("a price due for a check was hidden too soon");
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'explore_spots' and action = 'update'")).rowCount) throw new Error("the approval wasn't audited");
+  });
+
   await test("every village is filed under the community it sits in", async () => {
     const wrong = (await db.query(`select l.slug from locations l left join communities c on c.id = l.community_id
       where l.on_anglesey and l.kind in ('town', 'village')

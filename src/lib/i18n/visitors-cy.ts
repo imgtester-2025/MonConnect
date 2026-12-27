@@ -52,6 +52,7 @@ export const visitorsCy: typeof visitorsEn = {
     defibrillators: "Dod o hyd i ddiffibriliwr",
     donate: "Rhoi",
     event: "Tudalennau digwyddiad",
+    "explore-anglesey": "Crwydro Môn",
     "founding-business": "Cynnig busnes sefydlu",
     job: "Hysbysebion swyddi",
     listing: "Hysbysebion gwerthu a rhoi",

@@ -22,11 +22,11 @@ describe("content photos", () => {
     expect(readdirSync(dir).sort()).toEqual(listed.sort());
   });
   it("points places, communities and stand-ins only at photos that exist, and uses every photo", () => {
-    const used = new Set([...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.illustrations).flat()]);
+    const used = new Set([...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.explore), ...Object.values(data.illustrations).flat()]);
     expect([...used].sort()).toEqual(Object.keys(data.photos).sort());
   });
   it("never passes a stand-in off as a real place, and lists the two apart in the credits", () => {
-    const real = [...Object.values(data.places), ...Object.values(data.communities)];
+    const real = [...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.explore)];
     expect(real.filter((k) => k.startsWith("illustration-"))).toEqual([]);
     expect(allContentPhotos("en").some((p) => p.key.startsWith("illustration-"))).toBe(false);
     expect(allContentPhotos("en", "illustrations").every((p) => p.key.startsWith("illustration-"))).toBe(true);

@@ -4,6 +4,7 @@ import { liveMapCy } from "./live-map-cy";
 import { helpNearCy } from "./help-near-cy";
 import { historyCy } from "./history-cy";
 import { exploreCy } from "./explore-cy";
+import { spotsCy } from "./spots-cy";
 import { legalCy } from "./legal-cy";
 import { newsCy } from "./news-cy";
 import { travelCy } from "./travel-cy";
@@ -47,6 +48,7 @@ export const cy: Dictionary = {
     eatDrink: "Bwyta ac Yfed",
     places: "Llefydd i Ymweld â Nhw",
     sport: "Chwaraeon a Hamdden",
+    exploreMap: "Crwydro Môn",
     cameras: "Camerâu Byw",
     freebay: "Am Ddim",
     forSale: "Ar Werth",
@@ -205,6 +207,7 @@ export const cy: Dictionary = {
   app: appCy,
   photos: photosCy,
   explore: exploreCy,
+  spots: spotsCy,
   legal: legalCy,
   support: supportCy,
   places: placesCy,

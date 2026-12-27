@@ -35,7 +35,7 @@ export const adminToolsEn = {
         feeds: "sources RSS bots permission", schedule: "timer automatic",
       },
       jobs: { list: "vacancies close", feed: "import" },
-      places: { list: "restaurants cafes beaches attractions hide edit", bookings: "restaurants reservations", import: "open data refresh" },
+      places: { list: "restaurants cafes beaches attractions hide edit", explore: "hidden gems approve parking entry prices", bookings: "restaurants reservations", import: "open data refresh" },
       travel: { ferries: "Holyhead Dublin boats timetable", links: "webcams cameras parking taxis tides", boards: "trains stations", stops: "bus import" },
       radio: { tracks: "music songs artists", station: "AzuraCast player", switch: "on off" },
       pass: {
@@ -65,7 +65,7 @@ export const adminToolsEn = {
       events: "Events to approve", notices: "Write a notice", live: "Live now", upcoming: "Upcoming events", feeds: "Feeds", schedule: "Automatic updates",
     },
     jobs: { list: "All jobs", feed: "Adzuna" },
-    places: { list: "Find a place", bookings: "Table bookings", import: "Import" },
+    places: { list: "Find a place", explore: "Explore Anglesey", bookings: "Table bookings", import: "Import" },
     travel: { ferries: "Ferry times", links: "Travel links", boards: "Train boards", stops: "Stops" },
     radio: { tracks: "Tracks", station: "Station", switch: "On or off" },
     pass: {

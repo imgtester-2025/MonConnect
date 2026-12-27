@@ -309,6 +309,12 @@ links, through `bookable_places()`. The `check-bookings` Edge Function reads eac
 (never the booking services) and reports through `booking_save`; a link needs the place's postcode on the site or
 a match made by hand. `mode = 'manual'` is an administrator's choice and is never changed by a check.
 
+`explore_spots` holds the places on Explore Anglesey: area, why to go, entry and parking costs with the official page
+and date checked, and `status`. The public reads only approved rows, through `explore_spots_list()`, which leaves out an
+amount older than `explore.price_max_days` or past its end date. Administrators approve hidden gems and are reminded of
+prices after `explore.recheck_days` through `admin_explore_spots()` and `admin_dashboard()`. Areas are outlines in
+`src/lib/explore-areas.json`; photos are matched by slug in `src/lib/content-photos.json`.
+
 ### Moderation bot (built)
 
 | Table | Key / uniqueness | Notes | Access |

@@ -70,6 +70,16 @@ const booking = {
   last_result: "unsure", candidates: [`https://booking.example/${longName.replaceAll(" ", "-").toLowerCase()}`], checked_at: "2026-12-26T00:00:00Z",
 };
 
+const cost = { kind: "paid", en: "Adult £12.50, family £41.00, under 5s free", cy: "Oedolyn £12.50, teulu £41.00, am ddim dan 5", url: "https://example.org/", checked: "2026-12-26" };
+const spot = {
+  slug: "prawf", area: "heart", kind: "gem", type: "attraction", name_en: longName, name_cy: longName, why_en: "A place to test with.", why_cy: "Lle i brofi.", lat: 53.26, lon: -4.31,
+  destination: null, entry: cost, parking: cost, toilets: "seasonal", dogs: "seasonal", note_en: "Steep steps.", note_cy: "Grisiau serth.", source_name: longName, source_url: "https://example.org/", place_id: "1",
+};
+const spotRow = {
+  ...spot, id: "1", status: "waiting", due: true, entry: "paid", entry_en: cost.en, entry_cy: cost.cy, entry_url: cost.url, entry_until: null, entry_checked: cost.checked,
+  parking: "paid", parking_en: cost.en, parking_cy: cost.cy, parking_url: cost.url, parking_until: null, parking_checked: cost.checked,
+};
+
 function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
   if (url.pathname === "/auth/v1/user") return user;
@@ -79,6 +89,8 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/rpc/admin_visitor_statistics") return visitors;
   if (url.pathname === "/rest/v1/rpc/admin_listings") return listings;
   if (url.pathname === "/rest/v1/rpc/admin_bookings_list") return [booking];
+  if (url.pathname === "/rest/v1/rpc/explore_spots_list") return [spot];
+  if (url.pathname === "/rest/v1/rpc/admin_explore_spots") return [spotRow];
   if (url.pathname.startsWith("/rest/v1/rpc/") || wantsOneRow) return null;
   if (url.pathname.startsWith("/rest/v1/")) return [];
   return undefined;

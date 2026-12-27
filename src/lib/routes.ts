@@ -30,6 +30,7 @@ export const mainNav: readonly NavEntry[] = [
   {
     group: "explore",
     items: [
+      { slug: "explore-anglesey", nav: "exploreMap" },
       { slug: "places", nav: "places" },
       { slug: "eat-drink", nav: "eatDrink" },
       { slug: "sport-leisure", nav: "sport" },
