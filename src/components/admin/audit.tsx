@@ -70,8 +70,8 @@ export function AdminAudit() {
         </select>
       </label>
       {feedback.node}
-      <div className="mt-4 overflow-x-auto rounded-xl bg-white shadow-sm">
-        <table className="min-w-full text-left text-sm">
+      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <table className="admin-rows min-w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-600">
             <tr>
               <th scope="col" className="px-3 py-2">{au.when}</th>
@@ -85,12 +85,12 @@ export function AdminAudit() {
           <tbody className="divide-y divide-slate-100 align-top">
             {rows?.map((r) => (
               <tr key={r.id}>
-                <td className="whitespace-nowrap px-3 py-2">{formatDate(r.created_at, locale)}</td>
-                <td className="px-3 py-2">{r.actor_id ? names[r.actor_id] ?? r.actor_id.slice(0, 8) : au.system}</td>
-                <td className="px-3 py-2">{r.action}</td>
-                <td className="px-3 py-2"><code className="text-xs">{r.entity_type}</code></td>
-                <td className="px-3 py-2">{r.reason}</td>
-                <td className="max-w-md break-words px-3 py-2 font-mono text-xs">{changes(r)}</td>
+                <td className="whitespace-nowrap px-3 py-2 max-sm:font-semibold">{formatDate(r.created_at, locale)}</td>
+                <td data-label={au.actor} className="px-3 py-2">{r.actor_id ? names[r.actor_id] ?? r.actor_id.slice(0, 8) : au.system}</td>
+                <td data-label={au.action} className="px-3 py-2">{r.action}</td>
+                <td data-label={au.entity} className="px-3 py-2"><code className="text-xs">{r.entity_type}</code></td>
+                <td data-label={au.reason} className="px-3 py-2">{r.reason}</td>
+                <td data-label={au.changes} className="max-w-md break-words px-3 py-2 font-mono text-xs">{changes(r)}</td>
               </tr>
             ))}
           </tbody>

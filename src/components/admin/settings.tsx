@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DONATIONS_FLAG } from "@/components/admin/donations";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { OperatorSettings } from "@/components/admin/operator-settings";
 import { RADIO_FLAG, RadioSwitch } from "@/components/admin/radio";
 import { SectionSwitch } from "@/components/admin/section-switch";
@@ -19,15 +20,10 @@ interface Translation { key: string; locale: "en" | "cy"; value: string; reviewe
 
 export function AdminSettings() {
   return (
-    <div className="space-y-10">
-      <MainSwitches />
-      <Flags />
-      <Categories />
-      <OperatorSettings />
-      <SocialSettings />
-      <SiteSettings />
-      <Translations />
-    </div>
+    <AdminTools section="settings" panels={{
+      switches: <MainSwitches />, operator: <OperatorSettings />, social: <SocialSettings />, features: <Flags />,
+      categories: <Categories />, site: <SiteSettings />, wording: <Translations />,
+    }} />
   );
 }
 
@@ -56,7 +52,7 @@ function MainSwitches() {
         <p className="mt-2"><Link className="font-semibold text-teal-700 underline" href={href(locale, "admin/radio")}>{t.admin.radio.manage}</Link></p>
       </RadioSwitch>
       <section aria-labelledby="site-live-heading" className={card}>
-        <h2 id="site-live-heading" className="text-xl font-bold text-sea-900">{s.siteLiveTitle}</h2>
+        <h2 id="site-live-heading" className="text-lg font-bold text-sea-900">{s.siteLiveTitle}</h2>
         <p className="mt-3"><Link className="font-semibold text-teal-700 underline" href={href(locale, "admin/launch")}>{s.siteLiveLink}</Link></p>
       </section>
     </div>
@@ -85,7 +81,7 @@ function Flags() {
 
   return (
     <section aria-labelledby="flags-heading" className={card}>
-      <h2 id="flags-heading" className="text-xl font-bold text-sea-900">{s.flagsTitle}</h2>
+      <h2 id="flags-heading" className="text-lg font-bold text-sea-900">{s.flagsTitle}</h2>
       <ul className="mt-3 divide-y divide-slate-100">
         {flags.map((f) => (
           <li key={f.key} className="flex items-center justify-between gap-4 py-2">
@@ -134,7 +130,7 @@ function Categories() {
   return (
     <section aria-labelledby="cat-heading" className={card}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="cat-heading" className="text-xl font-bold text-sea-900">{s.categoriesTitle}</h2>
+        <h2 id="cat-heading" className="text-lg font-bold text-sea-900">{s.categoriesTitle}</h2>
         <label className="flex items-center gap-2 text-sm">
           {s.module}
           <select value={module} onChange={(e) => setModule(e.target.value)} className="rounded border border-slate-300 px-2 py-1">
@@ -204,7 +200,7 @@ function SiteSettings() {
 
   return (
     <section aria-labelledby="site-heading" className={card}>
-      <h2 id="site-heading" className="text-xl font-bold text-sea-900">{s.siteTitle}</h2>
+      <h2 id="site-heading" className="text-lg font-bold text-sea-900">{s.siteTitle}</h2>
       <ul className="mt-3 space-y-4">
         {rows.map((r) => (
           <li key={r.key}>
@@ -254,7 +250,7 @@ function Translations() {
 
   return (
     <section aria-labelledby="tr-heading" className={card}>
-      <h2 id="tr-heading" className="text-xl font-bold text-sea-900">{s.translationsTitle}</h2>
+      <h2 id="tr-heading" className="text-lg font-bold text-sea-900">{s.translationsTitle}</h2>
       <p className="mt-1 text-sm text-slate-600">{s.translationsIntro}</p>
       {rows.length > 0 && (
         <ul className="mt-3 divide-y divide-slate-100 text-sm">

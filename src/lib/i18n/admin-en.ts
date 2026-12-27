@@ -1,3 +1,4 @@
+import { adminToolsEn } from "./admin-tools-en";
 import { themesEn } from "./themes-en";
 import { siteNames } from "./config";
 
@@ -88,7 +89,8 @@ export const adminEn = {
     waitingTitle: "Needs your attention",
     waitingNone: "Nothing is waiting for you.",
     waitingCount: "{count} waiting",
-    glanceTitle: "At a glance",
+    glanceTitle: "Numbers",
+    visitorsMore: "All visitor statistics",
     marketplace: "Buy and sell",
     activityTitle: "Recent changes",
     activityNone: "No changes recorded yet.",
@@ -832,4 +834,5 @@ export const adminEn = {
     byMember: "Listed by a member",
   },
   themes: themesEn,
+  ...adminToolsEn,
 };

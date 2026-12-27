@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { formatDay } from "@/components/marketplace/shared";
 import { isValidReason } from "@/lib/admin/access";
@@ -46,11 +47,10 @@ export function AdminJobs() {
   const { t } = useAdmin();
   const [round, setRound] = useState(0);
   return (
-    <div className="space-y-8">
-      <p className="max-w-prose text-slate-700">{t.jobs.admin.intro}</p>
-      <Feed onChanged={() => setRound((n) => n + 1)} />
-      <Jobs round={round} />
-    </div>
+    <>
+      <p className="mb-3 max-w-prose text-sm text-slate-600">{t.jobs.admin.intro}</p>
+      <AdminTools section="jobs" panels={{ list: <Jobs round={round} />, feed: <Feed onChanged={() => setRound((n) => n + 1)} /> }} />
+    </>
   );
 }
 
@@ -108,7 +108,7 @@ function Feed({ onChanged }: { onChanged: () => void }) {
         <p>{format(a.liveCounts, { adzuna: status.live_adzuna, member: status.live_member })}</p>
         {!status.open && <p className="text-alert-700">{a.moduleOff}</p>}
         <p className="flex flex-wrap gap-x-4 gap-y-1">
-          {status.waiting > 0 && <span>{format(a.waiting, { count: status.waiting })} · <Link href={`${href(locale as Locale, "admin/moderation")}#queue-heading`} className={link}>{a.openQueue}</Link></span>}
+          {status.waiting > 0 && <span>{format(a.waiting, { count: status.waiting })} · <Link href={`${href(locale as Locale, "admin/moderation")}#queue`} className={link}>{a.openQueue}</Link></span>}
           <Link href={href(locale as Locale, "admin/settings")} className={link}>{a.settings}</Link>
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -141,7 +141,7 @@ function Jobs({ round }: { round: number }) {
   return (
     <section aria-labelledby="job-list-heading">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="job-list-heading" className="text-xl font-bold text-sea-900">{a.listTitle}</h2>
+        <h2 id="job-list-heading" className="text-lg font-bold text-sea-900">{a.listTitle}</h2>
         <label className="flex items-center gap-2 text-sm">
           {a.show}
           <select value={source} onChange={(e) => setSource(e.target.value as typeof source)} className="rounded border border-slate-300 bg-white px-2 py-1">

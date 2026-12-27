@@ -65,7 +65,7 @@ export function Invitations({ stage }: { stage: LaunchStage }) {
 
   return (
     <section className={card} aria-labelledby="invitations-heading" data-invitations>
-      <h2 id="invitations-heading" className="text-xl font-bold text-sea-900">{i.title}</h2>
+      <h2 id="invitations-heading" className="text-lg font-bold text-sea-900">{i.title}</h2>
       <p className="mt-1 max-w-3xl text-sm text-slate-600">{i.intro}</p>
       {!invitationOnly(stage) && <p className="mt-2 text-sm font-semibold text-sea-900">{stage === "demo" ? i.notYet : i.notNeeded}</p>}
       {invitationOnly(stage) && (

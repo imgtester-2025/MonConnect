@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { HistoryEntriesAdmin, HistoryLinksAdmin } from "@/components/admin/history";
 import { HelpLinesAdmin, HelpPlacesAdmin } from "@/components/admin/local-help";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { formatDay, localName, type Named } from "@/components/marketplace/shared";
@@ -38,16 +39,13 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function AdminCommunities() {
   const { t } = useAdmin();
   return (
-    <div className="space-y-8">
-      <p className="text-slate-700">{t.admin.communities.intro}</p>
-      <ImportServices />
-      <HelpLinesAdmin />
-      <HelpPlacesAdmin />
-      <HistoryEntriesAdmin />
-      <HistoryLinksAdmin />
-      <Councillors />
-      <CouncilContacts />
-    </div>
+    <>
+      <p className="mb-3 max-w-prose text-sm text-slate-600">{t.admin.communities.intro}</p>
+      <AdminTools section="communities" panels={{
+        services: <ImportServices />, helplines: <HelpLinesAdmin />, advice: <HelpPlacesAdmin />, stories: <HistoryEntriesAdmin />,
+        links: <HistoryLinksAdmin />, councillors: <Councillors />, councils: <CouncilContacts />,
+      }} />
+    </>
   );
 }
 

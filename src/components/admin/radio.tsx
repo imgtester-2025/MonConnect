@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { SectionSwitch } from "@/components/admin/section-switch";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -19,11 +20,7 @@ export function RadioSwitch({ children }: { children?: React.ReactNode }) {
 
 export function AdminRadio() {
   return (
-    <div className="space-y-6">
-      <RadioSwitch />
-      <Tracks />
-      <Station />
-    </div>
+    <AdminTools section="radio" panels={{ tracks: <Tracks />, station: <Station />, switch: <RadioSwitch /> }} />
   );
 }
 
@@ -47,7 +44,7 @@ function Tracks() {
     <>
       {(["takeOff", "waiting", "toAdd", "onStation"] as const).filter((k) => k !== "takeOff" || lists.takeOff.length > 0).map((k) => (
         <section key={k} aria-labelledby={`radio-${k}`} data-radio-list={k} className={`${card} ${k === "takeOff" ? "border-l-8 border-alert-700" : ""}`}>
-          <h2 id={`radio-${k}`} className="text-xl font-bold text-sea-900">{r.lists[k].title} ({lists[k].length})</h2>
+          <h2 id={`radio-${k}`} className="text-lg font-bold text-sea-900">{r.lists[k].title} ({lists[k].length})</h2>
           <p className="mt-1 text-sm text-slate-600">{r.lists[k].help}</p>
           <ul className="mt-2 divide-y divide-slate-200">{lists[k].map((x) => <Track key={x.id} track={x} onChanged={load} />)}</ul>
         </section>
@@ -164,7 +161,7 @@ function Station() {
       show(value);
       feedback.ok(t.admin.common.saved);
     }}>
-      <h2 id="radio-station-heading" className="text-xl font-bold text-sea-900">{r.stationTitle}</h2>
+      <h2 id="radio-station-heading" className="text-lg font-bold text-sea-900">{r.stationTitle}</h2>
       <p className="mt-1 text-sm text-slate-600">{r.stationHelp}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {fields.map((f) => (

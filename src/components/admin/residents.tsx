@@ -47,7 +47,6 @@ export function AdminResidents({ designs, onCardsChanged }: { designs: DesignRow
   if (!catalogue) return null;
   return (
     <>
-      <Settings key={`s${version}`} catalogue={catalogue} onSaved={load} />
       <section className={card} aria-labelledby="rc-a-list" data-admin-residents>
         <h2 id="rc-a-list" className="text-lg font-bold text-sea-900">{a.listTitle}</h2>
         {stats && (
@@ -62,6 +61,7 @@ export function AdminResidents({ designs, onCardsChanged }: { designs: DesignRow
         <Applications key={`l${version}`} onChanged={changed} onLetters={setLetters} />
       </section>
       <AddResident designs={designs.filter((d) => d.active)} areas={catalogue.resident.postcodes} onAdded={changed} />
+      <Settings key={`s${version}`} catalogue={catalogue} onSaved={load} />
     </>
   );
 }

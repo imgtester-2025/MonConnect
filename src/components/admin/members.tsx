@@ -1,7 +1,7 @@
 "use client";
 
 import { MessageMember } from "@/components/admin/messages";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -67,8 +67,8 @@ export function AdminMembers() {
           <button type="submit" className={buttonPrimary}>{t.admin.common.search}</button>
         </form>
         {feedback.node}
-        <div className="mt-4 overflow-x-auto rounded-xl bg-white shadow-sm">
-          <table className="min-w-full text-left text-sm">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <table className="admin-rows min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
               <tr>
                 <th scope="col" className="px-3 py-2">{m.name}</th>
@@ -83,18 +83,18 @@ export function AdminMembers() {
               {rows?.map((r) => (
                 <tr key={r.id} className={selected?.id === r.id ? "bg-teal-100/50" : undefined}>
                   <td className="px-3 py-2">
-                    <button type="button" className="font-medium text-teal-700 underline" onClick={() => setSelected(r)}>
+                    <button type="button" className="font-semibold text-teal-700 underline max-sm:min-h-11 max-sm:text-base" onClick={() => setSelected(r)}>
                       {r.display_name}
                     </button>
                     {r.origin === "demo" && (
                       <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-bold uppercase text-amber-900">{t.admin.demo.badge}</span>
                     )}
                   </td>
-                  {isAdmin && <td className="px-3 py-2">{r.email}</td>}
-                  <td className="px-3 py-2">{r.locality}</td>
-                  <td className="px-3 py-2">{r.roles.map((role) => m.roleNames[role]).join(", ")}</td>
-                  <td className="px-3 py-2">{m.statuses[r.status]}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">{formatDate(r.created_at, locale)}</td>
+                  {isAdmin && <td data-label={m.email} className="px-3 py-2">{r.email}</td>}
+                  <td data-label={m.locality} className="px-3 py-2">{r.locality}</td>
+                  <td data-label={m.roles} className="px-3 py-2">{r.roles.map((role) => m.roleNames[role]).join(", ")}</td>
+                  <td data-label={m.status} className="px-3 py-2">{m.statuses[r.status]}</td>
+                  <td data-label={m.joined} className="px-3 py-2 whitespace-nowrap">{formatDate(r.created_at, locale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -144,6 +144,12 @@ function MemberPanel({
   const [roleReason, setRoleReason] = useState("");
   const [busy, setBusy] = useState(false);
   const feedback = useFeedback(t);
+  const panel = useRef<HTMLElement>(null);
+
+  // On a phone the panel is under the list, so go to it.
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 64rem)").matches) panel.current?.scrollIntoView({ block: "start" });
+  }, []);
 
   async function saveStatus(event: React.FormEvent) {
     event.preventDefault();
@@ -170,7 +176,7 @@ function MemberPanel({
   }
 
   return (
-    <aside className={card + " h-fit space-y-5"} aria-label={member.display_name}>
+    <aside ref={panel} className={card + " h-fit scroll-mt-16 space-y-5"} aria-label={member.display_name}>
       <div>
         <h2 className="text-lg font-bold text-sea-900">{member.display_name}</h2>
         <p className="text-sm text-slate-600">{m.statuses[member.status]}{member.status_reason ? ` · ${member.status_reason}` : ""}</p>

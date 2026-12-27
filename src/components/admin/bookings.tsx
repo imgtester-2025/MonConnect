@@ -265,7 +265,7 @@ function BookingRow({ row }: { row: Row }) {
     <li className={`py-3 text-sm ${attention ? "border-l-4 border-l-alert-700 bg-alert-100 px-3" : ""}`} data-booking={row.name}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p><span className="text-base font-semibold">{row.name}</span> <span className="text-slate-600">{[row.address, row.postcode].filter(Boolean).join(", ")}</span></p>
-        {attention && <a href="#bookings-attention-heading" className="font-semibold text-alert-700 underline">{a.attention.badge}</a>}
+        {attention && <a href="#bookings" onClick={() => window.scrollTo({ top: 0 })} className="font-semibold text-alert-700 underline">{a.attention.badge}</a>}
         {row.mode === "manual" && <span className="rounded bg-sea-50 px-1.5 py-0.5 text-xs font-semibold text-sea-900">{row.booking_url ? a.byHand : a.neverShown}</span>}
       </div>
       {row.booking_url && <p>{t.bookings.book}: <a className={linkClass} href={row.booking_url} target="_blank" rel="noopener noreferrer">{row.booking_url}</a></p>}

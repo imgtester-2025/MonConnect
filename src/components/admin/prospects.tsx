@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { AdminListings } from "@/components/admin/listings";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -113,85 +114,86 @@ export function AdminProspects() {
   }, [load]);
 
   return (
-    <div className="space-y-6">
-      <AdminListings categories={categories} onChanged={() => void Promise.all([load(), loadSummary()])} />
-
-      <section className={card}>
-        <p className="text-slate-700">{p.intro}</p>
-        <p className="mt-2 text-sm text-slate-600">{p.licence}</p>
-        <p className="mt-2 rounded-md bg-sand-100 p-3 text-sm text-slate-800">{p.contactRules}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          {summary && (
-            <p className="text-sm text-slate-700">
-              <strong>{format(p.total, { count: summary.total })}</strong>
-              {" · "}{summary.last_import ? format(p.lastImport, { date: formatDate(summary.last_import, locale) }) : p.neverImported}
-              {statuses.filter((s) => summary.by_status[s]).map((s) => <span key={s}> · {p.status[s]}: {summary.by_status[s]}</span>)}
-            </p>
-          )}
-        </div>
-        {feedback.node}
-      </section>
-
-      <AddProspect categories={categories} localities={localities} onAdded={async () => { await Promise.all([load(), loadSummary()]); }} />
-
-      <section className={card}>
-        <form
-          className="grid gap-3 sm:grid-cols-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setPage(0);
-            setApplied(filters);
-          }}
-        >
-          <label className="text-sm font-medium sm:col-span-2">
-            {p.search}
-            <input value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} className={inputClass} maxLength={80} />
-          </label>
-          <label className="text-sm font-medium">
-            {p.category}
-            <select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })} className={inputClass}>
-              <option value="">{p.anyCategory}</option>
-              <option value="none">{p.noCategory}</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
-            </select>
-          </label>
-          <label className="text-sm font-medium">
-            {p.locality}
-            <select value={filters.locality} onChange={(e) => setFilters({ ...filters, locality: e.target.value })} className={inputClass}>
-              <option value="">{p.anyLocality}</option>
-              {localities.map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
-            </select>
-          </label>
-          <label className="text-sm font-medium">
-            {p.statusLabel}
-            <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })} className={inputClass}>
-              <option value="">{p.anyStatus}</option>
-              {statuses.map((s) => <option key={s} value={s}>{p.status[s]}</option>)}
-            </select>
-          </label>
-          <div className="sm:col-span-5"><button type="submit" className={buttonSecondary}>{p.filter}</button></div>
-        </form>
-
-        {rows === null ? <p className="mt-4 text-slate-600">{t.admin.common.loading}</p> : rows.length === 0 ? (
-          <p className="mt-4 text-slate-600">{p.none}</p>
-        ) : (
-          <>
-            <p className="mt-4 text-sm text-slate-600">
-              {format(p.showing, { from: page * PAGE_SIZE + 1, to: page * PAGE_SIZE + rows.length, count })}
-            </p>
-            <ul className="mt-2 divide-y divide-slate-200">
-              {rows.map((r) => (
-                <ProspectItem key={r.id} row={r} categories={categories} onChanged={async () => { await Promise.all([load(), loadSummary()]); }} />
-              ))}
-            </ul>
-            <div className="mt-3 flex gap-2">
-              <button type="button" className={buttonSecondary} disabled={page === 0} onClick={() => setPage(page - 1)}>{p.previous}</button>
-              <button type="button" className={buttonSecondary} disabled={(page + 1) * PAGE_SIZE >= count} onClick={() => setPage(page + 1)}>{p.next}</button>
+    <AdminTools section="prospects" panels={{
+      directory: <AdminListings categories={categories} onChanged={() => void Promise.all([load(), loadSummary()])} />,
+      prospects: (
+        <>
+          <section className={card}>
+            <p className="text-slate-700">{p.intro}</p>
+            <p className="mt-2 text-sm text-slate-600">{p.licence}</p>
+            <p className="mt-2 rounded-md bg-sand-100 p-3 text-sm text-slate-800">{p.contactRules}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {summary && (
+                <p className="text-sm text-slate-700">
+                  <strong>{format(p.total, { count: summary.total })}</strong>
+                  {" · "}{summary.last_import ? format(p.lastImport, { date: formatDate(summary.last_import, locale) }) : p.neverImported}
+                  {statuses.filter((s) => summary.by_status[s]).map((s) => <span key={s}> · {p.status[s]}: {summary.by_status[s]}</span>)}
+                </p>
+              )}
             </div>
-          </>
-        )}
-      </section>
-    </div>
+            {feedback.node}
+          </section>
+          <section className={card}>
+            <form
+              className="grid gap-3 sm:grid-cols-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPage(0);
+                setApplied(filters);
+              }}
+            >
+              <label className="text-sm font-medium sm:col-span-2">
+                {p.search}
+                <input value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} className={inputClass} maxLength={80} />
+              </label>
+              <label className="text-sm font-medium">
+                {p.category}
+                <select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })} className={inputClass}>
+                  <option value="">{p.anyCategory}</option>
+                  <option value="none">{p.noCategory}</option>
+                  {categories.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+                </select>
+              </label>
+              <label className="text-sm font-medium">
+                {p.locality}
+                <select value={filters.locality} onChange={(e) => setFilters({ ...filters, locality: e.target.value })} className={inputClass}>
+                  <option value="">{p.anyLocality}</option>
+                  {localities.map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
+                </select>
+              </label>
+              <label className="text-sm font-medium">
+                {p.statusLabel}
+                <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })} className={inputClass}>
+                  <option value="">{p.anyStatus}</option>
+                  {statuses.map((s) => <option key={s} value={s}>{p.status[s]}</option>)}
+                </select>
+              </label>
+              <div className="sm:col-span-5"><button type="submit" className={buttonSecondary}>{p.filter}</button></div>
+            </form>
+
+            {rows === null ? <p className="mt-4 text-slate-600">{t.admin.common.loading}</p> : rows.length === 0 ? (
+              <p className="mt-4 text-slate-600">{p.none}</p>
+            ) : (
+              <>
+                <p className="mt-4 text-sm text-slate-600">
+                  {format(p.showing, { from: page * PAGE_SIZE + 1, to: page * PAGE_SIZE + rows.length, count })}
+                </p>
+                <ul className="mt-2 divide-y divide-slate-200">
+                  {rows.map((r) => (
+                    <ProspectItem key={r.id} row={r} categories={categories} onChanged={async () => { await Promise.all([load(), loadSummary()]); }} />
+                  ))}
+                </ul>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" className={buttonSecondary} disabled={page === 0} onClick={() => setPage(page - 1)}>{p.previous}</button>
+                  <button type="button" className={buttonSecondary} disabled={(page + 1) * PAGE_SIZE >= count} onClick={() => setPage(page + 1)}>{p.next}</button>
+                </div>
+              </>
+            )}
+          </section>
+        </>
+      ),
+      add: <AddProspect categories={categories} localities={localities} onAdded={async () => { await Promise.all([load(), loadSummary()]); }} />,
+    }} />
   );
 }
 

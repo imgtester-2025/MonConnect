@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { AdminResidents } from "@/components/admin/residents";
 import { AdminCardInterest } from "@/components/admin/pass-interest";
@@ -80,60 +81,61 @@ export function AdminPass() {
   }
 
   return (
-    <div className="space-y-6">
-      <p className="text-slate-700">{a.intro}</p>
+    <>
+      <p className="mb-3 max-w-prose text-sm text-slate-600">{a.intro}</p>
       {feedback.node}
-
-      <AdminCardInterest />
-
-      <AdminResidents designs={designs} onCardsChanged={loadOrders} />
-
-      <section className={card} aria-labelledby="pp-a-options">
-        <h2 id="pp-a-options" className="text-lg font-bold text-sea-900">{a.optionsTitle}</h2>
-        <p className="text-sm text-slate-600">{a.priceHint}</p>
-        <ul className="mt-3 space-y-4">
-          {options?.map((o) => <OptionEditor key={o.code} row={o} categories={categories} onSaved={loadConfig} />)}
-        </ul>
-      </section>
-
-      <VisitStats />
-
-      <PartnerDiscount />
-
-      <section className={card} aria-labelledby="pp-a-designs">
-        <h2 id="pp-a-designs" className="text-lg font-bold text-sea-900">{a.designsTitle}</h2>
-        <DesignEditor designs={designs} onSaved={loadConfig} />
-      </section>
-
-      <section className={card} aria-labelledby="pp-a-orders">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="pp-a-orders" className="text-lg font-bold text-sea-900">{a.ordersTitle}</h2>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={buttonPrimary} disabled={!printing?.length} onClick={() => setShowPrint(true)} data-pass-print>
-              {a.printSheet} ({printing?.length ?? 0})
-            </button>
-            <button type="button" className={buttonSecondary} disabled={!printing?.length} onClick={downloadCsv}>{a.downloadCsv}</button>
-            <button type="button" className={buttonSecondary}
-              onClick={async () => {
-                const { data, error } = await supabase.rpc("admin_pass_clear_addresses");
-                if (error) return feedback.fail(error);
-                feedback.ok(format(a.cleared, { count: Number(data) }));
-                void loadOrders();
-              }}>{a.clearAddresses}</button>
-          </div>
-        </div>
-        <label className="mt-3 block max-w-xs text-sm font-medium">{a.filter}
-          <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value as PassOrderStatus | "")}>
-            <option value="">{a.allOpen}</option>
-            {passOrderStatuses.map((s) => <option key={s} value={s}>{t.pass.mine.orderStatus[s]}</option>)}
-          </select>
-        </label>
-        {orders && orders.length === 0 && <p className="mt-3 text-slate-600">{a.none}</p>}
-        <ul className="mt-3 space-y-3">
-          {orders?.map((o) => <OrderCard key={o.id} row={o} categories={categories} onChanged={loadOrders} />)}
-        </ul>
-      </section>
-    </div>
+      <AdminTools section="pass" panels={{
+        orders: (
+          <section className={card} aria-labelledby="pp-a-orders">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="pp-a-orders" className="text-lg font-bold text-sea-900">{a.ordersTitle}</h2>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={buttonPrimary} disabled={!printing?.length} onClick={() => setShowPrint(true)} data-pass-print>
+                  {a.printSheet} ({printing?.length ?? 0})
+                </button>
+                <button type="button" className={buttonSecondary} disabled={!printing?.length} onClick={downloadCsv}>{a.downloadCsv}</button>
+                <button type="button" className={buttonSecondary}
+                  onClick={async () => {
+                    const { data, error } = await supabase.rpc("admin_pass_clear_addresses");
+                    if (error) return feedback.fail(error);
+                    feedback.ok(format(a.cleared, { count: Number(data) }));
+                    void loadOrders();
+                  }}>{a.clearAddresses}</button>
+              </div>
+            </div>
+            <label className="mt-3 block max-w-xs text-sm font-medium">{a.filter}
+              <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value as PassOrderStatus | "")}>
+                <option value="">{a.allOpen}</option>
+                {passOrderStatuses.map((s) => <option key={s} value={s}>{t.pass.mine.orderStatus[s]}</option>)}
+              </select>
+            </label>
+            {orders && orders.length === 0 && <p className="mt-3 text-slate-600">{a.none}</p>}
+            <ul className="mt-3 space-y-3">
+              {orders?.map((o) => <OrderCard key={o.id} row={o} categories={categories} onChanged={loadOrders} />)}
+            </ul>
+          </section>
+        ),
+        residents: <AdminResidents designs={designs} onCardsChanged={loadOrders} />,
+        partners: <AdminCardInterest />,
+        options: (
+          <section className={card} aria-labelledby="pp-a-options">
+            <h2 id="pp-a-options" className="text-lg font-bold text-sea-900">{a.optionsTitle}</h2>
+            <p className="text-sm text-slate-600">{a.priceHint}</p>
+            <ul className="mt-3 space-y-4">
+              {options?.map((o) => <OptionEditor key={o.code} row={o} categories={categories} onSaved={loadConfig} />)}
+            </ul>
+          </section>
+        ),
+        designs: (
+          <section className={card} aria-labelledby="pp-a-designs">
+            <h2 id="pp-a-designs" className="text-lg font-bold text-sea-900">{a.designsTitle}</h2>
+            <DesignEditor designs={designs} onSaved={loadConfig} />
+          </section>
+        ),
+        discount: <PartnerDiscount />,
+        visits: <VisitStats />,
+      }} />
+    </>
   );
 }
 

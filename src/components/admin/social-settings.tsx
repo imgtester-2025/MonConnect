@@ -41,7 +41,7 @@ export function SocialSettings() {
         void refreshSiteState();
       }}
     >
-      <h2 id="social-settings-heading" className="text-xl font-bold text-sea-900">{s.socialTitle}</h2>
+      <h2 id="social-settings-heading" className="text-lg font-bold text-sea-900">{s.socialTitle}</h2>
       <p className="mt-1 text-sm text-slate-600">{s.socialIntro}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {socialNetworks.map((n) => (
