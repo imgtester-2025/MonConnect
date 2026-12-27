@@ -13,7 +13,7 @@ export const LISTING_IMAGES_BUCKET = "listing-images";
 
 /** Columns used by listing cards. Every query goes through row-level security. */
 export const cardColumns =
-  "id, kind, title, price_pence, price_type, condition, status, published_at, expires_at, origin, " +
+  "id, kind, title, price_pence, price_type, business_seller, condition, status, published_at, expires_at, origin, " +
   "category:categories(slug, name_en, name_cy), locality:locations(name_en, name_cy), images:listing_images(storage_path, position)";
 
 export interface Named {
@@ -27,6 +27,7 @@ export interface CardListing {
   title: string;
   price_pence: number | null;
   price_type: PriceType | null;
+  business_seller: boolean;
   condition: Condition;
   status: ListingStatus;
   published_at: string | null;
@@ -88,6 +89,10 @@ export function StatusBadge({ t, status }: { t: Dictionary; status: ListingStatu
   return <span className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${tone}`}>{t.market.statuses[status]}</span>;
 }
 
+export function BusinessBadge({ t }: { t: Dictionary }) {
+  return <span className="inline-block rounded bg-sea-900 px-1.5 py-0.5 text-xs font-semibold text-white">{t.market.detail.businessSeller}</span>;
+}
+
 export function Price({ t, locale, kind, pence, type }: {
   t: Dictionary; locale: Locale; kind: ListingKind; pence: number | null; type: PriceType | null;
 }) {
@@ -118,6 +123,7 @@ export function ListingCard({ listing, t, locale, supabase }: {
           <div className="flex flex-wrap gap-1">
             {listing.origin === "demo" && <DemoBadge t={t} />}
             {listing.status === "reserved" && <StatusBadge t={t} status="reserved" />}
+            {listing.business_seller && <BusinessBadge t={t} />}
           </div>
           <p className="line-clamp-2 font-semibold text-sea-900">{listing.title}</p>
           <p className="text-lg font-bold text-teal-700">

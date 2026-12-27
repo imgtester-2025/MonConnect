@@ -15,6 +15,7 @@ const base = {
   localityId: "1d4e8a3b-7c2f-4b8e-9d1a-2a3b4c5d6e7f",
   collectionAvailable: true,
   deliveryAvailable: false,
+  businessSeller: false,
 };
 
 describe("prices", () => {
@@ -44,6 +45,8 @@ describe("listing input", () => {
   it("requires a price for For Sale", () => {
     expect(listingInputSchema.safeParse({ ...base, kind: "for_sale" }).success).toBe(false);
     expect(listingInputSchema.safeParse({ ...base, kind: "for_sale", pricePence: 500, priceType: "offers" }).success).toBe(true);
+    expect(listingInputSchema.safeParse({ ...base, kind: "for_sale", pricePence: 500, priceType: "offers", businessSeller: true }).success).toBe(true);
+    expect(listingInputSchema.safeParse({ ...base, businessSeller: true }).success).toBe(false);
   });
   it("requires collection or delivery", () => {
     const r = listingInputSchema.safeParse({ ...base, collectionAvailable: false });

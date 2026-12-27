@@ -16,6 +16,7 @@ export const signUpSchema = z.object({
     .refine((v) => !/https?:\/\/|www\./i.test(v), "Display names can't contain links"),
   locality: z.string().regex(/^[a-z0-9-]+$/),
   acceptTerms: z.literal(true),
+  acceptDeals: z.literal(true),
 });
 
 export type SignUpInput = z.infer<typeof signUpSchema>;

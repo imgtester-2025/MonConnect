@@ -94,8 +94,10 @@ export const listingInputSchema = z
     localityId: z.string().uuid(),
     collectionAvailable: z.boolean(),
     deliveryAvailable: z.boolean(),
+    businessSeller: z.boolean(),
   })
   .refine((v) => v.collectionAvailable || v.deliveryAvailable, { path: ["collectionAvailable"], message: "collection_or_delivery" })
+  .refine((v) => v.kind === "for_sale" || !v.businessSeller, { path: ["businessSeller"], message: "for_sale_only" })
   .refine((v) => (v.kind === "freebay" ? v.pricePence === null && v.priceType === null : v.pricePence !== null && v.priceType !== null), {
     path: ["pricePence"],
     message: "price",

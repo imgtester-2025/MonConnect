@@ -15,10 +15,21 @@ export const legalEn = {
   },
   admin: {
     title: "Who runs the site",
-    intro: "Shown to everyone on the privacy, terms and help pages. Leave a box empty to hide that line. Name, address and email are needed before you open to members.",
+    intro: "Shown to everyone on the privacy, terms and help pages. Leave a box empty to hide that line. Name, address and email are needed before you open to members. If you run it as a sole trader, use your own full name, and an address where legal papers can reach you.",
   },
   acceptBefore: "I'm 18 or over, and I agree to the",
   acceptAnd: "and have read the",
+  beforeJoin: {
+    title: "Before you join",
+    points: [
+      `Deals are between members. ${siteNames.en} isn't the buyer or the seller, and doesn't check items or members.`,
+      "Money goes straight from buyer to seller, never through this site. We can't refund it or get it back.",
+      "You're responsible for what you post, sell and say.",
+      "See an item before you pay for it, and meet somewhere public.",
+    ],
+    rights: "This doesn't take away your legal rights.",
+    accept: "I understand that deals are between members, and that this site doesn't handle the money or check items",
+  },
   privacy: {
     title: "Privacy notice",
     intro: "What we collect, why, and what you can ask us to do. We don't sell your details, and we don't use tracking or advertising cookies.",
@@ -66,6 +77,7 @@ export const legalEn = {
           "If you play the radio, the audio comes from our streaming company, which sees your internet address while you listen.",
           "For the weather, we send your chosen place, or your location to within about a kilometre, to MET Norway without anything that identifies you.",
           "Some of these companies may handle data outside the UK. When they do, the law requires safeguards for it.",
+          "If a company takes over running the site from us, your details would pass to it so that your account carries on. We'd tell you at least 30 days before.",
           "We share details with the police or a regulator only when the law requires or allows it.",
         ],
       },
@@ -116,7 +128,7 @@ export const legalEn = {
   },
   terms: {
     title: "Terms of use",
-    intro: `These are the rules for using ${siteNames.en}. They do not affect your legal rights.`,
+    intro: `These are the rules for using ${siteNames.en}. They do not affect your legal rights. “We” means the person or company named at the end of this page.`,
     sections: {
       account: {
         title: "Your account",
@@ -140,9 +152,13 @@ export const legalEn = {
       members: {
         title: "Buying, selling and giving away",
         points: [
-          "Deals are between members. We aren't the seller, we don't handle the money, and we don't check items.",
-          "Please follow our safe exchange advice.",
-          "If you sell as a business, you must say so and follow consumer law.",
+          "A deal is only between the two members. We aren't the seller, the buyer or an agent for either, and we don't check items, or that members are who they say they are.",
+          `Money goes straight from buyer to seller, or through a payment or escrow company the two of you choose. It never goes through ${siteNames.en}, so we can't hold it, refund it or get it back.`,
+          "If you use an escrow company, its own terms and fees apply. We don't run or recommend one.",
+          "If you're selling or giving something away, it must be yours, safe and legal to sell. Describe it honestly, including any faults.",
+          "If something is faulty, unsafe, late, not as described or not paid for, settle it with the other member. Report it to us as well, so we can look at their account.",
+          "See an item before you pay for it, and follow our safe exchange advice.",
+          "If you sell as a business, you must tick “I'm selling as a business” on the listing and follow consumer law.",
         ],
       },
       strikes: {
@@ -201,9 +217,13 @@ export const legalEn = {
       law: {
         title: "Responsibility and law",
         points: [
-          "We're responsible for loss we cause by breaking these terms or not taking reasonable care, if it was foreseeable. We aren't responsible for deals between members.",
+          "We're responsible for loss we cause by breaking these terms or not taking reasonable care, if it was foreseeable.",
+          "We aren't responsible for deals between members, or for what members post, sell or do, unless we've caused the loss ourselves in one of those ways or the law says we are.",
+          "If you break these terms or the law and that costs us money, we may ask you to pay back a fair amount for what we've lost.",
+          "If you use the site for a business, we aren't responsible for lost profit, sales or customers.",
           "Nothing here limits responsibility for death or injury caused by negligence, for fraud, or for your rights as a consumer.",
           "The law of England and Wales applies. If you live elsewhere in the UK you can also use your local courts.",
+          "A company or community interest company may take over running the site from us. We'd tell members at least 30 days before, you'd keep the same rights, and you could close your account first.",
           "If we change these terms in a way that matters, we'll tell members before it takes effect.",
         ],
       },

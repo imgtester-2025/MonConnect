@@ -7,7 +7,7 @@ import { AdSlot } from "@/components/business/ad-slot";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import {
-  DemoBadge, fieldLabel, formatDay, imageUrl, localName, Price, SignInPrompt, StatusBadge, useMemberId,
+  BusinessBadge, DemoBadge, fieldLabel, formatDay, imageUrl, localName, Price, SignInPrompt, StatusBadge, useMemberId,
   type CardListing,
 } from "@/components/marketplace/shared";
 import { usePageMeta } from "@/components/use-page-meta";
@@ -56,7 +56,7 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
       const { data } = await supabase
         .from("marketplace_listings")
         .select(
-          "id, kind, title, description, price_pence, price_type, condition, status, published_at, expires_at, origin, seller_id, " +
+          "id, kind, title, description, price_pence, price_type, business_seller, condition, status, published_at, expires_at, origin, seller_id, " +
           "collection_available, delivery_available, category:categories(slug, name_en, name_cy), locality:locations(name_en, name_cy), " +
           "images:listing_images(storage_path, position)",
         )
@@ -130,6 +130,7 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
           <div className="flex flex-wrap gap-2">
             {listing.origin === "demo" && <DemoBadge t={t} />}
             {listing.status !== "published" && <StatusBadge t={t} status={listing.status} />}
+            {listing.business_seller && <BusinessBadge t={t} />}
           </div>
           <h1 className="mt-2 text-3xl font-bold text-sea-900">{listing.title}</h1>
           <p className="mt-2 text-2xl font-bold text-teal-700">
@@ -139,6 +140,7 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
             {listing.published_at && format(m.detail.posted, { date: formatDay(listing.published_at, locale) })}
             {live && listing.expires_at && <> · {format(m.detail.expires, { date: formatDay(listing.expires_at, locale) })}</>}
           </p>
+          {listing.business_seller && <p className="mt-2 text-sm text-slate-700">{m.detail.businessNote}</p>}
           <p className="mt-4 whitespace-pre-wrap text-slate-800">{listing.description}</p>
           <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
             <dt className="font-medium">{m.detail.category}</dt>

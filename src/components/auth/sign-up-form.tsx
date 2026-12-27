@@ -74,6 +74,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       displayName: form.get("displayName"),
       locality: form.get("locality"),
       acceptTerms: form.get("acceptTerms") === "on",
+      acceptDeals: form.get("acceptDeals") === "on",
     });
     if (!parsed.success || !termsVersion) {
       setMessage({ tone: "error", text: t.auth.genericError });
@@ -137,6 +138,17 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
             </option>
           ))}
         </select>
+      </label>
+      <section aria-labelledby="before-join" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <h2 id="before-join" className="text-base font-bold">{t.legal.beforeJoin.title}</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          {t.legal.beforeJoin.points.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+        <p className="mt-2">{t.legal.beforeJoin.rights}</p>
+      </section>
+      <label className="flex items-start gap-2">
+        <input name="acceptDeals" type="checkbox" required className="mt-1 h-4 w-4" />
+        <span>{t.legal.beforeJoin.accept}</span>
       </label>
       <label className="flex items-start gap-2">
         <input name="acceptTerms" type="checkbox" required className="mt-1 h-4 w-4" />
