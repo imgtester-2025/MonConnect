@@ -11,7 +11,7 @@ describe("content photos", () => {
     expect(photos.length).toBeGreaterThan(0);
     for (const p of photos) {
       expect(p.title && p.author, p.key).toBeTruthy();
-      expect(p.license, p.key).toMatch(/^(CC BY|CC BY-SA) \d\.\d$|^CC0/);
+      expect(p.license, p.key).toMatch(/^(CC BY|CC BY-SA) \d\.\d$|^CC0|^Public domain$/);
       expect(p.licenseUrl, p.key).toMatch(/^https:\/\/creativecommons\.org\//);
       expect(p.sourceUrl, p.key).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     }
@@ -22,11 +22,11 @@ describe("content photos", () => {
     expect(readdirSync(dir).sort()).toEqual(listed.sort());
   });
   it("points places, communities and stand-ins only at photos that exist, and uses every photo", () => {
-    const used = new Set([...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.explore), ...Object.values(data.illustrations).flat()]);
+    const used = new Set([...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.explore), ...Object.values(data.history), ...Object.values(data.illustrations).flat()]);
     expect([...used].sort()).toEqual(Object.keys(data.photos).sort());
   });
   it("never passes a stand-in off as a real place, and lists the two apart in the credits", () => {
-    const real = [...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.explore)];
+    const real = [...Object.values(data.places), ...Object.values(data.communities), ...Object.values(data.explore), ...Object.values(data.history)];
     expect(real.filter((k) => k.startsWith("illustration-"))).toEqual([]);
     expect(allContentPhotos("en").some((p) => p.key.startsWith("illustration-"))).toBe(false);
     expect(allContentPhotos("en", "illustrations").every((p) => p.key.startsWith("illustration-"))).toBe(true);

@@ -31,6 +31,7 @@ const photos = data.photos as Record<string, Omit<ContentPhoto, "key">>;
 const places = data.places as Record<string, string>;
 const communities = data.communities as Record<string, string>;
 const explore = data.explore as Record<string, string>;
+const history = data.history as Record<string, string>;
 
 function find(key: string | undefined): ContentPhoto | null {
   const p = key ? photos[key] : undefined;
@@ -47,6 +48,9 @@ export const communityPhoto = (slug: string | undefined): ContentPhoto | null =>
 
 /** The photo for a place on Explore Anglesey, by its slug. */
 export const explorePhoto = (slug: string): ContentPhoto | null => find(explore[slug]);
+
+/** The picture for a moment on the story of Welsh timeline, by its key. */
+export const historyPhoto = (key: string): ContentPhoto | null => find(history[key]);
 
 export const contentPhotoSrc = (p: ContentPhoto, width: number) => withBase(`/images/content/${p.key}-${width}.webp`);
 export const contentPhotoSrcSet = (p: ContentPhoto) => p.widths.map((w) => `${contentPhotoSrc(p, w)} ${w}w`).join(", ");

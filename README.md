@@ -265,10 +265,13 @@ words, each with the page it was checked against, and links to history websites 
 Communities. Say so when an entry is a legend, and check the links about once a year.
 
 **Learn Welsh** (`/learn-welsh/`) has first phrases, courses, YouTube channels, podcasts, dictionaries and place-name words.
-**The story of Welsh and Wales** (`/story-of-welsh/`) is two sourced timelines. Links are edited under Admin → Communities →
+**The story of Welsh and Wales** (`/story-of-welsh/`) is an interactive timeline, with a source and a picture for every
+moment. Links are edited under Admin → Communities →
 Learn Welsh; give a course programme a last day and it hides itself. Phrases, place-name words and timelines are in
 `src/lib/learn-welsh.ts` and `src/lib/i18n/welsh-en.ts` and `welsh-cy.ts`. Look for a new course programme each summer and
-January, and check the links about once a year.
+January, and check the links about once a year. A new moment needs a line in `languageStory` or `walesStory`, its wording
+and picture caption in both languages, and a picture under `history` in `src/lib/content-photos.json`; the unit tests say
+which is missing.
 
 **Defibrillator map** (`/defibrillators/`) shows the same defibrillators with the reader's live position, once they
 allow it. The position stays in the page: it is never sent to us or stored. The dashed line and distances are

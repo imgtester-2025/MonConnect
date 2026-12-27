@@ -47,6 +47,9 @@
 html {
   scroll-behavior: smooth;
 }
+@keyframes moment-in { from { opacity: 0; transform: translateX(1.5rem); } }
+.moment-in { animation: moment-in 0.45s ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
