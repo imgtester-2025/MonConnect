@@ -44,8 +44,8 @@ export const adminToolsEn = {
       },
       settings: {
         switches: "Google search engines Puffin radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
-        alerts: "notify reported illegal urgent email",
         features: "modules on off", categories: "prohibited approval", site: "limits advanced", wording: "text translations Welsh",
+        alerts: "notify reported illegal urgent email",
       },
       launch: { live: "demo go live", invitations: "invite links businesses", stage: "maintenance soft launch", readiness: "ready" },
     },
