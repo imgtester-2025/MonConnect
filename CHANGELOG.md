@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.56.0 — 2026-12-27 — Booking links that need you stand out
+
+### Changed
+- Admin → Eat, drink and visit opens with the table booking links that need a decision, in a highlighted box of their own. Each says why it is waiting and has buttons to use the link, show none or enter another. They are highlighted in the full list too.
+- The dashboard's "Table booking links to check" goes straight to that box.
+
+### Fixed
+- The number in the menu no longer counts booking links for hidden or closed places, which the page didn't list.
+
 ## 0.55.0 — 2026-12-27 — What's On fills itself
 
 ### Added

@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
+import { ADMIN_CHANGED, buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { publicEnv } from "@/lib/env";
 import { format } from "@/lib/i18n";
 
-const filters = ["shown", "review", "none", "unread", "no_website", "all"] as const;
+const filters = ["shown", "none", "unread", "no_website", "all"] as const;
 type Filter = (typeof filters)[number];
 type Result = "found" | "none" | "unsure" | "changed" | "unreachable" | "blocked";
 
@@ -38,7 +38,86 @@ interface Row {
 }
 
 const pageSize = 25;
+const needsAttention = (r: Row) => r.mode === "auto" && r.status === "review";
 const functionUrl = () => `${(publicEnv.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/functions/v1/check-bookings`;
+
+/** Goes up after every admin change, so both lists on the page stay in step. */
+function useChanges(): number {
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const onChange = () => setVersion((n) => n + 1);
+    window.addEventListener(ADMIN_CHANGED, onChange);
+    return () => window.removeEventListener(ADMIN_CHANGED, onChange);
+  }, []);
+  return version;
+}
+
+/** The booking links only a person can settle: the ones counted beside this page in the menu. */
+export function BookingsAttention() {
+  const { supabase, t } = useAdmin();
+  const a = t.bookings.admin.attention;
+  const feedback = useFeedback(t);
+  const version = useChanges();
+  const [rows, setRows] = useState<Row[] | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    void supabase.rpc("admin_bookings_list", { p_show: "review", p_limit: 300 }).then(({ data, error }) => {
+      if (!current) return;
+      if (error) return feedback.fail(error);
+      setRows((data as Row[] | null) ?? []);
+    });
+    return () => { current = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, version]);
+
+  const waiting = rows !== null && rows.length > 0;
+  return (
+    <section className={waiting ? "rounded-lg border-2 border-alert-700 bg-alert-100 p-5" : card} aria-labelledby="bookings-attention-heading" data-bookings-attention>
+      <h2 id="bookings-attention-heading" className={`scroll-mt-24 text-lg font-bold ${waiting ? "text-alert-700" : "text-sea-900"}`}>{a.title}</h2>
+      {rows && <p className="mt-1 text-sm text-slate-800">{rows.length === 0 ? a.none : rows.length === 1 ? a.one : format(a.many, { count: rows.length })}</p>}
+      {feedback.node}
+      {waiting && (
+        <ul className="mt-3 space-y-3">
+          {rows.map((r) => <AttentionRow key={`${r.id}:${r.checked_at}`} row={r} onSaved={() => feedback.ok(format(a.done, { name: r.name }))} />)}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function AttentionRow({ row, onSaved }: { row: Row; onSaved: () => void }) {
+  const { t, locale } = useAdmin();
+  const a = t.bookings.admin;
+  const { save, busy, feedback } = useSaveBooking(row, onSaved);
+  const [editing, setEditing] = useState(false);
+  // A link hidden because the website changed can be shown again.
+  const links = [...new Set([...(row.booking_url ? [row.booking_url] : []), ...row.candidates])];
+
+  return (
+    <li className="rounded-md bg-white p-4 text-sm" data-booking-attention={row.name}>
+      <h3 className="text-base font-bold text-sea-900">{row.name}</h3>
+      <p className="text-slate-600">{[row.address, row.postcode].filter(Boolean).join(", ")}</p>
+      <p className="mt-2 text-slate-800">{row.last_result === "changed" ? a.attention.changed : a.attention.unsure}</p>
+      {row.website && <p className="mt-2">{a.website}: <a className={linkClass} href={row.website} target="_blank" rel="noopener noreferrer">{row.website}</a></p>}
+      <ul className="mt-2 space-y-2">
+        {links.map((url) => (
+          <li key={url} className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0">{t.bookings.book}: <a className={linkClass} href={url} target="_blank" rel="noopener noreferrer">{url}</a></span>
+            <button type="button" className={buttonPrimary} disabled={busy} onClick={() => save("link", { url })}>{a.use}</button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" className={buttonSecondary} disabled={busy} onClick={() => save("never")}>{a.attention.dontShow}</button>
+        <button type="button" className={buttonSecondary} aria-expanded={editing} onClick={() => setEditing((v) => !v)}>{a.attention.other}</button>
+      </div>
+      {editing && <BookingEditor row={row} busy={busy} save={save} />}
+      {row.checked_at && <p className="mt-2 text-xs text-slate-600">{format(a.checkedOn, { date: formatDate(row.checked_at, locale) })}</p>}
+      {feedback.node}
+    </li>
+  );
+}
 
 /** Administrator tools for the "Book a table" links on Eat & Drink. */
 export function AdminBookings() {
@@ -51,8 +130,7 @@ export function AdminBookings() {
   const [limit, setLimit] = useState(pageSize);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [busy, setBusy] = useState(false);
-  const [version, setVersion] = useState(0);
-  const refresh = useCallback(() => setVersion((n) => n + 1), []);
+  const version = useChanges();
 
   useEffect(() => {
     void supabase.rpc("admin_bookings_status").then(({ data, error }) => (error ? feedback.fail(error) : setStatus(data as Status)));
@@ -89,7 +167,6 @@ export function AdminBookings() {
       return feedback.fail(code === undefined || code === 404 ? new Error(a.unavailable) : error);
     }
     feedback.ok(format(a.checked, { count: (data as { results: { error?: string }[] }).results.filter((r) => !r.error).length }));
-    refresh();
   }
 
   return (
@@ -128,7 +205,7 @@ export function AdminBookings() {
       </div>
       {rows?.length === 0 && <p className="mt-3 text-slate-600">{a.empty}</p>}
       <ul className="mt-3 divide-y divide-slate-100">
-        {rows?.slice(0, limit).map((r) => <BookingRow key={`${r.id}:${r.booking_url}:${r.website}:${r.mode}`} row={r} onChanged={refresh} />)}
+        {rows?.slice(0, limit).map((r) => <BookingRow key={`${r.id}:${r.booking_url}:${r.website}:${r.mode}`} row={r} />)}
       </ul>
       {rows && rows.length > limit && <button type="button" className={`${buttonSecondary} mt-3`} onClick={() => setLimit((n) => n + pageSize)}>{a.more}</button>}
     </section>
@@ -137,58 +214,65 @@ export function AdminBookings() {
 
 const linkClass = "break-all text-teal-700 underline";
 
-function BookingRow({ row, onChanged }: { row: Row; onChanged: () => void }) {
-  const { supabase, t, locale } = useAdmin();
-  const a = t.bookings.admin;
+type Choice = "link" | "never" | "auto";
+type Save = (choice: Choice, values?: { url?: string; website?: string }) => Promise<void>;
+
+function useSaveBooking(row: Row, onSaved: () => void) {
+  const { supabase, t } = useAdmin();
   const feedback = useFeedback(t);
-  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const save: Save = async (choice, { url, website = row.website ?? "" } = {}) => {
+    feedback.clear();
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_booking", { p_place: row.id, p_choice: choice, p_website: website, p_url: url ?? null });
+    setBusy(false);
+    if (error) return feedback.fail(error);
+    onSaved();
+  };
+  return { save, busy, feedback };
+}
+
+function BookingEditor({ row, busy, save }: { row: Row; busy: boolean; save: Save }) {
+  const { t } = useAdmin();
+  const a = t.bookings.admin;
   const [website, setWebsite] = useState(row.website ?? "");
   const [link, setLink] = useState(row.booking_url ?? "");
+  return (
+    <div className="mt-2 grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-2">
+      <label className="block font-medium">{a.website}<input className={inputClass} type="url" maxLength={300} value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
+      <label className="block font-medium">{a.link}<input className={inputClass} type="url" maxLength={600} value={link} onChange={(e) => setLink(e.target.value)} /></label>
+      <p className="text-xs text-slate-600 sm:col-span-2">{a.autoHint}</p>
+      <div className="flex flex-wrap gap-2 sm:col-span-2">
+        <button type="button" className={buttonPrimary} disabled={busy || !/^https:\/\/\S+\.\S+/i.test(link.trim())} onClick={() => save("link", { url: link, website })}>{a.save}</button>
+        <button type="button" className={buttonSecondary} disabled={busy} onClick={() => save("auto", { website })}>{a.auto}</button>
+        <button type="button" className={buttonSecondary} disabled={busy} onClick={() => save("never", { website })}>{a.never}</button>
+      </div>
+    </div>
+  );
+}
 
-  async function save(choice: "link" | "never" | "auto", url?: string) {
-    feedback.clear();
-    const { error } = await supabase.rpc("admin_set_booking", { p_place: row.id, p_choice: choice, p_website: website, p_url: url ?? null });
-    if (error) return feedback.fail(error);
+function BookingRow({ row }: { row: Row }) {
+  const { t, locale } = useAdmin();
+  const a = t.bookings.admin;
+  const [editing, setEditing] = useState(false);
+  const { save, busy, feedback } = useSaveBooking(row, () => {
     feedback.ok(a.saved);
     setEditing(false);
-    onChanged();
-  }
+  });
+  const attention = needsAttention(row);
 
   return (
-    <li className="py-3 text-sm" data-booking={row.name}>
+    <li className={`py-3 text-sm ${attention ? "border-l-4 border-l-alert-700 bg-alert-100 px-3" : ""}`} data-booking={row.name}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p><span className="text-base font-semibold">{row.name}</span> <span className="text-slate-600">{[row.address, row.postcode].filter(Boolean).join(", ")}</span></p>
+        {attention && <a href="#bookings-attention-heading" className="font-semibold text-alert-700 underline">{a.attention.badge}</a>}
         {row.mode === "manual" && <span className="rounded bg-sea-50 px-1.5 py-0.5 text-xs font-semibold text-sea-900">{row.booking_url ? a.byHand : a.neverShown}</span>}
       </div>
       {row.booking_url && <p>{t.bookings.book}: <a className={linkClass} href={row.booking_url} target="_blank" rel="noopener noreferrer">{row.booking_url}</a></p>}
       {row.website && <p>{a.website}: <a className={linkClass} href={row.website} target="_blank" rel="noopener noreferrer">{row.website}</a></p>}
       {row.checked_at && <p className="text-slate-600">{format(a.checkedOn, { date: formatDate(row.checked_at, locale) })}{row.last_result && ` · ${a.results[row.last_result]}`}</p>}
-      {row.mode === "auto" && row.status === "review" && row.candidates.length > 0 && (
-        <div className="mt-2 rounded-lg bg-amber-50 p-3">
-          <p>{a.possible}</p>
-          <ul className="mt-1 space-y-2">
-            {row.candidates.map((c) => (
-              <li key={c} className="flex flex-wrap items-center gap-2">
-                <a className={linkClass} href={c} target="_blank" rel="noopener noreferrer">{c}</a>
-                <button type="button" className={buttonSecondary} onClick={() => save("link", c)}>{a.use}</button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       <button type="button" className={`${buttonSecondary} mt-2`} aria-expanded={editing} onClick={() => setEditing((v) => !v)}>{a.edit}</button>
-      {editing && (
-        <div className="mt-2 grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-2">
-          <label className="block font-medium">{a.website}<input className={inputClass} type="url" maxLength={300} value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
-          <label className="block font-medium">{a.link}<input className={inputClass} type="url" maxLength={600} value={link} onChange={(e) => setLink(e.target.value)} /></label>
-          <p className="text-xs text-slate-600 sm:col-span-2">{a.autoHint}</p>
-          <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <button type="button" className={buttonPrimary} disabled={!/^https:\/\/\S+\.\S+/i.test(link.trim())} onClick={() => save("link", link)}>{a.save}</button>
-            <button type="button" className={buttonSecondary} onClick={() => save("auto")}>{a.auto}</button>
-            <button type="button" className={buttonSecondary} onClick={() => save("never")}>{a.never}</button>
-          </div>
-        </div>
-      )}
+      {editing && <BookingEditor row={row} busy={busy} save={save} />}
       {feedback.node}
     </li>
   );

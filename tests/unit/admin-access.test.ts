@@ -28,6 +28,7 @@ describe("admin menu", () => {
     expect(items.map((i) => i.key)).toEqual(["messages", "reports", "queue", "appeals", "partners"]);
     expect(waitingBySection(items)).toEqual({ messages: 1, moderation: 5, bot: 1, pass: 4 });
     expect(waitingItems(null, 0)).toEqual([]);
+    expect(waitingItems({ booking_links_waiting: 1 } as AdminCounts, 0)).toEqual([{ key: "bookings", section: "places", anchor: "bookings-attention-heading", count: 1 }]);
   });
   it("files audit entries under the page they came from", () => {
     expect(auditSection("feature_flags")).toBe("settings");
