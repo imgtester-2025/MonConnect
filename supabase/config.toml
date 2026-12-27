@@ -87,3 +87,8 @@ verify_jwt = false
 # request itself carries nothing to trust.
 [functions.moderate-content]
 verify_jwt = false
+
+# Email alerts about reported and held posts. Called by the database, which decides what is sent,
+# to whom and how often, so the request itself carries nothing to trust.
+[functions.moderation-alerts]
+verify_jwt = false

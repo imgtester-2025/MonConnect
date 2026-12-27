@@ -65,6 +65,11 @@ const socialLinks = { value: {
   linkedin: "https://www.linkedin.com/example", tiktok: "https://www.tiktok.com/@example", youtube: "https://www.youtube.com/@example",
 } };
 
+const alerts = {
+  enabled: true, email: `${"a".repeat(60)}@example.test`, scheduling_available: true, waiting: 12345, last_sent_at: "2026-12-26T00:00:00Z",
+  last_error: `Resend 403: ${longName.replaceAll(" ", "")}`, last_error_at: "2026-12-26T00:00:00Z",
+};
+
 const booking = {
   id: "1", name: longName, address: "1 High Street, Llangefni", postcode: "LL77 7AA", website: listing.website, booking_url: null, mode: "auto", status: "review",
   last_result: "unsure", candidates: [`https://booking.example/${longName.replaceAll(" ", "-").toLowerCase()}`], checked_at: "2026-12-26T00:00:00Z",
@@ -87,6 +92,8 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/profiles" && wantsOneRow) return { id: user.id, display_name: "Member" };
   if (url.pathname === "/rest/v1/rpc/is_main_admin") return true;
   if (url.pathname === "/rest/v1/rpc/admin_visitor_statistics") return visitors;
+  if (url.pathname === "/rest/v1/rpc/admin_alerts") return alerts;
+  if (url.pathname === "/functions/v1/moderation-alerts") return { configured: true };
   if (url.pathname === "/rest/v1/rpc/admin_listings") return listings;
   if (url.pathname === "/rest/v1/rpc/admin_bookings_list") return [booking];
   if (url.pathname === "/rest/v1/rpc/explore_spots_list") return [spot];

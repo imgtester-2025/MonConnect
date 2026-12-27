@@ -17,7 +17,7 @@ export const adminTools = {
   travel: ["ferries", "links", "boards", "stops"],
   radio: ["tracks", "station", "switch"],
   pass: ["orders", "residents", "partners", "options", "designs", "discount", "visits"],
-  settings: ["switches", "operator", "social", "features", "categories", "site", "wording"],
+  settings: ["switches", "operator", "alerts", "social", "features", "categories", "site", "wording"],
   launch: ["live", "invitations", "stage", "readiness"],
 } as const satisfies Partial<Record<AdminSection, readonly string[]>>;
 

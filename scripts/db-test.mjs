@@ -4703,6 +4703,123 @@ try {
     if ((await db.query("select is_main_admin() ok")).rows[0].ok) throw new Error("took over");
   });
 
+  const claimAlerts = async () => {
+    await as("service_role");
+    return (await db.query("select moderation_alerts_claim() c")).rows[0].c;
+  };
+  const alertsSent = (batch, error = null) => db.query("select moderation_alerts_result($1, $2)", [batch.alerts.map((a) => a.id), error]);
+  const alertsOn = async () => {
+    const main = await makeStaff("admin");
+    await db.query("update app.main_admin set user_id = $1 where id", [main]);
+    await db.query("update app.alert_state set enabled = true where id");
+    return main;
+  };
+  const makeReport = async (reason) => {
+    const reporter = await createUser();
+    const target = await createUser();
+    await as("authenticated", reporter);
+    await db.query("insert into reports (reporter_id, target_profile_id, reason, details) values ($1, $2, $3, 'private words')", [reporter, target, reason]);
+    await asOwner();
+    return (await db.query("select id from reports where reporter_id = $1", [reporter])).rows[0].id;
+  };
+
+  await test("a report alerts the main administrator once, urgent first, without who reported it", async () => {
+    const main = await alertsOn();
+    await makeReport("spam");
+    await makeReport("safety");
+    const batch = await claimAlerts();
+    await asOwner();
+    const { rows } = await db.query("select email from auth.users where id = $1", [main]);
+    if (batch.to !== rows[0].email) throw new Error("wrong address");
+    if (batch.alerts.map((a) => [a.about, a.reasons[0], a.urgent].join()).join("|") !== "member,safety,true|member,spam,false") throw new Error(JSON.stringify(batch.alerts));
+    if (JSON.stringify(batch).includes("private words")) throw new Error("report details sent");
+    if (await claimAlerts()) throw new Error("claimed twice");
+    await alertsSent(batch);
+    await asOwner();
+    await db.query("update moderation_alerts set claimed_at = now() - interval '1 day' where true");
+    if (await claimAlerts()) throw new Error("sent twice");
+  });
+
+  await test("alerts wait until switched on, skip what is dealt with, and try again after a failure", async () => {
+    await alertsOn();
+    await db.query("update app.alert_state set enabled = false where id");
+    const done = await makeReport("spam");
+    await makeReport("offensive");
+    if (await claimAlerts()) throw new Error("sent while off");
+    await asOwner();
+    await db.query("update reports set status = 'dismissed' where id = $1", [done]);
+    await db.query("update app.alert_state set enabled = true where id");
+    const batch = await claimAlerts();
+    if (batch.alerts.length !== 1 || batch.alerts[0].reasons[0] !== "offensive") throw new Error(JSON.stringify(batch.alerts));
+    await alertsSent(batch, "Resend 500");
+    await asOwner();
+    if ((await db.query("select last_error e from app.alert_state")).rows[0].e !== "Resend 500") throw new Error("failure not kept");
+    await db.query("update moderation_alerts set claimed_at = now() - interval '6 minutes' where true");
+    const again = await claimAlerts();
+    if (again?.alerts.length !== 1) throw new Error("not tried again");
+    await alertsSent(again);
+    await asOwner();
+    if ((await db.query("select last_error e from app.alert_state")).rows[0].e !== null) throw new Error("failure not cleared");
+  });
+
+  await test("alert emails are limited each hour, with more room for urgent ones", async () => {
+    await alertsOn();
+    await db.query("insert into moderation_alerts (kind, target_key, sent_at) select 'test', 'old' || n, now() - n * interval '1 minute' from generate_series(1, 10) n");
+    await makeReport("spam");
+    if (await claimAlerts()) throw new Error("no limit");
+    await makeReport("safety");
+    if ((await claimAlerts())?.alerts.length !== 2) throw new Error("urgent held back");
+  });
+
+  await test("a post the bot holds alerts once; feed items and routine approvals don't", async () => {
+    await alertsOn();
+    const uid = await createUser();
+    const hold = async (reasons, submittedBy = uid, org = null) => {
+      await asOwner();
+      const id = org ?? (await db.query("insert into organisations (name) values ('Prawf') returning id")).rows[0].id;
+      await db.query("delete from moderation_queue where organisation_id = $1", [id]);
+      await db.query("insert into moderation_queue (content_kind, organisation_id, submitted_by, reasons) values ('business', $1, $2, $3)", [id, submittedBy, reasons]);
+      return id;
+    };
+    await hold(["module_approval:business"]);
+    await hold(["bot:drugs"], null);
+    if (await claimAlerts()) throw new Error("routine approval alerted");
+    const org = await hold(["bot:swearing"]);
+    await hold(["bot:swearing"], uid, org);
+    const first = await claimAlerts();
+    if (first.alerts.length !== 1 || first.alerts[0].urgent || first.alerts[0].title !== "Prawf") throw new Error(JSON.stringify(first));
+    await alertsSent(first);
+    await hold(["bot:swearing"], uid, org);
+    if (await claimAlerts()) throw new Error("alerted again for the same post");
+    await hold(["bot:child_safety"], uid, org);
+    const second = await claimAlerts();
+    if (!second?.alerts[0].urgent || second.alerts[0].title !== null) throw new Error(JSON.stringify(second));
+  });
+
+  await test("a problem with alerts never stops a report", async () => {
+    await alertsOn();
+    await db.query("alter table moderation_alerts add constraint broken check (kind = 'none') not valid");
+    if (!(await makeReport("safety"))) throw new Error("report lost");
+  });
+
+  await test("only administrators can see or change where alerts go", async () => {
+    const admin = await alertsOn();
+    const moderator = await makeStaff("moderator");
+    for (const sql of ["select admin_alerts()", "select admin_set_alerts(false, 'a@example.test', null)", "select admin_test_alert()"]) {
+      await as("authenticated", moderator, "aal2");
+      await expectError(sql, [], /Administrator access/);
+    }
+    if ((await db.query("select 1 from moderation_alerts")).rowCount) throw new Error("moderator read alerts");
+    await as("authenticated", admin, "aal2");
+    await expectError("select admin_set_alerts(false, 'not an address', null)", [], /full email address/);
+    await db.query("select admin_test_alert()");
+    const batch = await claimAlerts();
+    if (batch?.alerts[0].kind !== "test") throw new Error("no test");
+    await as("authenticated", admin, "aal2");
+    const { rows } = await db.query("select admin_set_alerts(false, ' New@Example.test ', null) s");
+    if (rows[0].s.enabled || rows[0].s.email !== "new@example.test") throw new Error(JSON.stringify(rows[0].s));
+  });
+
   await test("visitors can't write to any table, and every table has row-level security", async () => {
     await asOwner();
     const { rows } = await db.query(`select c.relname, c.relrowsecurity rls,
@@ -4716,7 +4833,7 @@ try {
     await asOwner();
     const { rows } = await db.query(`select p.proname from pg_proc p
       where p.pronamespace = 'public'::regnamespace
-        and p.proname ~ '^(billing_|donation_(start|mark|record|set|paid|refund|webhook)|moderation_ai_|pass_mark_paid|pass_set_|pass_wallet_|pass_checkout_|register_interest_internal)'
+        and p.proname ~ '^(billing_|donation_(start|mark|record|set|paid|refund|webhook)|moderation_ai_|moderation_alerts_|pass_mark_paid|pass_set_|pass_wallet_|pass_checkout_|register_interest_internal)'
         and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))`);
     if (rows.length) throw new Error(rows.map((r) => r.proname).join());
   });

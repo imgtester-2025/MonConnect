@@ -95,6 +95,16 @@ The optional AI check of listings' photos and wording costs money for each listi
 2. Add it as the Supabase secret `ANTHROPIC_API_KEY`. Turn on the `pg_cron` and `pg_net` extensions if they are off.
 3. In Admin → Moderation bot, choose the AI and the monthly limit, then turn the check on.
 
+## Email alerts for reports
+
+An email goes to the main administrator as soon as something is reported or the automatic checks hold a member's post.
+Serious ones say URGENT. It needs `RESEND_API_KEY`, `EMAIL_FROM` and `SITE_URL` as Supabase secrets, the same three the
+interest form uses, and `pg_cron` and `pg_net`. Until they are set, alerts wait, and the first email covers what is still open.
+
+Alerts start by themselves where the news feeds already run on a schedule; otherwise turn them on in Admin → Settings →
+Email alerts. That page also changes the address, sends a test and shows the last problem. Which reasons are urgent and the
+hourly limits are in Site settings (`alerts.*`).
+
 ## Deploy to IONOS
 
 The build is plain static files in `out/` (including `.htaccess`).
