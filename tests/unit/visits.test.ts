@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { visibleGroups, visibleSections } from "@/lib/admin/access";
 import { getDictionary } from "@/lib/i18n";
-import { asksNotToBeCounted, carriesOn, chartTop, handedOver, handoverHash, visitPage, visitPageLabel, visitSource } from "@/lib/visits";
+import { asksNotToBeCounted, carriesOn, chartTop, countryName, handedOver, handoverHash, visitPage, visitPageLabel, visitSource } from "@/lib/visits";
 
 const from = (referrer: string, search = "", userAgent = "Mozilla/5.0", standalone = false) => visitSource({ referrer, search, userAgent, standalone });
 
@@ -54,6 +54,11 @@ describe("visitor statistics", () => {
     expect(asksNotToBeCounted({}, "1")).toBe(true);
     expect(asksNotToBeCounted({ doNotTrack: "1" }, null)).toBe(true);
     expect(asksNotToBeCounted({ globalPrivacyControl: true }, null)).toBe(true);
+  });
+  it("names countries, and says when one isn't known", () => {
+    expect(countryName("GB", "en", "Unknown")).toBe("United Kingdom");
+    expect(countryName("IE", "en", "Unknown")).toBe("Ireland");
+    expect(countryName("unknown", "cy", "Anhysbys")).toBe("Anhysbys");
   });
   it("tops the chart at a whole, even number", () => {
     expect([0, 3, 5, 11, 41, 100, 950].map((n) => chartTop([n]))).toEqual([4, 4, 6, 20, 60, 100, 1000]);

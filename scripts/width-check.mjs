@@ -48,7 +48,7 @@ const visitors = {
   generated_at: new Date().toISOString(), today: "2026-12-26", since: "2026-12-26T00:00:00Z", now: 12345,
   now_pages: busy("home", "account"), periods: { today: totals, yesterday: totals, week: totals, month: totals },
   chart: Array.from({ length: 24 }, (_, i) => ({ at: String(i).padStart(2, "0"), ...totals })),
-  breakdown: { page: busy("founding-business", "account"), source: busy("direct", "social"), device: busy("computer"), language: busy("en") },
+  breakdown: { page: busy("founding-business", "account"), source: busy("direct", "social"), country: busy("GB", "VC", "unknown"), device: busy("computer"), language: busy("en") },
 };
 
 const longName = "Siop Prawf Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch";

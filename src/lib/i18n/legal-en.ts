@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 
 /** Privacy notice, terms and help. When the meaning changes, also change `legal.terms_version` in site_settings. */
 export const legalEn = {
-  updated: "Last updated 26 December 2026",
+  updated: "Last updated 27 December 2026",
   operator: {
     title: `Who runs ${siteNames.en}`,
     name: "Name",
@@ -35,7 +35,7 @@ export const legalEn = {
           "If you donate to our charity: Stripe and the charity take your details, not us. We keep the amount and date, without your name.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
           "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
-          "Visits: how many there are, which sections are opened, the kind of site people came from (such as Facebook or Google), the kind of device and the language. These are totals. We don't keep your internet address or link a visit to you or your account.",
+          "Visits: how many there are, which sections are opened, the kind of site people came from (such as Facebook or Google), the kind of device, the language and the country. The country comes from your internet connection; we don't work out your town. These are totals. We don't keep your internet address or link a visit to you or your account.",
           "Moderation records: reports, automatic checks, decisions and the reasons for them, any strikes on your account, and what you say if you ask for a review.",
         ],
         cardPoints: [

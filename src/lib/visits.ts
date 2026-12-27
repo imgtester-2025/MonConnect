@@ -81,7 +81,13 @@ export interface VisitorStatistics {
   now_pages: VisitRow[];
   periods: Record<"today" | "yesterday" | "week" | "month", VisitTotals>;
   chart: ({ at: string } & VisitTotals)[];
-  breakdown: Partial<Record<"page" | "source" | "device" | "language", VisitRow[]>>;
+  breakdown: Partial<Record<"page" | "source" | "country" | "device" | "language", VisitRow[]>>;
+}
+
+/** A country's name from its two-letter code. Browsers without Welsh names give the English one. */
+export function countryName(code: string, language: Locale, unknown: string): string {
+  if (!/^[A-Z]{2}$/.test(code)) return unknown;
+  return new Intl.DisplayNames(language === "cy" ? ["cy", "en-GB"] : "en-GB", { type: "region" }).of(code) ?? code;
 }
 
 /** The top of the chart: the next round number up, so the gridline labels are whole. */

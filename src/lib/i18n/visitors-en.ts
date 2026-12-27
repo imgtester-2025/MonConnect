@@ -21,7 +21,7 @@ export const visitorsEn = {
   day: "Day",
   visitsHeading: "Visits",
   viewsHeading: "Pages opened",
-  breakdown: { page: "Most opened pages", source: "Where visits came from", device: "What people used", language: "Language" },
+  breakdown: { page: "Most opened pages", source: "Where visits came from", country: "Country", device: "What people used", language: "Language" },
   nothing: "Nothing counted yet.",
   sources: {
     direct: "Typed in, saved or unknown", facebook: "Facebook", instagram: "Instagram", google: "Google", search: "Other search engines",
@@ -29,6 +29,8 @@ export const visitorsEn = {
   },
   devices: { phone: "Phone", tablet: "Tablet", computer: "Computer" },
   languages: { en: "English", cy: "Welsh" },
+  countryUnknown: "Unknown",
+  countryNote: "Counted since 27 December 2026. It's worked out from the internet connection, so a phone using a foreign network or a private connection (VPN) can show another country.",
   about: "How this is counted",
   since: "Counting started on {date}.",
   notStarted: "No visits have been counted yet.",
