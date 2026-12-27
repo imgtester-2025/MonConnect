@@ -33,6 +33,7 @@ interface FormState {
   localityId: string;
   collectionAvailable: boolean;
   deliveryAvailable: boolean;
+  businessSeller: boolean;
 }
 
 interface Stored {
@@ -52,7 +53,7 @@ type ErrorKey = keyof Dictionary["market"]["editor"]["errors"];
 
 const emptyForm = (kind: ListingKind): FormState => ({
   kind, categoryId: "", title: "", description: "", condition: "good", price: "", priceType: "fixed",
-  localityId: "", collectionAvailable: true, deliveryAvailable: false,
+  localityId: "", collectionAvailable: true, deliveryAvailable: false, businessSeller: false,
 });
 
 export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) {
@@ -89,7 +90,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
     if (!supabase || !listingId || !uid) return;
     supabase
       .from("marketplace_listings")
-      .select("id, kind, category_id, title, description, condition, price_pence, price_type, locality_id, collection_available, delivery_available, status, moderation_note, seller_id")
+      .select("id, kind, category_id, title, description, condition, price_pence, price_type, locality_id, collection_available, delivery_available, business_seller, status, moderation_note, seller_id")
       .eq("id", listingId)
       .maybeSingle()
       .then(({ data }) => {
@@ -100,6 +101,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
           kind: data.kind, categoryId: data.category_id, title: data.title, description: data.description,
           condition: data.condition, price: penceToInput(data.price_pence), priceType: data.price_type ?? "fixed",
           localityId: data.locality_id, collectionAvailable: data.collection_available, deliveryAvailable: data.delivery_available,
+          businessSeller: data.business_seller,
         });
       });
   }, [supabase, listingId, uid]);
@@ -125,6 +127,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
       kind: form.kind, categoryId: form.categoryId, title: form.title, description: form.description,
       condition: form.condition, pricePence, priceType: form.kind === "for_sale" ? form.priceType : null,
       localityId: form.localityId, collectionAvailable: form.collectionAvailable, deliveryAvailable: form.deliveryAvailable,
+      businessSeller: form.kind === "for_sale" && form.businessSeller,
     });
     if (parsed.success) {
       setErrors({});
@@ -146,6 +149,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
       category_id: input.categoryId, title: input.title, description: input.description, condition: input.condition,
       price_pence: input.pricePence, price_type: input.priceType, locality_id: input.localityId,
       collection_available: input.collectionAvailable, delivery_available: input.deliveryAvailable,
+      business_seller: input.businessSeller,
     };
     setBusy(true);
     const result = stored
@@ -287,6 +291,15 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
             </label>
             {err("collectionAvailable")}
           </div>
+          {form.kind === "for_sale" && (
+            <div>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={form.businessSeller} aria-describedby="business-hint" onChange={(ev) => set("businessSeller", ev.target.checked)} />
+                {e.business}
+              </label>
+              <p id="business-hint" className="mt-1 text-xs text-slate-500">{e.businessHint}</p>
+            </div>
+          )}
           {(!stored || stored.status === "draft") && <p className="text-sm text-slate-600">{e.sellerNote}</p>}
           <div className="flex flex-wrap gap-2">
             {(!stored || stored.status === "draft") && (

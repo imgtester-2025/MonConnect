@@ -761,6 +761,20 @@ try {
     await db.query(insert, ["for_sale", saleCat, 500, "fixed", loc]);
   });
 
+  await test("a For Sale seller can say they are a business, buyers see it, and nobody else can change it", async () => {
+    const seller = await createUser();
+    const other = await createUser();
+    const sale = await published(seller, { kind: "for_sale" });
+    await db.query("update marketplace_listings set business_seller = true where id = $1", [sale]);
+    await as("authenticated", other);
+    await db.query("update marketplace_listings set business_seller = false where id = $1", [sale]);
+    await as("anon");
+    const { rows } = await db.query("select business_seller, status from marketplace_listings where id = $1", [sale]);
+    if (rows[0]?.business_seller !== true || rows[0].status !== "published") throw new Error("buyers should see a live business listing");
+    const free = await draft(seller);
+    await expectError("update marketplace_listings set business_seller = true where id = $1", [free], /business_sells/);
+  });
+
   await test("drafts are private and members cannot publish by editing the status", async () => {
     const seller = await createUser();
     const other = await createUser();

@@ -156,7 +156,7 @@ export const legalEn = {
           "If you're selling or giving something away, it must be yours, safe and legal to sell. Describe it honestly, including any faults.",
           "If something is faulty, unsafe, late, not as described or not paid for, settle it with the other member. Report it to us as well, so we can look at their account.",
           "See an item before you pay for it, and follow our safe exchange advice.",
-          "If you sell as a business, you must say so and follow consumer law.",
+          "If you sell as a business, you must tick “I'm selling as a business” on the listing and follow consumer law.",
         ],
       },
       strikes: {

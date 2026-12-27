@@ -156,7 +156,7 @@ export const legalCy: typeof legalEn = {
           "Os ydych chi'n gwerthu neu'n rhoi rhywbeth, rhaid iddo fod yn eiddo i chi, yn ddiogel ac yn gyfreithlon i'w werthu. Disgrifiwch ef yn onest, gan gynnwys unrhyw ddiffygion.",
           "Os yw rhywbeth yn ddiffygiol, yn anniogel, yn hwyr, heb fod fel y disgrifiad neu heb ei dalu amdano, datryswch hynny gyda'r aelod arall. Rhowch wybod i ni hefyd, er mwyn i ni edrych ar ei gyfrif.",
           "Gwelwch eitem cyn talu amdani, a dilynwch ein cyngor ar gyfnewid yn ddiogel.",
-          "Os ydych chi'n gwerthu fel busnes, rhaid i chi ddweud hynny a dilyn cyfraith defnyddwyr.",
+          "Os ydych chi'n gwerthu fel busnes, rhaid i chi dicio “Rwy'n gwerthu fel busnes” ar yr hysbyseb a dilyn cyfraith defnyddwyr.",
         ],
       },
       strikes: {
