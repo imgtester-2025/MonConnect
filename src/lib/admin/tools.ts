@@ -10,7 +10,7 @@ export const adminTools = {
   bot: ["appeals", "decisions", "rules", "words"],
   commercial: ["claims", "adverts", "founding", "prices", "codes", "plans", "charity", "businesses"],
   prospects: ["directory", "prospects", "add"],
-  communities: ["services", "helplines", "advice", "stories", "links", "councillors", "councils"],
+  communities: ["services", "helplines", "advice", "stories", "links", "welsh", "councillors", "councils"],
   news: ["events", "notices", "live", "upcoming", "feeds", "schedule"],
   jobs: ["list", "feed"],
   places: ["list", "explore", "bookings", "import"],

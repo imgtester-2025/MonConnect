@@ -1,0 +1,27 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { getDictionary, locales } from "@/lib/i18n";
+import { groupResources, languageStory, learnKinds, nameWords, phrases, walesStory, type WelshResource } from "@/lib/learn-welsh";
+
+const row = (kind: WelshResource["kind"], name: string): WelshResource => ({
+  id: name, kind, cost: "free", name_en: name, name_cy: name, about_en: "", about_cy: "", url: "https://example.org", url_cy: null,
+});
+
+describe("Learn Welsh", () => {
+  it("groups links in page order and leaves out empty and unasked-for groups", () => {
+    const groups = groupResources([row("video", "b"), row("history", "h"), row("class", "a"), row("video", "c")], learnKinds);
+    expect(groups.map((g) => [g.kind, g.rows.map((r) => r.id)])).toEqual([["class", ["a"]], ["video", ["b", "c"]]]);
+  });
+  it("has wording for every phrase, word and story entry, with nothing left over", () => {
+    for (const locale of locales) {
+      const w = getDictionary(locale).welsh;
+      for (const [items, list] of [[w.start.items, phrases], [w.words.items, nameWords], [w.story.language, languageStory], [w.story.wales, walesStory]] as const) {
+        expect(Object.keys(items).sort()).toEqual(list.map((x) => x.key).sort());
+      }
+    }
+  });
+  it("hides the February course programme after February", () => {
+    const sql = readFileSync("supabase/migrations/20261227005000_learn_welsh.sql", "utf8");
+    expect(sql.split("\n").find((l) => l.includes("Courses starting in February 2027"))).toContain("'2027-02-28'");
+  });
+});

@@ -33,7 +33,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
       prospects: { directory: "data agored heb eu hawlio tynnu", prospects: "gwahodd cysylltu statws", add: "newydd" },
       communities: {
         services: "ysgolion meddygfeydd mewnforio", helplines: "ffôn Samariaid", advice: "Cyngor ar Bopeth",
-        stories: "treftadaeth hanesion", links: "treftadaeth archifau", councillors: "cyngor", councils: "clerc",
+        stories: "treftadaeth hanesion", links: "treftadaeth archifau", welsh: "iaith cyrsiau YouTube dosbarthiadau geiriadur", councillors: "cyngor", councils: "clerc",
       },
       news: {
         events: "cymeradwyo beth sydd ymlaen", notices: "rhybuddion ysgrifennu cyhoeddi", live: "cuddio tynnu diweddariadau", upcoming: "beth sydd ymlaen amlygu",
@@ -64,7 +64,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
     prospects: { directory: "Cyfeiriadur", prospects: "Darpar fusnesau", add: "Ychwanegu busnes" },
     communities: {
       services: "Gwasanaethau", helplines: "Llinellau cymorth", advice: "Banciau bwyd a chyngor", stories: "Hanes",
-      links: "Dolenni hanes", councillors: "Cynghorwyr", councils: "Cynghorau cymuned",
+      links: "Dolenni hanes", welsh: "Dysgu Cymraeg", councillors: "Cynghorwyr", councils: "Cynghorau cymuned",
     },
     news: {
       events: "Digwyddiadau i'w cymeradwyo", notices: "Ysgrifennu hysbysiad", live: "Yn fyw nawr", upcoming: "Digwyddiadau i ddod", feeds: "Ffrydiau", schedule: "Diweddaru awtomatig",

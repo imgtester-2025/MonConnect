@@ -584,6 +584,11 @@ export const adminEn = {
     url: "Web address",
     urlCy: "Web address of the Welsh version (optional)",
     order: "Order on the page, lowest first",
+    welshTitle: "Learn Welsh: courses and links",
+    welshIntro: "Shown on the Learn Welsh page, or on the story page for Welsh history. Give a last day for anything with a start date, and it will hide itself.",
+    group: "Group",
+    cost: "Cost",
+    lastDay: "Last day to show it (optional)",
   },
   communities: {
     intro: "Community pages use official and open data. Refresh it here, and keep councillors and community council contacts up to date.",

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.59.0 — 2026-12-27 — Learn Welsh
+
+### Added
+- Learn Welsh: ten first phrases with how to say them, courses on and near Anglesey and online, YouTube channels, podcasts, dictionaries, and the Welsh words behind the island's place names. Each link says whether it is free.
+- The story of Welsh and Wales: where the language came from, and a short history of the country, with the source of every entry.
+- Admin → Communities → Learn Welsh: add, change or hide links. One with a last day hides itself afterwards.
+- The home page, the Local Info menu and the footer lead to it.
+
 ## 0.58.0 — 2026-12-27 — Explore Anglesey
 
 ### Added

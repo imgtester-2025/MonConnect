@@ -5,6 +5,7 @@ import { HistoryEntriesAdmin, HistoryLinksAdmin } from "@/components/admin/histo
 import { HelpLinesAdmin, HelpPlacesAdmin } from "@/components/admin/local-help";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { AdminTools } from "@/components/admin/admin-tools";
+import { WelshResourcesAdmin } from "@/components/admin/welsh";
 import { buttonPrimary, buttonSecondary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { formatDay, localName, type Named } from "@/components/marketplace/shared";
@@ -43,7 +44,7 @@ export function AdminCommunities() {
       <p className="mb-3 max-w-prose text-sm text-slate-600">{t.admin.communities.intro}</p>
       <AdminTools section="communities" panels={{
         services: <ImportServices />, helplines: <HelpLinesAdmin />, advice: <HelpPlacesAdmin />, stories: <HistoryEntriesAdmin />,
-        links: <HistoryLinksAdmin />, councillors: <Councillors />, councils: <CouncilContacts />,
+        links: <HistoryLinksAdmin />, welsh: <WelshResourcesAdmin />, councillors: <Councillors />, councils: <CouncilContacts />,
       }} />
     </>
   );

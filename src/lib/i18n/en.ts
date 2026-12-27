@@ -6,6 +6,7 @@ import { helpNearEn } from "./help-near-en";
 import { historyEn } from "./history-en";
 import { exploreEn } from "./explore-en";
 import { spotsEn } from "./spots-en";
+import { welshEn } from "./welsh-en";
 import { legalEn } from "./legal-en";
 import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
@@ -58,6 +59,7 @@ export const en = {
     updates: "Island Updates",
     jobs: "Jobs",
     defibrillators: "Find a defibrillator",
+    learnWelsh: "Learn Welsh",
     help: "Help",
     advertise: "Advertise",
     account: "Account",
@@ -208,6 +210,7 @@ export const en = {
   photos: photosEn,
   explore: exploreEn,
   spots: spotsEn,
+  welsh: welshEn,
   legal: legalEn,
   support: supportEn,
   places: placesEn,
