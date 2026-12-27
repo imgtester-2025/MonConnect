@@ -1,5 +1,5 @@
 // Opens every page of the built site at phone widths, signed in as an administrator (the fullest header),
-// and fails if anything runs off the right-hand edge of the screen. Supabase is stubbed, so no real data is used.
+// and fails if anything runs off the right-hand edge of the screen or the admin menu can't be scrolled to its end. Supabase is stubbed, so no real data is used.
 // Usage: NEXT_PUBLIC_SUPABASE_URL=http://supabase.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=width-check-only-not-a-key npm run build
 //        npm run test:width        (uses installed Chrome; set CHROME_PATH for another Chromium)
 import { readFile, readdir } from "node:fs/promises";
@@ -103,6 +103,15 @@ function stub(url, wantsOneRow) {
   return undefined;
 }
 
+/** The open admin menu scrolled to its end: names its last page if that is still below the screen. */
+function menuCutOff() {
+  const menu = document.querySelector("[data-admin-menu-list]");
+  if (!menu) return [];
+  menu.scrollTop = menu.scrollHeight;
+  const last = [...menu.querySelectorAll("a")].at(-1);
+  return last.getBoundingClientRect().bottom > window.innerHeight ? [`the admin menu can't be scrolled down to "${last.textContent.trim()}"`] : [];
+}
+
 /** What sticks out past the screen, leaving out anything inside a box that scrolls or clips on its own. */
 function overflowing() {
   const edge = window.screen.width + 1;
@@ -160,7 +169,7 @@ async function check(page, view, path) {
     // Clicked from the page's own script, so a menu button that is off the screen is reported, not waited for.
     const menu = page.locator("header button[aria-controls], [data-admin-menu]").first();
     await menu.evaluate((button) => button.click());
-    for (const item of await page.evaluate(overflowing)) found.add(item);
+    for (const item of [...await page.evaluate(overflowing), ...await page.evaluate(menuCutOff)]) found.add(item);
     // Long admin pages show one part at a time: open each in turn.
     const parts = await page.locator("[data-admin-tool]").evaluateAll((links) => links.map((link) => link.dataset.adminTool));
     if (parts.length) await menu.evaluate((button) => button.click());

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.60.1 — 2026-12-27 — Admin menu scrolls to the end
+
+### Fixed
+- On a phone, the last pages in the admin menu were below the bottom of the screen and couldn't be reached. The menu now fits the space under the bar and scrolls to its last page. The phone-width check tests this on every admin page.
+
 ## 0.60.0 — 2026-12-27 — Charity section switch
 
 ### Added

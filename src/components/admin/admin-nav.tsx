@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { CountBadge } from "@/components/admin/ui";
 import { adminPath, visibleGroups, type AdminSection } from "@/lib/admin/access";
 import type { Role } from "@/lib/auth/permissions";
@@ -92,18 +92,26 @@ export function AdminMenuButton(props: MenuProps) {
   const { t, waiting } = props;
   const [open, setOpen] = useState(false);
   const id = useId();
+  const [top, setTop] = useState(0);
   const button = useRef<HTMLButtonElement>(null);
   const total = Object.values(waiting).reduce((sum, n) => sum + n, 0);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    // The menu fills the screen below the bar, which sits lower down until the page is scrolled past the site's header.
+    const place = () => setTop(button.current?.closest("[data-admin-bar]")?.getBoundingClientRect().bottom ?? 0);
+    place();
+    window.addEventListener("resize", place);
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setOpen(false);
       button.current?.focus();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("resize", place);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   return (
@@ -116,8 +124,8 @@ export function AdminMenuButton(props: MenuProps) {
         <span className="sr-only">{open ? t.admin.menuClose : t.admin.menuOpen}</span>
         {!open && <CountBadge count={total} t={t} className="absolute right-0 top-0.5" />}
       </button>
-      <div id={id} hidden={!open} className="absolute inset-x-0 top-full h-dvh bg-sea-950/50" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-        <nav aria-label={t.admin.navGroups.menu} className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-slate-200 bg-white px-2 pb-3 pt-1 shadow-lg">
+      <div id={id} hidden={!open} style={{ top }} data-admin-menu-open={open || undefined} className="fixed inset-x-0 bottom-0 bg-sea-950/50" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+        <nav aria-label={t.admin.navGroups.menu} data-admin-menu-list className="max-h-full overflow-y-auto overscroll-contain border-b border-slate-200 bg-white px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-1 shadow-lg">
           <MenuList {...props} onPick={() => setOpen(false)} />
         </nav>
       </div>
