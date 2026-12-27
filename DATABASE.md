@@ -348,6 +348,7 @@ Settings: `pass.resident_*`. Flags: `pass.business_interest` (inviting businesse
 
 `record_visit` is called by every page (`VisitCounter`) as it opens and every 45 seconds while it is on screen. `app.visits_now`
 holds a hash of the visit's random token while it lasts (`leave_visit` removes it as the page closes); `app.visit_hours` and `app.visit_breakdown` hold only totals.
+The country is the two-letter code Cloudflare adds to each request (`my_country`); towns are never worked out.
 Visits by staff, robots and people who ask not to be counted are left out. `admin_visitor_statistics` feeds Admin → Visitors
 and answers only the account in `app.main_admin`: the first administrator the site had. To hand that over, change the row in the
 Supabase SQL editor: `update app.main_admin set user_id = '…' where id;`

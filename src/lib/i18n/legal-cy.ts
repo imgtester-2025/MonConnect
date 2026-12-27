@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 import type { legalEn } from "./legal-en";
 
 export const legalCy: typeof legalEn = {
-  updated: "Diweddarwyd ddiwethaf 26 Rhagfyr 2026",
+  updated: "Diweddarwyd ddiwethaf 27 Rhagfyr 2026",
   operator: {
     title: `Pwy sy'n rhedeg ${siteNames.cy}`,
     name: "Enw",
@@ -35,7 +35,7 @@ export const legalCy: typeof legalEn = {
           "Os ydych chi'n rhoi i'n helusen: Stripe a'r elusen sy'n cymryd eich manylion, nid ni. Rydyn ni'n cadw'r swm a'r dyddiad, heb eich enw.",
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
           "Os ydych chi'n anfon cerddoriaeth atom ar gyfer y radio: y recordiad, eich enw, y caniatâd a roesoch a phryd. Gall y teitl, enw'r artist, o ble rydych chi'n dod a'ch dolen fod yn gyhoeddus. Rydyn ni'n cadw cofnod o'r caniatâd ar ôl i drac gael ei dynnu'n ôl.",
-          "Ymweliadau: faint sydd, pa adrannau sy'n cael eu hagor, y math o wefan y daeth pobl ohoni (fel Facebook neu Google), y math o ddyfais a'r iaith. Cyfansymiau yw'r rhain. Dydyn ni ddim yn cadw eich cyfeiriad rhyngrwyd nac yn cysylltu ymweliad â chi na'ch cyfrif.",
+          "Ymweliadau: faint sydd, pa adrannau sy'n cael eu hagor, y math o wefan y daeth pobl ohoni (fel Facebook neu Google), y math o ddyfais, yr iaith a'r wlad. Daw'r wlad o'ch cysylltiad rhyngrwyd; dydyn ni ddim yn canfod eich tref. Cyfansymiau yw'r rhain. Dydyn ni ddim yn cadw eich cyfeiriad rhyngrwyd nac yn cysylltu ymweliad â chi na'ch cyfrif.",
           "Cofnodion cymedroli: adroddiadau, gwiriadau awtomatig, penderfyniadau a'r rhesymau drostyn nhw, unrhyw rybuddion ar eich cyfrif, a'r hyn rydych chi'n ei ddweud os ydych chi'n gofyn am adolygiad.",
         ],
         cardPoints: [

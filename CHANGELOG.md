@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.54.0 — 2026-12-27 — Visits by country
+
+### Added
+- Admin → Visitors shows which country visits came from. Only the total for each country is kept, never the visitor's internet address. In English and Welsh.
+
+### Changed
+- The privacy notice says that visits are counted by country.
+
 ## 0.53.1 — 2026-12-26 — A fresh sitemap after each update
 
 ### Fixed

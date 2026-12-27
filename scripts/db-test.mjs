@@ -4459,16 +4459,21 @@ try {
     const main = await makeStaff("admin");
     const other = await makeStaff("admin");
     const mod = await makeStaff("moderator");
+    const country = (code) => db.query("select set_config('request.headers', $1, true)", [code === null ? "" : JSON.stringify({ "cf-ipcountry": code })]);
     await as("anon");
+    await country("GB");
     await visit(1, { source: "facebook" });
+    await country("IE");
     await visit(1, { page: "travel" });
     await visit(1, { page: "travel", view: false });
+    await country("XX");
     await visit(2, { language: "cy", device: "nonsense", source: "https://example.test/private" });
     await visit(3, { isNew: false });
     await expectError("select * from app.visits_now", [], /permission denied/);
     await expectError("select admin_visitor_statistics(1)", [], /permission denied/);
     const member = await createUser();
     await as("authenticated", member);
+    await country(null);
     if (!(await visit(4))) throw new Error("member not counted");
     for (const staff of [main, other, mod]) {
       await as("authenticated", staff);
@@ -4493,6 +4498,7 @@ try {
     same("source", { direct: 2, facebook: 1 });
     same("device", { phone: 2, computer: 1 });
     same("language", { en: 2, cy: 1 });
+    same("country", { unknown: 2, GB: 1 });
     await as("anon");
     await db.query("select leave_visit('visit-number-0002')");
     if (!(await visit(2, { view: false, isNew: false }))) throw new Error("couldn't come back");

@@ -22,7 +22,7 @@ export const visitorsCy: typeof visitorsEn = {
   day: "Diwrnod",
   visitsHeading: "Ymweliadau",
   viewsHeading: "Tudalennau a agorwyd",
-  breakdown: { page: "Tudalennau a agorwyd fwyaf", source: "O ble daeth ymweliadau", device: "Beth ddefnyddiodd pobl", language: "Iaith" },
+  breakdown: { page: "Tudalennau a agorwyd fwyaf", source: "O ble daeth ymweliadau", country: "Gwlad", device: "Beth ddefnyddiodd pobl", language: "Iaith" },
   nothing: "Dim wedi'i gyfrif eto.",
   sources: {
     direct: "Wedi'i deipio, wedi'i gadw neu anhysbys", facebook: "Facebook", instagram: "Instagram", google: "Google", search: "Peiriannau chwilio eraill",
@@ -30,6 +30,8 @@ export const visitorsCy: typeof visitorsEn = {
   },
   devices: { phone: "Ffôn", tablet: "Llechen", computer: "Cyfrifiadur" },
   languages: { en: "Saesneg", cy: "Cymraeg" },
+  countryUnknown: "Anhysbys",
+  countryNote: "Wedi'i gyfrif ers 27 Rhagfyr 2026. Mae'n cael ei ganfod o'r cysylltiad rhyngrwyd, felly gall ffôn sy'n defnyddio rhwydwaith tramor neu gysylltiad preifat (VPN) ddangos gwlad arall.",
   about: "Sut mae hyn yn cael ei gyfrif",
   since: "Dechreuodd y cyfrif ar {date}.",
   notStarted: "Does dim ymweliadau wedi'u cyfrif eto.",

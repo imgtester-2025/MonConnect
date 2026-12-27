@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonSecondary, card, useFeedback } from "@/components/admin/ui";
 import { format, type Dictionary } from "@/lib/i18n";
-import { chartTop, visitPageLabel, type VisitorStatistics, type VisitRow } from "@/lib/visits";
+import { chartTop, countryName, visitPageLabel, type VisitorStatistics, type VisitRow } from "@/lib/visits";
 
 const REFRESH_SECONDS = 10;
 const ranges = ["1", "7", "30"] as const;
@@ -57,6 +57,7 @@ export function AdminVisitors() {
   const labels = {
     page: (value: string) => visitPageLabel(t, value),
     source: (value: string) => v.sources[value as keyof typeof v.sources] ?? value,
+    country: (value: string) => countryName(value, locale, v.countryUnknown),
     device: (value: string) => v.devices[value as keyof typeof v.devices] ?? value,
     language: (value: string) => v.languages[value as keyof typeof v.languages] ?? value,
   };
@@ -110,11 +111,12 @@ export function AdminVisitors() {
       <Chart key={loaded.range} stats={stats} byHour={loaded.range === "1"} t={t} locale={locale} />
 
       <div className="grid items-start gap-4 md:grid-cols-2">
-        {(["page", "source", "device", "language"] as const).map((kind) => (
+        {(["page", "source", "country", "device", "language"] as const).map((kind) => (
           <section key={kind} aria-labelledby={`by-${kind}`} className={card}>
             <h2 id={`by-${kind}`} className={heading}>{v.breakdown[kind]}</h2>
             <p className="text-sm text-slate-500">{kind === "page" ? v.viewsHeading : v.visitsHeading}, {v.ranges[loaded.range].toLocaleLowerCase(locale)}</p>
             <Rows rows={stats.breakdown[kind] ?? []} label={labels[kind]} empty={v.nothing} />
+            {kind === "country" && <p className="mt-3 text-sm text-slate-500">{v.countryNote}</p>}
           </section>
         ))}
       </div>
