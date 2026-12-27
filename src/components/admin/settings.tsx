@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DONATIONS_FLAG } from "@/components/admin/donations";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { AdminTools } from "@/components/admin/admin-tools";
+import { AlertSettings } from "@/components/admin/alert-settings";
 import { OperatorSettings } from "@/components/admin/operator-settings";
 import { RADIO_FLAG, RadioSwitch } from "@/components/admin/radio";
 import { SectionSwitch } from "@/components/admin/section-switch";
@@ -21,7 +22,7 @@ interface Translation { key: string; locale: "en" | "cy"; value: string; reviewe
 export function AdminSettings() {
   return (
     <AdminTools section="settings" panels={{
-      switches: <MainSwitches />, operator: <OperatorSettings />, social: <SocialSettings />, features: <Flags />,
+      switches: <MainSwitches />, operator: <OperatorSettings />, alerts: <AlertSettings />, social: <SocialSettings />, features: <Flags />,
       categories: <Categories />, site: <SiteSettings />, wording: <Translations />,
     }} />
   );

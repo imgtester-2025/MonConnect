@@ -331,6 +331,14 @@ Listings, events and reviews pass through `app.bot_review` as they are sent in. 
 (`user_moderation_settings.set_by_bot`). Settings: `moderation.bot.*`, `moderation.ai.*`. With the AI check on, pg_cron and
 pg_net call the `moderate-content` Edge Function. Private messages aren't checked.
 
+### Email alerts (built)
+
+`moderation_alerts` holds one row per report or held post: urgent or not, tries, and when its email went. Administrators can
+read it; triggers on `reports` and `moderation_queue` write it, and a failure there never stops a report. pg_net calls the
+`moderation-alerts` Edge Function at once and pg_cron every five minutes. `moderation_alerts_claim` decides what goes, to
+whom and how often; `moderation_alerts_result` records the outcome. The address and last error are in `app.alert_state`.
+Settings: `alerts.*`. Sent rows go after 90 days.
+
 ### Community radio (built)
 
 `radio_station` (one row, administrators only) holds the AzuraCast public page address and licence numbers.

@@ -49,6 +49,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
       },
       settings: {
         switches: "Google peiriannau chwilio Pâl radio ymlaen i ffwrdd", operator: "cwmni cyfreithiol cyfeiriad ICO e-bost", social: "Facebook Instagram TikTok troedyn",
+        alerts: "hysbysu adrodd anghyfreithlon brys e-bost",
         features: "modiwlau ymlaen i ffwrdd", categories: "gwaharddedig cymeradwyaeth", site: "terfynau uwch", wording: "testun cyfieithiadau Cymraeg",
       },
       launch: { live: "demo mynd yn fyw", invitations: "gwahodd dolenni busnesau", stage: "cynnal a chadw lansio meddal", readiness: "barod" },
@@ -78,7 +79,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
       designs: "Cynlluniau", discount: "Gostyngiad partner", visits: "Ymweliadau cerdyn",
     },
     settings: {
-      switches: "Prif switshis", operator: "Pwy sy'n rhedeg y safle", social: "Dolenni cymdeithasol", features: "Nodweddion",
+      switches: "Prif switshis", operator: "Pwy sy'n rhedeg y safle", alerts: "Rhybuddion e-bost", social: "Dolenni cymdeithasol", features: "Nodweddion",
       categories: "Categorïau", site: "Gosodiadau'r safle", wording: "Geiriad",
     },
     launch: { live: "Demo neu fyw", invitations: "Gwahoddiadau", stage: "Cam a chynnal a chadw", readiness: "Parodrwydd" },

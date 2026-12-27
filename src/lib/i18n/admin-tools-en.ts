@@ -44,6 +44,7 @@ export const adminToolsEn = {
       },
       settings: {
         switches: "Google search engines Puffin radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
+        alerts: "notify reported illegal urgent email",
         features: "modules on off", categories: "prohibited approval", site: "limits advanced", wording: "text translations Welsh",
       },
       launch: { live: "demo go live", invitations: "invite links businesses", stage: "maintenance soft launch", readiness: "ready" },
@@ -73,7 +74,7 @@ export const adminToolsEn = {
       designs: "Designs", discount: "Partner discount", visits: "Card visits",
     },
     settings: {
-      switches: "Main switches", operator: "Who runs the site", social: "Social links", features: "Features",
+      switches: "Main switches", operator: "Who runs the site", alerts: "Email alerts", social: "Social links", features: "Features",
       categories: "Categories", site: "Site settings", wording: "Wording",
     },
     launch: { live: "Demo or live", invitations: "Invitations", stage: "Stage and maintenance", readiness: "Readiness" },
