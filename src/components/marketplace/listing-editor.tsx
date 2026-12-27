@@ -287,6 +287,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
             </label>
             {err("collectionAvailable")}
           </div>
+          {(!stored || stored.status === "draft") && <p className="text-sm text-slate-600">{e.sellerNote}</p>}
           <div className="flex flex-wrap gap-2">
             {(!stored || stored.status === "draft") && (
               <>

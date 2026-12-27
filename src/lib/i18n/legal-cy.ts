@@ -15,10 +15,21 @@ export const legalCy: typeof legalEn = {
   },
   admin: {
     title: "Pwy sy'n rhedeg y safle",
-    intro: "I'w weld gan bawb ar y tudalennau preifatrwydd, telerau a help. Gadewch flwch yn wag i guddio'r llinell honno. Mae angen enw, cyfeiriad ac e-bost cyn i chi agor i aelodau.",
+    intro: "I'w weld gan bawb ar y tudalennau preifatrwydd, telerau a help. Gadewch flwch yn wag i guddio'r llinell honno. Mae angen enw, cyfeiriad ac e-bost cyn i chi agor i aelodau. Os ydych chi'n ei redeg fel unig fasnachwr, defnyddiwch eich enw llawn eich hun, a chyfeiriad lle gall papurau cyfreithiol eich cyrraedd.",
   },
   acceptBefore: "Rwy'n 18 oed neu'n hŷn, ac rwy'n cytuno i'r",
   acceptAnd: "ac wedi darllen yr",
+  beforeJoin: {
+    title: "Cyn i chi ymuno",
+    points: [
+      `Rhwng aelodau mae'r cytundebau. Nid ${siteNames.cy} yw'r prynwr na'r gwerthwr, a dydy'r safle ddim yn gwirio eitemau nac aelodau.`,
+      "Mae'r arian yn mynd yn syth o'r prynwr i'r gwerthwr, byth drwy'r safle hwn. Allwn ni ddim ei ad-dalu na'i gael yn ôl.",
+      "Chi sy'n gyfrifol am yr hyn rydych chi'n ei bostio, ei werthu a'i ddweud.",
+      "Gwelwch eitem cyn talu amdani, a chyfarfyddwch mewn lle cyhoeddus.",
+    ],
+    rights: "Dydy hyn ddim yn cymryd eich hawliau cyfreithiol oddi arnoch.",
+    accept: "Rwy'n deall mai rhwng aelodau mae'r cytundebau, ac nad yw'r safle hwn yn trin yr arian nac yn gwirio eitemau",
+  },
   privacy: {
     title: "Hysbysiad preifatrwydd",
     intro: "Beth rydyn ni'n ei gasglu, pam, a beth allwch chi ofyn i ni ei wneud. Dydyn ni ddim yn gwerthu eich manylion, nac yn defnyddio cwcis tracio na hysbysebu.",
@@ -64,6 +75,7 @@ export const legalCy: typeof legalEn = {
           "Os ydych chi'n chwarae'r radio, daw'r sain o'n cwmni ffrydio, sy'n gweld eich cyfeiriad rhyngrwyd tra byddwch chi'n gwrando.",
           "Ar gyfer y tywydd, rydyn ni'n anfon y lle a ddewiswch, neu eich lleoliad o fewn tua chilometr, at MET Norway heb ddim sy'n eich adnabod.",
           "Gall rhai o'r cwmnïau hyn drin data y tu allan i'r DU. Pan fyddan nhw, mae'r gyfraith yn gofyn am fesurau diogelu.",
+          "Os bydd cwmni'n cymryd drosodd y gwaith o redeg y safle gennym ni, byddai eich manylion yn mynd iddo er mwyn i'ch cyfrif barhau. Byddem yn dweud wrthych o leiaf 30 diwrnod cyn hynny.",
           "Dim ond pan fydd y gyfraith yn gofyn neu'n caniatáu y byddwn ni'n rhannu manylion gyda'r heddlu neu reoleiddiwr.",
         ],
       },
@@ -114,7 +126,7 @@ export const legalCy: typeof legalEn = {
   },
   terms: {
     title: "Telerau defnyddio",
-    intro: `Dyma'r rheolau ar gyfer defnyddio ${siteNames.cy}. Nid ydynt yn effeithio ar eich hawliau cyfreithiol.`,
+    intro: `Dyma'r rheolau ar gyfer defnyddio ${siteNames.cy}. Nid ydynt yn effeithio ar eich hawliau cyfreithiol. Ystyr “ni” yw'r person neu'r cwmni a enwir ar ddiwedd y dudalen hon.`,
     sections: {
       account: {
         title: "Eich cyfrif",
@@ -138,8 +150,12 @@ export const legalCy: typeof legalEn = {
       members: {
         title: "Prynu, gwerthu a rhoi",
         points: [
-          "Rhwng aelodau mae'r cytundebau. Nid ni yw'r gwerthwr, dydyn ni ddim yn trin yr arian, a dydyn ni ddim yn gwirio eitemau.",
-          "Dilynwch ein cyngor ar gyfnewid yn ddiogel.",
+          "Rhwng y ddau aelod yn unig mae cytundeb. Nid ni yw'r gwerthwr, y prynwr nac asiant i'r naill na'r llall, a dydyn ni ddim yn gwirio eitemau, na bod aelodau'n bwy maen nhw'n dweud ydyn nhw.",
+          `Mae'r arian yn mynd yn syth o'r prynwr i'r gwerthwr, neu drwy gwmni talu neu escrow y mae'r ddau ohonoch yn ei ddewis. Dydy'r arian byth yn mynd drwy ${siteNames.cy}, felly allwn ni ddim ei ddal, ei ad-dalu na'i gael yn ôl.`,
+          "Os ydych chi'n defnyddio cwmni escrow, ei delerau a'i ffioedd ei hun sy'n berthnasol. Dydyn ni ddim yn rhedeg nac yn argymell un.",
+          "Os ydych chi'n gwerthu neu'n rhoi rhywbeth, rhaid iddo fod yn eiddo i chi, yn ddiogel ac yn gyfreithlon i'w werthu. Disgrifiwch ef yn onest, gan gynnwys unrhyw ddiffygion.",
+          "Os yw rhywbeth yn ddiffygiol, yn anniogel, yn hwyr, heb fod fel y disgrifiad neu heb ei dalu amdano, datryswch hynny gyda'r aelod arall. Rhowch wybod i ni hefyd, er mwyn i ni edrych ar ei gyfrif.",
+          "Gwelwch eitem cyn talu amdani, a dilynwch ein cyngor ar gyfnewid yn ddiogel.",
           "Os ydych chi'n gwerthu fel busnes, rhaid i chi ddweud hynny a dilyn cyfraith defnyddwyr.",
         ],
       },
@@ -199,9 +215,13 @@ export const legalCy: typeof legalEn = {
       law: {
         title: "Cyfrifoldeb a'r gyfraith",
         points: [
-          "Rydyn ni'n gyfrifol am golled rydyn ni'n ei hachosi drwy dorri'r telerau hyn neu beidio â chymryd gofal rhesymol, os oedd modd ei rhagweld. Dydyn ni ddim yn gyfrifol am gytundebau rhwng aelodau.",
+          "Rydyn ni'n gyfrifol am golled rydyn ni'n ei hachosi drwy dorri'r telerau hyn neu beidio â chymryd gofal rhesymol, os oedd modd ei rhagweld.",
+          "Dydyn ni ddim yn gyfrifol am gytundebau rhwng aelodau, nac am yr hyn y mae aelodau'n ei bostio, ei werthu neu ei wneud, oni bai mai ni achosodd y golled yn un o'r ffyrdd hynny neu fod y gyfraith yn dweud ein bod ni'n gyfrifol.",
+          "Os ydych chi'n torri'r telerau hyn neu'r gyfraith a bod hynny'n costio arian i ni, gallwn ofyn i chi dalu swm teg yn ôl am yr hyn rydyn ni wedi'i golli.",
+          "Os ydych chi'n defnyddio'r safle ar gyfer busnes, dydyn ni ddim yn gyfrifol am golli elw, gwerthiant na chwsmeriaid.",
           "Does dim byd yma'n cyfyngu ar gyfrifoldeb am farwolaeth neu anaf a achosir gan esgeulustod, am dwyll, nac ar eich hawliau fel defnyddiwr.",
           "Cyfraith Cymru a Lloegr sy'n berthnasol. Os ydych chi'n byw mewn rhan arall o'r DU gallwch hefyd ddefnyddio eich llysoedd lleol.",
+          "Gall cwmni neu gwmni buddiannau cymunedol gymryd drosodd y gwaith o redeg y safle gennym ni. Byddem yn dweud wrth aelodau o leiaf 30 diwrnod cyn hynny, byddech yn cadw'r un hawliau, a gallech gau eich cyfrif yn gyntaf.",
           "Os byddwn ni'n newid y telerau hyn mewn ffordd sy'n bwysig, byddwn ni'n dweud wrth aelodau cyn i'r newid ddod i rym.",
         ],
       },
