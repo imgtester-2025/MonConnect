@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.60.0 — 2026-12-27 — A timeline for the story of Wales
+
+### Changed
+- The story of Welsh and Wales is an interactive timeline: 22 moments from the first people to today, each with a picture, its story and its source. Visitors can tap a moment, swipe, use the arrow buttons or keys, jump to an era, or follow only the language or only Wales.
+- Each moment has its own web address to share. The whole story can still be read as a list.
+
 ## 0.59.0 — 2026-12-27 — Learn Welsh
 
 ### Added

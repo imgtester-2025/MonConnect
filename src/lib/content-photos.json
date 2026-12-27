@@ -3726,6 +3726,106 @@
     1280
    ],
    "ratio": 1.778
+  },
+  "history-glyndwr-great-seal": {
+   "title": "Owain Glyndŵr's Great Seal impression (on throne)",
+   "author": "Hogyncymru",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Owain_Glynd%C5%B5r%27s_Great_Seal_impression_(on_throne).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.097,
+   "position": "center 40%"
+  },
+  "history-llyn-celyn": {
+   "title": "LLYN CELYN",
+   "author": "Alan Roberts",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:LLYN_CELYN_-_geograph.org.uk_-_5885597.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.333
+  },
+  "history-cadfan-stone": {
+   "title": "Carreg Cadfan",
+   "author": "RwthTomos1948",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carreg_Cadfan.jpg",
+   "widths": [
+    640,
+    960
+   ],
+   "ratio": 0.562,
+   "position": "center 22%"
+  },
+  "history-bilingual-road-sign": {
+   "title": "Bilingual road sign, Fishguard - Abergwaun",
+   "author": "Bill Harrison",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bilingual_road_sign,_Fishguard_-_Abergwaun_-_geograph.org.uk_-_8416389.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.032,
+   "position": "center 12%"
+  },
+  "history-senedd": {
+   "title": "Senedd, Welsh parliament, Cardiff Bay",
+   "author": "Cardiff, Wikivoyage",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Senedd,_Welsh_parliament,_Cardiff_Bay.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.6
+  },
+  "history-eisteddfod-2025": {
+   "title": "Eisteddfod 2025",
+   "author": "Els Pam Pels",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eisteddfod_2025.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.333
+  },
+  "history-s4c-yr-egin": {
+   "title": "Canolfan S4C Yr Egin (cropped)",
+   "author": "Rhodri ap Dyfrig",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Canolfan_S4C_Yr_Egin_(cropped).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.168,
+   "position": "center 45%"
+  },
+  "history-bontnewydd-cave": {
+   "title": "Ogof Bontnewydd Pontnewydd Cave Sir Ddinbych 09 cropped",
+   "author": "Llywelyn2000",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ogof_Bontnewydd_Pontnewydd_Cave_Sir_Ddinbych_09_cropped.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.488
   }
  },
  "places": {
@@ -4241,5 +4341,21 @@
   "south-stack-lighthouse": "south-stack-lighthouse",
   "parys-mountain": "parys-mountain",
   "plas-newydd": "plas-newydd"
+ },
+ "history": {
+  "farmers": "barclodiad-y-gawres-burial-chamber",
+  "brittonic": "holyhead-mountain-hut-circles",
+  "kingdoms": "aberffraw",
+  "tudors": "penmynydd",
+  "copper": "parys-mountain",
+  "split": "cross-in-penmon-priory",
+  "glyndwr": "history-glyndwr-great-seal",
+  "tryweryn": "history-llyn-celyn",
+  "stone": "history-cadfan-stone",
+  "official": "history-bilingual-road-sign",
+  "senedd": "history-senedd",
+  "today": "history-eisteddfod-2025",
+  "s4c": "history-s4c-yr-egin",
+  "firstPeople": "history-bontnewydd-cave"
  }
 }
