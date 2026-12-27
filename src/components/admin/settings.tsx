@@ -7,6 +7,7 @@ import { useAdmin } from "@/components/admin/admin-shell";
 import { OperatorSettings } from "@/components/admin/operator-settings";
 import { RADIO_FLAG, RadioSwitch } from "@/components/admin/radio";
 import { SectionSwitch } from "@/components/admin/section-switch";
+import { SocialSettings } from "@/components/admin/social-settings";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { href } from "@/lib/routes";
@@ -23,6 +24,7 @@ export function AdminSettings() {
       <Flags />
       <Categories />
       <OperatorSettings />
+      <SocialSettings />
       <SiteSettings />
       <Translations />
     </div>
@@ -169,8 +171,8 @@ function Categories() {
   );
 }
 
-// Edited with their own forms: who runs the site (above) and the founding offer (Admin → Commercial).
-const ownForms = ["legal.operator", "founding.places", "founding.months", "founding.plan", "plans.reminder_days"];
+// Edited with their own forms: who runs the site and the social links (above), and the founding offer (Admin → Commercial).
+const ownForms = ["legal.operator", "social.links", "founding.places", "founding.months", "founding.plan", "plans.reminder_days"];
 
 function SiteSettings() {
   const { supabase, t } = useAdmin();

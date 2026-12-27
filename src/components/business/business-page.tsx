@@ -16,10 +16,11 @@ import { errorText } from "@/lib/admin/access";
 import { asLayout, groupItems, layoutConfig, type PageItem, type PageLayout } from "@/lib/business/layouts";
 import type { ContentPhoto } from "@/lib/content-photos";
 import { businessTheme, illustration, illustrations } from "@/lib/illustrations";
-import { claimSchema, enquirySchema, socialNetworks, type DirectoryStatus } from "@/lib/business/model";
+import { claimSchema, enquirySchema, type DirectoryStatus } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { Reviews } from "@/components/reviews/reviews";
 import { href } from "@/lib/routes";
+import { socialLabels, socialNetworks, type SocialNetwork } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface PageData {
@@ -60,10 +61,6 @@ interface Section {
 
 /** Sample rows from the dictionaries; empty fields are left out. */
 type SampleText = { name: string; description?: string; price?: string; section?: string };
-
-const socialLabels: Record<string, string> = {
-  facebook: "Facebook", instagram: "Instagram", x: "X", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube",
-};
 
 export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
@@ -307,7 +304,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
               <h2 className="text-lg font-bold text-sea-900">{p.social}</h2>
               <ul className="mt-1 space-y-1">
                 {social.map(([k, url]) => (
-                  <li key={k}><a className="text-teal-700 underline" href={url} target="_blank" rel="noopener noreferrer nofollow">{socialLabels[k]}</a></li>
+                  <li key={k}><a className="text-teal-700 underline" href={url} target="_blank" rel="noopener noreferrer nofollow">{socialLabels[k as SocialNetwork]}</a></li>
                 ))}
               </ul>
             </section>

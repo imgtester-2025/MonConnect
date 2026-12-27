@@ -1,4 +1,5 @@
 import { withBase } from "@/lib/routes";
+import { socialNetworks } from "@/lib/social";
 import { z } from "zod";
 
 /** Business directory and advertising values. They mirror the Phase 5 migration. */
@@ -37,8 +38,6 @@ export function has(ent: Entitlements, feature: Feature): boolean {
   return ent[feature] !== undefined;
 }
 
-export const socialNetworks = ["facebook", "instagram", "x", "linkedin", "tiktok", "youtube"] as const;
-export type SocialNetwork = (typeof socialNetworks)[number];
 
 const httpsUrl = z
   .string()

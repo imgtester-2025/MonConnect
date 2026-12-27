@@ -176,6 +176,7 @@ export const en = {
   },
   footer: {
     about: "The community website for the Isle of Anglesey.",
+    follow: "Follow us",
     privacy: "Privacy",
     terms: "Terms",
     accessibility: "Accessibility",
