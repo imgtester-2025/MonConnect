@@ -77,7 +77,8 @@ address in the browser with `usePageMeta`, and the sitemap lists them as they we
 
 The Puffin Card section works the same
 way through the `module.puffin_card` flag, and `module.puffin_coming_soon` shows it as coming soon with
-ordering, applications and offers closed. The Local radio card on Communities follows
+ordering, applications and offers closed. `module.charity` hides the charity commitment and donation pages,
+their links and the promise wherever it is repeated, and closes donations. The Local radio card on Communities follows
 `module.local_radio` in the browser only.
 
 Genuine interest registrations collected on the demo site are the only records migrated

@@ -4,7 +4,7 @@ name: Deploy the website
 # while LIVE_SITE_URL is set, or else to the demo folder on IONOS.
 # Runs after every merge to main (once the settings below exist), from the Actions tab, and every
 # morning so bus timetables stay current: some operators publish only a week or two ahead. Each run
-# also picks up the search engine and Puffin Card switches (Admin → Settings).
+# also picks up the search engine, Puffin Card and charity switches (Admin → Settings).
 #
 # Repository secrets (Settings → Secrets and variables → Actions → Secrets):
 #   IONOS_SFTP_HOST      e.g. access-5012345678.webspace-host.com
@@ -90,7 +90,7 @@ jobs:
       - name: Latest bus timetables
         if: steps.settings.outputs.ready == 'true'
         run: npm run bus-routes || echo "::warning::Couldn't fetch bus timetables; using the committed copy."
-      - name: Read the search engine and Puffin Card switches
+      - name: Read the search engine, Puffin Card and charity switches
         # Set by an administrator on the site. This is what lets search engines in or keeps them out.
         if: steps.settings.outputs.ready == 'true'
         run: node scripts/site-state.mjs >> "$GITHUB_ENV"

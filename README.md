@@ -369,6 +369,9 @@ account** (Stripe Connect, direct charges): Stripe's rules don't allow one accou
 someone else, and this way the site never holds the money. Donations are kept in `donations`, apart from the site's
 income and the 25% pledge. The public account is on the charity commitment page.
 
+Everything about charity, this page included, is hidden while **Charity section** (`module.charity`) is off in Admin →
+Settings. It starts off.
+
 Donations are off until `donations.open` is switched on, and the page also stays closed until this year's charity has a
 registered number, a date it agreed in writing, and a Stripe account that is ready. Next year's charity can be set up in
 advance; it takes over on 1 January (UK time). A donation started before then still goes to the charity the donor saw.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.60.0 — 2026-12-27 — Charity section switch
+
+### Added
+- Admin → Settings → Charity section: one switch for the charity commitment and donation pages, their links, and the promise on the advertising, Puffin Card, terms and privacy pages. It starts off. Nothing is deleted, and donations stay closed while it is off.
+
 ## 0.59.0 — 2026-12-27 — Learn Welsh
 
 ### Added

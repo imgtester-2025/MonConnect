@@ -27,6 +27,12 @@ describe("site state", () => {
     expect(buildSettings([{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("on");
     expect(buildSettings([{ key: "module.puffin_card", enabled: false }]).NEXT_PUBLIC_PUFFIN_CARD).toBe("off");
   });
+  it("hides the charity section unless it was switched on", () => {
+    const build = (enabled: boolean) => buildSettings([{ key: "module.charity", enabled }]).NEXT_PUBLIC_CHARITY;
+    expect(build(true)).toBe("on");
+    expect(build(false)).toBe("off");
+    expect(buildSettings([{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_CHARITY).toBe("off");
+  });
   it("shows the Puffin Card as coming soon only while the section is on", () => {
     const build = (shown: boolean, soon: boolean) => buildSettings([
       { key: "module.puffin_coming_soon", enabled: soon }, { key: "module.puffin_card", enabled: shown },

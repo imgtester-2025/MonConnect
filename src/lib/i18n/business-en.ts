@@ -313,6 +313,7 @@ export const businessEn = {
   },
   transparency: {
     title: "Our charity commitment",
+    off: { title: "This page isn't available", body: "It is switched off at the moment. The rest of the site is open as usual." },
     intro: `${siteNames.en} is free for residents. A share of any income from business plans and advertising goes to charity.`,
     pledge: `{percent}% of all ${siteNames.en} revenue goes to a charity, chosen each year.`,
     rest: "The rest pays for hosting, maintenance and the future development of the site.",

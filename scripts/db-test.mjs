@@ -98,6 +98,19 @@ try {
   await test("puffin card starts as coming soon", async () => {
     if ((await db.query("select app.puffin_card_on() o")).rows[0].o) throw new Error("the card is open");
   });
+  await test("charity section starts off, and only admins can switch it", async () => {
+    const m = await createUser();
+    const adminId = await makeStaff("admin");
+    const flip = () => db.query("update feature_flags set enabled = true where key = 'module.charity'");
+    await as("anon");
+    if ((await db.query("select enabled from feature_flags where key = 'module.charity'")).rows[0]?.enabled !== false) throw new Error("visitors can't read the switch, or it is on");
+    await as("authenticated", m);
+    if ((await flip()).rowCount) throw new Error("a member changed the switch");
+    await as("authenticated", adminId, "aal2");
+    if ((await flip()).rowCount !== 1) throw new Error("admin couldn't change the switch");
+  });
+  // The donation tests are about the section once it is on.
+  await db.query("update feature_flags set enabled = true where key = 'module.charity'");
   // The other Puffin Card tests are about the card once it has opened.
   await db.query("update feature_flags set enabled = false where key = 'module.puffin_coming_soon'");
 
@@ -1518,6 +1531,13 @@ try {
     await paid(two.id, "acct_one", "pi_2", 2000);
     await db.query("select donation_set_refunded('pi_2', 'acct_one', 500), donation_set_refunded('pi_2', 'acct_one', 200)");
     if ((await db.query("select donation_set_refunded('pi_theirs', 'acct_one', 500) k")).rows[0].k) throw new Error("the charity's own refund counted");
+    await asOwner();
+    await db.query("update feature_flags set enabled = false where key = 'module.charity'");
+    await as("service_role");
+    if ((await start(1000)).error !== "closed" || (await page()).charity) throw new Error("donations open while the charity section is off");
+    await asOwner();
+    await db.query("update feature_flags set enabled = true where key = 'module.charity'");
+    await as("service_role");
     for (let i = 0; i < 10; i++) await start(500, "same");
     if ((await start(500, "same")).error !== "rate_limited") throw new Error("no hourly limit");
     const late = await start(700);

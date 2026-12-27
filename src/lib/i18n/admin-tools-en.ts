@@ -43,7 +43,7 @@ export const adminToolsEn = {
         designs: "pictures", discount: "adverts", visits: "used scans",
       },
       settings: {
-        switches: "Google search engines Puffin radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
+        switches: "Google search engines Puffin charity radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
         features: "modules on off", categories: "prohibited approval", site: "limits advanced", wording: "text translations Welsh",
       },
       launch: { live: "demo go live", invitations: "invite links businesses", stage: "maintenance soft launch", readiness: "ready" },

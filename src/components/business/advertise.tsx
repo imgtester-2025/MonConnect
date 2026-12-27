@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { FeatureList, type PlanInfo } from "@/components/business/plan";
 import { usePledgePercent } from "@/components/transparency";
+import { useSiteState } from "@/components/site-state";
 import { localName, type Named } from "@/components/marketplace/shared";
 import { FoundingBanner } from "@/components/business/founding";
 import { PlanPrice } from "@/components/business/prices";
@@ -32,6 +33,7 @@ export function Advertise({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [plans, setPlans] = useState<PlanInfo[] | null>(null);
   const [placements, setPlacements] = useState<Placement[]>([]);
   const [billingOn, setBillingOn] = useState(false);
+  const { charity } = useSiteState();
   const pledge = usePledgePercent();
   const a = t.business.advertise;
   const f = t.founding.prices;
@@ -127,7 +129,7 @@ export function Advertise({ locale, t }: { locale: Locale; t: Dictionary }) {
           <li>{a.rule2}</li>
           <li>{a.rule3}</li>
           <li>{a.rule4}</li>
-          {pledge !== null && (
+          {charity && pledge !== null && (
             <li>
               {format(t.business.transparency.advertiseNote, { percent: pledge })}{" "}
               <Link href={href(locale, "transparency")} className="font-semibold text-teal-700 underline">{t.business.transparency.title}</Link>
