@@ -250,6 +250,8 @@ offices, hospitals, bus routes, defibrillators, food banks, advice offices; sour
 `checked_at` and a notice that ends on `notice_until`),
 `history_entries` (short, sourced history for each community, in both languages) and
 `history_links` (history websites and records; no community means the whole island).
+`welsh_resources` (courses, videos, podcasts, dictionaries and history links for Learn Welsh, in
+both languages; `show_until` hides a dated one after its last day).
 `locations.community_id` files each town, village or hamlet (about 165) under its community;
 `match_news` is false for names too common to file news by.
 `community_page(slug)` gathers the nearest services, overlapping police teams, bus routes,

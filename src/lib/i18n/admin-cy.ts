@@ -588,6 +588,11 @@ export const adminCy: Widen<typeof adminEn> = {
     url: "Cyfeiriad gwe",
     urlCy: "Cyfeiriad gwe'r fersiwn Gymraeg (dewisol)",
     order: "Trefn ar y dudalen, isaf yn gyntaf",
+    welshTitle: "Dysgu Cymraeg: cyrsiau a dolenni",
+    welshIntro: "Yn ymddangos ar y dudalen Dysgu Cymraeg, neu ar y dudalen hanes yn achos hanes Cymru. Rhowch ddiwrnod olaf i unrhyw beth sydd â dyddiad dechrau, a bydd yn cuddio ei hun.",
+    group: "Grŵp",
+    cost: "Cost",
+    lastDay: "Diwrnod olaf i'w ddangos (dewisol)",
   },
   communities: {
     intro: "Mae tudalennau cymunedau yn defnyddio data swyddogol ac agored. Adnewyddwch ef yma, a chadwch y cynghorwyr a manylion cyswllt cynghorau cymuned yn gyfredol.",

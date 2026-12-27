@@ -28,7 +28,7 @@ export const adminToolsEn = {
       prospects: { directory: "open data unclaimed remove", prospects: "invite contact status", add: "new" },
       communities: {
         services: "schools surgeries import", helplines: "phone Samaritans", advice: "food banks Citizens Advice",
-        stories: "heritage past", links: "heritage archives", councillors: "council", councils: "clerk",
+        stories: "heritage past", links: "heritage archives", welsh: "language courses YouTube classes dictionary", councillors: "council", councils: "clerk",
       },
       news: {
         events: "approve what's on", notices: "alerts write publish", live: "hide remove island updates", upcoming: "what's on feature",
@@ -59,7 +59,7 @@ export const adminToolsEn = {
     prospects: { directory: "Directory", prospects: "Prospects", add: "Add a business" },
     communities: {
       services: "Services", helplines: "Helplines", advice: "Food banks and advice", stories: "History",
-      links: "History links", councillors: "Councillors", councils: "Community councils",
+      links: "History links", welsh: "Learn Welsh", councillors: "Councillors", councils: "Community councils",
     },
     news: {
       events: "Events to approve", notices: "Write a notice", live: "Live now", upcoming: "Upcoming events", feeds: "Feeds", schedule: "Automatic updates",

@@ -5,6 +5,7 @@ import { helpNearCy } from "./help-near-cy";
 import { historyCy } from "./history-cy";
 import { exploreCy } from "./explore-cy";
 import { spotsCy } from "./spots-cy";
+import { welshCy } from "./welsh-cy";
 import { legalCy } from "./legal-cy";
 import { newsCy } from "./news-cy";
 import { travelCy } from "./travel-cy";
@@ -58,6 +59,7 @@ export const cy: Dictionary = {
     updates: "Newyddion yr Ynys",
     jobs: "Swyddi",
     defibrillators: "Dod o hyd i ddiffibriliwr",
+    learnWelsh: "Dysgu Cymraeg",
     help: "Help",
     advertise: "Hysbysebu",
     account: "Cyfrif",
@@ -208,6 +210,7 @@ export const cy: Dictionary = {
   photos: photosCy,
   explore: exploreCy,
   spots: spotsCy,
+  welsh: welshCy,
   legal: legalCy,
   support: supportCy,
   places: placesCy,

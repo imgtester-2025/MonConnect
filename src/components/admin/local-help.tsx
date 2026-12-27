@@ -17,6 +17,8 @@ export interface Field {
   type?: string;
   required?: boolean;
   max?: number;
+  /** Shows a list to choose from instead of a box. */
+  options?: [string, string][];
 }
 export interface Row {
   id: string;
@@ -95,7 +97,11 @@ export function Editor({ title, intro, rows, fields, pick, blank, save }: {
         {fields.map((f) => (
           <label key={f.key} className="text-sm font-medium">
             {a[f.label]}
-            {f.type === "textarea" ? (
+            {f.options ? (
+              <select className={inputClass} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)}>
+                {f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            ) : f.type === "textarea" ? (
               <textarea className={inputClass} rows={5} required={f.required} maxLength={f.max} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
             ) : <input className={inputClass} type={f.type ?? "text"} step={f.type === "number" ? "any" : undefined} required={f.required} maxLength={f.max}
               max={f.key === "checked_at" ? today() : undefined} value={values[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />}

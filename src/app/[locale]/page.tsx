@@ -12,6 +12,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PhotoBackground } from "@/components/photo-background";
 import { Wave } from "@/components/wave";
+import { LearnWelshBand } from "@/components/welsh/learn-page";
 import { JoinBand } from "@/components/home/join-band";
 import { PuffinCardOnly } from "@/components/site-state";
 import { DonationBand } from "@/components/donations/shared";
@@ -72,6 +73,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-12">
         <IslandLife locale={locale} t={t} />
+
+        <LearnWelshBand locale={locale} t={t} />
 
         <DonationBand locale={locale} t={t} />
 

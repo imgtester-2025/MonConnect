@@ -2025,6 +2025,34 @@ try {
     }
   });
 
+  await test("Learn Welsh links are public until their last day and changed only by administrators", async () => {
+    await as("anon", null);
+    const kinds = (await db.query("select distinct kind from welsh_resources")).rows.map((r) => r.kind).sort().join();
+    if (kinds !== "class,family,history,listen,online,tool,video") throw new Error(`missing groups: ${kinds}`);
+    const add = (name, until) => `insert into welsh_resources (kind, cost, name_en, name_cy, about_en, about_cy, url, show_until)
+      values ('class', 'free', '${name}', 'Prawf', 'Test', 'Prawf', 'https://example.org', ${until})`;
+    await expectError(add("Test past", "null"), [], /permission denied/);
+    const member = await createUser();
+    const mod = await makeStaff("moderator");
+    const admin = await makeStaff("admin");
+    for (const [who, aal] of [[member, "aal1"], [mod, "aal2"], [admin, "aal1"]]) {
+      await as("authenticated", who, aal);
+      await expectError(add("Test past", "null"), [], /row-level security/);
+      if ((await db.query("update welsh_resources set active = false where active")).rowCount) throw new Error("a non-administrator changed a link");
+    }
+    await as("authenticated", admin, "aal2");
+    await db.query(add("Test past", "current_date - 1"));
+    await db.query(add("Test today", "current_date"));
+    await db.query(add("Test hidden", "null"));
+    await db.query("update welsh_resources set active = false where name_en = 'Test hidden'");
+    await expectError(add("Test bad", "null").replace("https://example.org", "javascript:alert(1)"), [], /check constraint/);
+    await as("anon", null);
+    const seen = (await db.query("select name_en from welsh_resources where name_en like 'Test %'")).rows.map((r) => r.name_en).join();
+    if (seen !== "Test today") throw new Error(`public sees: ${seen}`);
+    await asOwner();
+    if (!(await db.query("select 1 from audit_logs where entity_type = 'welsh_resources' and action = 'update'")).rowCount) throw new Error("link change not audited");
+  });
+
   await test("hidden gems stay private until an administrator approves them, and old prices aren't shown", async () => {
     const list = async () => (await db.query("select explore_spots_list() l")).rows[0].l;
     await as("anon", null);

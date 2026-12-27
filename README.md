@@ -254,6 +254,12 @@ DefibFinder instead. Cabinet codes are never stored.
 words, each with the page it was checked against, and links to history websites and records. Both are edited under Admin →
 Communities. Say so when an entry is a legend, and check the links about once a year.
 
+**Learn Welsh** (`/learn-welsh/`) has first phrases, courses, YouTube channels, podcasts, dictionaries and place-name words.
+**The story of Welsh and Wales** (`/story-of-welsh/`) is two sourced timelines. Links are edited under Admin → Communities →
+Learn Welsh; give a course programme a last day and it hides itself. Phrases, place-name words and timelines are in
+`src/lib/learn-welsh.ts` and `src/lib/i18n/welsh-en.ts` and `welsh-cy.ts`. Look for a new course programme each summer and
+January, and check the links about once a year.
+
 **Defibrillator map** (`/defibrillators/`) shows the same defibrillators with the reader's live position, once they
 allow it. The position stays in the page: it is never sent to us or stored. The dashed line and distances are
 straight-line, and the walk and drive buttons hand over to the phone's own maps app, because the free public routing
