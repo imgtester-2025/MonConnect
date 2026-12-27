@@ -3826,6 +3826,102 @@
     1280
    ],
    "ratio": 1.488
+  },
+  "history-druids-and-romans": {
+   "title": "Druids Inciting the Britons to Oppose the Landing of the Romans",
+   "author": "Édouard Zier (1856–1924)",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Druids_Inciting_the_Britons_to_Oppose_the_Landing_of_the_Romans.jpg",
+   "widths": [
+    500
+   ],
+   "ratio": 0.794,
+   "position": "center 8%"
+  },
+  "history-hywel-dda": {
+   "title": "Laws of Hywel Dda (f.1.v) King Hywel cropped",
+   "author": "Unknown artist",
+   "license": "CC0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Laws_of_Hywel_Dda_(f.1.v)_King_Hywel_cropped.jpg",
+   "widths": [
+    500
+   ],
+   "ratio": 0.845,
+   "position": "center 12%"
+  },
+  "history-llywelyn-memorial": {
+   "title": "Monument to Prince Llywelyn",
+   "author": "Philip Halling",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monument_to_Prince_Llywelyn_-_geograph.org.uk_-_3560526.jpg",
+   "widths": [
+    640,
+    960
+   ],
+   "ratio": 1.507,
+   "position": "85% center"
+  },
+  "history-welsh-bible-1588": {
+   "title": "1588 First Welsh Bible f.1.r Genesis",
+   "author": "William Morgan, translator",
+   "license": "CC0",
+   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:1588_First_Welsh_Bible_f.1.r_Genesis.jpg",
+   "widths": [
+    500
+   ],
+   "ratio": 0.632,
+   "position": "center 14%"
+  },
+  "history-welsh-not": {
+   "title": "Welsh Not (Bangor)",
+   "author": "Unknown author",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Welsh_Not_(Bangor).png",
+   "widths": [
+    500
+   ],
+   "ratio": 1.767
+  },
+  "history-mimosa": {
+   "title": "Velero Mimosa, Y Wladfa",
+   "author": "Unknown artist",
+   "license": "Public domain",
+   "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Velero_Mimosa,_Y_Wladfa.jpg",
+   "widths": [
+    500
+   ],
+   "ratio": 1.792
+  },
+  "history-saunders-lewis": {
+   "title": "Saunders Lewis (1520395)",
+   "author": "Geoff Charles",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saunders_Lewis_(1520395).jpg",
+   "widths": [
+    640,
+    960
+   ],
+   "ratio": 0.657,
+   "position": "center 6%"
+  },
+  "history-beaumaris-courthouse": {
+   "title": "Beaumaris Courthouse",
+   "author": "Necrothesp",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beaumaris_Courthouse.jpg",
+   "widths": [
+    640,
+    960
+   ],
+   "ratio": 1.333
   }
  },
  "places": {
@@ -4356,6 +4452,14 @@
   "senedd": "history-senedd",
   "today": "history-eisteddfod-2025",
   "s4c": "history-s4c-yr-egin",
-  "firstPeople": "history-bontnewydd-cave"
+  "firstPeople": "history-bontnewydd-cave",
+  "druids": "history-druids-and-romans",
+  "hywel": "history-hywel-dda",
+  "llywelyn": "history-llywelyn-memorial",
+  "bible": "history-welsh-bible-1588",
+  "welshNot": "history-welsh-not",
+  "patagonia": "history-mimosa",
+  "lecture": "history-saunders-lewis",
+  "union": "history-beaumaris-courthouse"
  }
 }

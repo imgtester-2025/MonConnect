@@ -84,7 +84,7 @@ export const welshEn = {
         firstPeople: "The cave at Bontnewydd, where the jawbone was found",
         farmers: "Barclodiad y Gawres, near Aberffraw",
         brittonic: "Remains of round houses on Holyhead Mountain",
-        druids: "Druids urging the Britons on against the Romans, as an artist pictured it around 1900",
+        druids: "Druids urging the Britons on against the Romans, as a later artist imagined it",
         kingdoms: "Aberffraw today",
         split: "An early medieval cross at Penmon Priory",
         stone: "The Cadfan Stone",

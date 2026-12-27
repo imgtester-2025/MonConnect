@@ -88,7 +88,7 @@ export const welshCy: Widen<typeof welshEn> = {
         firstPeople: "Yr ogof ym Montnewydd, lle cafwyd yr asgwrn gên",
         farmers: "Barclodiad y Gawres, ger Aberffraw",
         brittonic: "Olion tai crwn ar Fynydd Twr, Caergybi",
-        druids: "Derwyddon yn annog y Brythoniaid yn erbyn y Rhufeiniaid, yn nychymyg arlunydd tua 1900",
+        druids: "Y derwyddon yn annog y Brythoniaid yn erbyn y Rhufeiniaid, fel y dychmygodd arlunydd diweddarach",
         kingdoms: "Aberffraw heddiw",
         split: "Croes o'r Oesoedd Canol cynnar ym Mhriordy Penmon",
         stone: "Carreg Cadfan",
