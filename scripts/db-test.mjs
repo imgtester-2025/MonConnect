@@ -2058,7 +2058,7 @@ try {
     }
     await as("authenticated", admin, "aal2");
     const due = (await db.query("select feeds_due() d")).rows[0].d;
-    if (due.length !== 3) throw new Error(`${due.length} starting feeds due`);
+    if (due.length !== 4) throw new Error(`${due.length} starting feeds due`);
     await expectError("insert into feed_sources (name, kind, url, content) values ('Bad', 'ical', 'https://example.org/n', 'news')", [], /feed_kind_matches_content/);
     await expectError("insert into feed_sources (name, kind, url, content) values ('Bad', 'rss', 'http://example.org/n', 'news')", [], /check/);
     const status = (await db.query("select admin_feed_status() s")).rows[0].s;
@@ -2069,7 +2069,7 @@ try {
     await db.query("update app.feed_schedule set enabled = true, secret = 's3cret-value'");
     await as("anon", null);
     await expectError("select feeds_due('wrong')", [], /Not allowed/);
-    if ((await db.query("select jsonb_array_length(feeds_due('s3cret-value')) n")).rows[0].n !== 3) throw new Error("schedule secret refused");
+    if ((await db.query("select jsonb_array_length(feeds_due('s3cret-value')) n")).rows[0].n !== 4) throw new Error("schedule secret refused");
   });
 
   await test("feed news publishes with its source, review words hold items, and staff decisions stick", async () => {
@@ -2121,7 +2121,7 @@ try {
     for (let i = 0; i < 3; i++) await db.query("select feeds_ingest($1, '{\"status\":\"error\",\"error\":\"feeds.example returned 500\"}')", [src]);
     const s = (await db.query("select active, consecutive_failures, last_error from feed_sources where id = $1", [src])).rows[0];
     if (s.active || s.consecutive_failures !== 3 || !s.last_error.includes("500")) throw new Error(JSON.stringify(s));
-    if ((await db.query("select jsonb_array_length(feeds_due()) n")).rows[0].n !== 2) throw new Error("paused feed still due");
+    if ((await db.query("select jsonb_array_length(feeds_due()) n")).rows[0].n !== 3) throw new Error("paused feed still due");
   });
 
   await test("alerts end on their own, and only alert feeds reach the homepage", async () => {
@@ -2216,6 +2216,51 @@ try {
     await as("anon", null);
     const e = (await db.query("select category, status, recurrence, source_name, origin from events where source_ref = 'uid-1'")).rows[0];
     if (e.category !== "arts" || e.status !== "cancelled" || e.recurrence !== "monthly_weekday" || e.source_name !== "Test hall" || e.origin !== "genuine") throw new Error(JSON.stringify(e));
+  });
+
+  await test("events from organisers' pages wait for a tick, need permission, and come down when dropped", async () => {
+    const admin = await makeStaff("admin");
+    await as("anon", null);
+    await expectError("select admin_decide_events('{}', '{}')", [], /permission denied/);
+    await as("authenticated", await createUser());
+    await expectError("select admin_decide_events(array[gen_random_uuid()])", [], /Administrator/);
+    await as("authenticated", admin, "aal2");
+    // The hand-checked dates are waiting, not public.
+    const starters = (await db.query("select id from events where submitted_by is null and source_id is null and moderation = 'awaiting_approval'")).rows.map((r) => r.id);
+    if (starters.length !== 9) throw new Error(`starters: ${starters.length}`);
+    const ucheldre = (await db.query("select id, active, permission from feed_sources where reader = 'ucheldre'")).rows[0];
+    if (ucheldre.active || ucheldre.permission !== "needed") throw new Error(JSON.stringify(ucheldre));
+    await expectError("update feed_sources set active = true where id = $1", [ucheldre.id], /feed_needs_permission/);
+    await expectError("update feed_sources set active = true, permission = 'granted' where id = $1", [ucheldre.id], /feed_permission_recorded/);
+    await db.query("update feed_sources set active = true, permission = 'granted', permission_note = 'Box office, by phone' where id = $1", [ucheldre.id]);
+
+    const day = (n) => new Date(Date.now() + n * 86400000).toISOString();
+    const ingest = async (refs, complete = true) => (await db.query("select feeds_ingest($1, $2) r", [ucheldre.id, JSON.stringify({ status: "ok", complete,
+      items: refs.map((ref) => ({ ref, title: `Event ${ref}`, starts_at: day(9), category: "music", price: "£5" })) })])).rows[0].r;
+    let r = await ingest(["a", "b", "c"]);
+    if (r.held !== 3) throw new Error(JSON.stringify(r));
+    const ids = Object.fromEntries((await db.query("select source_ref, id from events where source_id = $1", [ucheldre.id])).rows.map((e) => [e.source_ref, e.id]));
+    await expectError("select admin_decide_events($1, $1)", [[ids.a]], /both/);
+    r = (await db.query("select admin_decide_events($1, $2) r", [[ids.a, ids.b, starters[0]], [ids.c]])).rows[0].r;
+    if (r.added !== 3 || r.left_out !== 1) throw new Error(JSON.stringify(r));
+    const state = async () => Object.fromEntries((await db.query("select source_ref, moderation from events where source_id = $1", [ucheldre.id])).rows.map((e) => [e.source_ref, e.moderation]));
+    if ((await db.query("select category, price_text from events where id = $1", [ids.a])).rows[0].category !== "music") throw new Error("category");
+
+    // Left out stays out; missing once changes nothing; missing for longer takes it down; back again puts it back.
+    r = await ingest(["a", "c"]);
+    if (r.added || r.gone || (await state()).b !== "published" || (await state()).c !== "rejected") throw new Error(JSON.stringify([r, await state()]));
+    await asOwner();
+    await db.query("update events set missing_since = now() - interval '2 days' where id = $1", [ids.b]);
+    await as("authenticated", admin, "aal2");
+    if ((await ingest(["a", "c"], false)).gone !== 0) throw new Error("an incomplete read took an event down");
+    if ((await ingest(["a", "c"])).gone !== 1 || (await state()).b !== "removed") throw new Error(JSON.stringify(await state()));
+    await ingest(["a", "b", "c"]);
+    if ((await state()).b !== "published") throw new Error("not put back");
+
+    // The same event from a second source is listed once.
+    const other = (await db.query("insert into feed_sources (name, kind, url, content, publish_mode) values ('Other', 'ical', 'https://other.example/c.ics', 'events', 'auto') returning id")).rows[0].id;
+    r = (await db.query("select feeds_ingest($1, $2) r", [other, JSON.stringify({ status: "ok", items: [{ ref: "x", title: "event A", starts_at: day(9) }] })])).rows[0].r;
+    if (r.added !== 0 || r.skipped !== 1) throw new Error(JSON.stringify(r));
   });
 
   await test("places import is admin-only, keeps to the island and merges the same place from two sources", async () => {

@@ -5,11 +5,14 @@
 //   * Automatic runs: pg_cron calls this function with the x-feed-secret header that the
 //     database generated when an administrator switched automatic updates on.
 //   * "Fetch now" in Admin → News and events: runs with the administrator's own token.
+// Organisers' web pages (kind "page") are read by _shared/event-pages.ts: robots.txt is
+// respected, pages are opened one at a time, and only facts and a link are kept.
 // Each feed is read on its own, so one failing feed doesn't stop the others.
 // Deploy: merged to main (supabase/config.toml, verify_jwt = false because pg_cron has
 // no user token). Secrets: ALLOWED_ORIGINS
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { eventItems, type FeedSource, newsItems, parseIcal, parseXmlFeed, type PlaceTerm } from "../_shared/feeds.ts";
+import { readEventPage, robotsAllow } from "../_shared/event-pages.ts";
 import { cors, env, json } from "../_shared/http.ts";
 
 const userAgent = "MonConnect-feeds/1.0 (community information site for Anglesey)";
@@ -45,6 +48,42 @@ async function fetchFeed(source: FeedSource): Promise<Fetched> {
   }
 }
 
+/** Opens an organiser's pages one at a time, only on the source's own site and only where robots.txt allows. */
+async function pageGetter(source: FeedSource): Promise<(url: string) => Promise<string>> {
+  const { origin, host } = new URL(source.url);
+  const open = async (url: string) => {
+    const res = await fetch(url, { headers: { "User-Agent": userAgent, Accept: "text/html, text/plain;q=0.8" }, redirect: "follow", signal: AbortSignal.timeout(timeoutMs) });
+    if (new URL(res.url || url).host.replace(/^www\./, "") !== host.replace(/^www\./, "")) throw new Error(`${host} sent us to another site`);
+    return res;
+  };
+  const robots = await open(`${origin}/robots.txt`);
+  if (!robots.ok && robots.status >= 500) throw new Error(`${host} returned ${robots.status}`);
+  const rules = robots.ok ? await robots.text() : "";
+  let first = true;
+  return async (url) => {
+    const { pathname, search, origin: from } = new URL(url);
+    if (from !== origin) throw new Error("That page is on another site");
+    if (!robotsAllow(rules, pathname + search)) throw new Error(`${host} asks robots not to read this page`);
+    if (!first) await new Promise((done) => setTimeout(done, 1000));
+    first = false;
+    const res = await open(url);
+    if (!res.ok) throw new Error(`${host} returned ${res.status}`);
+    const body = await res.text();
+    if (body.length > maxBytes) throw new Error("The page is too large");
+    return body;
+  };
+}
+
+async function readPages(source: FeedSource, terms: PlaceTerm[]): Promise<Record<string, unknown>> {
+  try {
+    const get = await pageGetter(source);
+    return { status: "ok", ...(await readEventPage({ ...source, reader: source.reader ?? null }, get, terms)) };
+  } catch (err) {
+    const known = err instanceof Error && err.name === "Error";
+    return { status: "error", error: known ? err.message : `Could not reach ${new URL(source.url).host}` };
+  }
+}
+
 Deno.serve(async (req) => {
   const headers = cors(req.headers.get("origin"));
   if (req.method === "OPTIONS") return new Response(null, { headers });
@@ -74,9 +113,11 @@ Deno.serve(async (req) => {
 
   const results: Record<string, unknown>[] = [];
   for (const source of sources) {
-    const got = await fetchFeed(source);
     let payload: Record<string, unknown>;
-    if (got.status !== "ok") {
+    const got: Fetched = source.kind === "page" ? { status: "ok" } : await fetchFeed(source);
+    if (source.kind === "page") {
+      payload = await readPages(source, terms);
+    } else if (got.status !== "ok") {
       payload = { status: got.status, error: got.error };
     } else {
       try {
@@ -86,7 +127,7 @@ Deno.serve(async (req) => {
         const looksEmpty = mapped.items.length === 0 && mapped.skipped === 0 && !/<(rss|feed|rdf:RDF)\b|BEGIN:VCALENDAR/i.test(got.body!);
         payload = looksEmpty
           ? { status: "error", error: "The address did not return a feed" }
-          : { status: "ok", items: mapped.items, skipped: mapped.skipped, etag: got.etag, last_modified: got.lastModified };
+          : { status: "ok", items: mapped.items, skipped: mapped.skipped, complete: "complete" in mapped && mapped.complete, etag: got.etag, last_modified: got.lastModified };
       } catch {
         payload = { status: "error", error: "The feed could not be read" };
       }
