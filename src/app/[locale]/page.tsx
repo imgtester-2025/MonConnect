@@ -1,4 +1,5 @@
 import { AdSlot } from "@/components/business/ad-slot";
+import { ExploreBand } from "@/components/explore/home-band";
 import { HeroSlideshow } from "@/components/home/hero-slideshow";
 import { DayOutIdeas } from "@/components/home/day-out-ideas";
 import { Finder } from "@/components/home/finder";
@@ -53,6 +54,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <div className="relative z-10 mx-auto -mt-6 max-w-6xl space-y-14 px-4 pb-14 sm:-mt-12">
         <Finder locale={locale} t={t} />
         <TodayPanel locale={locale} t={t} />
+
+        <ExploreBand locale={locale} t={t} />
 
         <OutAndAbout locale={locale} t={t} />
 

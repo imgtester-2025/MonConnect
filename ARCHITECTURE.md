@@ -144,6 +144,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/businesses/`, `/{locale}/businesses/view/?slug=` | 5 | Directory, claims |
 | `/{locale}/business/` | 5 | Business dashboard |
 | `/{locale}/advertise/` | 5 | Plans, campaign management |
+| `/{locale}/explore-anglesey/` (`?area=`, `?spot=`, `?show=`, `?view=map`) | 6 | Attractions and hidden gems on a map of six areas, with costs and live directions |
 | `/{locale}/eat-drink/`, `/{locale}/places/`, `/{locale}/sport-leisure/`, `/{locale}/whats-on/`, `/{locale}/updates/` | 6 | Discovery and events, list and map views |
 | `/{locale}/jobs/`, `/jobs/post/`, `/{locale}/job/?id=` | – | Jobs board: jobs posted by members and jobs from Adzuna, which open on Adzuna |
 | `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |

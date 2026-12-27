@@ -42,6 +42,8 @@ interface Props {
   /** Shown under the location button. */
   notice?: ReactNode;
   onMapReady?: () => void;
+  /** Opens on the way to this place, following the reader straight away. */
+  goTo?: string | null;
 }
 
 const SHOWN = 5;
@@ -58,12 +60,12 @@ const away = { target: "_blank", rel: "noopener noreferrer" };
 const clock = (at: number) => clockTime(new Date(at).toISOString());
 
 /** A live map of places: the reader's moving position, the nearest place and the way there, then the rest, nearest first. */
-export function LiveFinder({ locale, t, items, towns, tiles, text, alwaysWalk, far, notice, onMapReady }: Props) {
+export function LiveFinder({ locale, t, items, towns, tiles, text, alwaysWalk, far, notice, onMapReady, goTo = null }: Props) {
   const d = t.liveMap;
   const words = { ...d, ...text };
   const { state: tracking, position, start, stop } = useTracking();
   const [town, setTown] = useState<Town | null>(null);
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(goTo);
   const [nearest, setNearest] = useState<string | null>(null);
   /** Places passed over with "Next nearest". */
   const [passed, setPassed] = useState<ReadonlySet<string>>(new Set());
@@ -75,6 +77,9 @@ export function LiveFinder({ locale, t, items, towns, tiles, text, alwaysWalk, f
     m < 1000 ? format(d.metres, { n: Math.max(10, Math.round(m / 10) * 10) }) : format(d.km, { n: formatKm(m, locale) }), [d, locale]);
 
   const townList = useMemo(() => [...towns].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale)), [towns, locale]);
+  // The reader has just asked for directions, so this is the moment to ask for their location.
+  useEffect(() => { if (goTo) start(); }, [goTo, start]);
+
   const from = position ?? town;
   const sorted: Listed[] = useMemo(() => (items ?? [])
     .map((p) => ({ ...p, metres: from ? metresBetween(from, p) : null }))

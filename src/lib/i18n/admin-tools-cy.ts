@@ -40,7 +40,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
         feeds: "ffynonellau RSS botiau caniatâd", schedule: "amserydd awtomatig",
       },
       jobs: { list: "swyddi gwag cau", feed: "mewnforio" },
-      places: { list: "bwytai caffis traethau atyniadau cuddio golygu", bookings: "bwytai archebion", import: "data agored adnewyddu" },
+      places: { list: "bwytai caffis traethau atyniadau cuddio golygu", explore: "trysorau cudd cymeradwyo parcio prisiau mynediad", bookings: "bwytai archebion", import: "data agored adnewyddu" },
       travel: { ferries: "Caergybi Dulyn cychod amserlen", links: "gwe-gamerâu camerâu parcio tacsis llanw", boards: "trenau gorsafoedd", stops: "bws mewnforio" },
       radio: { tracks: "cerddoriaeth caneuon artistiaid", station: "AzuraCast chwaraewr", switch: "ymlaen i ffwrdd" },
       pass: {
@@ -70,7 +70,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
       events: "Digwyddiadau i'w cymeradwyo", notices: "Ysgrifennu hysbysiad", live: "Yn fyw nawr", upcoming: "Digwyddiadau i ddod", feeds: "Ffrydiau", schedule: "Diweddaru awtomatig",
     },
     jobs: { list: "Pob swydd", feed: "Adzuna" },
-    places: { list: "Dod o hyd i le", bookings: "Archebu bwrdd", import: "Mewnforio" },
+    places: { list: "Dod o hyd i le", explore: "Crwydro Môn", bookings: "Archebu bwrdd", import: "Mewnforio" },
     travel: { ferries: "Amseroedd fferi", links: "Dolenni teithio", boards: "Byrddau trenau", stops: "Safleoedd" },
     radio: { tracks: "Traciau", station: "Gorsaf", switch: "Ymlaen neu i ffwrdd" },
     pass: {

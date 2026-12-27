@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.58.0 — 2026-12-27 — Explore Anglesey
+
+### Added
+- Explore Anglesey: a map of the island in six areas. Choosing an area shows its places as numbered markers, and each has a card with a photo, why to go, entry and parking costs, toilets and dogs where known, and a link to the page each cost came from.
+- "Take me there" opens the live map on the way to that place from where the visitor is, with buttons for the phone's own maps app.
+- Admin → Eat, drink and visit → Explore Anglesey: hidden gems to approve before anyone can see them, and prices to check again. Both are counted on the dashboard. Twenty attractions show from the start and ten hidden gems wait for approval.
+- A price not checked for 90 days is due a check, and after 180 days, or its own end date, it comes off the site and only the link is left. Both periods are settings.
+- The home page and the Explore menu lead to it.
+
 ## 0.57.0 — 2026-12-27 — A quicker admin centre
 
 ### Added

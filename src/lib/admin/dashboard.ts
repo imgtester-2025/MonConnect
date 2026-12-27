@@ -31,9 +31,11 @@ export interface AdminCounts {
   jobs_failing?: number | null;
   booking_links_waiting?: number | null;
   listings_to_check?: number | null;
+  gems_waiting?: number | null;
+  explore_prices_due?: number | null;
 }
 
-export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "listings";
+export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "gems" | "spotPrices" | "listings";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -58,6 +60,8 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
     { key: "feeds", section: "news", tool: "feeds", count: counts?.feeds_failing },
     { key: "jobs", section: "jobs", tool: "feed", count: counts?.jobs_failing },
     { key: "bookings", section: "places", tool: "bookings", count: counts?.booking_links_waiting },
+    { key: "gems", section: "places", tool: "explore", count: counts?.gems_waiting },
+    { key: "spotPrices", section: "places", tool: "explore", count: counts?.explore_prices_due },
     { key: "listings", section: "prospects", tool: "directory", count: counts?.listings_to_check },
   ];
   return all.filter((w): w is Waiting => (w.count ?? 0) > 0);
@@ -79,7 +83,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   communities: ["communities", "councillors", "community_services", "help_lines", "history_entries", "history_links"],
   news: ["feed_sources", "feed_schedule", "community_updates", "events"],
   jobs: ["jobs", "job_feed"],
-  places: ["places", "place_bookings", "booking_schedule"],
+  places: ["places", "place_bookings", "booking_schedule", "explore_spots"],
   travel: ["transport_stops", "rail_stations", "travel_links", "ferry_sailings", "transport_operators"],
   radio: ["radio_station", "radio_tracks"],
   reviews: ["review_criteria"],

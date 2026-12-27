@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { AdminTools } from "@/components/admin/admin-tools";
 import { AdminBookings, BookingsAttention } from "@/components/admin/bookings";
+import { AdminExplore } from "@/components/admin/explore";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { format, type Locale } from "@/lib/i18n";
@@ -63,6 +64,7 @@ export function AdminPlaces() {
   return (
     <AdminTools section="places" panels={{
       list: <PlaceList tick={tick} />,
+      explore: <AdminExplore />,
       bookings: <><BookingsAttention /><AdminBookings /></>,
       import: (
         <>

@@ -13,7 +13,7 @@ export const adminTools = {
   communities: ["services", "helplines", "advice", "stories", "links", "councillors", "councils"],
   news: ["events", "notices", "live", "upcoming", "feeds", "schedule"],
   jobs: ["list", "feed"],
-  places: ["list", "bookings", "import"],
+  places: ["list", "explore", "bookings", "import"],
   travel: ["ferries", "links", "boards", "stops"],
   radio: ["tracks", "station", "switch"],
   pass: ["orders", "residents", "partners", "options", "designs", "discount", "visits"],

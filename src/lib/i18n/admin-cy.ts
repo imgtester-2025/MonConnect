@@ -116,6 +116,8 @@ export const adminCy: Widen<typeof adminEn> = {
       feeds: "Ffrydiau newyddion a digwyddiadau nad ydynt yn diweddaru",
       jobs: "Swyddi Adzuna nad ydynt yn diweddaru",
       bookings: "Dolenni archebu bwrdd i'w gwirio",
+      gems: "Trysorau cudd i'w cymeradwyo",
+      spotPrices: "Prisiau ar Crwydro Môn i'w gwirio eto",
       listings: "Busnesau lleol i'w gwirio ar gyfer y cyfeiriadur",
     },
   },

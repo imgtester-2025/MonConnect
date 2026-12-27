@@ -112,6 +112,8 @@ export const adminEn = {
       feeds: "News and events feeds not updating",
       jobs: "Jobs from Adzuna not updating",
       bookings: "Table booking links to check",
+      gems: "Hidden gems to approve",
+      spotPrices: "Prices on Explore Anglesey to check again",
       listings: "Local businesses to check for the directory",
     },
   },
