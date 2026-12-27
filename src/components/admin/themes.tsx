@@ -63,7 +63,7 @@ export function AdminThemes() {
   return (
     <div className="space-y-6">
       <section aria-labelledby="themes-heading" className={card}>
-        <h2 id="themes-heading" className="text-xl font-bold text-sea-900">{s.title}</h2>
+        <h2 id="themes-heading" className="text-lg font-bold text-sea-900">{s.title}</h2>
         <p className="mt-2 text-slate-700">{s.intro}</p>
         {rows && (
           <p className="mt-4 font-semibold text-sea-900" data-theme-now={now?.id ?? "usual"}>

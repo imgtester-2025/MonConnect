@@ -6,6 +6,7 @@ import "../seasons/seasons.css";
 import { SiteAdSlot } from "@/components/business/site-ad-slot";
 import { InstallPrompt } from "@/components/app/install-prompt";
 import { OfflineNotice } from "@/components/app/offline-notice";
+import { PublicOnly } from "@/components/public-only";
 import { RadioBar } from "@/components/radio/radio-bar";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { SiteFooter } from "@/components/site-footer";
@@ -80,16 +81,16 @@ export default async function LocaleLayout({
         <OfflineNotice t={t.app} />
         <SiteAdSlot placement="header" t={t} />
         <main id="main" className="relative flex-1">
-          <div aria-hidden="true" className="season-garland" />
+          <PublicOnly locale={locale}><div aria-hidden="true" className="season-garland" /></PublicOnly>
           {children}
         </main>
         <SiteAdSlot placement="footer" t={t} />
-        <SiteFooter locale={locale} t={t} />
+        <PublicOnly locale={locale}><SiteFooter locale={locale} t={t} /></PublicOnly>
         <RadioBar locale={locale} t={t} />
         <SiteTheme />
         <VisitCounter />
         <ServiceWorkerRegistration />
-        <InstallPrompt locale={locale} t={t.app} />
+        <PublicOnly locale={locale}><InstallPrompt locale={locale} t={t.app} /></PublicOnly>
       </body>
     </html>
   );

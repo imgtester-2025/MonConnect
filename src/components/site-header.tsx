@@ -49,6 +49,8 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
     };
   }, [group]);
 
+  // The admin centre has its own menu and search, so the public ones step aside there.
+  const admin = inSection(pathname, locale, "admin");
   const isActive = (slug: string) => inSection(pathname, locale, slug);
   const label = (nav: Exclude<NavItem["nav"], "myGuide">) =>
     nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
@@ -70,7 +72,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   return (
     <header className="bg-sea-900 text-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2.5 min-[360px]:px-4 lg:flex-nowrap lg:gap-5">
+      <div className={`${admin ? "lg:px-6" : "mx-auto max-w-6xl"} flex flex-wrap items-center gap-2 px-3 py-2.5 min-[360px]:px-4 lg:flex-nowrap lg:gap-5`}>
         <Link href={href(locale)} className="flex grow basis-[min-content] items-center gap-1.5 font-display text-[min(1rem,5vw)] font-semibold leading-none min-[360px]:gap-2 min-[360px]:text-[min(1.25rem,5.5vw)] sm:text-2xl lg:grow-0 lg:basis-auto">
           <span className="relative shrink-0">
             <LogoMark className="h-7 w-7 min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10" />
@@ -80,7 +82,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           <span>{t.meta.siteName}</span>
         </Link>
 
-        {search("site-search", "hidden max-w-sm flex-1 lg:mr-auto lg:block")}
+        {!admin && search("site-search", "hidden max-w-sm flex-1 lg:mr-auto lg:block")}
 
         <nav aria-label={t.nav.account} className="ml-auto flex shrink-0 items-center gap-0.5 text-sm sm:gap-2">
           <Link
@@ -93,15 +95,21 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           >
             {t.language.switchTo}
           </Link>
-          <GuideLink locale={locale} t={t} />
-          <Link
-            href={href(locale, "account/listings/edit")}
-            className="hidden rounded-full bg-sun-400 px-4 py-1.5 font-bold text-sea-900 hover:bg-sun-300 md:inline-block"
-          >
-            {t.nav.postListing}
-          </Link>
+          {admin ? (
+            <Link href={href(locale)} className="hidden rounded-full px-3 py-1.5 font-semibold hover:bg-sea-800 sm:inline-block">{t.admin.viewSite}</Link>
+          ) : (
+            <>
+              <GuideLink locale={locale} t={t} />
+              <Link
+                href={href(locale, "account/listings/edit")}
+                className="hidden rounded-full bg-sun-400 px-4 py-1.5 font-bold text-sea-900 hover:bg-sun-300 md:inline-block"
+              >
+                {t.nav.postListing}
+              </Link>
+            </>
+          )}
           <AccountLink locale={locale} t={t} />
-          <button
+          {!admin && <button
             type="button"
             className="flex h-10 items-center gap-2 rounded-full px-2 hover:bg-sea-800 lg:hidden"
             aria-expanded={open}
@@ -117,12 +125,12 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
               <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
             </svg>
             <span className="sr-only sm:not-sr-only">{open ? t.nav.closeMenu : t.nav.menu}</span>
-          </button>
+          </button>}
         </nav>
 
       </div>
 
-      <nav ref={menuRef} aria-label={t.nav.primary} className={`border-t border-sea-800/70 ${open ? "" : "max-lg:border-t-0"}`}>
+      {!admin && <nav ref={menuRef} aria-label={t.nav.primary} className={`border-t border-sea-800/70 ${open ? "" : "max-lg:border-t-0"}`}>
         {open && search("menu-search", "px-4 pt-3 lg:hidden")}
         <ul
           id={menuId}
@@ -185,7 +193,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             );
           })}
         </ul>
-      </nav>
+      </nav>}
     </header>
   );
 }

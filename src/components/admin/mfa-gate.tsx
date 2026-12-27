@@ -51,7 +51,7 @@ export function MfaGate({ supabase, t, onVerified }: { supabase: SupabaseClient;
 
   return (
     <section className="max-w-md rounded-xl bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-bold text-sea-900">{a.mfaTitle}</h2>
+      <h2 className="text-lg font-bold text-sea-900">{a.mfaTitle}</h2>
       <p className="mt-2 text-slate-700">{a.mfaIntro}</p>
       {!factorId && !enrolment && (
         <button type="button" onClick={startEnrolment} className="mt-4 rounded-md bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">

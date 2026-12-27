@@ -37,8 +37,8 @@ export type WaitingKey = "messages" | "reports" | "queue" | "appeals" | "claims"
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
-  /** Part of the page to open at. */
-  anchor?: string;
+  /** The part of the page where it is dealt with (see `adminTools`). */
+  tool?: string;
   count: number;
 }
 
@@ -46,19 +46,19 @@ export interface Waiting {
 export function waitingItems(counts: AdminCounts | null, unreadMessages: number): Waiting[] {
   const all: (Omit<Waiting, "count"> & { count: number | null | undefined })[] = [
     { key: "messages", section: "messages", count: unreadMessages },
-    { key: "reports", section: "moderation", anchor: "reports-heading", count: counts?.reports_open },
-    { key: "queue", section: "moderation", anchor: "queue-heading", count: counts?.queue_pending },
-    { key: "appeals", section: "bot", anchor: "appeals-heading", count: counts?.appeals_waiting },
-    { key: "claims", section: "commercial", count: counts?.claims_pending },
-    { key: "campaigns", section: "commercial", anchor: "adverts", count: counts?.campaigns_pending },
-    { key: "residents", section: "pass", count: counts?.residents_waiting },
-    { key: "cards", section: "pass", count: counts?.card_orders_waiting },
-    { key: "partners", section: "pass", anchor: "partners-heading", count: counts?.card_partners_waiting },
-    { key: "radio", section: "radio", count: counts?.radio_waiting },
-    { key: "feeds", section: "news", anchor: "sources-heading", count: counts?.feeds_failing },
-    { key: "jobs", section: "jobs", count: counts?.jobs_failing },
-    { key: "bookings", section: "places", anchor: "bookings-attention-heading", count: counts?.booking_links_waiting },
-    { key: "listings", section: "prospects", anchor: "listings-heading", count: counts?.listings_to_check },
+    { key: "reports", section: "moderation", tool: "reports", count: counts?.reports_open },
+    { key: "queue", section: "moderation", tool: "queue", count: counts?.queue_pending },
+    { key: "appeals", section: "bot", tool: "appeals", count: counts?.appeals_waiting },
+    { key: "claims", section: "commercial", tool: "claims", count: counts?.claims_pending },
+    { key: "campaigns", section: "commercial", tool: "adverts", count: counts?.campaigns_pending },
+    { key: "residents", section: "pass", tool: "residents", count: counts?.residents_waiting },
+    { key: "cards", section: "pass", tool: "orders", count: counts?.card_orders_waiting },
+    { key: "partners", section: "pass", tool: "partners", count: counts?.card_partners_waiting },
+    { key: "radio", section: "radio", tool: "tracks", count: counts?.radio_waiting },
+    { key: "feeds", section: "news", tool: "feeds", count: counts?.feeds_failing },
+    { key: "jobs", section: "jobs", tool: "feed", count: counts?.jobs_failing },
+    { key: "bookings", section: "places", tool: "bookings", count: counts?.booking_links_waiting },
+    { key: "listings", section: "prospects", tool: "directory", count: counts?.listings_to_check },
   ];
   return all.filter((w): w is Waiting => (w.count ?? 0) > 0);
 }

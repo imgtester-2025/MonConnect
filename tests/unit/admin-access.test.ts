@@ -13,6 +13,11 @@ import {
 
 import { auditSection, latestChanges, waitingBySection, waitingItems, type AdminCounts } from "@/lib/admin/dashboard";
 
+import { findEntries, findMatches } from "@/lib/admin/find";
+import { adminTools, hasTools, openingTool, type ToolSection } from "@/lib/admin/tools";
+import { cy } from "@/lib/i18n/cy";
+import { en } from "@/lib/i18n/en";
+
 describe("admin menu", () => {
   it("lists every section once, with the dashboard on its own", () => {
     const grouped = adminGroups.flatMap((g) => [...g.sections]);
@@ -28,7 +33,25 @@ describe("admin menu", () => {
     expect(items.map((i) => i.key)).toEqual(["messages", "reports", "queue", "appeals", "partners"]);
     expect(waitingBySection(items)).toEqual({ messages: 1, moderation: 5, bot: 1, pass: 4 });
     expect(waitingItems(null, 0)).toEqual([]);
-    expect(waitingItems({ booking_links_waiting: 1 } as AdminCounts, 0)).toEqual([{ key: "bookings", section: "places", anchor: "bookings-attention-heading", count: 1 }]);
+    expect(waitingItems({ booking_links_waiting: 1 } as AdminCounts, 0)).toEqual([{ key: "bookings", section: "places", tool: "bookings", count: 1 }]);
+  });
+  it("sends every waiting item to a part that exists on its page", () => {
+    const all = new Proxy({}, { get: () => 1 }) as AdminCounts;
+    for (const { key, section, tool } of waitingItems(all, 1)) {
+      if (hasTools(section)) expect(adminTools[section] as readonly string[], key).toContain(tool);
+      else expect(tool, key).toBeUndefined();
+    }
+  });
+  it("opens the part in the address, then the part with something waiting, then the first", () => {
+    const waiting = [{ section: "commercial", tool: "adverts" }] as const;
+    expect(openingTool("commercial", "#prices", waiting)).toBe("prices");
+    expect(openingTool("commercial", "#nothing-here", waiting)).toBe("adverts");
+    expect(openingTool("places", "", waiting)).toBe("list");
+  });
+  it("names every part in both languages", () => {
+    for (const t of [en, cy]) for (const [section, tools] of Object.entries(adminTools)) {
+      expect(Object.keys(t.admin.tools[section as ToolSection])).toEqual([...tools]);
+    }
   });
   it("files audit entries under the page they came from", () => {
     expect(auditSection("feature_flags")).toBe("settings");
@@ -38,6 +61,29 @@ describe("admin menu", () => {
     const entry = { actor_id: "a", action: "update", entity_type: "launch_state", reason: null, created_at: "2026-12-24T15:00:00Z" };
     const rows = [{ ...entry, id: 3 }, { ...entry, id: 2, reason: "Planned work" }, { ...entry, id: 1, created_at: "2026-12-24T14:00:00Z" }];
     expect(latestChanges(rows).map((r) => r.id)).toEqual([2, 1]);
+  });
+});
+
+describe("admin search", () => {
+  const admin = findEntries(en, ["admin"], true);
+  const first = (query: string, entries = admin) => {
+    const m = findMatches(entries, query)[0];
+    return m && (m.tool ? `${m.section}#${m.tool}` : m.section);
+  };
+  it("finds parts of pages by name and by everyday words", () => {
+    expect(first("ferry")).toBe("travel#ferries");
+    expect(first("google")).toBe("settings#switches");
+    expect(first("webcam")).toBe("travel#links");
+    expect(first("prices")).toBe("commercial#prices");
+    expect(first("zzz")).toBeUndefined();
+  });
+  it("ignores accents in Welsh", () => {
+    expect(first("themau", findEntries(cy, ["admin"], true))).toBe("themes");
+  });
+  it("lists only the pages a person can open", () => {
+    expect(new Set(findEntries(en, ["moderator"], false).map((e) => e.section))).toEqual(new Set(visibleSections(["moderator"])));
+    expect(findEntries(en, ["admin"], false).some((e) => e.section === "visitors")).toBe(false);
+    expect(findMatches(admin, " ").every((e) => !e.tool)).toBe(true);
   });
 });
 

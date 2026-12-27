@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { CountBadge } from "@/components/admin/ui";
 import { adminPath, visibleGroups, type AdminSection } from "@/lib/admin/access";
 import type { Role } from "@/lib/auth/permissions";
-import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 
 const icons: Record<AdminSection, string> = {
@@ -31,64 +32,95 @@ const icons: Record<AdminSection, string> = {
   audit: "M12 21a9 9 0 1 0-9-9M3 6v6h6M12 7.5V12l3 2",
 };
 
-function Badge({ count, t }: { count: number; t: Dictionary }) {
-  return (
-    <span className="ml-auto min-w-5 rounded-full bg-coral-500 px-1.5 text-center text-xs font-bold leading-5 text-sea-950" data-admin-badge>
-      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
-      <span className="sr-only">{format(t.admin.dashboard.waitingCount, { count })}</span>
-    </span>
-  );
+interface MenuProps {
+  locale: Locale;
+  t: Dictionary;
+  roles: readonly Role[];
+  isMainAdmin: boolean;
+  section: AdminSection;
+  waiting: Partial<Record<AdminSection, number>>;
 }
 
-/** The admin menu: a column beside the page on wide screens, one button that opens it on small ones. */
-export function AdminNav({ locale, t, roles, isMainAdmin, section, waiting }: {
-  locale: Locale; t: Dictionary; roles: readonly Role[]; isMainAdmin: boolean; section: AdminSection; waiting: Partial<Record<AdminSection, number>>;
-}) {
+/** Every admin page: two columns on a phone so the whole menu fits one screen, one column beside the page on wide screens. */
+function MenuList({ locale, t, roles, isMainAdmin, section, waiting, onPick }: MenuProps & { onPick?: () => void }) {
   const a = t.admin;
-  const [open, setOpen] = useState(false);
   const id = useId();
-  const total = Object.values(waiting).reduce((sum, n) => sum + n, 0);
-
   const item = (s: AdminSection) => (
     <li key={s}>
       <Link
         href={href(locale, adminPath(s))}
         aria-current={s === section ? "page" : undefined}
-        onClick={() => setOpen(false)}
-        className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-sea-100 hover:text-sea-900 aria-[current=page]:bg-sea-900 aria-[current=page]:text-white aria-[current=page]:hover:bg-sea-900 aria-[current=page]:hover:text-white lg:py-1.5"
+        onClick={onPick}
+        className="flex min-h-11 items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold leading-tight text-slate-700 hover:bg-sea-100 hover:text-sea-900 aria-[current=page]:bg-sea-900 aria-[current=page]:text-white lg:min-h-8 lg:gap-2.5 lg:px-3"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[1.125rem] w-[1.125rem] shrink-0 opacity-75" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
           <path d={icons[s]} />
         </svg>
-        {a.nav[s]}
-        {(waiting[s] ?? 0) > 0 && <Badge count={waiting[s]!} t={t} />}
+        <span className="min-w-0">{a.nav[s]}</span>
+        <CountBadge count={waiting[s] ?? 0} t={t} className="ml-auto" />
       </Link>
     </li>
   );
+  return (
+    <>
+      <ul>{item("dashboard")}</ul>
+      {visibleGroups(roles, isMainAdmin).map((g) => (
+        <div key={g.key} className="mt-2 lg:mt-3">
+          <h2 id={`${id}-${g.key}`} className="px-2 py-0.5 font-sans text-xs font-bold tracking-normal text-slate-600 lg:px-3">{a.navGroups[g.key]}</h2>
+          <ul aria-labelledby={`${id}-${g.key}`} className="grid grid-cols-2 gap-x-2 lg:block">{g.sections.map(item)}</ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** The menu beside the page, on wide screens. */
+export function AdminSidebar(props: MenuProps) {
+  const a = props.t.admin;
+  return (
+    <div className="hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:block">
+      <nav aria-label={a.navGroups.menu} className="sticky top-0 max-h-screen overflow-y-auto px-3 py-4">
+        <p className="px-3 pb-2 font-display text-lg font-semibold text-sea-900">{a.title}</p>
+        <MenuList {...props} />
+      </nav>
+    </div>
+  );
+}
+
+/** The menu button in the top bar, on phones. The menu opens over the page, under the bar. */
+export function AdminMenuButton(props: MenuProps) {
+  const { t, waiting } = props;
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const total = Object.values(waiting).reduce((sum, n) => sum + n, 0);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <div className="border-b border-slate-200 bg-white lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r lg:bg-transparent">
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-2.5 px-4 py-3 text-left font-semibold text-sea-900 lg:hidden">
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <div className="lg:hidden">
+      <button ref={button} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} data-admin-menu
+        className="relative flex h-12 w-12 items-center justify-center rounded-md text-sea-900 hover:bg-sea-100">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round">
           <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
         </svg>
-        {a.navGroups.menu}
-        {total > 0 && <Badge count={total} t={t} />}
+        <span className="sr-only">{open ? t.admin.menuClose : t.admin.menuOpen}</span>
+        {!open && <CountBadge count={total} t={t} className="absolute right-0 top-0.5" />}
       </button>
-      <nav id={id} aria-label={a.navGroups.menu}
-        className={`${open ? "block" : "hidden"} px-3 pb-4 lg:sticky lg:top-0 lg:block lg:max-h-screen lg:overflow-y-auto lg:py-6`}>
-        <p className="hidden px-3 pb-3 font-display text-lg font-semibold text-sea-900 lg:block">{a.title}</p>
-        <ul>{item("dashboard")}</ul>
-        <div className="sm:grid sm:grid-cols-2 sm:gap-x-4 lg:block">
-          {visibleGroups(roles, isMainAdmin).map((g) => (
-            <div key={g.key} className="mt-4">
-              <h2 id={`${id}-${g.key}`} className="px-3 pb-1 font-sans text-xs font-bold tracking-normal text-slate-500">{a.navGroups[g.key]}</h2>
-              <ul aria-labelledby={`${id}-${g.key}`} className="space-y-0.5">{g.sections.map(item)}</ul>
-            </div>
-          ))}
-        </div>
-      </nav>
+      <div id={id} hidden={!open} className="absolute inset-x-0 top-full h-dvh bg-sea-950/50" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+        <nav aria-label={t.admin.navGroups.menu} className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-b border-slate-200 bg-white px-2 pb-3 pt-1 shadow-lg">
+          <MenuList {...props} onPick={() => setOpen(false)} />
+        </nav>
+      </div>
     </div>
   );
 }

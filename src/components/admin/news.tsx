@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { localName } from "@/components/marketplace/shared";
@@ -69,16 +70,17 @@ export function AdminNews() {
   const [tick, setTick] = useState(0);
   const refresh = () => setTick((n) => n + 1);
   return (
-    <div className="space-y-8">
-      <p className="text-slate-700">{t.admin.news.intro}</p>
-      <Schedule tick={tick} />
-      <WaitingEvents tick={tick} onChanged={refresh} />
-      <Sources onLoaded={setSources} tick={tick} onChanged={refresh} />
-      <Runs sources={sources} tick={tick} />
-      <Notices />
-      <LiveItems tick={tick} />
-      <Events />
-    </div>
+    <>
+      <p className="mb-3 max-w-prose text-sm text-slate-600">{t.admin.news.intro}</p>
+      <AdminTools section="news" panels={{
+        events: <WaitingEvents tick={tick} onChanged={refresh} />,
+        notices: <Notices />,
+        live: <LiveItems tick={tick} />,
+        upcoming: <Events />,
+        feeds: <><Sources onLoaded={setSources} tick={tick} onChanged={refresh} /><Runs sources={sources} tick={tick} /></>,
+        schedule: <Schedule tick={tick} />,
+      }} />
+    </>
   );
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { AdminBookings, BookingsAttention } from "@/components/admin/bookings";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -60,13 +61,16 @@ export function AdminPlaces() {
   const { t } = useAdmin();
   const [tick, setTick] = useState(0);
   return (
-    <div className="space-y-8">
-      <BookingsAttention />
-      <p className="text-slate-700">{t.admin.places.intro}</p>
-      <SummaryAndImport tick={tick} onImported={() => setTick((n) => n + 1)} />
-      <AdminBookings />
-      <PlaceList tick={tick} />
-    </div>
+    <AdminTools section="places" panels={{
+      list: <PlaceList tick={tick} />,
+      bookings: <><BookingsAttention /><AdminBookings /></>,
+      import: (
+        <>
+          <p className="max-w-prose text-sm text-slate-600">{t.admin.places.intro}</p>
+          <SummaryAndImport tick={tick} onImported={() => setTick((n) => n + 1)} />
+        </>
+      ),
+    }} />
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import Link from "next/link";
 import { isValidReason } from "@/lib/admin/access";
@@ -50,10 +51,7 @@ type JobRow = Pick<JobDetail, "id" | "title" | "employer" | "description" | "pay
 
 export function AdminModeration() {
   return (
-    <div className="grid gap-8 xl:grid-cols-2">
-      <Reports />
-      <Queue />
-    </div>
+    <AdminTools section="moderation" panels={{ reports: <Reports />, queue: <Queue /> }} />
   );
 }
 
@@ -88,7 +86,7 @@ function Reports() {
   return (
     <section aria-labelledby="reports-heading">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="reports-heading" className="text-xl font-bold text-sea-900">{mo.reportsTitle}</h2>
+        <h2 id="reports-heading" className="text-lg font-bold text-sea-900">{mo.reportsTitle}</h2>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} />
           {mo.showResolved}
@@ -221,7 +219,7 @@ function Queue() {
 
   return (
     <section aria-labelledby="queue-heading">
-      <h2 id="queue-heading" className="text-xl font-bold text-sea-900">{mo.queueTitle}</h2>
+      <h2 id="queue-heading" className="text-lg font-bold text-sea-900">{mo.queueTitle}</h2>
       <p className="mt-1 text-sm text-slate-600">{mo.flagNotice}</p>
       {feedback.node}
       {rows && rows.length === 0 && <p className="mt-3 text-slate-600">{mo.noQueue}</p>}

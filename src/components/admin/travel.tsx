@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { AdminFerries } from "@/components/admin/ferries";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -30,13 +31,12 @@ interface Link {
 export function AdminTravel() {
   const { t } = useAdmin();
   return (
-    <div className="space-y-8">
-      <p className="text-slate-700">{t.admin.travel.intro}</p>
-      <Stops />
-      <Stations />
-      <AdminFerries />
-      <Links />
-    </div>
+    <AdminTools section="travel" panels={{
+      ferries: <AdminFerries />,
+      links: <Links />,
+      boards: <Stations />,
+      stops: <><p className="max-w-prose text-sm text-slate-600">{t.admin.travel.intro}</p><Stops /></>,
+    }} />
   );
 }
 

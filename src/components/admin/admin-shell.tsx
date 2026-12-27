@@ -3,8 +3,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminFind } from "@/components/admin/admin-find";
+import { AdminMenuButton, AdminSidebar } from "@/components/admin/admin-nav";
 import { MfaGate } from "@/components/admin/mfa-gate";
+import { ToolLink } from "@/components/admin/tool-link";
 import { ADMIN_CHANGED } from "@/components/admin/ui";
 import { Notice } from "@/components/auth/field";
 import { useUnreadMessages } from "@/components/messages/use-unread";
@@ -20,11 +22,16 @@ interface AdminContextValue {
   userId: string;
   roles: Role[];
   isAdmin: boolean;
+  isMainAdmin: boolean;
+  /** The page being shown. */
+  section: AdminSection;
   t: Dictionary;
   locale: Locale;
   /** Dashboard numbers, shared with the menu. Null until they load. */
   counts: AdminCounts | null;
   countsError: unknown;
+  /** The numbers have been asked for and answered, whether or not they came. */
+  countsReady: boolean;
   waiting: Waiting[];
   reloadCounts: () => Promise<void>;
 }
@@ -69,6 +76,7 @@ export function AdminShell({
   const [state, setState] = useState<State>(() => lastReady ?? { kind: supabase ? "checking" : "unconfigured" });
   const [counts, setCounts] = useState<AdminCounts | null>(() => lastCounts);
   const [countsError, setCountsError] = useState<unknown>(null);
+  const [countsReady, setCountsReady] = useState(() => lastCounts !== null);
 
   const check = useCallback(async () => {
     if (!supabase) return;
@@ -78,6 +86,7 @@ export function AdminShell({
       if (ready?.userId !== lastReady?.userId) {
         lastCounts = null;
         setCounts(null);
+        setCountsReady(false);
       }
       lastReady = ready;
       setState(next);
@@ -102,6 +111,7 @@ export function AdminShell({
     if (!supabase || !ready) return;
     const { data, error } = await supabase.rpc("admin_dashboard");
     setCountsError(error);
+    setCountsReady(true);
     if (error) return;
     lastCounts = data as AdminCounts;
     setCounts(lastCounts);
@@ -117,11 +127,6 @@ export function AdminShell({
       window.removeEventListener("focus", onChange);
     };
   }, [reloadCounts]);
-
-  // The section isn't on the page until access is confirmed, so the browser can't jump to it itself.
-  useEffect(() => {
-    if (ready && window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
-  }, [ready]);
 
   const staffUnread = useUnreadMessages(ready)?.staff ?? 0;
   const waiting = ready ? waitingItems(counts, staffUnread) : [];
@@ -150,13 +155,9 @@ export function AdminShell({
       body = <MfaGate supabase={supabase!} t={t} onVerified={check} />;
       break;
     case "ready":
-      body = (
-        <AdminContext.Provider
-          value={{ supabase: supabase!, userId: state.userId, roles: state.roles, isAdmin: state.roles.includes("admin"), t, locale, counts, countsError, waiting, reloadCounts }}
-        >
-          {visibleSections(state.roles, state.isMainAdmin).includes(section) ? children : <Notice tone="error">{section === "visitors" ? a.common.mainAdminOnly : a.common.adminOnly}</Notice>}
-        </AdminContext.Provider>
-      );
+      body = visibleSections(state.roles, state.isMainAdmin).includes(section)
+        ? children
+        : <Notice tone="error">{section === "visitors" ? a.common.mainAdminOnly : a.common.adminOnly}</Notice>;
       break;
   }
 
@@ -169,13 +170,45 @@ export function AdminShell({
     );
   }
 
+  const menu = { locale, t, roles: state.roles, isMainAdmin: state.isMainAdmin, section, waiting: waitingBySection(waiting) };
+  const context = {
+    supabase: supabase!, userId: state.userId, roles: state.roles, isAdmin: state.roles.includes("admin"), isMainAdmin: state.isMainAdmin, section, t, locale, counts, countsError, countsReady, waiting, reloadCounts
+  };
   return (
-    <div className="mx-auto max-w-7xl lg:flex">
-      <AdminNav locale={locale} t={t} roles={state.roles} isMainAdmin={state.isMainAdmin} section={section} waiting={waitingBySection(waiting)} />
-      <div className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
-        <h1 className="text-2xl text-sea-900 sm:text-3xl">{a.nav[section]}</h1>
-        <div className="mt-5">{body}</div>
+    <AdminContext.Provider value={context}>
+      <div className="min-h-dvh lg:flex">
+        <AdminSidebar {...menu} />
+        <div className="min-w-0 flex-1">
+          <div className="sticky top-0 z-20 flex min-h-14 items-center gap-1 border-b border-slate-200 bg-white px-2 lg:gap-4 lg:px-8">
+            <AdminMenuButton {...menu} />
+            <h1 className="min-w-0 flex-1 text-xl leading-tight text-sea-900 lg:text-2xl">{a.nav[section]}</h1>
+            <AdminFind />
+          </div>
+          <div className="max-w-6xl px-4 pb-16 pt-4 lg:px-8 lg:pt-6">
+            {section !== "dashboard" && <WaitingHere waiting={waiting.filter((w) => w.section === section)} t={t} />}
+            {body}
+          </div>
+        </div>
       </div>
-    </div>
+    </AdminContext.Provider>
+  );
+}
+
+/** Says what the number beside this page in the menu is counting, with a link straight to it. */
+function WaitingHere({ waiting, t }: { waiting: Waiting[]; t: Dictionary }) {
+  if (waiting.length === 0) return null;
+  return (
+    <ul aria-label={t.admin.dashboard.waitingTitle} className="mb-4 divide-y divide-alert-700/20 rounded-md bg-alert-100 px-3 text-sm font-semibold text-alert-700" data-admin-waiting-here>
+      {waiting.map((w) => {
+        const text = <><span className="min-w-5 text-center text-base font-bold tabular-nums">{w.count.toLocaleString("en-GB")}</span> {t.admin.dashboard.waiting[w.key]}</>;
+        return (
+          <li key={w.key}>
+            {w.tool
+              ? <ToolLink to={w.section} tool={w.tool} className="flex min-h-11 items-center gap-2 underline underline-offset-2">{text}</ToolLink>
+              : <span className="flex min-h-11 items-center gap-2">{text}</span>}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

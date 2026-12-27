@@ -148,7 +148,7 @@ tests/unit/            Vitest unit tests
 | `/{locale}/jobs/`, `/jobs/post/`, `/{locale}/job/?id=` | – | Jobs board: jobs posted by members and jobs from Adzuna, which open on Adzuna |
 | `/{locale}/travel/` + `/travel/rail/`, `/travel/bus/`, `/travel/ferry/`, `/travel/roads/`, `/travel/planner/` | 7 | Transport hub with departure-board alternative |
 | `/{locale}/radio/`, `/radio/send/` | – | Community radio player, and the form artists send music with; hidden until an administrator turns it on |
-| `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required) |
+| `/{locale}/admin/…` | 2 | Admin centre (staff only; MFA required). Long pages are split into tabs listed in `src/lib/admin/tools.ts`, each with its own `#` address |
 | `/{locale}/admin/visitors/` | – | Live visitor statistics, for the main administrator only |
 | `/{locale}/help/` | 9 | Help, safe exchange and scam guidance |
 

@@ -139,8 +139,18 @@ async function check(page, view, path) {
     await page.waitForTimeout(100);
     const found = new Set(await page.evaluate(overflowing));
     // Clicked from the page's own script, so a menu button that is off the screen is reported, not waited for.
-    await page.locator("header button[aria-controls]").first().evaluate((button) => button.click());
+    const menu = page.locator("header button[aria-controls], [data-admin-menu]").first();
+    await menu.evaluate((button) => button.click());
     for (const item of await page.evaluate(overflowing)) found.add(item);
+    // Long admin pages show one part at a time: open each in turn.
+    const parts = await page.locator("[data-admin-tool]").evaluateAll((links) => links.map((link) => link.dataset.adminTool));
+    if (parts.length) await menu.evaluate((button) => button.click());
+    for (const part of parts) {
+      await page.locator(`[data-admin-tool="${part}"]`).evaluate((link) => link.click());
+      await page.locator(`[data-admin-tools="${part}"]`).waitFor();
+      await page.waitForTimeout(100);
+      for (const item of await page.evaluate(overflowing)) found.add(`${part}: ${item}`);
+    }
     for (const item of found) problems.push(`${where}: ${item}`);
   } catch (error) {
     problems.push(`${where}: ${error.message.split("\n")[0]}`);

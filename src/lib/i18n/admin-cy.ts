@@ -1,3 +1,4 @@
+import { adminToolsCy } from "./admin-tools-cy";
 import { themesCy } from "./themes-cy";
 import { siteNames } from "./config";
 import type { adminEn } from "./admin-en";
@@ -92,7 +93,8 @@ export const adminCy: Widen<typeof adminEn> = {
     waitingTitle: "Angen eich sylw",
     waitingNone: "Does dim yn aros amdanoch chi.",
     waitingCount: "{count} yn aros",
-    glanceTitle: "Cipolwg",
+    glanceTitle: "Ffigurau",
+    visitorsMore: "Pob ystadegyn ymwelwyr",
     marketplace: "Prynu a gwerthu",
     activityTitle: "Newidiadau diweddar",
     activityNone: "Dim newidiadau wedi'u cofnodi eto.",
@@ -836,4 +838,5 @@ export const adminCy: Widen<typeof adminEn> = {
     byMember: "Wedi'i restru gan aelod",
   },
   themes: themesCy,
+  ...adminToolsCy,
 };

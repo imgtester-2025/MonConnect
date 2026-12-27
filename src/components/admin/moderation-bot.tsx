@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { isValidReason } from "@/lib/admin/access";
@@ -91,24 +92,28 @@ export function AdminBot() {
 
   if (!state) return feedback.node ?? <p className="text-slate-600">{t.admin.common.loading}</p>;
   return (
-    <div className="space-y-8" data-bot-mode={state.mode}>
-      <p className="max-w-prose text-slate-700">{b.intro}</p>
-      <section aria-labelledby="month-heading">
+    <div data-bot-mode={state.mode}>
+      <p className="mb-3 max-w-prose text-sm text-slate-600">{b.intro}</p>
+      <section className="mb-4" aria-labelledby="month-heading">
         <h2 id="month-heading" className="font-semibold text-slate-600">{b.month}</h2>
         <dl className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 lg:grid-cols-4">
           {(["passed", "held", "blocked", "overruled"] as const).map((k) => (
-            <div key={k} className="flex flex-col-reverse bg-white p-4">
+            <div key={k} className="flex flex-col-reverse bg-white px-3 py-2">
               <dt className="text-sm text-slate-600">{b.counts[k]}</dt>
               <dd className="text-2xl font-bold text-sea-900">{state.counts[k]}</dd>
             </div>
           ))}
         </dl>
       </section>
-      <Appeals appeals={state.appeals} onChanged={load} />
-      <Settings key={JSON.stringify([state.mode, state.approval_at, state.ban_at, state.strike_days, state.photos_without_ai, state.ai_model, state.ai_monthly_checks, state.ai_enabled])}
-        state={state} onChanged={load} />
-      <Log round={round} onChanged={load} />
-      <Words />
+      <AdminTools section="bot" panels={{
+        appeals: <Appeals appeals={state.appeals} onChanged={load} />,
+        decisions: <Log round={round} onChanged={load} />,
+        rules: (
+          <Settings key={JSON.stringify([state.mode, state.approval_at, state.ban_at, state.strike_days, state.photos_without_ai, state.ai_model, state.ai_monthly_checks, state.ai_enabled])}
+            state={state} onChanged={load} />
+        ),
+        words: <Words />,
+      }} />
     </div>
   );
 }

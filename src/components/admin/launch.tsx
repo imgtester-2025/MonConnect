@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { Invitations } from "@/components/admin/invitations";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -67,66 +68,71 @@ export function AdminLaunch() {
   }
 
   return (
-    <div className="space-y-6">
-      <p className="max-w-3xl text-slate-700">{l.intro}</p>
+    <>
+      <p className="mb-3 max-w-prose text-sm text-slate-600">{l.intro}</p>
       {feedback.node}
-      <LiveSwitch state={state} onChanged={load} />
-      <Invitations stage={state.stage} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className={card} aria-labelledby="stage-heading">
-          <h2 id="stage-heading" className="text-xl font-bold text-sea-900">{l.currentStage}: {l.stages[state.stage]}</h2>
-          <p className="mt-1 text-xs text-slate-500">{formatDate(state.changed_at, locale)}</p>
-          {state.environment === "demo" && <p className="mt-2 text-sm text-slate-600">{l.notLaunchedNote}</p>}
-          {options.length > 0 && (
-            <form onSubmit={changeStage} className="mt-4 space-y-3">
-              <p className="text-sm text-slate-600">{l.stageHelp}</p>
-              <label className="block">
-                <span className="text-sm font-medium">{l.changeTo}</span>
-                <select value={target} onChange={(e) => setTarget(e.target.value as LaunchStage)} className={inputClass}>
-                  <option value="" />
-                  {options.map((s) => <option key={s} value={s}>{l.stages[s]}</option>)}
-                </select>
-              </label>
-              {target && (
-                <label className="block">
-                  <span className="text-sm font-medium">{format(l.typeToConfirm, { stage: target })}</span>
-                  <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass + " font-mono"} autoComplete="off" spellCheck={false} />
-                </label>
+      <AdminTools section="launch" panels={{
+        live: <LiveSwitch state={state} onChanged={load} />,
+        invitations: <Invitations stage={state.stage} />,
+        stage: (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section className={card} aria-labelledby="stage-heading">
+              <h2 id="stage-heading" className="text-lg font-bold text-sea-900">{l.currentStage}: {l.stages[state.stage]}</h2>
+              <p className="mt-1 text-xs text-slate-500">{formatDate(state.changed_at, locale)}</p>
+              {state.environment === "demo" && <p className="mt-2 text-sm text-slate-600">{l.notLaunchedNote}</p>}
+              {options.length > 0 && (
+                <form onSubmit={changeStage} className="mt-4 space-y-3">
+                  <p className="text-sm text-slate-600">{l.stageHelp}</p>
+                  <label className="block">
+                    <span className="text-sm font-medium">{l.changeTo}</span>
+                    <select value={target} onChange={(e) => setTarget(e.target.value as LaunchStage)} className={inputClass}>
+                      <option value="" />
+                      {options.map((s) => <option key={s} value={s}>{l.stages[s]}</option>)}
+                    </select>
+                  </label>
+                  {target && (
+                    <label className="block">
+                      <span className="text-sm font-medium">{format(l.typeToConfirm, { stage: target })}</span>
+                      <input value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputClass + " font-mono"} autoComplete="off" spellCheck={false} />
+                    </label>
+                  )}
+                  <ReasonField t={t} id="stage-reason" value={reason} onChange={setReason} />
+                  <button type="submit" className={buttonPrimary} disabled={busy || !target || !confirmationMatches(confirm, target) || !isValidReason(reason)}>
+                    {l.change}
+                  </button>
+                </form>
               )}
-              <ReasonField t={t} id="stage-reason" value={reason} onChange={setReason} />
-              <button type="submit" className={buttonPrimary} disabled={busy || !target || !confirmationMatches(confirm, target) || !isValidReason(reason)}>
-                {l.change}
-              </button>
-            </form>
-          )}
-        </section>
+            </section>
 
-        <section className={card} aria-labelledby="maint-heading">
-          <h2 id="maint-heading" className="text-xl font-bold text-sea-900">
-            {l.maintenanceTitle}: {state.maintenance_mode ? t.admin.dashboard.on : t.admin.dashboard.off}
-          </h2>
-          <div className="mt-4 space-y-3">
-            <ReasonField t={t} id="maint-reason" value={maintReason} onChange={setMaintReason} />
-            <button type="button" className={state.maintenance_mode ? buttonPrimary : buttonSecondary} disabled={busy || !isValidReason(maintReason)} onClick={toggleMaintenance}>
-              {state.maintenance_mode ? l.maintenanceOff : l.maintenanceOn}
-            </button>
+            <section className={card} aria-labelledby="maint-heading">
+              <h2 id="maint-heading" className="text-lg font-bold text-sea-900">
+                {l.maintenanceTitle}: {state.maintenance_mode ? t.admin.dashboard.on : t.admin.dashboard.off}
+              </h2>
+              <div className="mt-4 space-y-3">
+                <ReasonField t={t} id="maint-reason" value={maintReason} onChange={setMaintReason} />
+                <button type="button" className={state.maintenance_mode ? buttonPrimary : buttonSecondary} disabled={busy || !isValidReason(maintReason)} onClick={toggleMaintenance}>
+                  {state.maintenance_mode ? l.maintenanceOff : l.maintenanceOn}
+                </button>
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
-
-      <section className={card} aria-labelledby="ready-heading">
-        <h2 id="ready-heading" className="text-xl font-bold text-sea-900">{l.readinessTitle}</h2>
-        <p className="mt-1 text-sm text-slate-600">{l.readinessIntro}</p>
-        <ul className="mt-3 divide-y divide-slate-100">
-          {gates.map((g) => (
-            <li key={g} className="flex items-center justify-between gap-3 py-2">
-              <span>{l.gates[g]}</span>
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{l.needsConfirmation}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+        ),
+        readiness: (
+          <section className={card} aria-labelledby="ready-heading">
+            <h2 id="ready-heading" className="text-lg font-bold text-sea-900">{l.readinessTitle}</h2>
+            <p className="mt-1 text-sm text-slate-600">{l.readinessIntro}</p>
+            <ul className="mt-3 divide-y divide-slate-100">
+              {gates.map((g) => (
+                <li key={g} className="flex items-center justify-between gap-3 py-2">
+                  <span>{l.gates[g]}</span>
+                  <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{l.needsConfirmation}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ),
+      }} />
+    </>
   );
 }
 
@@ -176,7 +182,7 @@ function LiveSwitch({ state, onChanged }: { state: LaunchState; onChanged: () =>
   return (
     <section className={`${card} border-l-8 ${now === "live" ? "border-teal-600" : "border-sun-400"}`} aria-labelledby="live-heading" data-site-live={now}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="live-heading" className="text-2xl font-bold text-sea-900">{format(l.title, { state: l[now] })}</h2>
+        <h2 id="live-heading" className="text-lg font-bold text-sea-900">{format(l.title, { state: l[now] })}</h2>
         {!move && (
           <div className="flex flex-wrap gap-2">
             {choices.map((c, n) => (

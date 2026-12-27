@@ -33,7 +33,7 @@ export function OperatorSettings() {
         feedback.ok(t.admin.common.saved);
       }}
     >
-      <h2 id="operator-settings-heading" className="text-xl font-bold text-sea-900">{t.legal.admin.title}</h2>
+      <h2 id="operator-settings-heading" className="text-lg font-bold text-sea-900">{t.legal.admin.title}</h2>
       <p className="mt-1 text-sm text-slate-600">{t.legal.admin.intro}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {operatorFields.map((f) => (

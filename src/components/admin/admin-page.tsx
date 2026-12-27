@@ -16,7 +16,7 @@ export async function renderAdminPage(
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   return (
-    <div className="bg-slate-50">
+    <div className="min-h-dvh bg-slate-50">
       <AdminShell locale={locale} t={t} section={section}>
         <Section />
       </AdminShell>

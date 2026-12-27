@@ -6,6 +6,7 @@ import { FoundingAdmin } from "@/components/admin/founding";
 import { PriceSettings } from "@/components/admin/prices";
 import { DonationsAdmin } from "@/components/admin/donations";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { businessHref, creativeStorageUrl, DirectoryStatusBadge } from "@/components/business/shared";
@@ -20,17 +21,13 @@ import { format, type Locale } from "@/lib/i18n";
 export function AdminCommercial() {
   const { t } = useAdmin();
   return (
-    <div className="space-y-8">
-      <p className="text-slate-700">{t.admin.commercial.intro}</p>
-      <Claims />
-      <FoundingAdmin />
-      <PriceSettings />
-      <Campaigns />
-      <DiscountCodes />
-      <Complimentary />
-      <Charity />
-      <Businesses />
-    </div>
+    <>
+      <p className="mb-3 max-w-prose text-sm text-slate-600">{t.admin.commercial.intro}</p>
+      <AdminTools section="commercial" panels={{
+        claims: <Claims />, adverts: <Campaigns />, founding: <FoundingAdmin />, prices: <PriceSettings />,
+        codes: <DiscountCodes />, plans: <Complimentary />, charity: <Charity />, businesses: <Businesses />,
+      }} />
+    </>
   );
 }
 
@@ -145,7 +142,7 @@ function Campaigns() {
   }, [load]);
 
   return (
-    <section className={card} id="adverts">
+    <section className={card}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-sea-900">{c.campaignsTitle}</h2>
         <div className="flex gap-1" role="group">

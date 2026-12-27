@@ -54,9 +54,9 @@ export function AdminMessages() {
   }, [load]);
 
   return (
-    <div className="mt-6 space-y-4" data-admin-messages>
-      <p className="text-slate-700">{s.intro}</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t.admin.nav.messages}>
+    <div className="space-y-4" data-admin-messages>
+      <p className={`max-w-prose text-sm text-slate-600 ${selected ? "max-lg:hidden" : ""}`}>{s.intro}</p>
+      <div className={`flex flex-wrap gap-2 ${selected ? "max-lg:hidden" : ""}`} role="group" aria-label={t.admin.nav.messages}>
         {(["open", "closed", "all"] as const).map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setFilter(f); setSelected(null); }}
             className={filter === f ? buttonPrimary : buttonSecondary}>{s[f]}</button>
@@ -64,7 +64,8 @@ export function AdminMessages() {
       </div>
       {feedback.node}
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
-        <div>
+        {/* On a phone, one thing at a time: the list, or the conversation. */}
+        <div className={selected ? "max-lg:hidden" : ""}>
           {rows === null ? <p className="text-slate-600">{t.admin.common.loading}</p> : rows.length === 0 ? (
             <p className="text-slate-600">{s.empty}</p>
           ) : (
@@ -88,9 +89,12 @@ export function AdminMessages() {
           )}
         </div>
         {selected ? (
-          <StaffThreadView key={selected} id={selected} onChanged={load} />
+          <div>
+            <button type="button" className={`${buttonSecondary} mb-3 lg:hidden`} onClick={() => setSelected(null)}>{t.support.back}</button>
+            <StaffThreadView key={selected} id={selected} onChanged={load} />
+          </div>
         ) : (
-          <p className={`${card} text-slate-600`}>{s.choose}</p>
+          <p className={`${card} text-slate-600 max-lg:hidden`}>{s.choose}</p>
         )}
       </div>
     </div>

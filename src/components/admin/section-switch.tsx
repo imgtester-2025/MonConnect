@@ -32,7 +32,7 @@ export function SectionSwitch({ flag, name, title, label, onText, offText, child
 
   return (
     <section aria-labelledby={`${name}-heading`} className={card} {...{ [`data-${name}-switch`]: on === null ? "loading" : on ? "on" : "off" }}>
-      <h2 id={`${name}-heading`} className="text-xl font-bold text-sea-900">{title}</h2>
+      <h2 id={`${name}-heading`} className="text-lg font-bold text-sea-900">{title}</h2>
       <label className="mt-3 flex items-center gap-3 font-medium">
         <input type="checkbox" role="switch" checked={on ?? false} disabled={on === null || busy} onChange={() => void toggle()}
           className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-400 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-teal-600 checked:before:translate-x-5 disabled:opacity-60" />

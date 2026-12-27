@@ -61,6 +61,17 @@ body {
   outline-offset: 2px;
 }
 
+/* Admin tables on a phone: each row becomes a short labelled list, so nothing needs sideways scrolling. */
+@media (max-width: 39.99rem) {
+  .admin-rows, .admin-rows tbody, .admin-rows tr, .admin-rows td { display: block; }
+  .admin-rows thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-rows tr { padding: 0.5rem 0; }
+  .admin-rows td { max-width: none; padding: 0.125rem 0.75rem; overflow-wrap: anywhere; }
+  .admin-rows td:not(:first-child):not(:last-child) { display: inline-block; }
+  .admin-rows td:empty:empty { display: none; }
+  .admin-rows td[data-label]::before { content: attr(data-label) ": "; font-family: var(--font-sans); font-size: 0.875rem; color: var(--color-slate-600); }
+}
+
 /* Live bus map: line badges on the map and in the list. Teal = reported recently; grey = last seen. */
 .bus-marker {
   display: inline-flex;

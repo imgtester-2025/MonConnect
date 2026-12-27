@@ -36,9 +36,21 @@ export function useFeedback(t: Dictionary) {
   };
 }
 
-export const buttonPrimary = "rounded-md bg-teal-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50";
-export const buttonSecondary = "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50";
-export const card = "rounded-lg border border-slate-200 bg-white p-5";
+/** How many things are waiting. Nothing at zero. */
+export function CountBadge({ count, t, className = "" }: { count: number; t: Dictionary; className?: string }) {
+  if (count <= 0) return null;
+  return (
+    <span className={`min-w-5 rounded-full bg-coral-500 px-1.5 text-center text-xs font-bold leading-5 text-sea-950 ${className}`} data-admin-badge>
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only">{format(t.admin.dashboard.waitingCount, { count })}</span>
+    </span>
+  );
+}
+
+// Taller on phones, where they are pressed with a thumb.
+export const buttonPrimary = "rounded-md bg-teal-600 px-3 py-2.5 sm:py-1.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50";
+export const buttonSecondary = "rounded-md border border-slate-300 bg-white px-3 py-2.5 sm:py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50";
+export const card = "rounded-lg border border-slate-200 bg-white p-4 sm:p-5";
 
 export function formatDate(value: string | null | undefined, locale: string): string {
   if (!value) return "";

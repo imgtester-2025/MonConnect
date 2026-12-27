@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.57.0 — 2026-12-27 — A quicker admin centre
+
+### Added
+- A search in the bar at the top of every admin page opens any page, or any part of one, by typing a word such as "prices" or "ferry". Ctrl+K or / opens it from a keyboard.
+- The dashboard shows how many people are on the site now, and visits today, yesterday and over the last 7 days. Only the main administrator sees this.
+- Any admin page with something waiting says what it is at the top, with a link straight to it.
+
+### Changed
+- Long admin pages are split into tabs, with a count on the tab that needs attention. Each tab has its own address, and half-written forms are kept when switching between them.
+- On a phone the whole admin menu fits one screen, the members list and audit log no longer scroll sideways, and a conversation opens on its own instead of below the list.
+- The dashboard starts with what needs doing. The website's public menu, search and footer no longer show in the admin centre.
+
 ## 0.56.0 — 2026-12-27 — Booking links that need you stand out
 
 ### Changed
