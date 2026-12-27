@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DonationsOnly } from "@/components/donations/shared";
+import { SocialLinks } from "@/components/social-links";
 import { PuffinCardOnly, RadioOnly } from "@/components/site-state";
 import { Wave } from "@/components/wave";
 import type { Dictionary, Locale } from "@/lib/i18n";
@@ -15,6 +16,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
         <div>
           <p className="font-display text-2xl font-semibold text-white">{t.meta.siteName}</p>
           <p className="mt-2 text-sm">{t.footer.about}</p>
+          <SocialLinks t={t} />
         </div>
         <nav aria-label={t.meta.siteName}>
           <ul className="grid grid-cols-2 gap-2 text-sm">

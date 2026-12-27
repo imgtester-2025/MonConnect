@@ -105,6 +105,9 @@ moderation row and consent records. Roles are never read from sign-up metadata.
 (PK `key`+`locale`, `reviewed_by_fluent_speaker`), `launch_state` (singleton; environment
 + stage with constraints). `search_locations(q)` searches all place names.
 
+The site's own social pages are in `site_settings` (`social.links`). A trigger, `app.check_social_links`, accepts only
+https addresses on each network; an empty address is hidden on the site.
+
 ### Governance and launch (Phase 1 built; Phase 2–3 extend)
 
 - `audit_logs`: identity PK, append-only (update/delete/truncate blocked by trigger),

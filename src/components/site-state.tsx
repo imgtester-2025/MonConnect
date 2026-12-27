@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { LaunchStage } from "@/lib/admin/access";
 import type { DonationPage } from "@/lib/donations";
 import { puffinCardInBuild } from "@/lib/env";
+import { parseSocialLinks, type SocialLinks } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface SiteState {
@@ -17,10 +18,12 @@ interface SiteState {
   radio: boolean;
   /** Null until it has loaded, or if it couldn't be. */
   donations: DonationPage | null;
+  /** The site's own social pages; an empty address is hidden. */
+  socialLinks: SocialLinks;
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", localRadio: false, radio: false, donations: null };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -31,10 +34,11 @@ export async function refreshSiteState(): Promise<void> {
   if (!supabase) {
     state = { ...state, status: "error" };
   } else {
-    const [launch, flags, donations] = await Promise.all([
+    const [launch, flags, donations, social] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
       supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.local_radio", "module.radio"]),
       supabase.rpc("donation_page"),
+      supabase.from("site_settings").select("value").eq("key", "social.links").maybeSingle(),
     ]);
     const flag = (key: string, before: boolean) => flags.data?.find((f) => f.key === key)?.enabled ?? before;
     const shown = flag("module.puffin_card", state.puffinCard || state.puffinSoon);
@@ -47,6 +51,7 @@ export async function refreshSiteState(): Promise<void> {
       localRadio: flag("module.local_radio", state.localRadio),
       radio: flag("module.radio", state.radio),
       donations: (donations.data as DonationPage | null) ?? null,
+      socialLinks: social.error ? state.socialLinks : parseSocialLinks(social.data?.value),
     };
   }
   listeners.forEach((l) => l());

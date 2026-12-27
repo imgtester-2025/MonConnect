@@ -1214,6 +1214,22 @@ try {
     await db.query("update site_settings set value = '{\"name\": \"Example Ltd\", \"email\": \"a@example.org\"}' where key = 'legal.operator'");
   });
 
+  await test("the social links are public, checked and changed only by an administrator", async () => {
+    const set = (value) => db.query("update site_settings set value = $1 where key = 'social.links'", [JSON.stringify(value)]);
+    await as("anon");
+    if ((await db.query("select value from site_settings where key = 'social.links'")).rowCount !== 1) throw new Error("social links not public");
+    const admin = await makeStaff("admin");
+    await as("authenticated", await createUser());
+    if ((await set({})).rowCount) throw new Error("a member changed the social links");
+    await as("authenticated", admin, "aal2");
+    for (const bad of ["text", { myspace: "" }, { facebook: 5 }, { facebook: "http://facebook.com/a" }, { facebook: "https://facebook.com.example/a" },
+      { facebook: "https://notfacebook.com/a" }, { tiktok: "https://www.instagram.com/a" }, { x: "javascript:alert(1)" }]) {
+      await expectError("update site_settings set value = $1 where key = 'social.links'", [JSON.stringify(bad)], /social link/i);
+    }
+    const good = { facebook: "https://www.facebook.com/example", instagram: "https://www.instagram.com/example/", x: "https://x.com/example", linkedin: "", tiktok: "https://www.tiktok.com/@example", youtube: "https://www.youtube.com/@example" };
+    if ((await set(good)).rowCount !== 1) throw new Error("an administrator could not change the social links");
+  });
+
   await test("a failed payment keeps the plan for a 7-day grace period only", async () => {
     const org = await publishedBusiness(await createUser());
     await asOwner();

@@ -14,12 +14,13 @@ import { CardInterestSignUp, setCardInterest } from "@/components/pass/business-
 import { fieldLabel, localName } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
 import {
-  businessActions, businessInputSchema, has, socialNetworks, type DirectoryStatus, type Feature, type SocialNetwork,
+  businessActions, businessInputSchema, has, type DirectoryStatus, type Feature,
 } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { imageExtension, imageProblem } from "@/lib/marketplace/model";
 import { emptyAdvert, maxHeadline, sendAdvert, type AdvertChoice } from "@/lib/business/advert-maker";
 import { cleanImage } from "@/lib/images";
+import { socialLabels, socialNetworks, type SocialNetwork } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase/client";
 
 export const orgColumns =
@@ -86,10 +87,6 @@ function formFrom(org?: OrgRow): Form {
     social_links: social,
   };
 }
-
-const socialLabels: Record<SocialNetwork, string> = {
-  facebook: "Facebook", instagram: "Instagram", x: "X", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube",
-};
 
 /** Creates a business (no ctx) or edits one. Paid fields show only when the plan includes them. */
 export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictionary; ctx?: OrgContext }) {

@@ -176,6 +176,7 @@ export const cy: Dictionary = {
   },
   footer: {
     about: "Gwefan gymunedol Ynys Môn.",
+    follow: "Dilynwch ni",
     privacy: "Preifatrwydd",
     terms: "Telerau",
     accessibility: "Hygyrchedd",

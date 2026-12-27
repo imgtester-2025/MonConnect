@@ -60,7 +60,13 @@ const listings = {
   total: 12345, rows: [listing],
 };
 
+const socialLinks = { value: {
+  facebook: "https://www.facebook.com/example", instagram: "https://www.instagram.com/example", x: "https://x.com/example",
+  linkedin: "https://www.linkedin.com/example", tiktok: "https://www.tiktok.com/@example", youtube: "https://www.youtube.com/@example",
+} };
+
 function stub(url, wantsOneRow) {
+  if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
   if (url.pathname === "/auth/v1/user") return user;
   if (url.pathname === "/rest/v1/user_roles") return [{ role: "member" }, { role: "admin" }];
   if (url.pathname === "/rest/v1/profiles" && wantsOneRow) return { id: user.id, display_name: "Member" };
