@@ -71,6 +71,10 @@ export const mainNav: readonly NavEntry[] = [
   },
 ];
 
+/** A menu item's name. "My guide" has none here: its button shows a count. */
+export const navLabel = (t: Dictionary, nav: Exclude<NavItem["nav"], "myGuide">): string =>
+  nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
+
 /** True on the section's own page and any page beneath it. */
 export const inSection = (pathname: string, locale: Locale, slug: string) => pathname === `/${locale}/${slug}` || pathname.startsWith(`/${locale}/${slug}/`);
 

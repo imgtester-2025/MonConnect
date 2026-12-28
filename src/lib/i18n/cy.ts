@@ -5,6 +5,7 @@ import { helpNearCy } from "./help-near-cy";
 import { historyCy } from "./history-cy";
 import { exploreCy } from "./explore-cy";
 import { spotsCy } from "./spots-cy";
+import { searchCy } from "./search-cy";
 import { welshCy } from "./welsh-cy";
 import { feedbackCy } from "./feedback-cy";
 import { legalCy } from "./legal-cy";
@@ -72,15 +73,7 @@ export const cy: Dictionary = {
     primary: "Prif lywio",
     skipToContent: "Neidio i'r prif gynnwys",
   },
-  search: {
-    label: "Chwilio Ynys Môn",
-    placeholder: "Chwilio trefi a phentrefi",
-    submit: "Chwilio",
-    resultsFor: "Canlyniadau ar gyfer “{query}”",
-    noQuery: "Rhowch enw Cymraeg neu Saesneg tref neu bentref.",
-    unavailable: "Mae'r chwiliad hwn yn cynnwys trefi a phentrefi. I ddod o hyd i hysbysebion, llefydd, digwyddiadau neu fusnesau, defnyddiwch yr adran berthnasol.",
-    matchingLocalities: "Llefydd sy'n cyfateb",
-  },
+  search: searchCy,
   language: {
     switchTo: "English",
     switchLabel: "Switch to English",
