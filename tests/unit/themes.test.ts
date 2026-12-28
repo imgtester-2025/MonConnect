@@ -1,13 +1,19 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { currentTheme, datesIn, easterSunday, nextDates, themeIds, type ThemeRow } from "@/lib/themes";
+import { currentTheme, datesIn, easterSunday, nextDates, themeIds, webAddress, type ThemeRow } from "@/lib/themes";
 
 const row = (id: string, start_day: string | null, end_day: string | null, more: Partial<ThemeRow> = {}): ThemeRow =>
   ({ id, start_day, end_day, yearly: true, shown_until: null, ...more });
 const christmas = row("christmas", "12-01", "01-06");
 const newYear = row("new-year", "12-31", "01-01");
 const easter = row("easter", null, null);
+
+it("tidies the shop's web address and refuses anything else", () => {
+  expect(webAddress(" www.example.co.uk/shop ")).toBe("https://www.example.co.uk/shop");
+  expect(webAddress("http://example.org")).toBe("https://example.org/");
+  for (const bad of ["", "shop", "javascript:alert(1)", "ftp://example.org", "https://me:pw@example.org"]) expect(webAddress(bad), bad).toBeNull();
+});
 
 describe("which theme shows", () => {
   it("shows the usual style outside every theme's dates, and when nothing is switched on", () => {
@@ -30,6 +36,12 @@ describe("which theme shows", () => {
     expect(currentTheme([christmas, summer], "2026-12-25")).toEqual({ id: "summer", until: "2026-12-25" });
     expect(currentTheme([christmas, summer], "2026-12-26")?.id).toBe("christmas");
     expect(currentTheme([summer], "2026-12-26")).toBeNull();
+  });
+  it("shows a theme with no season only by hand", () => {
+    expect(currentTheme([row("monuts", null, null)], easterSunday(2027))).toBeNull();
+    const shown = row("monuts", null, null, { yearly: false, shown_until: "2027-01-02" });
+    expect(currentTheme([christmas, shown], "2027-01-02")).toEqual({ id: "monuts", until: "2027-01-02" });
+    expect(currentTheme([christmas, shown], "2027-01-03")?.id).toBe("christmas");
   });
   it("ignores a theme this version of the site has no artwork for", () => {
     expect(currentTheme([row("carnival", "01-01", "12-31")], "2026-06-01")).toBeNull();
@@ -72,7 +84,8 @@ describe.each(themeIds)("%s", (id) => {
   });
   it("has its artwork", () => {
     const files = readdirSync(dir).filter((f) => f.startsWith(`${id}-`));
-    for (const part of ["garland", "scene", "badge"]) expect(files).toContain(`${id}-${part}.svg`);
+    // Mônuts leaves the logo as it is.
+    for (const part of ["garland", "scene", ...(id === "monuts" ? [] : ["badge"])]) expect(files).toContain(`${id}-${part}.svg`);
   });
 });
 
@@ -80,6 +93,7 @@ it("names only artwork that exists", () => {
   for (const [, file] of css.matchAll(/url\("\.\/([^"]+)"\)/g)) expect(existsSync(join(dir, file)), file).toBe(true);
 });
 it("has a database row for every theme", () => {
-  const sql = readFileSync(join(__dirname, "../../supabase/migrations/20261224000100_seasonal_themes.sql"), "utf8");
-  expect([...sql.matchAll(/^ {2}\('([a-z-]+)', /gm)].map((m) => m[1]).sort()).toEqual([...themeIds].sort());
+  const migrations = join(__dirname, "../../supabase/migrations");
+  const inserts = readdirSync(migrations).flatMap((f) => readFileSync(join(migrations, f), "utf8").match(/insert into public\.site_themes [^;]*;/g) ?? []).join("\n");
+  expect([...inserts.matchAll(/^ {2}\('([a-z-]+)', /gm)].map((m) => m[1]).sort()).toEqual([...themeIds].sort());
 });

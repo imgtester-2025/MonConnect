@@ -187,6 +187,7 @@ export const en = {
     status: "Posting status",
   },
   footer: {
+    monutsLink: "Mônuts website (opens in a new tab)",
     about: "The community website for the Isle of Anglesey.",
     follow: "Follow us",
     privacy: "Privacy",

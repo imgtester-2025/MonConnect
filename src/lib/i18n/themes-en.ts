@@ -23,6 +23,11 @@ export const themesEn = {
   pickDate: "Choose today or a later date.",
   open: "See it on the site",
   openFor: "See {name} on the site (only you will see it)",
+  link: "Shop's web address",
+  linkHint: "Clicking the shop opens this page. Leave empty for no link.",
+  save: "Save",
+  saveLink: "Save the shop's web address",
+  badLink: "Enter a full web address, such as www.example.co.uk.",
   names: {
     "new-year": "New Year",
     "st-dwynwen": "St Dwynwen's Day",
@@ -34,5 +39,6 @@ export const themesEn = {
     halloween: "Halloween",
     bonfire: "Bonfire Night",
     christmas: "Christmas",
+    monuts: "Mônuts",
   },
 };

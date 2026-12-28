@@ -10,7 +10,7 @@ import { localDay } from "@/lib/events";
 import { format, type Locale } from "@/lib/i18n";
 import { welshMonths } from "@/lib/long-day";
 import { href, withBase } from "@/lib/routes";
-import { currentTheme, isThemeId, nextDates, previewParam, shiftDay, type ThemeId, type ThemeRow } from "@/lib/themes";
+import { currentTheme, hasYearlyDates, isThemeId, nextDates, previewParam, shiftDay, webAddress, type ThemeId, type ThemeRow } from "@/lib/themes";
 
 const monthNames = (locale: Locale): string[] =>
   locale === "cy" ? welshMonths : Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(2001, m, 1)).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" }));
@@ -22,7 +22,7 @@ function dateText(day: string, locale: Locale): string {
 }
 
 type Row = ThemeRow & { id: ThemeId };
-type Change = Partial<Pick<ThemeRow, "yearly" | "start_day" | "end_day" | "shown_until">>;
+type Change = Partial<Pick<ThemeRow, "yearly" | "start_day" | "end_day" | "shown_until" | "link_url">>;
 
 export function AdminThemes() {
   const { supabase, t, locale } = useAdmin();
@@ -33,11 +33,12 @@ export function AdminThemes() {
   const today = localDay(new Date().toISOString());
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("site_themes").select("id, yearly, start_day, end_day, shown_until");
+    const { data, error } = await supabase.from("site_themes").select("*");
     if (error) return feedback.fail(error);
-    // The theme whose dates are on now or come next goes first.
+    // The theme whose dates are on now or come next goes first; one with no season goes last.
     const day = localDay(new Date().toISOString());
-    setRows((data as ThemeRow[]).filter((r): r is Row => isThemeId(r.id)).sort((a, b) => nextDates(a, day).from.localeCompare(nextDates(b, day).from)));
+    const from = (r: ThemeRow) => (hasYearlyDates(r) ? nextDates(r, day).from : "9999");
+    setRows((data as ThemeRow[]).filter((r): r is Row => isThemeId(r.id)).sort((a, b) => from(a).localeCompare(from(b))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);
   useEffect(() => void load(), [load]);
@@ -100,10 +101,11 @@ function ThemeCard({ row, today, showing, busy, change, show, fail }: {
   const { t, locale } = useAdmin();
   const s = t.admin.themes;
   const name = s.names[row.id];
-  const next = nextDates(row, today);
-  const [until, setUntil] = useState(row.shown_until ?? (next.from <= today ? next.to : shiftDay(today, 14)));
+  const next = hasYearlyDates(row) ? nextDates(row, today) : null;
+  const [until, setUntil] = useState(row.shown_until ?? (next && next.from <= today ? next.to : shiftDay(today, 14)));
   const [start, setStart] = useState(row.start_day);
   const [end, setEnd] = useState(row.end_day);
+  const [link, setLink] = useState(row.link_url ?? "");
   const between = (from: string, to: string) => format(s.dates, { from: dateText(from, locale), to: dateText(to, locale) });
 
   return (
@@ -127,14 +129,14 @@ function ThemeCard({ row, today, showing, busy, change, show, fail }: {
           href={`${withBase(href(locale))}?${previewParam}=${row.id}`} aria-label={format(s.openFor, { name })}>{s.open}</a>
       </div>
 
-      <label className="flex items-start gap-3">
+      {next && <label className="flex items-start gap-3">
         <input type="checkbox" role="switch" checked={row.yearly} disabled={busy} className="mt-0.5 h-5 w-5 shrink-0"
           aria-label={format(s.yearlyFor, { name })} onChange={() => void change(row.id, { yearly: !row.yearly })} />
         <span>
           {format(s.yearly, { dates: row.start_day && row.end_day ? between(row.start_day, row.end_day) : name })}
           {!row.start_day && <span className="block text-sm text-slate-600">{format(s.easterDates, { dates: between(next.from, next.to) })}</span>}
         </span>
-      </label>
+      </label>}
 
       {start && end && (
         <details>
@@ -146,6 +148,24 @@ function ThemeCard({ row, today, showing, busy, change, show, fail }: {
               onClick={() => void change(row.id, { start_day: start, end_day: end })}>{s.saveDates}</button>
           </div>
         </details>
+      )}
+
+      {row.id === "monuts" && (
+        <form className="flex flex-wrap items-end gap-x-2 gap-y-1"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const address = link.trim() ? webAddress(link) : null;
+            if (link.trim() && !address) return fail(s.badLink);
+            setLink(address ?? "");
+            void change(row.id, { link_url: address });
+          }}>
+          <label className="min-w-0 flex-1 text-sm">
+            <span className="font-medium">{s.link}</span>
+            <input type="text" inputMode="url" autoCapitalize="none" value={link} maxLength={300} onChange={(e) => setLink(e.target.value)} className={inputClass} aria-describedby="theme-link-hint" />
+          </label>
+          <button type="submit" className={buttonSecondary + " mb-0.5"} disabled={busy || link.trim() === (row.link_url ?? "")} aria-label={s.saveLink}>{s.save}</button>
+          <p id="theme-link-hint" className="w-full text-sm text-slate-600">{s.linkHint}</p>
+        </form>
       )}
 
       <form className="mt-auto flex items-end gap-2 border-t border-slate-100 pt-4"

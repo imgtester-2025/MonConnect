@@ -187,6 +187,7 @@ export const cy: Dictionary = {
     status: "Statws postio",
   },
   footer: {
+    monutsLink: "Gwefan Mônuts (yn agor mewn tab newydd)",
     about: "Gwefan gymunedol Ynys Môn.",
     follow: "Dilynwch ni",
     privacy: "Preifatrwydd",

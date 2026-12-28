@@ -2615,6 +2615,10 @@ try {
     await expectError("select admin_show_theme('carnival', current_date + 1)", [], /not found/);
     await expectError("update site_themes set start_day = '02-29' where id = 'spring'", [], /out of range/);
     await expectError("update site_themes set start_day = null where id = 'spring'", [], /both_days/);
+    await expectError("update site_themes set yearly = true where id = 'monuts'", [], /yearly_dates/);
+    await expectError("update site_themes set link_url = 'javascript:alert(1)' where id = 'monuts'", [], /link_url/);
+    if ((await db.query("update site_themes set link_url = 'https://example.org/' where id = 'monuts'")).rowCount !== 1) throw new Error("admin couldn't set the shop's address");
+    if ((await db.query("update site_themes set yearly = true where id = 'easter'")).rowCount !== 1) throw new Error("Easter should come back every year");
     await asOwner();
     if (!(await db.query("select 1 from audit_logs where entity_type = 'site_themes' and entity_id = 'summer' and actor_id = $1", [admin])).rowCount) throw new Error("not audited");
   });

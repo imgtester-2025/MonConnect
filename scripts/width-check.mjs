@@ -87,6 +87,11 @@ const spotRow = {
 
 const signup = { id: "1", display_name: longName, email: `${"a".repeat(60)}@example.test`, locality_en: "Llangefni", locality_cy: "Llangefni", created_at: "2026-12-26T00:00:00Z" };
 
+const themes = [
+  { id: "christmas", yearly: false, start_day: "12-01", end_day: "01-06", shown_until: null, link_url: null },
+  { id: "monuts", yearly: false, start_day: null, end_day: null, shown_until: null, link_url: listing.website },
+];
+
 function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
   if (url.pathname === "/auth/v1/user") return user;
@@ -102,6 +107,7 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/rpc/admin_bookings_list") return [booking];
   if (url.pathname === "/rest/v1/rpc/explore_spots_list") return [spot];
   if (url.pathname === "/rest/v1/rpc/admin_explore_spots") return [spotRow];
+  if (url.pathname === "/rest/v1/site_themes") return themes;
   if (url.pathname.startsWith("/rest/v1/rpc/") || wantsOneRow) return null;
   if (url.pathname.startsWith("/rest/v1/")) return [];
   return undefined;
