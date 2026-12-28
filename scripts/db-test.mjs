@@ -203,6 +203,93 @@ try {
     const held = (await db.query("select user_id from signup_approvals where user_id = any($1)", [[invited, reused, faked]])).rows.map((r) => r.user_id);
     if (held.includes(invited) || held.length !== 2) throw new Error("wrong accounts held");
   });
+  await test("a new member is welcomed once, by name and in their language, when they are approved", async () => {
+    const early = await createUser({ display_name: "Early \\1 Bird" });
+    const welsh = await createUser({ display_name: "Siân", locale: "cy" });
+    const nameless = await createUser();
+    const adminId = await makeStaff("admin");
+    const welcomes = async () => {
+      await asOwner();
+      return (await db.query(`select w.user_id, w.outcome, t.subject, m.body from welcome_messages w
+        left join support_threads t on t.id = w.thread_id left join support_messages m on m.thread_id = t.id order by w.created_at`)).rows;
+    };
+    const threads = async (id) => { await asOwner(); return (await db.query("select subject from support_threads where member_id = $1", [id])).rows; };
+    const approve = async (id) => { await as("authenticated", adminId, "aal2"); await db.query("select admin_decide_signup($1, true)", [id]); };
+    const turn = async (on) => { await as("authenticated", adminId, "aal2"); return (await db.query("select admin_set_welcome($1) n", [on])).rows[0].n; };
+
+    // Off to start with: approval works as before and nobody is welcomed.
+    await approve(early);
+    if ((await welcomes()).length) throw new Error("sent while off");
+    if ((await threads(early))[0].subject !== "Your account has been approved") throw new Error("no approval message");
+
+    // Switching on reaches the approved member, and not staff or people still waiting.
+    if ((await turn(true)) !== 1) throw new Error("wrong number sent");
+    let sent = await welcomes();
+    if (sent.length !== 1 || sent[0].user_id !== early || !sent[0].body.startsWith("Hello Early \\1 Bird,")) throw new Error(JSON.stringify(sent));
+
+    // Approval sends the welcome in place of the approval message.
+    await approve(welsh);
+    await approve(nameless);
+    sent = await welcomes();
+    const cy = sent.find((r) => r.user_id === welsh), plain = sent.find((r) => r.user_id === nameless);
+    if (cy.subject !== "Croeso i Helo Môn, Siân" || !cy.body.startsWith("Helo Siân,")) throw new Error(JSON.stringify(cy));
+    if (plain.subject !== "Welcome to Hello Anglesey" || !plain.body.startsWith("Hello,")) throw new Error(JSON.stringify(plain));
+    if ((await threads(welsh)).length !== 1) throw new Error("two messages on approval");
+
+    // Nothing sends it twice: running again, off and on, or new wording.
+    if (await turn(true)) throw new Error("sent again");
+    await turn(false);
+    await db.query("update site_settings set value = value || '{\"subject_en\": \"Hiya {name}\"}' where key = 'members.welcome'");
+    if (await turn(true)) throw new Error("sent again after a change");
+    if ((await welcomes()).length !== 3 || (await threads(early)).length !== 2) throw new Error("duplicate");
+  });
+  await test("without approval the welcome waits for a confirmed email, and a failure never blocks joining", async () => {
+    await db.query("update feature_flags set enabled = (key = 'members.welcome') where key in ('members.welcome', 'signups.approval')");
+    const count = async (id) => (await db.query("select count(*)::int n from support_threads where member_id = $1", [id])).rows[0].n;
+    const { rows } = await db.query("insert into auth.users (email, email_confirmed_at) values ('later@example.test', null) returning id");
+    const m = rows[0].id;
+    if (await count(m)) throw new Error("sent before the email was confirmed");
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [m]);
+    await db.query("update auth.users set email_confirmed_at = now() + interval '1 minute' where id = $1", [m]);
+    if ((await count(m)) !== 1) throw new Error("not sent once");
+    if ((await count(await createUser())) !== 1) throw new Error("confirmed account not welcomed");
+    const banned = await createUser();
+    await db.query("delete from welcome_messages where user_id = $1", [banned]);
+    await db.query("update user_moderation_settings set status = 'banned', reason = 'scams' where user_id = $1", [banned]);
+    if ((await db.query("select app.welcome_due($1) d", [banned])).rows[0].d) throw new Error("banned member due a welcome");
+
+    await db.query("delete from site_settings where key = 'members.welcome'");
+    const missed = await createUser();
+    if ((await count(missed)) || !(await db.query("select app.welcome_due($1) d", [missed])).rows[0].d) throw new Error("a failure should leave the member due");
+  });
+  await test("only administrators see or run the welcome message, and they can skip someone", async () => {
+    const m = await createUser();
+    const adminId = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    await db.query("update signup_approvals set state = 'approved'");
+    for (const [id, aal] of [[m, "aal1"], [moderator, "aal2"], [adminId, "aal1"]]) {
+      await as("authenticated", id, aal);
+      await expectError("select admin_welcome()", [], /Administrator access/);
+      await expectError("select admin_set_welcome(true)", [], /Administrator access/);
+      await expectError("select admin_skip_welcome($1)", [m], /Administrator access/);
+      await expectError("select * from welcome_messages", [], /permission denied/);
+      await expectError("insert into welcome_messages (user_id, outcome) values ($1, 'skipped')", [m], /permission denied/);
+      await expectError("select app.send_welcome($1)", [m], /permission denied/);
+      if ((await db.query("select 1 from site_settings where key = 'members.welcome'")).rowCount) throw new Error("wording visible");
+    }
+    await as("authenticated", adminId, "aal2");
+    const { rows } = await db.query("select admin_support_start($1, 'Hello', 'Thanks for joining')", [m]);
+    if (!rows.length) throw new Error("not written to");
+    const state = async () => (await db.query("select admin_welcome() w")).rows[0].w;
+    let w = await state();
+    if (w.enabled || w.due_total !== 1 || w.due[0].id !== m || !w.due[0].written_at) throw new Error(JSON.stringify(w));
+    await db.query("select admin_skip_welcome($1)", [m]);
+    if ((await db.query("select admin_set_welcome(true) n")).rows[0].n !== 0) throw new Error("sent to someone skipped");
+    w = await state();
+    if (!w.enabled || w.due_total || w.done[0].outcome !== "skipped") throw new Error(JSON.stringify(w));
+    await expectError("select admin_skip_welcome($1)", [m], /isn't waiting/);
+    await expectError(`update site_settings set value = value || '{"body_cy": ""}' where key = 'members.welcome'`, [], /both languages/);
+  });
   // The other tests are about members who are already in.
   await db.query("update feature_flags set enabled = false where key = 'signups.approval'");
   // The donation tests are about the section once it is on.

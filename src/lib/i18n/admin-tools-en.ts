@@ -19,7 +19,7 @@ export const adminToolsEn = {
         visitors: "statistics stats traffic views visits country",
         audit: "history changes who",
       },
-      members: { all: "search ban suspend roles", waiting: "approve new sign-ups signups join" },
+      members: { all: "search ban suspend roles", waiting: "approve new sign-ups signups join", welcome: "greeting hello automatic message new members" },
       moderation: { reports: "complaints flagged", queue: "approve pending listings waiting" },
       bot: { appeals: "strikes review", decisions: "log held blocked", rules: "strikes ban photos AI", words: "swearing banned blocked" },
       commercial: {
@@ -52,7 +52,7 @@ export const adminToolsEn = {
     },
   },
   tools: {
-    members: { all: "All members", waiting: "Waiting to join" },
+    members: { all: "All members", waiting: "Waiting to join", welcome: "Welcome message" },
     moderation: { reports: "Reports", queue: "Approval queue" },
     bot: { appeals: "Reviews asked for", decisions: "What it did", rules: "How it works", words: "Words" },
     commercial: {

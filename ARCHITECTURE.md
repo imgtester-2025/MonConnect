@@ -70,6 +70,12 @@ in and look around, but can't post, message members or order anything until staf
 Accounts made with an invitation link skip this. Switching it off affects accounts made from then on; it doesn't
 approve anyone already waiting.
 
+**Welcoming members.** While `members.welcome` is on (Admin → Members → Welcome message, off from the start),
+`app.send_welcome()` sends each member one message from the team, when staff approve them or, if they weren't held,
+when they confirm their email. `welcome_messages` records who has had it. Wording is the `members.welcome` setting.
+Turning it on also sends to everyone already in who hasn't had one. A failed send never blocks a sign-up; the
+member stays on the list there.
+
 **Switching.** The one hosted project moves from demo to live with the switch on Admin → Launch. Sign-up
 follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. Page metadata,
 the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches

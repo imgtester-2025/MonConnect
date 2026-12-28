@@ -24,7 +24,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
         visitors: "ystadegau traffig ymweliadau gwlad",
         audit: "hanes newidiadau pwy",
       },
-      members: { all: "chwilio gwahardd atal rolau", waiting: "cymeradwyo cofrestru newydd ymuno" },
+      members: { all: "chwilio gwahardd atal rolau", waiting: "cymeradwyo cofrestru newydd ymuno", welcome: "croeso cyfarch neges awtomatig aelodau newydd" },
       moderation: { reports: "cwynion", queue: "cymeradwyo hysbysebion aros" },
       bot: { appeals: "rhybuddion adolygiad", decisions: "log dal rhwystro", rules: "rhybuddion gwahardd lluniau AI", words: "rhegi gwaharddedig" },
       commercial: {
@@ -57,7 +57,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
     },
   },
   tools: {
-    members: { all: "Pob aelod", waiting: "Yn aros i ymuno" },
+    members: { all: "Pob aelod", waiting: "Yn aros i ymuno", welcome: "Neges groeso" },
     moderation: { reports: "Adroddiadau", queue: "Ciw cymeradwyo" },
     bot: { appeals: "Ceisiadau am adolygiad", decisions: "Beth wnaeth y bot", rules: "Sut mae'n gweithio", words: "Geiriau" },
     commercial: {

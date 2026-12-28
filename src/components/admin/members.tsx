@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { DecideSignup, Signups, type SignupHold } from "@/components/admin/signups";
+import { Welcome } from "@/components/admin/welcome";
 import { inputClass } from "@/components/auth/field";
 import { futureIsoOrNull, isValidReason, settableStatuses } from "@/lib/admin/access";
 import { roles as allRoles, type MemberStatus, type Role } from "@/lib/auth/permissions";
@@ -32,7 +33,7 @@ interface MemberRow {
 const PAGE = 25;
 
 export function AdminMembers() {
-  return <AdminTools section="members" panels={{ all: <AllMembers />, waiting: <Signups /> }} />;
+  return <AdminTools section="members" panels={{ all: <AllMembers />, waiting: <Signups />, welcome: <Welcome /> }} />;
 }
 
 function AllMembers() {
