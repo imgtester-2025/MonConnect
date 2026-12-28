@@ -90,6 +90,7 @@ erDiagram
 | `user_roles` | PK (`user_id`, `role`) | Granted by admins only; audited | Own + staff read; admin write |
 | `user_moderation_settings` | PK `user_id` | Status, reason (required when restricted), expiry | Own + staff read; staff update; audited |
 | `signup_approvals` | PK `user_id` | Accounts held at sign-up: waiting, approved or declined, reason (required when declined), who and when | Own state and reason; staff through `admin_signups` and `admin_decide_signup`; audited |
+| `welcome_messages` | PK `user_id` | One row once a member's welcome message is sent, or an admin chose not to send it; links to the conversation. The primary key is what stops a second one | No direct access; administrators through `admin_welcome`, `admin_set_welcome`, `admin_skip_welcome` |
 | `consents` | PK `id`; idx (`user_id`, `consent_type`, `recorded_at`) | Append-only history of terms/privacy/marketing consent | Own + admin |
 | `organisations` | PK `id` | Separate from people and from subscriptions; origin | Public read; creator inserts; owners/managers/admin update |
 | `organisation_members` | PK (`organisation_id`, `user_id`) | owner / manager / editor; audited | Members + staff read; owner/admin write |
