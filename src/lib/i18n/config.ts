@@ -30,12 +30,11 @@ export function negotiateLocale(acceptLanguage: string | null | undefined): Loca
   return defaultLocale;
 }
 
-/** Swaps the locale segment of a path, e.g. /en/travel -> /cy/travel. */
-export function switchLocalePath(pathname: string, target: Locale): string {
+/** Swaps the locale segment of a path, e.g. /en/travel -> /cy/travel, keeping any query string and anchor. */
+export function switchLocalePath(pathname: string, target: Locale, query = "", hash = ""): string {
   const parts = pathname.split("/");
-  if (isLocale(parts[1])) {
-    parts[1] = target;
-    return parts.join("/") || `/${target}`;
-  }
-  return `/${target}${pathname === "/" ? "" : pathname}`;
+  const swapped = isLocale(parts[1])
+    ? ["", target, ...parts.slice(2)].join("/")
+    : `/${target}${pathname === "/" ? "" : pathname}`;
+  return swapped + (query && `?${query}`) + hash;
 }
