@@ -100,6 +100,13 @@ export const cy: Dictionary = {
     heroTitle: "Popeth am Ynys Môn, mewn un lle",
     heroBody:
       "Newyddion teithio, llefydd i fwyta ac ymweld â nhw, digwyddiadau, eitemau am ddim ac ar werth, a busnesau lleol dibynadwy, yn Gymraeg ac yn Saesneg.",
+    quick: {
+      label: "Adrannau poblogaidd",
+      travel: { title: "Teithio Byw", body: "Bysiau, trenau a fferïau" },
+      whatsOn: { title: "Beth Sydd Ymlaen", body: "Digwyddiadau'r ynys" },
+      freebay: { title: "Am Ddim", body: "Eitemau i'w casglu" },
+      business: { title: "Canfod Busnes", body: "Siopau a gwasanaethau" },
+    },
     alertsTitle: "Rhybuddion a hysbysiadau",
     alertsEmpty: "Dydy rhybuddion ddim ar gael ar hyn o bryd.",
     slideshow: "Lluniau o Ynys Môn",

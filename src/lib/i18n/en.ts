@@ -100,6 +100,13 @@ export const en = {
     heroTitle: "Everything Anglesey, in one place",
     heroBody:
       "Travel updates, places to eat and visit, events, free and for-sale items, and trusted local businesses, in English and Welsh.",
+    quick: {
+      label: "Popular sections",
+      travel: { title: "Live Travel", body: "Buses, trains and ferries" },
+      whatsOn: { title: "What's On", body: "Events across the island" },
+      freebay: { title: "Freebay", body: "Free items to collect" },
+      business: { title: "Find a Business", body: "Trades, shops and services" },
+    },
     alertsTitle: "Alerts and notices",
     alertsEmpty: "Alerts are currently unavailable.",
     slideshow: "Photos of Anglesey",

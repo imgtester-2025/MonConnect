@@ -34,6 +34,14 @@ export const heroSlides: Slide[] = [
   contentSlide("porth-dafarch", { en: "Porth Dafarch, Holy Island", cy: "Porth Dafarch, Ynys Gybi" }, "center 45%", "Porth Dafarch"),
 ];
 
+/** The buttons on the opening photograph. */
+export const quickLinks = [
+  { key: "travel", slug: "travel" },
+  { key: "whatsOn", slug: "whats-on" },
+  { key: "freebay", slug: "freebay" },
+  { key: "business", slug: "businesses" },
+] as const;
+
 /** Ideas for a day out: each opens a list already filtered to that kind of place. */
 const ideas = {
   beach: { type: "beach", page: "places", photo: "traeth-lligwy" },

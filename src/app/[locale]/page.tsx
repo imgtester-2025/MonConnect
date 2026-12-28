@@ -3,6 +3,7 @@ import { ExploreBand } from "@/components/explore/home-band";
 import { HeroSlideshow } from "@/components/home/hero-slideshow";
 import { DayOutIdeas } from "@/components/home/day-out-ideas";
 import { Finder } from "@/components/home/finder";
+import { QuickLinks } from "@/components/home/quick-links";
 import { TodayPanel } from "@/components/home/today";
 import { FindYourPatch, HandyToKnow, IslandLife, NameStories, OutAndAbout } from "@/components/home/sections";
 import { LatestListings } from "@/components/marketplace/latest-listings";
@@ -40,21 +41,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       <HeroSlideshow slides={heroSlides} locale={locale} t={t}>
         <h1 className="text-balance text-4xl leading-[1.02] text-white drop-shadow-md sm:text-7xl">{t.home.heroTitle}</h1>
-        <p className="mt-3 max-w-2xl text-white drop-shadow sm:mt-4 sm:text-xl">{t.home.heroBody}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={href(locale, "places")} className="rounded-full bg-sun-400 px-6 py-3 text-lg font-bold text-sea-900 shadow-lg hover:bg-sun-300">
-            {t.nav.places}
-          </Link>
-          <Link href={href(locale, "whats-on")} className="rounded-full border-2 border-white bg-sea-950/40 px-6 py-3 text-lg font-bold text-white backdrop-blur hover:bg-sea-950/60">
-            {t.nav.whatsOn}
-          </Link>
-        </div>
+        {/* On a phone the buttons say the same thing, and the photograph needs the room. */}
+        <p className="mt-4 hidden max-w-2xl text-xl text-white drop-shadow sm:block">{t.home.heroBody}</p>
+        <QuickLinks locale={locale} t={t} />
       </HeroSlideshow>
 
-      {/* The finder overlaps the waves, so it reads as part of the opening. */}
+      {/* Today's panel overlaps the waves, so it reads as part of the opening. */}
       <div className="relative z-10 mx-auto -mt-6 max-w-6xl space-y-14 px-4 pb-14 sm:-mt-12">
-        <Finder locale={locale} t={t} />
         <TodayPanel locale={locale} t={t} />
+        <Finder locale={locale} t={t} />
 
         <ExploreBand locale={locale} t={t} />
 
