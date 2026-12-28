@@ -13,7 +13,6 @@ export const spotName = (s: ExploreSpot, locale: Locale) => (locale === "cy" ? s
 /** The town or village shown, and named, for places with no photo of their own yet. */
 const nearby: Record<string, { community: string } & Record<Locale, string>> = {
   "beaumaris-gaol": { community: "beaumaris", en: "Beaumaris", cy: "Biwmares" },
-  "aberlleiniog-castle": { community: "llangoed", en: "Llangoed", cy: "Llangoed" },
   "oriel-mon": { community: "llangefni", en: "Llangefni", cy: "Llangefni" },
   "llyn-cefni": { community: "llangefni", en: "Llangefni", cy: "Llangefni" },
 };
