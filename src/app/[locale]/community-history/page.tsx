@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CommunityHistory } from "@/components/community/local-history";
 import { getDictionary, isLocale } from "@/lib/i18n";
+import { sharing } from "@/lib/share";
 
 // One static page; the community comes from ?slug= and is loaded in the browser.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const h = getDictionary(locale).history;
-  return { title: h.title, description: h.areaDescription };
+  return { title: h.title, description: h.areaDescription, ...sharing(locale, "local-history") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DefibFinder } from "@/components/defibs/defib-finder";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const d = getDictionary(locale).defibs;
-  return { title: d.title, description: d.description, alternates: pageAlternates(locale, "defibrillators") };
+  return { title: d.title, description: d.description, alternates: pageAlternates(locale, "defibrillators"), ...sharing(locale, "defibrillators") };
 }
 
 // No photo at the top: in an emergency the 999 button and the map come first.

@@ -1,0 +1,122 @@
+{
+  "home": {
+    "photo": "south-stack-thrift",
+    "en": "Everything Anglesey, in one place",
+    "cy": "Popeth am Ynys Môn, mewn un lle"
+  },
+  "advertise": {
+    "photo": "beaumaris-seafront",
+    "en": "Advertise on Hello Anglesey",
+    "cy": "Hysbysebu ar Helo Môn"
+  },
+  "app": {
+    "photo": "rhosneigr",
+    "en": "Get the Hello Anglesey app",
+    "cy": "Cael ap Helo Môn"
+  },
+  "businesses": {
+    "photo": "beaumaris-seafront",
+    "en": "Local businesses",
+    "cy": "Busnesau lleol"
+  },
+  "cameras": {
+    "photo": "cemaes-harbour",
+    "en": "Live Cameras",
+    "cy": "Camerâu Byw"
+  },
+  "communities": {
+    "photo": "benllech",
+    "en": "Communities",
+    "cy": "Cymunedau"
+  },
+  "defibrillators": {
+    "photo": "beaumaris-seafront",
+    "en": "Find a defibrillator",
+    "cy": "Dod o hyd i ddiffibriliwr"
+  },
+  "eat-drink": {
+    "photo": "cemaes-harbour",
+    "en": "Eat & Drink",
+    "cy": "Bwyd a Diod"
+  },
+  "explore-anglesey": {
+    "photo": "south-stack",
+    "en": "Explore Anglesey",
+    "cy": "Crwydro Môn"
+  },
+  "for-sale": {
+    "photo": "rhosneigr",
+    "en": "For Sale",
+    "cy": "Ar Werth"
+  },
+  "founding-business": {
+    "photo": "cemaes-harbour",
+    "en": "Become a founding business",
+    "cy": "Dewch yn fusnes sefydlu"
+  },
+  "freebay": {
+    "photo": "benllech",
+    "en": "Freebay",
+    "cy": "Am Ddim"
+  },
+  "help": {
+    "photo": "coast-path-aberffraw",
+    "en": "Help and contact",
+    "cy": "Help a chysylltu"
+  },
+  "jobs": {
+    "photo": "holyhead-breakwater",
+    "en": "Jobs",
+    "cy": "Swyddi"
+  },
+  "learn-welsh": {
+    "photo": "menai-bridge",
+    "en": "Learn Welsh",
+    "cy": "Dysgu Cymraeg"
+  },
+  "local-help": {
+    "photo": "menai-bridge",
+    "en": "Local help",
+    "cy": "Cymorth lleol"
+  },
+  "local-history": {
+    "photo": "beaumaris-castle",
+    "en": "Local history",
+    "cy": "Hanes lleol"
+  },
+  "places": {
+    "photo": "beaumaris-castle",
+    "en": "Places to Visit",
+    "cy": "Llefydd i Ymweld â Nhw"
+  },
+  "radio": {
+    "photo": "cemaes-sunset",
+    "en": "Radio",
+    "cy": "Radio"
+  },
+  "sport-leisure": {
+    "photo": "rhosneigr",
+    "en": "Sport & Leisure",
+    "cy": "Chwaraeon a Hamdden"
+  },
+  "story-of-welsh": {
+    "photo": "coast-path-aberffraw",
+    "en": "The story of Welsh and Wales",
+    "cy": "Hanes y Gymraeg a Chymru"
+  },
+  "travel": {
+    "photo": "holyhead-breakwater",
+    "en": "Travel",
+    "cy": "Teithio"
+  },
+  "updates": {
+    "photo": "menai-bridge",
+    "en": "Island Updates",
+    "cy": "Newyddion yr Ynys"
+  },
+  "whats-on": {
+    "photo": "cemaes-sunset",
+    "en": "What's On",
+    "cy": "Beth Sy' Mlaen"
+  }
+}

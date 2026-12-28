@@ -7,6 +7,7 @@ import { LocalRadioCard } from "@/components/community/local-radio";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t.community.title,
     description: t.community.intro,
     alternates: pageAlternates(locale, "communities"),
+    ...sharing(locale, "communities"),
   };
 }
 

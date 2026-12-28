@@ -17,6 +17,7 @@ import { VisitCounter } from "@/components/visits/visit-counter";
 import { publicEnv, searchEnginesAllowed } from "@/lib/env";
 import { withBase } from "@/lib/routes";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { sharing } from "@/lib/share";
 import { themeBootScript } from "@/lib/themes";
 
 // Self-hosted at build time (no requests to Google from visitors). latin-ext covers ŵ and ŷ.
@@ -51,7 +52,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     appleWebApp: { capable: true, title: t.meta.siteName, statusBarStyle: "default" },
     // Set by an administrator (Admin → Settings). Private pages say noindex themselves.
     robots: searchEnginesAllowed ? undefined : { index: false, follow: false },
-    openGraph: { siteName: t.meta.siteName, locale: locale === "cy" ? "cy_GB" : "en_GB", type: "website" },
+    // Pages with a picture of their own say so themselves (src/lib/share.ts).
+    ...sharing(locale),
   };
 }
 

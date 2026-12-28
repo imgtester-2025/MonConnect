@@ -5,6 +5,7 @@ import { ExplorePage } from "@/components/explore/explore-page";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t.spots.title,
     description: t.spots.intro,
     alternates: pageAlternates(locale, "explore-anglesey"),
+    ...sharing(locale, "explore-anglesey"),
   };
 }
 

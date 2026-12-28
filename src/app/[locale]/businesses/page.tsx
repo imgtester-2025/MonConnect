@@ -6,6 +6,7 @@ import { BusinessDirectory } from "@/components/business/directory";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 import { href } from "@/lib/routes";
 
 export const dynamicParams = false;
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t.business.directory.title,
     description: t.business.directory.intro,
     alternates: pageAlternates(locale, "businesses"),
+    ...sharing(locale, "businesses"),
   };
 }
 
