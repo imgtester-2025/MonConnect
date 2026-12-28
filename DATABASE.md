@@ -239,6 +239,7 @@ administrator's OK), `held` (`listing_hold` says why: named after a person, may 
 `app.sort_prospects` does the rest after each import, matching the same business across both sources by `name_key` and place.
 Decisions are never undone by an import. A listed one is an ordinary `organisations` row with `unclaimed` set, no phone or
 email, and no owner; joining it clears the mark, and a business that signs up by itself replaces its unclaimed entry.
+`business_submit` always holds such a business for approval (`replaces_listing`), whatever the policy or the member's standing.
 `listing_requests` holds visitors' requests to take one down (reason only, nobody's details), written by
 `business_listing_request`. The schedule is the private `app.prospect_feed`. Settings: `directory.*`.
 

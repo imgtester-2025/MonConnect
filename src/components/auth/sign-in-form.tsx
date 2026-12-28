@@ -10,6 +10,7 @@ import { signInSchema } from "@/lib/auth/validation";
 import { publicEnv } from "@/lib/env";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { joinHref } from "@/components/business/shared";
 import { signUpsOpen } from "@/lib/site-state";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -43,7 +44,11 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
     captcha.current?.reset();
     setPending(false);
     if (error) setMessage({ tone: "error", text: t.auth.invalidCredentials });
-    else router.push(href(locale, "account"));
+    else {
+      // Only ever the name of a listing, never an address, so a link can't send anyone elsewhere.
+      const listing = new URLSearchParams(window.location.search).get("listing");
+      router.push(listing ? joinHref(locale, listing) : href(locale, "account"));
+    }
   }
 
   async function sendMagicLink(event: React.MouseEvent<HTMLButtonElement>) {
