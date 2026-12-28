@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.64.0 — 2026-12-28 — Search, shared links and joining from a listing
+
+### Added
+- The search box covers the whole site: places to eat and visit, sport, events, businesses, Freebay, For Sale and jobs as well as towns and villages, grouped by section, in Welsh or English.
+- Links shared on Facebook, WhatsApp and similar show a branded picture: one for each main page, in English and Welsh, and the home picture for the rest.
+- Listings of businesses that haven't joined have an "Is this your business? Join free" link. It explains the steps and fills in the form with what we already list.
+- Homepage: quick buttons for Live Travel, What's On, Freebay and Find a Business on the opening photograph, and "Today on the island" moved up to follow it.
+
+### Changed
+- Drop-down lists and menus are in alphabetical order in English and Welsh.
+- A business that would take the place of a listing always waits for approval, even for trusted members or with approval for business pages switched off.
+- New businesses aren't asked about the Puffin Card while its section is switched off.
+- The form for messaging the team no longer uses the Puffin Card as its example.
+
 ## 0.63.0 — 2026-12-28 — Delete a member
 
 ### Added
