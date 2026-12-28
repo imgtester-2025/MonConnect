@@ -188,6 +188,9 @@ so it can never be mistaken for, or mixed with, the live service.
   Commons BY or BY-SA licences. Each page shows the photographer, licence and a link to
   the source; the full list is in `src/lib/photos.ts`. Replace them with your own
   photography at any time by swapping the files and updating that list.
+- **Pictures for shared links** (`public/images/share/`) are what Facebook and WhatsApp show with a link: one per main
+  page and language, drawn from the titles and photographs in `src/lib/share.ts`. After changing either, run
+  `npm run build && npm run share-pictures`; a unit test says when they are out of date.
 - **Logo outline** is simplified from the ONS local authority boundary for the Isle of
   Anglesey (W06000001): contains OS data © Crown copyright and database right, Open
   Government Licence v3.0.

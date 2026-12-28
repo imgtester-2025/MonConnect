@@ -5,6 +5,7 @@ import { JobsBoard } from "@/components/jobs/board";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
-  return { title: t.jobs.title, description: t.jobs.intro, alternates: pageAlternates(locale, "jobs") };
+  return { title: t.jobs.title, description: t.jobs.intro, alternates: pageAlternates(locale, "jobs"), ...sharing(locale, "jobs") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

@@ -7,13 +7,14 @@ import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { botCheckInBuild } from "@/lib/env";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 import { href } from "@/lib/routes";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const p = getDictionary(locale).legal.help;
-  return { title: p.title, description: p.intro, alternates: pageAlternates(locale, "help") };
+  return { title: p.title, description: p.intro, alternates: pageAlternates(locale, "help"), ...sharing(locale, "help") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

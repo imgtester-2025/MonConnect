@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventPage } from "@/components/news/event-page";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: getDictionary(locale).news.whatsOn.title };
+  return { title: getDictionary(locale).news.whatsOn.title, ...sharing(locale, "whats-on") };
 }
 
 // One static page; the event comes from ?id= and is loaded in the browser.

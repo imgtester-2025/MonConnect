@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BusinessPage } from "@/components/business/business-page";
 import { getDictionary, isLocale } from "@/lib/i18n";
+import { sharing } from "@/lib/share";
 
 // One static page; the business comes from ?slug= and is loaded in the browser.
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: getDictionary(locale).business.directory.title };
+  return { title: getDictionary(locale).business.directory.title, ...sharing(locale, "businesses") };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {

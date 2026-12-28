@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MarketplacePage } from "@/components/marketplace/marketplace-page";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t.modules.forSale.title,
     description: t.market.intro.for_sale,
     alternates: pageAlternates(locale, "for-sale"),
+    ...sharing(locale, "for-sale"),
   };
 }
 

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JobView } from "@/components/jobs/job-page";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  return { title: getDictionary(locale).jobs.title };
+  return { title: getDictionary(locale).jobs.title, ...sharing(locale, "jobs") };
 }
 
 // One static page; the job comes from ?id= and is loaded in the browser.

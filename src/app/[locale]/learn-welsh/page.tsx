@@ -4,6 +4,7 @@ import { PageHero } from "@/components/page-hero";
 import { LearnWelsh } from "@/components/welsh/learn-page";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t.welsh.title,
     description: t.welsh.intro,
     alternates: pageAlternates(locale, "learn-welsh"),
+    ...sharing(locale, "learn-welsh"),
   };
 }
 

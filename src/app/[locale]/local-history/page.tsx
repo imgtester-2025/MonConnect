@@ -4,6 +4,7 @@ import { LocalHistory } from "@/components/community/local-history";
 import { PageHero } from "@/components/page-hero";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
+import { sharing } from "@/lib/share";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t.history.title,
     description: t.history.intro,
     alternates: pageAlternates(locale, "local-history"),
+    ...sharing(locale, "local-history"),
   };
 }
 
