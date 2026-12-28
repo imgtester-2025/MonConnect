@@ -13,6 +13,7 @@ import {
   ARRIVED_M, closestTown, directionTo, followNearest, googleMapsUrl, navigateUrl, POOR_ACCURACY_M, type Destination, type Tiles, type Town, type TravelMode,
 } from "@/lib/live-map";
 import { metresBetween } from "@/lib/local-help";
+import { byName } from "@/lib/sort";
 import { clockTime } from "@/lib/travel";
 
 export interface LiveItem extends Pin, Destination {
@@ -76,7 +77,7 @@ export function LiveFinder({ locale, t, items, towns, tiles, text, alwaysWalk, f
   const distance = useCallback((m: number) =>
     m < 1000 ? format(d.metres, { n: Math.max(10, Math.round(m / 10) * 10) }) : format(d.km, { n: formatKm(m, locale) }), [d, locale]);
 
-  const townList = useMemo(() => [...towns].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale)), [towns, locale]);
+  const townList = useMemo(() => byName(towns, locale), [towns, locale]);
   // The reader has just asked for directions, so this is the moment to ask for their location.
   useEffect(() => { if (goTo) start(); }, [goTo, start]);
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonSecondary, formatDate, useFeedback } from "@/components/admin/ui";
 import { format } from "@/lib/i18n";
+import { byLabel } from "@/lib/sort";
 
 interface AuditRow {
   id: number;
@@ -66,7 +67,7 @@ export function AdminAudit() {
         {au.filterEntity}
         <select value={entity} onChange={(e) => { setPage(0); setEntity(e.target.value); }} className="rounded border border-slate-300 px-2 py-1">
           <option value="">{au.all}</option>
-          {entityTypes.map((e) => <option key={e} value={e}>{e}</option>)}
+          {byLabel(entityTypes, (e) => e, locale).map((e) => <option key={e} value={e}>{e}</option>)}
         </select>
       </label>
       {feedback.node}

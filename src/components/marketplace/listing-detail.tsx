@@ -18,6 +18,7 @@ import { illustration, listingTheme } from "@/lib/illustrations";
 import { href } from "@/lib/routes";
 import { RatingLine } from "@/components/reviews/reviews";
 import type { ReviewSummary } from "@/lib/reviews";
+import { byLabel } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface DetailListing extends CardListing {
@@ -183,7 +184,7 @@ export function ListingDetail({ locale, t }: { locale: Locale; t: Dictionary }) 
           {m.inbox.safety}{" "}
           <Link href={href(locale, "marketplace-safety")} className="font-semibold text-teal-700 underline">{m.safetyLink}</Link>
         </p>
-        {uid && !own && <ReportListing listingId={listing.id} t={t} />}
+        {uid && !own && <ReportListing listingId={listing.id} locale={locale} t={t} />}
         <AdSlot placement="sidebar" t={t} desktopOnly />
       </aside>
     </article>
@@ -289,7 +290,7 @@ function FavouriteButton({ listingId, uid, t }: { listingId: string; uid: string
   );
 }
 
-function ReportListing({ listingId, t }: { listingId: string; t: Dictionary }) {
+function ReportListing({ listingId, locale, t }: { listingId: string; locale: Locale; t: Dictionary }) {
   const supabase = getSupabase()!;
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason>("misleading");
@@ -315,7 +316,7 @@ function ReportListing({ listingId, t }: { listingId: string; t: Dictionary }) {
       <label className={fieldLabel}>
         {d.reportReason}
         <select value={reason} onChange={(e) => setReason(e.target.value as ReportReason)} className={inputClass}>
-          {reportReasons.map((r) => <option key={r} value={r}>{t.market.reportReasons[r]}</option>)}
+          {byLabel(reportReasons, (r) => t.market.reportReasons[r], locale).map((r) => <option key={r} value={r}>{t.market.reportReasons[r]}</option>)}
         </select>
       </label>
       <label className={fieldLabel}>

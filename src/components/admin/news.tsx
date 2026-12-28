@@ -12,6 +12,7 @@ import { publicEnv } from "@/lib/env";
 import { eventCategories, formatEventWhen, pick, sourceName, ukLocalToIso, type Bilingual, type CommunityBrief, type EventCategory, type EventOccurrence } from "@/lib/events";
 import { format, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { byLabel, byName } from "@/lib/sort";
 
 type Content = "news" | "alerts" | "events";
 interface Source {
@@ -346,7 +347,7 @@ function WaitingEvents({ tick, onChanged }: { tick: number; onChanged: () => voi
 }
 
 function AddSource({ onAdded }: { onAdded: () => void }) {
-  const { supabase, t } = useAdmin();
+  const { supabase, t, locale } = useAdmin();
   const a = t.admin.news;
   const feedback = useFeedback(t);
   const blank = { name: "", url: "", content: "news" as Content, publish_mode: "review", excerpt_chars: 200, require_local_match: false, locale: "en", default_category: "community" as EventCategory, fetch_every_minutes: 60, homepage_alerts: false, licence: "", page: false, permission_note: "" };
@@ -377,7 +378,7 @@ function AddSource({ onAdded }: { onAdded: () => void }) {
         <label className={label}>{a.url}<input className={inputClass} type="url" value={f.url} onChange={(e) => set("url", e.target.value)} /></label>
         <label className={label}>{a.contentLabel}
           <select className={inputClass} value={f.content} onChange={(e) => set("content", e.target.value as Content)}>
-            {(["news", "alerts", "events"] as Content[]).map((c) => <option key={c} value={c}>{a.content[c]}</option>)}
+            {byLabel(["news", "alerts", "events"] as Content[], (c) => a.content[c], locale).map((c) => <option key={c} value={c}>{a.content[c]}</option>)}
           </select>
         </label>
         <label className={label}>{a.mode}
@@ -408,7 +409,7 @@ function AddSource({ onAdded }: { onAdded: () => void }) {
         {f.content === "events" && (
           <label className={label}>{a.category}
             <select className={inputClass} value={f.default_category} onChange={(e) => set("default_category", e.target.value as EventCategory)}>
-              {eventCategories.map((c) => <option key={c} value={c}>{t.news.categories[c]}</option>)}
+              {byLabel(eventCategories, (c) => t.news.categories[c], locale).map((c) => <option key={c} value={c}>{t.news.categories[c]}</option>)}
             </select>
           </label>
         )}
@@ -507,7 +508,7 @@ function Notices() {
         <label className={label}>{a.community}
           <select className={inputClass} value={f.community} onChange={(e) => set("community", e.target.value)}>
             <option value="">{a.allIsland}</option>
-            {communities.map((c) => <option key={c.slug} value={c.id}>{localName(c, locale as Locale)}</option>)}
+            {byName(communities, locale as Locale).map((c) => <option key={c.slug} value={c.id}>{localName(c, locale as Locale)}</option>)}
           </select>
         </label>
         <label className={label}>{a.starts}<input className={inputClass} type="datetime-local" value={f.starts} onChange={(e) => set("starts", e.target.value)} /></label>

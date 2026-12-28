@@ -10,6 +10,7 @@ import { LogoMark } from "@/components/logo";
 import { useSiteState } from "@/components/site-state";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, inSection, mainNav, withBase, type NavItem } from "@/lib/routes";
+import { byLabel } from "@/lib/sort";
 
 const topItem = "block rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
 
@@ -52,8 +53,8 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   // The admin centre has its own menu and search, so the public ones step aside there.
   const admin = inSection(pathname, locale, "admin");
   const isActive = (slug: string) => inSection(pathname, locale, slug);
-  const label = (nav: Exclude<NavItem["nav"], "myGuide">) =>
-    nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
+  const label = (nav: NavItem["nav"]) =>
+    nav === "myGuide" ? t.explore.guide.nav : nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
 
   const search = (id: string, className: string) => (
     <form action={withBase(href(locale, "search"))} method="get" role="search" className={className}>
@@ -142,7 +143,8 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
                 </li>
               );
             }
-            const items = entry.items.filter((item) => (item.only !== "radio" || radio) && (item.only !== "donate" || donations?.charity));
+            const shown = entry.items.filter((item) => (item.only !== "radio" || radio) && (item.only !== "donate" || donations?.charity));
+            const items = byLabel(shown, (item) => label(item.nav), locale);
             const expanded = group === entry.group;
             const current = items.some((item) => isActive(item.slug));
             const panelId = `${menuId}-${entry.group}`;

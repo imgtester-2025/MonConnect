@@ -11,6 +11,7 @@ import { publicEnv } from "@/lib/env";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { invitationOnly, signUpsOpen } from "@/lib/site-state";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Locality {
@@ -134,7 +135,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
         <span className="font-medium">{t.auth.locality}</span>
         <select name="locality" required defaultValue="" className={inputClass}>
           <option value="" disabled>{t.auth.chooseLocality}</option>
-          {localities.map((l) => (
+          {byName(localities, locale).map((l) => (
             <option key={l.slug} value={l.slug}>
               {locale === "cy" ? l.name_cy : l.name_en}
             </option>

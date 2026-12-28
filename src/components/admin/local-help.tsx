@@ -5,6 +5,7 @@ import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { helpTopics } from "@/lib/local-help";
+import { byLabel } from "@/lib/sort";
 import { pointFromHex } from "@/lib/weather";
 
 type Values = Record<string, string>;
@@ -56,7 +57,7 @@ export function Editor({ title, intro, rows, fields, pick, blank, save }: {
   pick: { key: string; label: keyof Labels; options: [string, string][] };
   blank: Values; save: (id: string | null, values: Values, active: boolean) => Promise<{ error: unknown }>;
 }) {
-  const { t } = useAdmin();
+  const { t, locale } = useAdmin();
   // Shared field names come from localHelp; the history editors add their own.
   const a: Labels = { ...t.admin.history, ...t.admin.localHelp };
   const feedback = useFeedback(t);
@@ -78,7 +79,7 @@ export function Editor({ title, intro, rows, fields, pick, blank, save }: {
           setActive(row?.active ?? true);
         }}>
           <option value="">{a.addNew}</option>
-          {rows.map((r) => <option key={r.id} value={r.id}>{r.label}{r.active ? "" : ` (${a.hidden})`}</option>)}
+          {byLabel(rows, (r) => r.label, locale).map((r) => <option key={r.id} value={r.id}>{r.label}{r.active ? "" : ` (${a.hidden})`}</option>)}
         </select>
       </label>
       <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={async (e) => {
@@ -91,7 +92,7 @@ export function Editor({ title, intro, rows, fields, pick, blank, save }: {
         <label className="text-sm font-medium">
           {a[pick.label]}
           <select className={inputClass} value={values[pick.key]} onChange={(e) => set(pick.key, e.target.value)}>
-            {pick.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            {byLabel(pick.options, ([, l]) => l, locale).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
         {fields.map((f) => (

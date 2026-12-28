@@ -11,6 +11,7 @@ import { inputClass } from "@/components/auth/field";
 import { formatDay, localName, type Named } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
 import { format } from "@/lib/i18n";
+import { byName } from "@/lib/sort";
 
 interface Ward extends Named {
   id: string;
@@ -151,7 +152,7 @@ function Councillors() {
           {a.ward}
           <select {...field("ward_id")} className={inputClass} required>
             <option value="" />
-            {wards.map((w) => <option key={w.id} value={w.id}>{localName(w, locale)}</option>)}
+            {byName(wards, locale).map((w) => <option key={w.id} value={w.id}>{localName(w, locale)}</option>)}
           </select>
         </label>
         <label className="text-sm font-medium">{a.name}<input {...field("name")} maxLength={120} className={inputClass} required /></label>
@@ -222,7 +223,7 @@ function CouncilContacts() {
         {a.community}
         <select className={inputClass} value={selected?.id ?? ""} onChange={(e) => setSelected(list.find((c) => c.id === e.target.value) ?? null)}>
           <option value="">{a.chooseCommunity}</option>
-          {list.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+          {byName(list, locale).map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
         </select>
       </label>
       {selected && (

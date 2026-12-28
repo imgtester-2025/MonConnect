@@ -11,6 +11,7 @@ import {
   addDays, jobCategories, jobContracts, jobHours, jobProblems, jobState, payPeriods, ukToday, welshLevels, type JobDetail, type JobDraft,
 } from "@/lib/jobs";
 import { href } from "@/lib/routes";
+import { byLabel, byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const empty = (): JobDraft => ({
@@ -123,7 +124,7 @@ export function JobForm({ locale, t }: { locale: Locale; t: Dictionary }) {
     void loadMine();
   }
 
-  const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const sorted = byName(communities, locale);
   const legend = "font-display text-lg font-semibold text-sea-900";
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
@@ -143,9 +144,9 @@ export function JobForm({ locale, t }: { locale: Locale; t: Dictionary }) {
           <span id="job-description-hint" className="mt-0.5 block text-xs text-slate-600">{f.descriptionHint}</span>
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
-          {choice("category", f.category, jobCategories, t.jobs.categories)}
-          {choice("hours", f.hours, jobHours, t.jobs.hours, f.notSaid)}
-          {choice("contract", f.contract, jobContracts, t.jobs.contracts, f.notSaid)}
+          {choice("category", f.category, byLabel(jobCategories, (c) => t.jobs.categories[c], locale), t.jobs.categories)}
+          {choice("hours", f.hours, byLabel(jobHours, (h) => t.jobs.hours[h], locale), t.jobs.hours, f.notSaid)}
+          {choice("contract", f.contract, byLabel(jobContracts, (c) => t.jobs.contracts[c], locale), t.jobs.contracts, f.notSaid)}
           {choice("welsh", f.welsh, welshLevels, t.jobs.welsh, f.notSaid)}
           {field("location_text", f.where, 160)}
           <label className="block" htmlFor="job-community">

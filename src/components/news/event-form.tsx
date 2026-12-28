@@ -13,6 +13,7 @@ import {
 import type { Dictionary, Locale } from "@/lib/i18n";
 import type { BotCategory } from "@/lib/moderation";
 import { href } from "@/lib/routes";
+import { byLabel, byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 
@@ -130,7 +131,7 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
     void loadMine();
   }
 
-  const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const sorted = byName(communities, locale);
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <form className="space-y-4 rounded-xl bg-white p-6 shadow-sm" onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
@@ -147,7 +148,7 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
           <label className="block" htmlFor="ev-category">
             <span className={fieldLabel}>{f.category}</span>
             <select id="ev-category" className={inputClass} value={d.category} onChange={(e) => set("category", e.target.value as EventCategory)}>
-              {eventCategories.map((c) => <option key={c} value={c}>{t.news.categories[c]}</option>)}
+              {byLabel(eventCategories, (c) => t.news.categories[c], locale).map((c) => <option key={c} value={c}>{t.news.categories[c]}</option>)}
             </select>
           </label>
           <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">

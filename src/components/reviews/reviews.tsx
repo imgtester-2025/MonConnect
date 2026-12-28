@@ -12,6 +12,7 @@ import {
 } from "@/lib/reviews";
 import type { BotCategory } from "@/lib/moderation";
 import { href } from "@/lib/routes";
+import { byLabel } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const pageSize = 10;
@@ -187,7 +188,7 @@ function ReviewRow({ item, t, locale, labels, canRespond, signedIn, target, onCh
           <p className="font-semibold text-sea-900">{r.reportTitle}</p>
           <label className="block text-sm font-medium">{r.reportReason}
             <select className={inputClass} value={reason} onChange={(e) => setReason(e.target.value as typeof reason)}>
-              {(Object.keys(r.reportReasons) as (keyof typeof r.reportReasons)[]).map((k) => <option key={k} value={k}>{r.reportReasons[k]}</option>)}
+              {byLabel(Object.keys(r.reportReasons) as (keyof typeof r.reportReasons)[], (k) => r.reportReasons[k], locale).map((k) => <option key={k} value={k}>{r.reportReasons[k]}</option>)}
             </select>
           </label>
           <label className="block text-sm font-medium">{r.reportDetails}

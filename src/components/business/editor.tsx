@@ -21,6 +21,7 @@ import { imageExtension, imageProblem } from "@/lib/marketplace/model";
 import { emptyAdvert, maxHeadline, sendAdvert, type AdvertChoice } from "@/lib/business/advert-maker";
 import { cleanImage } from "@/lib/images";
 import { socialLabels, socialNetworks, type SocialNetwork } from "@/lib/social";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 export const orgColumns =
@@ -229,7 +230,7 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
             {e.locality}
             <select value={form.locality_id} onChange={(ev) => set("locality_id", ev.target.value)} className={inputClass}>
               <option value="">{t.business.directory.any}</option>
-              {localities.map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
+              {byName(localities, locale).map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
             </select>
           </label>
         </div>

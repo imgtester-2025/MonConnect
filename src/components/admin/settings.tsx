@@ -16,6 +16,7 @@ import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { WELCOME_FLAG, WELCOME_SETTING } from "@/components/admin/welcome";
 import { inputClass } from "@/components/auth/field";
 import { href } from "@/lib/routes";
+import { byLabel } from "@/lib/sort";
 
 interface Flag { key: string; enabled: boolean; description: string }
 interface Category { id: string; module: string; slug: string; name_en: string; name_cy: string; active: boolean; requires_approval: boolean; prohibited: boolean }
@@ -146,7 +147,7 @@ function Categories() {
         <label className="flex items-center gap-2 text-sm">
           {s.module}
           <select value={module} onChange={(e) => setModule(e.target.value)} className="rounded border border-slate-300 px-2 py-1">
-            {modules.map((m) => <option key={m} value={m}>{m}</option>)}
+            {byLabel(modules, (m) => m, locale).map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
       </div>

@@ -15,6 +15,7 @@ import {
 import { has } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { withBase } from "@/lib/routes";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 type Space = AdvertSpace & Named & { free: number | null };
@@ -103,7 +104,7 @@ export function AdvertFields({ t, locale, name, website, spaces, value, onChange
           {a.space}
           <select value={value.space} onChange={(e) => onChange({ ...value, space: e.target.value })} className={inputClass}>
             <option value="">{a.anySpace}</option>
-            {spaces.map((s) => (
+            {byName(spaces, locale).map((s) => (
               <option key={s.code} value={s.code}>
                 {s.free === null ? localName(s, locale) : format(s.free > 0 ? a.spaceFree : a.spaceFull, { name: localName(s, locale), count: s.free })}
               </option>

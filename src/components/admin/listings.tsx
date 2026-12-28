@@ -10,6 +10,7 @@ import { localName, type Named } from "@/components/marketplace/shared";
 import { errorText, isValidReason } from "@/lib/admin/access";
 import { publicEnv } from "@/lib/env";
 import { format, type Locale } from "@/lib/i18n";
+import { byLabel, byName } from "@/lib/sort";
 
 const views = ["ready", "changed", "gone", "held", "listed", "left_out", "removed"] as const;
 type View = (typeof views)[number];
@@ -150,7 +151,7 @@ export function AdminListings({ categories, onChanged }: { categories: ListingCa
           {a.kind}
           <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(0); }} className={inputClass}>
             <option value="">{a.anyCategory}</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+            {byName(categories, locale).map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
           </select>
         </label>
       </div>
@@ -258,7 +259,7 @@ function Actions({ row, view, busy, act }: {
           <label className="font-medium">
             {a.takeDownWhy}
             <select value={why} onChange={(e) => setWhy(e.target.value as typeof why)} className={inputClass}>
-              {(["owner", "closed", "other"] as const).map((k) => <option key={k} value={k}>{a.reasons[k]}</option>)}
+              {byLabel(["owner", "closed", "other"] as const, (k) => a.reasons[k], locale).map((k) => <option key={k} value={k}>{a.reasons[k]}</option>)}
             </select>
           </label>
           {button(a.takeDown, "admin_take_down_listing", { p_reason: why })}

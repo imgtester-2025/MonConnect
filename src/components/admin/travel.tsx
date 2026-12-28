@@ -7,6 +7,7 @@ import { AdminFerries } from "@/components/admin/ferries";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { format } from "@/lib/i18n";
+import { byLabel } from "@/lib/sort";
 import type { RailStation, StopMode } from "@/lib/travel";
 
 interface Summary {
@@ -128,7 +129,7 @@ function Stations() {
 }
 
 function Links() {
-  const { supabase, t } = useAdmin();
+  const { supabase, t, locale } = useAdmin();
   const a = t.admin.travel;
   const feedback = useFeedback(t);
   const [rows, setRows] = useState<Link[]>([]);
@@ -194,7 +195,7 @@ function Links() {
       <div className="mt-4 grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-2">
         <label className={label}>{a.category}
           <select className={inputClass} value={f.category} onChange={(e) => set("category", e.target.value as Category)}>
-            {categories.map((c) => <option key={c} value={c}>{t.travel.links.categories[c]}</option>)}
+            {byLabel(categories, (c) => t.travel.links.categories[c], locale).map((c) => <option key={c} value={c}>{t.travel.links.categories[c]}</option>)}
           </select>
         </label>
         <label className={label}>{a.url}<input className={inputClass} type="url" value={f.url} onChange={(e) => set("url", e.target.value)} /></label>

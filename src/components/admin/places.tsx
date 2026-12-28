@@ -11,6 +11,7 @@ import { inputClass } from "@/components/auth/field";
 import { format, type Locale } from "@/lib/i18n";
 import type { PlaceKind, PlaceType } from "@/lib/places";
 import { href } from "@/lib/routes";
+import { byLabel } from "@/lib/sort";
 
 type Source = "datamap_wales" | "fsa" | "openstreetmap" | "mon_connect";
 const sourceOrder: Source[] = ["datamap_wales", "fsa", "mon_connect", "openstreetmap"];
@@ -144,7 +145,7 @@ function SummaryAndImport({ tick, onImported }: { tick: number; onImported: () =
 }
 
 function PlaceList({ tick }: { tick: number }) {
-  const { supabase, t } = useAdmin();
+  const { supabase, t, locale } = useAdmin();
   const a = t.admin.places;
   const feedback = useFeedback(t);
   const [query, setQuery] = useState("");
@@ -184,9 +185,7 @@ function PlaceList({ tick }: { tick: number }) {
         <label className="block text-sm font-medium">{a.kind}
           <select className={inputClass} value={kind} onChange={(e) => { setKind(e.target.value as PlaceKind | ""); setLimit(pageSize); }}>
             <option value="">{a.allKinds}</option>
-            <option value="eat_drink">{a.eat}</option>
-            <option value="visit">{a.visit}</option>
-            <option value="sport">{a.sport}</option>
+            {byLabel([["eat_drink", a.eat], ["visit", a.visit], ["sport", a.sport]] as const, ([, l]) => l, locale).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
         <label className="block text-sm font-medium">{a.show}

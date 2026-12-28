@@ -13,6 +13,7 @@ import {
   type HelpKind, type HelpLine, type HelpPlace, type HelpPlaceRow, type Spot,
 } from "@/lib/local-help";
 import { href } from "@/lib/routes";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 import { pointFromHex } from "@/lib/weather";
 
@@ -178,7 +179,7 @@ function NearYou({ locale, t }: Props) {
               setFrom(town ? { spot: town, town } : null);
             }}>
               <option value="">{h.select}</option>
-              {towns.map((x) => <option key={x.slug} value={x.slug}>{localName(x, locale)}</option>)}
+              {byName(towns, locale).map((x) => <option key={x.slug} value={x.slug}>{localName(x, locale)}</option>)}
             </select>
           </label>
         </div>

@@ -12,6 +12,7 @@ import { format, type Locale } from "@/lib/i18n";
 import { closesText, payText, type JobDetail } from "@/lib/jobs";
 import { reasonText, strikeCategories } from "@/lib/moderation";
 import { href } from "@/lib/routes";
+import { byLabel } from "@/lib/sort";
 
 type ReportReason = "spam" | "scam" | "offensive" | "prohibited_item" | "misleading" | "safety" | "other";
 type ReportStatus = "open" | "in_review" | "actioned" | "dismissed";
@@ -230,7 +231,7 @@ function Queue() {
   );
 }
 
-function QueueCard({ item, locale, onChanged, onStrike }: { item: QueueRow; locale: string; onChanged: () => void; onStrike: (text: string) => void }) {
+function QueueCard({ item, locale, onChanged, onStrike }: { item: QueueRow; locale: Locale; onChanged: () => void; onStrike: (text: string) => void }) {
   const { supabase, t, isAdmin } = useAdmin();
   const mo = t.admin.moderation;
   const q = t.moderation.queue;
@@ -334,7 +335,7 @@ function QueueCard({ item, locale, onChanged, onStrike }: { item: QueueRow; loca
               {q.strikeFor}
               <select value={rule} onChange={(e) => setRule(e.target.value)} className={inputClass}>
                 <option value="">—</option>
-                {strikeCategories.map((c) => <option key={c} value={c}>{t.moderation.categories[c]}</option>)}
+                {byLabel(strikeCategories, (c) => t.moderation.categories[c], locale).map((c) => <option key={c} value={c}>{t.moderation.categories[c]}</option>)}
               </select>
             </label>
             <button type="button" className={buttonSecondary} disabled={busy || !rule || !isValidReason(note)} onClick={() => void rejectWithStrike()}>{q.strike}</button>

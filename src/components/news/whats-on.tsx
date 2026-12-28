@@ -12,6 +12,7 @@ import {
 } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { byLabel, byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 export function EventRow({ e, t, locale }: { e: EventOccurrence; t: Dictionary; locale: Locale }) {
@@ -76,7 +77,7 @@ export function WhatsOn({ locale, t }: { locale: Locale; t: Dictionary }) {
   }, [supabase, range, category, community, free]);
 
   if (!supabase) return <Notice tone="info">{t.news.unavailable}</Notice>;
-  const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const sorted = byName(communities, locale);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -99,7 +100,7 @@ export function WhatsOn({ locale, t }: { locale: Locale; t: Dictionary }) {
           {w.category}
           <select id="ev-category" className={inputClass} value={category} onChange={(e) => setCategory(e.target.value as EventCategory | "")}>
             <option value="">{w.allCategories}</option>
-            {eventCategories.map((c) => <option key={c} value={c}>{t.news.categories[c]}</option>)}
+            {byLabel(eventCategories, (c) => t.news.categories[c], locale).map((c) => <option key={c} value={c}>{t.news.categories[c]}</option>)}
           </select>
         </label>
         <label className="block text-sm font-medium" htmlFor="ev-community">

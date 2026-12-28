@@ -9,6 +9,7 @@ import { finderPath, type FinderKind } from "@/lib/home";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { eatTypes, sportTypes, visitTypes } from "@/lib/places";
 import { href } from "@/lib/routes";
+import { byLabel, byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const kinds: FinderKind[] = ["visit", "eat", "sport", "on"];
@@ -31,7 +32,7 @@ export function Finder({ locale, t }: { locale: Locale; t: Dictionary }) {
   const options: [string, string][] = kind === "on"
     ? eventCategories.map((k) => [k, t.news.categories[k]])
     : { visit: visitTypes, eat: eatTypes, sport: sportTypes }[kind].map((k) => [k, t.places.types[k]]);
-  const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const sorted = byName(communities, locale);
 
   return (
     <form aria-labelledby="finder-heading" className="rounded-2xl bg-white p-4 shadow-xl sm:p-6" data-finder
@@ -53,7 +54,7 @@ export function Finder({ locale, t }: { locale: Locale; t: Dictionary }) {
           {f.what}
           <select id="finder-what" className={inputClass} value={what} onChange={(e) => setWhat(e.target.value)}>
             <option value="">{t.places.anything}</option>
-            {options.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            {byLabel(options, ([, label]) => label, locale).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>
         </label>
         <label className="block text-sm font-semibold" htmlFor="finder-where">

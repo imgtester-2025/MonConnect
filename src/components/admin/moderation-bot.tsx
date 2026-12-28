@@ -10,6 +10,7 @@ import type { MemberStatus } from "@/lib/auth/permissions";
 import { publicEnv } from "@/lib/env";
 import { format } from "@/lib/i18n";
 import { botCategories, numbersValid, type BotCategory } from "@/lib/moderation";
+import { byLabel } from "@/lib/sort";
 
 interface Appeal {
   id: string;
@@ -401,7 +402,7 @@ function DecisionRow({ decision: d, onOverruled }: { decision: Decision; onOverr
 }
 
 function Words() {
-  const { supabase, t } = useAdmin();
+  const { supabase, t, locale } = useAdmin();
   const w = t.moderation.admin.words;
   const [rules, setRules] = useState<Rule[]>([]);
   const [phrase, setPhrase] = useState("");
@@ -459,7 +460,7 @@ function Words() {
           <label className="block text-sm font-medium">
             {w.category}
             <select value={category} onChange={(e) => setCategory(e.target.value as BotCategory)} className={inputClass}>
-              {botCategories.map((c) => <option key={c} value={c}>{t.moderation.categories[c]}</option>)}
+              {byLabel(botCategories, (c) => t.moderation.categories[c], locale).map((c) => <option key={c} value={c}>{t.moderation.categories[c]}</option>)}
             </select>
           </label>
           <label className="block text-sm font-medium">{w.action}{actions(action, setAction)}</label>
