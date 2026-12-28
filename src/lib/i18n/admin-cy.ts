@@ -329,7 +329,7 @@ export const adminCy: Widen<typeof adminEn> = {
     puffinTitle: "Adran y Cerdyn Pâl",
     puffinSwitch: "Dangos y Cerdyn Pâl ar y safle",
     puffinOn: "Ymlaen: gall ymwelwyr weld tudalen y Cerdyn Pâl a'i dolenni.",
-    puffinOff: "I ffwrdd: mae'r Cerdyn Pâl wedi'i guddio ar draws y safle, ac ni all neb archebu na thalu am gerdyn.",
+    puffinOff: "I ffwrdd: mae'r Cerdyn Pâl wedi'i guddio ar draws y safle, ac ni all neb archebu na thalu am gerdyn. Ni ofynnir i fusnesau newydd a oes ganddynt ddiddordeb ynddo.",
     puffinCards: "Mae cardiau a roddwyd eisoes yn dal i weithio'r naill ffordd neu'r llall, gan gynnwys eu codau QR printiedig, sganiwr y siop ac ad-daliadau. Mae aelodau sydd â cherdyn yn dal i'w weld yn eu cyfrif.",
     puffinSoonTitle: "Cerdyn Pâl: ar gael yn fuan",
     puffinSoonSwitch: "Dangos bod y Cerdyn Pâl ar gael yn fuan",

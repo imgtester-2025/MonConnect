@@ -20,19 +20,20 @@ export async function setCardInterest(supabase: SupabaseClient, org: string, int
 
 interface Invitation { open: boolean; percent: number; months: number }
 
-/** Whether businesses are being invited, and the partner discount administrators have set. */
+/** Whether businesses are being invited (never while the card section is switched off), and the partner discount administrators have set. */
 function useInvitation(): Invitation | null {
   const supabase = getSupabase();
   const [state, setState] = useState<Invitation | null>(null);
   useEffect(() => {
     if (!supabase) return;
     void Promise.all([
-      supabase.from("feature_flags").select("enabled").eq("key", "pass.business_interest").maybeSingle(),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["pass.business_interest", "module.puffin_card"]),
       supabase.from("site_settings").select("key, value").in("key", ["pass.partner_discount_percent", "pass.partner_discount_months"]),
-    ]).then(([flag, settings]) => {
+    ]).then(([flags, settings]) => {
+      const on = (key: string) => flags.data?.find((f) => f.key === key)?.enabled ?? false;
       const value = (key: string) => Number(settings.data?.find((s) => s.key === key)?.value ?? 0);
       setState({
-        open: flag.data?.enabled ?? false,
+        open: on("module.puffin_card") && on("pass.business_interest"),
         percent: value("pass.partner_discount_percent"),
         months: value("pass.partner_discount_months"),
       });
