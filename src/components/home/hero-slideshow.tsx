@@ -62,7 +62,7 @@ export function HeroSlideshow({ slides, locale, t, children }: { slides: Slide[]
       <div aria-hidden="true" className={`absolute inset-0 -z-10 ${sceneShade}`} />
 
       <SeasonFall />
-      <div className="mx-auto flex min-h-[44rem] max-w-6xl flex-col justify-end px-4 pb-14 pt-64 sm:min-h-[min(82vh,50rem)] sm:pb-28 sm:pt-32">
+      <div className="mx-auto flex min-h-[44rem] max-w-6xl flex-col justify-end px-4 pb-14 pt-32 sm:min-h-[min(82vh,50rem)] sm:pb-28 sm:pt-32">
         {children}
         <div className="mt-6 flex flex-col items-start gap-x-4 gap-y-2 text-white sm:mt-8 sm:flex-row sm:items-center">
           <div className="flex items-center rounded-full bg-sea-950/60 backdrop-blur">

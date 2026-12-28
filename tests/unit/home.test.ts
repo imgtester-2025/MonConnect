@@ -1,8 +1,10 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contentPhoto } from "@/lib/content-photos";
-import { finderPath, heroSlides, homeCommunities, ideasFor } from "@/lib/home";
+import { finderPath, heroSlides, homeCommunities, ideasFor, quickLinks } from "@/lib/home";
+import { en } from "@/lib/i18n/en";
 import { eatTypes, visitTypes } from "@/lib/places";
+import { moduleRoutes } from "@/lib/routes";
 
 const file = (src: string) => new URL(`../../public${src}`, import.meta.url).pathname;
 
@@ -13,6 +15,12 @@ describe("homepage", () => {
       expect(s.credit.author && s.credit.license, s.key).toBeTruthy();
       expect(s.credit.sourceUrl, s.key).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
       for (const part of s.srcSet.split(", ")) expect(existsSync(file(part.split(" ")[0])), part).toBe(true);
+    }
+  });
+  it("points every quick button at a real section, with wording for it", () => {
+    for (const q of quickLinks) {
+      expect(moduleRoutes.map((m) => m.slug), q.key).toContain(q.slug);
+      expect(en.home.quick[q.key].title, q.key).toBeTruthy();
     }
   });
   it("fills every season with four ideas the list pages can filter by", () => {
