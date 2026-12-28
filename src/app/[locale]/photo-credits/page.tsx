@@ -55,6 +55,14 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <Credits id="credits-places" heading={t.photos.places} rows={allContentPhotos(locale)} />
       <Credits id="credits-illustrations" heading={t.photos.illustrations} intro={t.photos.illustrationsIntro} rows={allContentPhotos(locale, "illustrations")} />
       <Credits id="credits-pages" heading={t.photos.pages} rows={Object.values(photos).map((p) => ({ ...p, title: p.place[locale] }))} />
+      <section aria-labelledby="credits-logo-map" className="mt-6">
+        <h2 id="credits-logo-map" className="text-xl font-bold text-sea-900">{t.photos.logoMap}</h2>
+        <p className="mt-1 text-slate-700">{t.photos.logoMapText}</p>
+        <p className="mt-2 text-sm text-slate-700">
+          {t.photos.logoMapSource}{" "}
+          <a className="text-teal-700 underline" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="license noopener noreferrer">{t.photos.logoMapLicence}</a>
+        </p>
+      </section>
       <p className="mt-6 text-sm text-slate-700">{t.photos.wrong}</p>
     </PhotoPanelPage>
   );
