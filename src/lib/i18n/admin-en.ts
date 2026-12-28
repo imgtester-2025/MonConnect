@@ -352,7 +352,7 @@ export const adminEn = {
     puffinTitle: "Puffin Card section",
     puffinSwitch: "Show the Puffin Card on the site",
     puffinOn: "On: visitors can see the Puffin Card page and its links.",
-    puffinOff: "Off: the Puffin Card is hidden across the site, and nobody can order or pay for a card.",
+    puffinOff: "Off: the Puffin Card is hidden across the site, and nobody can order or pay for a card. New businesses aren't asked if they're interested in it.",
     puffinCards: "Cards already issued keep working either way, including their printed QR codes, the shop scanner and refunds. Members with a card still see it in their account.",
     puffinSoonTitle: "Puffin Card: coming soon",
     puffinSoonSwitch: "Show the Puffin Card as coming soon",
