@@ -3922,6 +3922,78 @@
     960
    ],
    "ratio": 1.333
+  },
+  "red-wharf-bay": {
+   "title": "Low tide at Red Wharf Bay",
+   "author": "Mat Fascione",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Low_tide_at_Red_Wharf_Bay_-_geograph.org.uk_-_2529524.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.385
+  },
+  "anglesey-sea-zoo": {
+   "title": "Anglesey Sea Zoo",
+   "author": "Bill Harrison",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anglesey_Sea_Zoo_-_geograph.org.uk_-_7357768.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.435
+  },
+  "cemlyn-bay": {
+   "title": "Cemlyn Beach (Esgair Cemlyn)",
+   "author": "Jeff Buck",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cemlyn_Beach_(Esgair_Cemlyn)_-_geograph.org.uk_-_6210200.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.501
+  },
+  "point-lynas": {
+   "title": "Point Lynas Lighthouse",
+   "author": "Reading Tom from Reading, UK",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Point_Lynas_Lighthouse_(33980558650).jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.333
+  },
+  "aberlleiniog-castle": {
+   "title": "Castell Aberlleiniog",
+   "author": "David Purchase",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Castell_Aberlleiniog_-_geograph.org.uk_-_3902781.jpg",
+   "widths": [
+    640,
+    1280
+   ],
+   "ratio": 1.333
+  },
+  "church-island": {
+   "title": "St Tysilio's Church, on Church Island",
+   "author": "David Martin",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Tysilio%27s_Church,_on_Church_Island_-_geograph.org.uk_-_8339395.jpg",
+   "widths": [
+    640,
+    960
+   ],
+   "ratio": 1.502
   }
  },
  "places": {
@@ -4436,7 +4508,13 @@
   "dingle": "nant-y-pandy-the-dingle",
   "south-stack-lighthouse": "south-stack-lighthouse",
   "parys-mountain": "parys-mountain",
-  "plas-newydd": "plas-newydd"
+  "plas-newydd": "plas-newydd",
+  "red-wharf-bay": "red-wharf-bay",
+  "sea-zoo": "anglesey-sea-zoo",
+  "cemlyn-bay": "cemlyn-bay",
+  "point-lynas": "point-lynas",
+  "aberlleiniog-castle": "aberlleiniog-castle",
+  "church-island": "church-island"
  },
  "history": {
   "farmers": "barclodiad-y-gawres-burial-chamber",
