@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.61.1 — 2026-12-28 — Credit for the logo's map
+
+### Added
+- The photo credits page, now "Photo and map credits", credits the map data behind the island outline in the logo, in English and Welsh.
+
 ## 0.61.0 — 2026-12-27 — Approve new members
 
 ### Added
