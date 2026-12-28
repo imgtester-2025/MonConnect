@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { AccountLink } from "@/components/account-link";
 import { GuideLink } from "@/components/places/save-button";
+import { LanguageLink } from "@/components/language-link";
 import { LogoMark } from "@/components/logo";
 import { useSiteState } from "@/components/site-state";
-import { switchLocalePath, type Dictionary, type Locale } from "@/lib/i18n";
+import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, inSection, mainNav, withBase, type NavItem } from "@/lib/routes";
 
 const topItem = "block rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
@@ -17,7 +18,6 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const { radio, donations } = useSiteState();
-  const otherLocale: Locale = locale === "en" ? "cy" : "en";
 
   const [group, setGroup] = useState<string | null>(null);
   const menuRef = useRef<HTMLElement>(null);
@@ -85,16 +85,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
         {!admin && search("site-search", "hidden max-w-sm flex-1 lg:mr-auto lg:block")}
 
         <nav aria-label={t.nav.account} className="ml-auto flex shrink-0 items-center gap-0.5 text-sm sm:gap-2">
-          <Link
-            href={switchLocalePath(pathname, otherLocale)}
-            hrefLang={otherLocale}
-            lang={otherLocale}
-            aria-label={t.language.switchLabel}
-            className="rounded-full px-1 py-1.5 font-semibold hover:bg-sea-800 sm:px-3"
-            onClick={() => window.localStorage.setItem("mc-locale", otherLocale)}
-          >
-            {t.language.switchTo}
-          </Link>
+          <LanguageLink locale={locale} t={t} />
           {admin ? (
             <Link href={href(locale)} className="hidden rounded-full px-3 py-1.5 font-semibold hover:bg-sea-800 sm:inline-block">{t.admin.viewSite}</Link>
           ) : (

@@ -65,6 +65,11 @@ describe("locale helpers", () => {
     expect(switchLocalePath("/cy", "en")).toBe("/en");
     expect(switchLocalePath("/travel", "cy")).toBe("/cy/travel");
   });
+  it("keeps the query string and anchor when switching language", () => {
+    expect(switchLocalePath("/cy/business/", "en", "slug=prawf")).toBe("/en/business/?slug=prawf");
+    expect(switchLocalePath("/en/community/", "cy", "slug=llangefni", "#near")).toBe("/cy/community/?slug=llangefni#near");
+    expect(switchLocalePath("/en/local-history/", "cy", "", "#island")).toBe("/cy/local-history/#island");
+  });
   it("formats placeholders and leaves unknown ones", () => {
     expect(format("Hello {name} {x}", { name: "Môn" })).toBe("Hello Môn {x}");
   });
