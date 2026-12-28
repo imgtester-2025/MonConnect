@@ -432,6 +432,60 @@ try {
     const fuzzy = await db.query("select slug from search_locations('Porthaethwy')");
     if (fuzzy.rows[0]?.slug !== "menai-bridge") throw new Error(JSON.stringify(fuzzy.rows));
   });
+  await test("site search finds every section's public records, in both languages, and nothing hidden", async () => {
+    const seller = await createUser();
+    await asOwner();
+    await db.query("delete from signup_approvals where user_id = $1", [seller]);
+    await db.query(`insert into places (kind, type, name, point, community_id, address, osm_ref, hidden, hidden_reason)
+      select 'eat_drink', 'cafe', n.name, 'SRID=4326;POINT(-4.09 53.26)', c.id, 'Castle Street, Beaumaris', n.name, n.hidden, case when n.hidden then 'Closed for good' end
+        from (values ('Zebra Tearoom', false), ('Zebra Hidden', true)) n (name, hidden), communities c where c.slug = 'beaumaris'`);
+    await db.query("update places set community_id = (select id from communities where slug = 'beaumaris') where name like 'Zebra%'");
+    await db.query(`insert into organisations (name, slug, directory_status, summary) values
+      ('Zebra Plumbing', 'zebra-plumbing', 'published', 'Boilers'), ('Zebra Draft', 'zebra-draft', 'draft', null)`);
+    await db.query(`insert into events (title_en, title_cy, category, starts_at, recurrence, moderation, submitted_by) values
+      ('Zebra Fair', 'Ffair Sebra', 'market', now() + interval '1 day', 'weekly', 'published', $1),
+      ('Zebra Waiting', null, 'market', now() + interval '1 day', 'none', 'awaiting_approval', $1),
+      ('Zebra Past', null, 'market', now() - interval '9 days', 'none', 'published', $1)`, [seller]);
+    await db.query(`insert into marketplace_listings (seller_id, kind, category_id, title, description, condition, price_pence, price_type, locality_id, status, published_at, expires_at)
+      select $1, k.module::listing_kind, k.id, 'Zebra ' || v.title, 'A striped thing to collect', 'good', case when k.module = 'for_sale' then 500 end,
+             case when k.module = 'for_sale' then 'fixed'::price_type end, (select id from locations where slug = 'llangefni'), v.status::listing_status, now(), now() + v.lasts::interval
+        from (select distinct on (module) id, module from categories where module in ('freebay', 'for_sale') and not prohibited and active order by module, sort_order) k,
+             (values ('rug', 'published', '9 days'), ('expired', 'published', '-1 day'), ('removed', 'removed', '9 days')) v (title, status, lasts)`, [seller]);
+    await db.query(`insert into jobs (source, title, employer, description, category, closes_on, apply_email, moderation, submitted_by) values
+      ('member', 'Zebra keeper', 'Zoo', 'Looking after the zebras every day', 'other', current_date + 9, 'a@example.test', 'published', $1),
+      ('member', 'Zebra secret', 'Zoo', 'Looking after the zebras every day', 'other', current_date + 9, 'a@example.test', 'awaiting_approval', $1)`, [seller]);
+
+    const search = async (...args) => (await db.query(`select site_search(${args.map((_, i) => `$${i + 1}`).join()}) r`, args)).rows[0].r;
+    const names = (r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.rows.map((x) => x.name ?? x.title ?? x.title_en).join()]));
+    const expected = { eat_drink: "Zebra Tearoom", events: "Zebra Fair", businesses: "Zebra Plumbing", freebay: "Zebra rug", for_sale: "Zebra rug", jobs: "Zebra keeper" };
+    const same = (got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(JSON.stringify(got)); };
+    // The seller and administrators can read more elsewhere, but search shows them what everyone sees.
+    const boss = await makeStaff("admin");
+    for (const [role, uid] of [["anon", null], ["authenticated", seller], ["authenticated", boss]]) {
+      await as(role, uid, "aal2");
+      const r = await search("zébra");
+      same(Object.fromEntries(Object.keys(expected).map((k) => [k, names(r)[k]])), expected);
+      if (Object.keys(r).length !== 6 || r.eat_drink.total !== 1 || r.jobs.total !== null || r.events.total !== 1) throw new Error(JSON.stringify(r));
+    }
+    await as("anon");
+    // Every word counts, wherever it is: kind of place, town by its Welsh name, plurals, joining words.
+    for (const q of ["zebra cafes in Beaumaris", "caffi Zebra Biwmares"]) same(names(await search(q)), { eat_drink: "Zebra Tearoom" });
+    same(names(await search("ffair sebra")), { events: "Zebra Fair" });
+    if ((await search("Caergybi")).towns.rows[0].slug !== "holyhead") throw new Error("Welsh town name");
+    if ((await search("llanfair pg")).towns.rows[0].slug !== "llanfair-pwllgwyngyll") throw new Error("alias");
+    // One section at a time, a page at a time.
+    const more = await search("zebra", "businesses", 1, 1);
+    if (Object.keys(more).length) throw new Error(JSON.stringify(more));
+    if (!(await search("Beaumarris")).suggestions.includes("Beaumaris")) throw new Error("no suggestion for a misspelling");
+    if (JSON.stringify(await search("%%")) !== "{}" || JSON.stringify(await search("z")) !== "{}") throw new Error("too short");
+    await expectError("select site_search('zebra', 'members')", [], /Unknown section/);
+    await expectError("select title from jobs", [], /permission denied/);
+    // A banned member's things go.
+    await asOwner();
+    await db.query("update user_moderation_settings set status = 'banned', reason = 'Scams' where user_id = $1", [seller]);
+    await as("anon");
+    same(names(await search("zebra")), { eat_drink: "Zebra Tearoom", businesses: "Zebra Plumbing" });
+  });
   // ---------------------------------------------------------------- Phase 2
   await test("staff privileges need two-factor sign-in", async () => {
     const mod = await makeStaff("moderator");

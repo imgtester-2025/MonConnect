@@ -6,6 +6,7 @@ import { helpNearEn } from "./help-near-en";
 import { historyEn } from "./history-en";
 import { exploreEn } from "./explore-en";
 import { spotsEn } from "./spots-en";
+import { searchEn } from "./search-en";
 import { welshEn } from "./welsh-en";
 import { feedbackEn } from "./feedback-en";
 import { legalEn } from "./legal-en";
@@ -72,15 +73,7 @@ export const en = {
     primary: "Main navigation",
     skipToContent: "Skip to main content",
   },
-  search: {
-    label: "Search Anglesey",
-    placeholder: "Search towns and villages",
-    submit: "Search",
-    resultsFor: "Results for “{query}”",
-    noQuery: "Enter the Welsh or English name of a town or village.",
-    unavailable: "Search covers towns and villages. To find listings, places, events or businesses, use the search within each section.",
-    matchingLocalities: "Matching places",
-  },
+  search: searchEn,
   language: {
     switchTo: "Cymraeg",
     switchLabel: "Newid i'r Gymraeg",

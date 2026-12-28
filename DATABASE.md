@@ -109,6 +109,12 @@ came with a valid invitation. No row means the account was never held.
 (PK `key`+`locale`, `reviewed_by_fluent_speaker`), `launch_state` (singleton; environment
 + stage with constraints). `search_locations(q)` searches all place names.
 
+`site_search(p_query, p_section, p_limit, p_offset)` answers the search box in the header. It returns towns, places,
+events, businesses, listings and jobs as separate groups, runs with the visitor's own access, and shows everyone only what
+is public. Jobs come through `app.search_jobs`, which carries no total because Adzuna's terms don't allow one. A new
+section to search needs a branch here and an entry in `searchSections` (`src/lib/search.ts`); a new kind of place or
+event needs its everyday names in `app.search_terms`.
+
 The site's own social pages are in `site_settings` (`social.links`). A trigger, `app.check_social_links`, accepts only
 https addresses on each network; an empty address is hidden on the site.
 
