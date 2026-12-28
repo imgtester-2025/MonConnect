@@ -193,7 +193,8 @@ Members of the business and administrators can read a row; it's written only by 
 
 `reports` gained `target_listing_id` and `target_message_id`; `moderation_queue` gained
 `listing_id` (one pending item per listing). Member references point at `profiles`, so a
-deleted account leaves a "former member" placeholder in the other member's inbox.
+deleted account leaves a "former member" placeholder in the other member's inbox. That holds for conversations about
+the other member's listings; a conversation goes with its listing, so ones about the deleted member's own listings go too.
 
 Operations: `marketplace_submit_listing`, `marketplace_renew_listing`,
 `marketplace_contact_seller`, `marketplace_send_message`, `marketplace_mark_read`,
@@ -382,6 +383,22 @@ Staff use `moderation_decide`, `moderation_set_review`, `moderation_hide_respons
 
 Settings: `pass.resident_*`. Flags: `pass.business_interest` (inviting businesses to register interest), `pass.resident_card` (applications), `pass.visitor_card`, `module.puffin_card` for the whole section, and `module.puffin_coming_soon` to show it as coming soon (`app.puffin_card_on()` is true only when the section is on and not coming soon).
 
+### Deleting a member (built)
+
+Admin → Members → Delete this member. `admin_member_deletion` lists what would go and any reason to refuse
+(`app.member_deletion_blocks`: your own account, the main administrator, staff, the only owner of a shared business, a running
+Stripe plan, a paid card order, an open report). The page removes the uploaded files through Supabase Storage, then calls
+`admin_delete_member`, which refuses while any file is left. It is immediate, with no recovery period.
+
+- Goes: the account and profile, listings, events, jobs, reviews they wrote, messages and enquiries they sent, conversations with the
+  team, notifications, strikes, approval and welcome records, unpaid cards, reports already dealt with, and businesses with nobody else on the team.
+- Stays: other members' messages, `payments`, `moderation_actions`, `audit_logs` (the entry for the deletion has no name or email), and radio
+  tracks as withdrawn, for the permission record. A business from open data returns to the "ready" list for an administrator to decide.
+- Separate, not removed: interest registrations and feedback, which are held by email address and not linked to an account.
+- Someone who signs up again is a new member: held for approval and welcomed like anyone else.
+
+A new table that holds something a member wrote needs `on delete cascade`, or a line in `admin_delete_member`. A new place for uploads needs adding to `app.member_files`.
+
 ### Visitor statistics (built)
 
 `record_visit` is called by every page (`VisitCounter`) as it opens and every 45 seconds while it is on screen. `app.visits_now`
@@ -396,11 +413,11 @@ Supabase SQL editor: `update app.main_admin set user_id = '…' where id;`
 | Data | Retention |
 | --- | --- |
 | Vehicle positions | 24 hours |
-| Messages | Life of the conversation; deleted with the account (counterparty keeps a "deleted member" placeholder) |
+| Messages | Life of the conversation; the ones a member sent are deleted with their account (the other member keeps their own, with a "former member" placeholder, unless the listing was the deleted member's) |
 | Resident card applications | Address lines until decided; unfinished applications closed and wiped by "Clear old addresses" 90 days after the code expires |
 | Bot decisions that found nothing | 90 days |
 | Audit logs | 6 years, append-only |
 | Interest registrations | Until unsubscribe + deletion request, or 12 months after launch without activation |
 | Visits | Token hash until 30 minutes after the visit; totals 2 years |
 | Ad events | Raw 13 months, then aggregated |
-| Deleted accounts | Soft-deleted 30 days for recovery, then purged; data export available beforehand |
+| Deleted accounts | Deleted at once by an administrator, with no recovery period; see "Deleting a member" for what stays |

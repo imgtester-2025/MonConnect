@@ -5110,6 +5110,136 @@ try {
     if ((await db.query("select feedback_submit_internal('idea', 'Still kept', null, null, 'en', null) r")).rows[0].r !== "ok") throw new Error("feedback lost");
   });
 
+  // Deleting a member from Admin → Members
+  const deletion = async (uid) => (await db.query("select admin_member_deletion($1) d", [uid])).rows[0].d;
+  const deleteSql = "select admin_delete_member($1, 'Test account')";
+  const count = async (sql, params) => Number((await db.query(`select count(*) n from ${sql}`, params)).rows[0].n);
+
+  await test("only an administrator with two-factor sign-in can delete a member, and never themselves, staff or the main administrator", async () => {
+    const main = await makeStaff("admin");
+    const other = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    const m = await createUser();
+    await asOwner();
+    await db.query("update app.main_admin set user_id = $1 where id", [main]);
+    for (const [uid, aal] of [[m, "aal2"], [moderator, "aal2"], [other, "aal1"]]) {
+      await as("authenticated", uid, aal);
+      await expectError(deleteSql, [m], /Administrator access/);
+      await expectError("select admin_member_deletion($1)", [m], /Administrator access/);
+    }
+    await as("anon", null);
+    await expectError(deleteSql, [m], /permission denied/);
+    await as("authenticated", other, "aal2");
+    await expectError("select admin_delete_member($1, '')", [m], /reason/i);
+    for (const [uid, why] of [[main, "main_admin"], [other, "self"], [moderator, "staff"]]) {
+      if ((await deletion(uid)).blocks.join() !== why) throw new Error(JSON.stringify(await deletion(uid)));
+      await expectError(deleteSql, [uid], /can't be deleted/);
+    }
+    // Still refused if they ever lose the role.
+    await asOwner();
+    await db.query("delete from user_roles where user_id = $1", [main]);
+    await as("authenticated", other, "aal2");
+    await expectError(deleteSql, [main], /can't be deleted/);
+    await db.query(deleteSql, [m]);
+    await expectError(deleteSql, [m], /not found/);
+    await asOwner();
+    if (await count("auth.users where id = any($1)", [[main, other, moderator]]) !== 3) throw new Error("a staff account went");
+  });
+
+  await test("deleting a member removes their account, posts and messages, and nobody else's", async () => {
+    const adminId = await makeStaff("admin");
+    const [m, other] = [await createUser({ display_name: "Leaving Person" }), await createUser()];
+    const [mine, theirs, silent] = [await published(m), await published(other), await published(other)];
+    const contact = async (from, listing, text) => { await as("authenticated", from); return (await db.query("select marketplace_contact_seller($1, $2) c", [listing, text])).rows[0].c; };
+    const kept = await contact(m, theirs, "Is this still here?");
+    const unanswered = await contact(m, silent, "Hello?");
+    const about = await contact(other, mine, "Can I have it?");
+    await as("authenticated", other);
+    await db.query("select marketplace_send_message($1, 'Yes it is.')", [kept]);
+    const org = await createBusiness(m);
+    await as("authenticated", m);
+    await db.query("select job_save(null, $1)", [job()]);
+    await setPolicy({ global_approval: true });
+    const waiting = await draft(m);
+    await as("authenticated", m);
+    await db.query("select marketplace_submit_listing($1)", [waiting]);
+    await asOwner();
+    await db.query("insert into events (title_en, starts_at, submitted_by) values ('Their event', now(), $1), ('Another event', now(), $2)", [m, other]);
+    await db.query("insert into reviews (author_id, target, organisation_id, criteria_set, rating, status) values ($1, 'organisation', $2, 'business', 4, 'published')", [m, await publishedBusiness(other)]);
+    await db.query("insert into welcome_messages (user_id, outcome) values ($1, 'skipped')", [m]);
+    await db.query("select app.team_message($1, 'Hello', 'From the team', app.default_origin())", [m]);
+    const files = [["listing-images", `${m}/a.jpg`], ["radio", `${m}/b.mp3`], ["business-images", `${org}/c.jpg`]];
+    for (const [bucket, name] of [...files, ["listing-images", `${other}/a.jpg`]]) await putFile(bucket, name);
+
+    await as("authenticated", adminId, "aal2");
+    const shown = await deletion(m);
+    if (shown.blocks.length || shown.businesses.length !== 1 || shown.posts !== 4 || shown.reviews !== 1 || shown.messages !== 2
+      || shown.files.map((f) => f.name).sort().join() !== files.map((f) => f[1]).sort().join()) throw new Error(JSON.stringify(shown));
+    await expectError(deleteSql, [m], /files are still here/);
+    for (const f of shown.files) if (!await removeFile(f.bucket, f.name)) throw new Error(`admin couldn't remove ${f.name}`);
+    await db.query(deleteSql, [m]);
+
+    await asOwner();
+    for (const [what, sql, params] of [
+      ["account", "auth.users where id = $1", [m]], ["profile", "profiles where id = $1", [m]], ["listings", "marketplace_listings where id = any($1)", [[mine, waiting]]],
+      ["event", "events where title_en = 'Their event'"], ["job", "jobs"], ["review", "reviews where author_id is null"], ["business", "organisations where id = $1", [org]],
+      ["welcome record", "welcome_messages where user_id = $1", [m]], ["approval record", "signup_approvals where user_id = $1", [m]],
+      ["team conversation", "support_threads where member_id = $1", [m]], ["their messages", "messages where body in ('Is this still here?', 'Hello?')"],
+      ["conversations", "conversations where id = any($1)", [[unanswered, about]]], ["name in the log", "audit_logs where action = 'member_deleted' and before_data::text like '%Leaving%'"],
+    ]) if (await count(sql, params)) throw new Error(`${what} left behind`);
+    for (const [what, sql, params] of [
+      ["other member", "profiles where id = $1", [other]], ["other listings", "marketplace_listings where seller_id = $1 having count(*) = 2", [other]],
+      ["other event", "events where title_en = 'Another event'"], ["other member's reply", "messages where conversation_id = $1 and body = 'Yes it is.'", [kept]],
+      ["other member's photo", "storage.objects where name = $1", [`${other}/a.jpg`]], ["log entry", "audit_logs where action = 'member_deleted' and entity_id = $1 and actor_id = $2 and reason = 'Test account'", [m, adminId]],
+    ]) if (!await count(sql, params)) throw new Error(`${what} missing`);
+    await as("authenticated", other);
+    if (await count("conversations where id = $1 and buyer_id is null", [kept]) !== 1) throw new Error("no placeholder");
+  });
+
+  await test("a member can't be deleted while money, a shared business or an open report depends on them", async () => {
+    const adminId = await makeStaff("admin");
+    const blocks = async (uid) => { await as("authenticated", adminId, "aal2"); const b = (await deletion(uid)).blocks.join(); if (b) await expectError(deleteSql, [uid], /can't be deleted/); return b; };
+    const expectBlocks = async (uid, want) => { const got = await blocks(uid); if (got !== want) throw new Error(`expected "${want}", got "${got}"`); await asOwner(); };
+    const [owner, helper] = [await createUser(), await createUser()];
+    const org = await createBusiness(owner);
+    await asOwner();
+    await db.query("insert into organisation_members (organisation_id, user_id, member_role) values ($1, $2, 'editor')", [org, helper]);
+    await expectBlocks(owner, "only_owner");
+    await expectBlocks(helper, "");
+    await db.query("update organisation_members set member_role = 'owner' where user_id = $1", [helper]);
+    await expectBlocks(owner, "");
+    await as("authenticated", adminId, "aal2");
+    await db.query(deleteSql, [owner]);
+    await asOwner();
+    if (!await count("organisations where id = $1", [org])) throw new Error("a shared business went");
+
+    await db.query("insert into subscriptions (organisation_id, plan_code, status, source, stripe_subscription_id) values ($1, 'premium', 'active', 'stripe', 'sub_leaving')", [org]);
+    await expectBlocks(helper, "subscription");
+    await db.query("update subscriptions set status = 'cancelled' where organisation_id = $1", [org]);
+    await db.query("insert into payments (stripe_invoice_id, organisation_id, amount_pence, status) values ('in_leaving', $1, 500, 'paid')", [org]);
+    await expectBlocks(helper, "");
+
+    const [seller, reporter] = [await createUser(), await createUser()];
+    const listing = await published(seller);
+    await as("authenticated", reporter);
+    await db.query("insert into reports (target_listing_id, reason) values ($1, 'scam')", [listing]);
+    await expectBlocks(seller, "open_reports");
+    await expectBlocks(reporter, "open_reports");
+    await db.query("update reports set status = 'dismissed' where target_listing_id = $1", [listing]);
+    await expectBlocks(seller, "");
+
+    await as("authenticated", adminId, "aal2");
+    await db.query(deleteSql, [helper]);
+    await asOwner();
+    if (!await count("payments where stripe_invoice_id = 'in_leaving' and organisation_id is null")) throw new Error("payment record lost");
+
+    const buyer = await createUser();
+    await asOwner();
+    await db.query(`insert into pass_orders (user_id, option_code, categories, design_code, name_on_card, address_line1, town, postcode, amount_pence, status, paid_at)
+      select $1, (select code from pass_options limit 1), '{}', (select code from pass_designs limit 1), 'Test Person', '1 High Street', 'Llangefni', 'LL77 7AA', 1200, 'posted', now()`, [buyer]);
+    await expectBlocks(buyer, "paid_card");
+  });
+
   await test("visitors can't write to any table, and every table has row-level security", async () => {
     await asOwner();
     const { rows } = await db.query(`select c.relname, c.relrowsecurity rls,
