@@ -15,7 +15,7 @@ name: Deploy the website
 #   IONOS_SFTP_DIR            the folder that address serves, e.g. /monconnect (never the web root "/")
 #   SUPABASE_URL              https://<ref>.supabase.co
 #   SUPABASE_PUBLISHABLE_KEY  the publishable (anon) key; never the service role key
-#   TURNSTILE_SITE_KEY        optional: Cloudflare Turnstile site key for the sign-in bot check
+#   TURNSTILE_SITE_KEY        Cloudflare Turnstile site key for the bot check on the sign-in and feedback forms
 #   IONOS_OLD_SFTP_DIR        optional, after moving to a new address: the old folder, whose pages
 #                             then send visitors to the same page at the new address
 #

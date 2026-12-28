@@ -92,3 +92,7 @@ verify_jwt = false
 # to whom and how often, so the request itself carries nothing to trust.
 [functions.moderation-alerts]
 verify_jwt = false
+
+# The feedback form, open to visitors. Stores nothing until Cloudflare Turnstile confirms a person sent it.
+[functions.feedback]
+verify_jwt = false

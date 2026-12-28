@@ -1,4 +1,4 @@
-// Supabase Edge Function: emails the administrator about reported and held posts.
+// Supabase Edge Function: emails the administrator about reported and held posts, and new feedback.
 //
 // Called by the database when there is something to send, and every five minutes for anything missed.
 // Public (verify_jwt = false) and safe to call at any time: the request carries nothing to trust. The

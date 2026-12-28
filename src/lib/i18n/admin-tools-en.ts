@@ -21,6 +21,7 @@ export const adminToolsEn = {
       },
       members: { all: "search ban suspend roles", waiting: "approve new sign-ups signups join", welcome: "greeting hello automatic message new members" },
       moderation: { reports: "complaints flagged", queue: "approve pending listings waiting" },
+      feedback: { inbox: "ideas problems suggestions contact form captcha bots", said: "you said we did public ideas" },
       bot: { appeals: "strikes review", decisions: "log held blocked", rules: "strikes ban photos AI", words: "swearing banned blocked" },
       commercial: {
         claims: "owner verify", adverts: "campaigns banners sponsors", founding: "first 50 free months", prices: "cost tiers fees",
@@ -54,6 +55,7 @@ export const adminToolsEn = {
   tools: {
     members: { all: "All members", waiting: "Waiting to join", welcome: "Welcome message" },
     moderation: { reports: "Reports", queue: "Approval queue" },
+    feedback: { inbox: "Messages", said: "You said, we did" },
     bot: { appeals: "Reviews asked for", decisions: "What it did", rules: "How it works", words: "Words" },
     commercial: {
       claims: "Claims", adverts: "Adverts", founding: "Founding offer", prices: "Prices", codes: "Discount codes",

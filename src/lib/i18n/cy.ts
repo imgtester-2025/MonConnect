@@ -6,6 +6,7 @@ import { historyCy } from "./history-cy";
 import { exploreCy } from "./explore-cy";
 import { spotsCy } from "./spots-cy";
 import { welshCy } from "./welsh-cy";
+import { feedbackCy } from "./feedback-cy";
 import { legalCy } from "./legal-cy";
 import { newsCy } from "./news-cy";
 import { travelCy } from "./travel-cy";
@@ -220,6 +221,7 @@ export const cy: Dictionary = {
   explore: exploreCy,
   spots: spotsCy,
   welsh: welshCy,
+  feedback: feedbackCy,
   legal: legalCy,
   support: supportCy,
   places: placesCy,

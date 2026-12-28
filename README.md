@@ -162,8 +162,10 @@ so it can never be mistaken for, or mixed with, the live service.
 2. **Supabase secrets:** `SITE_URL`, `ALLOWED_ORIGINS`, `RESEND_API_KEY`, `EMAIL_FROM`, `IP_HASH_SALT` and the Stripe pair.
 3. **Supabase Auth:** Site URL, redirect URLs, Resend as the SMTP sender (the built-in sender reaches only the
    project's own team) and a higher hourly email limit.
-4. **Bot check (optional):** set the `TURNSTILE_SITE_KEY` variable and deploy first, then switch on CAPTCHA protection
-   in Supabase Auth with the matching secret. The other way round locks everyone out of signing in.
+4. **Bot check** (needed for the feedback form): make a Cloudflare Turnstile widget for the site's address. Add its secret
+   key as the Edge Function secret `TURNSTILE_SECRET_KEY`. Set the `TURNSTILE_SITE_KEY` variable and deploy. Once the check
+   shows on the sign-in page, switch on CAPTCHA protection in Supabase Auth with the same secret, which covers joining
+   and signing in. The other way round locks everyone out of signing in.
 5. **Admin → Settings → Who runs the site:** name, address and email.
 6. **Admin → Launch → Open by invitation:** businesses join first, each with a link made on the same page. Finish
    steps 2 and 3 first, because new members confirm their email address.

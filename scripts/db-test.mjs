@@ -5021,6 +5021,95 @@ try {
     if (rows[0].s.enabled || rows[0].s.email !== "new@example.test") throw new Error(JSON.stringify(rows[0].s));
   });
 
+  await test("feedback is stored only through the server, read only by administrators, and limited", async () => {
+    const send = async (n, ip = "hash-a") => {
+      await as("service_role");
+      return (await db.query("select feedback_submit_internal('idea', $1, 'Siân', ' Sian@Example.test ', 'cy', $2) r", [`Message ${n}`, ip])).rows[0].r;
+    };
+    for (let n = 1; n <= 5; n++) if ((await send(n)) !== "ok") throw new Error(`message ${n} refused`);
+    if ((await send(6)) !== "rate_limited" || (await send(6, "hash-b")) !== "ok") throw new Error("wrong hourly limit");
+
+    const member = await createUser();
+    const moderator = await makeStaff("moderator");
+    const adminId = await makeStaff("admin");
+    for (const [role, id, aal] of [["authenticated", member, "aal1"], ["authenticated", moderator, "aal2"], ["authenticated", adminId, "aal1"]]) {
+      await as(role, id, aal);
+      if ((await db.query("select id from feedback")).rowCount) throw new Error("feedback visible");
+      if ((await db.query("update feedback set status = 'done'")).rowCount || (await db.query("delete from feedback")).rowCount) throw new Error("feedback changed");
+      await expectError("insert into feedback (kind, message) values ('idea', 'Straight in')", [], /permission denied/);
+      await expectError("select feedback_submit_internal('idea', 'Straight in', null, null, 'en', null)", [], /permission denied/);
+    }
+    await as("anon");
+    await expectError("select id from feedback", [], /permission denied/);
+
+    await as("authenticated", moderator, "aal2");
+    if ((await db.query("select admin_dashboard() d")).rows[0].d.feedback_new !== null) throw new Error("moderator sees the count");
+    await as("authenticated", adminId, "aal2");
+    if ((await db.query("select admin_dashboard() d")).rows[0].d.feedback_new !== 6) throw new Error("wrong count");
+    const { rows } = await db.query("select id, email from feedback");
+    if (rows.length !== 6 || rows[0].email !== "sian@example.test") throw new Error(JSON.stringify(rows));
+    await expectError("select ip_hash from feedback", [], /permission denied/);
+    await expectError("update feedback set message = 'Changed'", [], /permission denied/);
+    await db.query("update feedback set status = 'done' where id = $1", [rows[0].id]);
+    await db.query("delete from feedback where id = $1", [rows[1].id]);
+
+    await asOwner();
+    await db.query("update feedback set created_at = now() - interval '3 days' where id = $1", [rows[2].id]);
+    await db.query("update feedback set created_at = now() - interval '13 months' where id = $1", [rows[3].id]);
+    await db.query("update site_settings set value = '4' where key = 'feedback.max_per_day'");
+    if ((await send(7, null)) !== "ok" || (await send(8, null)) !== "rate_limited") throw new Error("wrong daily limit");
+    await asOwner();
+    const left = (await db.query("select id, ip_hash from feedback")).rows;
+    if (left.some((r) => r.id === rows[3].id) || left.find((r) => r.id === rows[2].id).ip_hash !== null) throw new Error("old details kept");
+  });
+
+  await test("only published \"You said, we did\" entries are public, and only administrators write them", async () => {
+    const adminId = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    const add = "insert into feedback_outcomes (said_en, did_en, published) values ('Add more buses', 'We added them', $1)";
+    await as("authenticated", moderator, "aal2");
+    await expectError(add, [true], /row-level security/);
+    await as("authenticated", adminId, "aal2");
+    await db.query(add, [true]);
+    await db.query(add, [false]);
+    await expectError("update feedback_outcomes set said_cy = 'Mwy o fysiau' where true", [], /check constraint/);
+    await as("anon");
+    if ((await db.query("select published from feedback_outcomes")).rowCount !== 1) throw new Error("wrong entries public");
+    await expectError(add, [true], /permission denied/);
+  });
+
+  await test("new feedback is emailed at most once an hour, after reports, without its words", async () => {
+    await alertsOn();
+    const send = async (n) => {
+      await as("service_role");
+      await db.query("select feedback_submit_internal('problem', $1, null, null, 'en', null)", [`private words ${n}`]);
+      await asOwner();
+    };
+    await send(1);
+    await makeReport("spam");
+    const first = await claimAlerts();
+    if (first.alerts.map((a) => `${a.kind}:${a.about}`).join() !== "report:member,feedback:problem") throw new Error(JSON.stringify(first.alerts));
+    if (JSON.stringify(first).includes("private words")) throw new Error("feedback text sent");
+    await alertsSent(first);
+    await send(2);
+    await send(3);
+    if (await claimAlerts()) throw new Error("second email within the hour");
+    await makeReport("spam");
+    const report = await claimAlerts();
+    if (report?.alerts.length !== 1 || report.alerts[0].kind !== "report") throw new Error("a report must not wait for feedback");
+    await asOwner();
+    await db.query("update feedback set status = 'done' where message = 'private words 2'");
+    await db.query("update moderation_alerts set sent_at = now() - interval '61 minutes' where sent_at is not null");
+    const later = await claimAlerts();
+    if (later?.alerts.length !== 1 || later.alerts[0].kind !== "feedback") throw new Error(JSON.stringify(later));
+  });
+
+  await test("a problem with alerts never loses feedback", async () => {
+    await db.query("alter table moderation_alerts add constraint broken check (kind = 'none') not valid");
+    await as("service_role");
+    if ((await db.query("select feedback_submit_internal('idea', 'Still kept', null, null, 'en', null) r")).rows[0].r !== "ok") throw new Error("feedback lost");
+  });
+
   await test("visitors can't write to any table, and every table has row-level security", async () => {
     await asOwner();
     const { rows } = await db.query(`select c.relname, c.relrowsecurity rls,
@@ -5034,7 +5123,7 @@ try {
     await asOwner();
     const { rows } = await db.query(`select p.proname from pg_proc p
       where p.pronamespace = 'public'::regnamespace
-        and p.proname ~ '^(billing_|donation_(start|mark|record|set|paid|refund|webhook)|moderation_ai_|moderation_alerts_|pass_mark_paid|pass_set_|pass_wallet_|pass_checkout_|register_interest_internal)'
+        and p.proname ~ '^(billing_|donation_(start|mark|record|set|paid|refund|webhook)|moderation_ai_|moderation_alerts_|pass_mark_paid|pass_set_|pass_wallet_|pass_checkout_|feedback_submit_|register_interest_internal)'
         and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))`);
     if (rows.length) throw new Error(rows.map((r) => r.proname).join());
   });

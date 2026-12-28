@@ -34,9 +34,10 @@ export interface AdminCounts {
   listings_to_check?: number | null;
   gems_waiting?: number | null;
   explore_prices_due?: number | null;
+  feedback_new?: number | null;
 }
 
-export type WaitingKey = "messages" | "signups" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "gems" | "spotPrices" | "listings";
+export type WaitingKey = "messages" | "feedback" | "signups" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "gems" | "spotPrices" | "listings";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -50,6 +51,7 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
   const all: (Omit<Waiting, "count"> & { count: number | null | undefined })[] = [
     { key: "messages", section: "messages", count: unreadMessages },
     { key: "signups", section: "members", tool: "waiting", count: counts?.signups_waiting },
+    { key: "feedback", section: "feedback", tool: "inbox", count: counts?.feedback_new },
     { key: "reports", section: "moderation", tool: "reports", count: counts?.reports_open },
     { key: "queue", section: "moderation", tool: "queue", count: counts?.queue_pending },
     { key: "appeals", section: "bot", tool: "appeals", count: counts?.appeals_waiting },
@@ -79,6 +81,7 @@ export function waitingBySection(items: readonly Waiting[]): Partial<Record<Admi
 const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   members: ["user_roles", "user_moderation_settings", "signup_approvals"],
   messages: ["support_threads"],
+  feedback: ["feedback_outcomes"],
   bot: ["moderation_rules", "moderation_strikes"],
   commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
   prospects: ["business_prospects", "prospect_feed"],

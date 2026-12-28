@@ -8,6 +8,7 @@ import type { AdminSection } from "@/lib/admin/access";
 export const adminTools = {
   members: ["all", "waiting", "welcome"],
   moderation: ["reports", "queue"],
+  feedback: ["inbox", "said"],
   bot: ["appeals", "decisions", "rules", "words"],
   commercial: ["claims", "adverts", "founding", "prices", "codes", "plans", "charity", "businesses"],
   prospects: ["directory", "prospects", "add"],

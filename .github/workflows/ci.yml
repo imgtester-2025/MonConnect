@@ -34,6 +34,8 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://supabase.invalid
           NEXT_PUBLIC_SUPABASE_ANON_KEY: width-check-only-not-a-key
+          # Cloudflare's public test key, so the feedback form is on the page.
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
       - run: npm run test:width
 
   database:

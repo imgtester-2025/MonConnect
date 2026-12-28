@@ -5,6 +5,7 @@ import { CharityOnly, PuffinCardOnly, RadioOnly } from "@/components/site-state"
 import { ShopLink } from "@/components/site-theme";
 import { Wave } from "@/components/wave";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { botCheckInBuild } from "@/lib/env";
 import { href, moduleRoutes } from "@/lib/routes";
 
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
@@ -48,6 +49,7 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
           <li><Link className="hover:underline" href={href(locale, "privacy")}>{t.footer.privacy}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "terms")}>{t.footer.terms}</Link></li>
           <li><Link className="hover:underline" href={href(locale, "help")}>{t.footer.contact}</Link></li>
+          {botCheckInBuild && <li><Link className="hover:underline" href={href(locale, "feedback")}>{t.feedback.title}</Link></li>}
         </ul>
       </div>
       </div>
