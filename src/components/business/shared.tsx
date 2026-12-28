@@ -52,6 +52,11 @@ export function businessHref(locale: Locale, slug: string): string {
   return `${href(locale, "business")}?slug=${encodeURIComponent(slug)}`;
 }
 
+/** Where somebody from a business we listed starts to join. */
+export function joinHref(locale: Locale, slug: string): string {
+  return `${href(locale, "account/business")}?org=new&listing=${encodeURIComponent(slug)}`;
+}
+
 export function manageHref(locale: Locale, orgId: string, tab?: string): string {
   return `${href(locale, "account/business")}?org=${encodeURIComponent(orgId)}${tab ? `&tab=${tab}` : ""}`;
 }

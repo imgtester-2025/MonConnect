@@ -10,6 +10,7 @@ import { CampaignsPanel } from "@/components/business/campaigns";
 import { ContentPanel } from "@/components/business/content";
 import { BusinessEditor, type OrgRow, orgColumns } from "@/components/business/editor";
 import { EnquiriesPanel } from "@/components/business/enquiries";
+import { JoinFromListing, JoinSteps } from "@/components/business/join-listing";
 import { FoundingBanner } from "@/components/business/founding";
 import { PlanPanel, type PlanInfo } from "@/components/business/plan";
 import { businessHref, DirectoryStatusBadge, manageHref } from "@/components/business/shared";
@@ -45,7 +46,10 @@ export function BusinessDashboard({ locale, t }: { locale: Locale; t: Dictionary
 
   if (!supabase) return <Notice tone="info">{b.unavailable}</Notice>;
   if (uid === undefined) return <p className="text-slate-600">{t.admin.common.loading}</p>;
+  const listing = orgId === "new" ? params.get("listing") : null;
+  if (uid === null && listing) return <JoinSteps slug={listing} locale={locale} t={t} />;
   if (uid === null) return <SignInPrompt locale={locale} text={b.signIn} />;
+  if (listing) return <JoinFromListing slug={listing} uid={uid} locale={locale} t={t} />;
   if (orgId === "new") return <BusinessEditor locale={locale} t={t} />;
   if (orgId) return <ManageOrg orgId={orgId} uid={uid} locale={locale} t={t} />;
   return <OrgList uid={uid} locale={locale} t={t} />;

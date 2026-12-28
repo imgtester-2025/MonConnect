@@ -2011,6 +2011,32 @@ try {
     if ((await listing("node/2")).listing !== "duplicate") throw new Error("offered again beside the business's own page");
   });
 
+  await test("a business that would replace a listing always waits for approval, even with approval off or a trusted member", async () => {
+    const admin = await makeStaff("admin");
+    const owner = await createUser();
+    await listOne(admin);
+    await asOwner();
+    await db.query(`update site_settings set value = '{"global_approval": false, "module_approval": {"business": false}}' where key = 'moderation.policy'`);
+    await db.query("update user_moderation_settings set status = 'trusted' where user_id = $1", [owner]);
+    const add = async (name) => {
+      await as("authenticated", owner);
+      const { id } = (await db.query(`insert into organisations (name, created_by, summary, category_id, locality_id)
+        select $1, $2, 'A shop for tests', (select id from categories where slug = 'retail'), id from locations where slug = 'llangefni' returning id`, [name, owner])).rows[0];
+      return { id, status: (await db.query("select business_submit($1) s", [id])).rows[0].s };
+    };
+    const other = await add("Siop Arall");
+    if (other.status !== "published") throw new Error(`an ordinary business was ${other.status}`);
+    const own = await add("The Siop Prawf Ltd");
+    if (own.status !== "pending") throw new Error("took a listing's place without approval");
+    if (!(await listing("node/1")).unclaimed) throw new Error("the listing went before approval");
+    const item = (await db.query("select id, reasons from moderation_queue where organisation_id = $1", [own.id])).rows[0];
+    if (item.reasons.join() !== "replaces_listing") throw new Error(item.reasons.join());
+    await as("authenticated", admin, "aal2");
+    await db.query("select moderation_decide($1, 'approved', 'Checked by phone')", [item.id]);
+    if ((await listing("node/1")).listing !== "duplicate") throw new Error("the listing is still there");
+    if ((await db.query("select directory_status s from organisations where id = $1", [own.id])).rows[0].s !== "published") throw new Error("not published");
+  });
+
   await test("new details and closed businesses wait for an administrator", async () => {
     const admin = await makeStaff("admin");
     const shop = await listOne(admin);

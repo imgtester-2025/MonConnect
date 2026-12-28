@@ -61,6 +61,7 @@ export const moderationEn = {
       member_approval_required: "This member's posts need approval",
       member_needs_approval: "This member's posts need approval",
       "module_approval:business": "Business pages need approval",
+      replaces_listing: "Takes the place of a listing we made, so check it's really their business",
       "module_approval:event": "Events need approval",
       "module_approval:job": "Jobs need approval",
       "flag:job_scam": "Wording often seen in job scams",

@@ -7,8 +7,9 @@ import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import { FoundingBadge } from "@/components/business/founding";
-import { businessImageUrl, manageHref } from "@/components/business/shared";
+import { businessImageUrl, joinHref, manageHref } from "@/components/business/shared";
 import { ListingSources, RemoveListing } from "@/components/business/unclaimed";
+import { signUpsOpen } from "@/lib/site-state";
 import { DemoBadge, fieldLabel, formatDay, localName, SignInPrompt, useMemberId, type Named } from "@/components/marketplace/shared";
 import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
 import { usePageMeta } from "@/components/use-page-meta";
@@ -69,7 +70,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const previewToken = params.get("preview");
   const uid = useMemberId(supabase);
   const [page, setPage] = useState<PageData | null | undefined>(undefined);
-  const { puffinCard } = useSiteState();
+  const { puffinCard, stage } = useSiteState();
   const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
   const [founding, setFounding] = useState(false);
@@ -198,6 +199,12 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             </p>
             {page.is_mainland && <p className="text-sm font-semibold text-sea-800">{p.mainlandNote}</p>}
             {unclaimed && <p className="pt-1 text-sm text-slate-700">{t.listings.notice}</p>}
+            {unclaimed && (uid || signUpsOpen(stage)) && (
+              <p className="text-sm text-slate-700" data-join-listing>
+                {t.listings.join.ask}{" "}
+                <Link href={joinHref(locale, page.slug)} className="font-semibold text-teal-700 underline">{t.listings.join.link}</Link>
+              </p>
+            )}
             {page.summary && <p className="pt-1 text-lg text-slate-800">{page.summary}</p>}
           </div>
           <div className="flex flex-col items-end gap-2">

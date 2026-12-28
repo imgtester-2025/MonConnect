@@ -70,7 +70,10 @@ interface Form {
   social_links: Record<SocialNetwork, string>;
 }
 
-function formFrom(org?: OrgRow): Form {
+/** What a new business starts with when we already list it. */
+export type ListedDetails = Pick<OrgRow, "name" | "category_id" | "locality_id" | "address_text" | "website">;
+
+function formFrom(org?: Partial<OrgRow>): Form {
   const social = Object.fromEntries(socialNetworks.map((n) => [n, org?.social_links?.[n] ?? ""])) as Record<SocialNetwork, string>;
   return {
     name: org?.name ?? "",
@@ -90,10 +93,10 @@ function formFrom(org?: OrgRow): Form {
 }
 
 /** Creates a business (no ctx) or edits one. Paid fields show only when the plan includes them. */
-export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictionary; ctx?: OrgContext }) {
+export function BusinessEditor({ locale, t, ctx, listed }: { locale: Locale; t: Dictionary; ctx?: OrgContext; listed?: ListedDetails }) {
   const supabase = getSupabase()!;
   const router = useRouter();
-  const [form, setForm] = useState<Form>(() => formFrom(ctx?.org));
+  const [form, setForm] = useState<Form>(() => formFrom(ctx?.org ?? listed));
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [localities, setLocalities] = useState<Option[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -116,7 +119,7 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
     });
   }, [supabase]);
 
-  useEffect(() => setForm(formFrom(ctx?.org)), [ctx?.org]);
+  useEffect(() => setForm(formFrom(ctx?.org ?? listed)), [ctx?.org, listed]);
 
   function set<K extends keyof Form>(key: K, value: Form[K]) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -206,6 +209,7 @@ export function BusinessEditor({ locale, t, ctx }: { locale: Locale; t: Dictiona
       }}
     >
       {!ctx && <h2 className="text-xl font-bold text-sea-900">{t.business.dashboard.createTitle}</h2>}
+      {listed && <Notice tone="info">{t.listings.join.filled}</Notice>}
       {created && ctx?.org.directory_status === "draft" && <Notice tone="info">{e.created}</Notice>}
       {ctx && query.get("advert") === "saved" && ctx.org.directory_status === "draft" && (
         <Notice tone="info">
