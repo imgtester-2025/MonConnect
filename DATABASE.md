@@ -159,8 +159,8 @@ with evidence, status and reviewer. `events` with recurrence rule, status
 ### Seasonal themes (built)
 
 `site_themes` (PK `id`, matching `themeIds` in `src/lib/themes.ts`) says when each theme shows: `yearly` with
-`start_day`/`end_day` ("MM-DD", null for Easter), or `shown_until` when shown by hand (one at a time, set by
-`admin_show_theme`). Everyone can read it; only administrators can update it, and changes are audited. The browser
+`start_day`/`end_day` ("MM-DD", null for Easter and for Mônuts, which has no season and is only shown by hand), or `shown_until` when shown by hand (one at a time, set by
+`admin_show_theme`). `link_url` is the page the shop in the Mônuts scene opens. Everyone can read it; only administrators can update it, and changes are audited. The browser
 works out today's theme, so no scheduled job is needed. To add a theme: a palette and artwork in `src/app/seasons`,
 its id in `themeIds`, its name in both `themes-*.ts` files, and a row in a migration.
 

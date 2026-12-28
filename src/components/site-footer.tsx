@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DonationsOnly } from "@/components/donations/shared";
 import { SocialLinks } from "@/components/social-links";
 import { CharityOnly, PuffinCardOnly, RadioOnly } from "@/components/site-state";
+import { ShopLink } from "@/components/site-theme";
 import { Wave } from "@/components/wave";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, moduleRoutes } from "@/lib/routes";
@@ -9,7 +10,7 @@ import { href, moduleRoutes } from "@/lib/routes";
 export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <footer className="season-footer mt-10 text-sea-100">
-      <div className="relative"><div aria-hidden="true" className="season-scene" /></div>
+      <div className="relative"><div aria-hidden="true" className="season-scene" /><ShopLink label={t.footer.monutsLink} /></div>
       <Wave fill="var(--color-sea-950)" className="season-wave" />
       <div className="bg-sea-950">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">

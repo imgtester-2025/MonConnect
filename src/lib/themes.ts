@@ -1,10 +1,10 @@
-/** The seasonal themes there are colours and artwork for (src/app/seasons), in calendar order. */
+/** The themes there are colours and artwork for (src/app/seasons): the seasons in calendar order, then Mônuts, which has no season. */
 export const themeIds = [
-  "new-year", "st-dwynwen", "st-davids", "easter", "spring", "summer", "autumn", "halloween", "bonfire", "christmas",
+  "new-year", "st-dwynwen", "st-davids", "easter", "spring", "summer", "autumn", "halloween", "bonfire", "christmas", "monuts",
 ] as const;
 export type ThemeId = (typeof themeIds)[number];
 
-/** A row of site_themes. Days are "MM-DD" and repeat every year; both are null for Easter, which moves. */
+/** A row of site_themes. Days are "MM-DD" and repeat every year; both are null for Easter, which moves, and for a theme with no season. */
 export interface ThemeRow {
   id: string;
   yearly: boolean;
@@ -12,6 +12,8 @@ export interface ThemeRow {
   end_day: string | null;
   /** Switched on by hand: shows now, up to and including this date, ahead of the yearly dates. */
   shown_until: string | null;
+  /** Where the shop in the Mônuts scene leads; null while it isn't a link. */
+  link_url?: string | null;
 }
 
 /** First and last date, both "YYYY-MM-DD" and included. */
@@ -53,6 +55,24 @@ export function datesIn(row: Pick<ThemeRow, "start_day" | "end_day">, year: numb
   return { from: `${year}-${row.start_day}`, to: `${row.end_day < row.start_day ? year + 1 : year}-${row.end_day}` };
 }
 
+/** Tidies a typed web address, adding https:// if it was left off. Null if it isn't one. The database checks it too. */
+export function webAddress(typed: string): string | null {
+  const text = typed.trim();
+  let url: URL;
+  try {
+    url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text.replace(/^http:/i, "https:") : `https://${text}`);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.username || url.password || !url.hostname.includes(".") || url.href.length > 300) return null;
+  return url.href;
+}
+
+/** A theme with no season, such as Mônuts, is only ever shown by hand. */
+export function hasYearlyDates(row: Pick<ThemeRow, "id" | "start_day">): boolean {
+  return row.start_day !== null || row.id === "easter";
+}
+
 /** The run of yearly dates that is on today, or else the next one. */
 export function nextDates(row: Pick<ThemeRow, "start_day" | "end_day">, today: string): Dates {
   const year = Number(today.slice(0, 4));
@@ -70,7 +90,7 @@ export function currentTheme(rows: readonly ThemeRow[], today: string): CurrentT
   const byHand = known.find((r) => r.shown_until !== null && r.shown_until >= today);
   if (byHand) return { id: byHand.id, until: byHand.shown_until! };
   const on = known
-    .filter((r) => r.yearly)
+    .filter((r) => r.yearly && hasYearlyDates(r))
     .map((r) => ({ id: r.id, dates: nextDates(r, today) }))
     .filter(({ dates }) => dates.from <= today)
     .sort((a, b) => length(a.dates) - length(b.dates))[0];

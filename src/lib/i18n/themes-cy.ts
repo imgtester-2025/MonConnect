@@ -25,6 +25,11 @@ export const themesCy: typeof themesEn = {
   pickDate: "Dewiswch heddiw neu ddyddiad diweddarach.",
   open: "Gweld ar y safle",
   openFor: "Gweld {name} ar y safle (dim ond chi fydd yn ei gweld)",
+  link: "Cyfeiriad gwe'r siop",
+  linkHint: "Bydd clicio ar y siop yn agor y dudalen hon. Gadewch yn wag am ddim dolen.",
+  save: "Cadw",
+  saveLink: "Cadw cyfeiriad gwe'r siop",
+  badLink: "Rhowch gyfeiriad gwe llawn, fel www.example.co.uk.",
   names: {
     "new-year": "Y Flwyddyn Newydd",
     "st-dwynwen": "Dydd Santes Dwynwen",
@@ -36,5 +41,6 @@ export const themesCy: typeof themesEn = {
     halloween: "Calan Gaeaf",
     bonfire: "Noson Tân Gwyllt",
     christmas: "Y Nadolig",
+    monuts: "Mônuts",
   },
 };

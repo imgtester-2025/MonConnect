@@ -12,7 +12,7 @@
   --badge-bottom: -0.2rem;
 }
 
-.season-garland, .season-scene, .season-badge, .season-fall { display: none; }
+.season-garland, .season-scene, .season-badge, .season-fall, .season-shop { display: none; }
 
 [data-theme] .season-garland {
   display: block;
@@ -75,7 +75,7 @@ html[data-theme] main:not(:has(.season-hero)) { padding-top: 1.75rem; }
 }
 
 @media print {
-  .season-garland, .season-scene, .season-badge, .season-fall { display: none !important; }
+  .season-garland, .season-scene, .season-badge, .season-fall, .season-shop { display: none !important; }
 }
 
 /* The hat sits on top of the logo. */
@@ -299,4 +299,42 @@ html[data-theme] main:not(:has(.season-hero)) { padding-top: 1.75rem; }
   --season-scene: url("./bonfire-scene.svg");
   --season-badge: url("./bonfire-badge.svg");
   --season-fall: url("./bonfire-fall.svg");
+}
+
+/* Not a season: the usual colours and logo, with the Mônuts shop beside the windmill. Its sign stays blank until
+   Mônuts have agreed to their logo being used; the logo then goes inside #monuts-sign in the scene, as shapes. */
+[data-theme="monuts"] {
+  --color-sea-950: #082a40;
+  --color-sea-900: #0b3954;
+  --color-sea-800: #124a6b;
+  --color-sea-700: #17608a;
+  --color-sea-100: #dcf0f7;
+  --color-sea-50: #f1f9fc;
+  --color-teal-700: #00706d;
+  --color-teal-600: #00837f;
+  --color-teal-100: #d3f1ec;
+  --color-sun-400: #ffc93c;
+  --color-sun-300: #ffd96b;
+  --color-mint-300: #8fd5c3;
+  --color-mint-100: #e3f6f0;
+  --color-sand-100: #fbf3df;
+  --color-sand-200: #efdcae;
+  --season-garland: url("./monuts-garland.svg");
+  --season-scene: url("./monuts-scene.svg");
+  --season-badge: none;
+}
+/* The link over the shop. It follows the scene's height, and the shop is just left of the middle. */
+[data-theme="monuts"] .season-shop {
+  --scene: 5.5rem;
+  display: block;
+  position: absolute;
+  left: calc(50% - var(--scene) * 0.387);
+  bottom: calc(var(--scene) * 0.18);
+  width: calc(var(--scene) * 0.72);
+  height: calc(var(--scene) * 0.68);
+  border-radius: 0.5rem;
+}
+[data-theme="monuts"] .season-shop:hover { background: rgb(255 255 255 / 0.2); }
+@media (min-width: 40rem) {
+  [data-theme="monuts"] .season-shop { --scene: 9.375rem; }
 }
