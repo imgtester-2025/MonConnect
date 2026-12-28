@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 import type { legalEn } from "./legal-en";
 
 export const legalCy: typeof legalEn = {
-  updated: "Diweddarwyd ddiwethaf 27 Rhagfyr 2026",
+  updated: "Diweddarwyd ddiwethaf 28 Rhagfyr 2026",
   operator: {
     title: `Pwy sy'n rhedeg ${siteNames.cy}`,
     name: "Enw",
@@ -44,6 +44,7 @@ export const legalCy: typeof legalEn = {
           "Negeseuon rhwng aelodau, a negeseuon i'n tîm. Dim ond ar ôl i rywun roi gwybod am neges rhwng aelodau y gall ein cymedrolwyr ei gweld.",
           "Os ydych chi'n ein talu: Stripe sy'n cymryd manylion eich cerdyn, nid ni. Rydyn ni'n cadw'r swm, y dyddiad a beth oedd y taliad.",
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
+          "Os ydych chi'n anfon adborth atom: eich neges, a'ch enw a'ch e-bost os ydych chi'n eu rhoi. Dim ond ni sy'n ei ddarllen. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd am ddau ddiwrnod i atal camddefnydd. Os gweithredwn ar eich syniad, efallai y byddwn yn dweud hynny ar y safle yn ein geiriau ein hunain, heb eich enw.",
           "Os ydych chi'n anfon cerddoriaeth atom ar gyfer y radio: y recordiad, eich enw, y caniatâd a roesoch a phryd. Gall y teitl, enw'r artist, o ble rydych chi'n dod a'ch dolen fod yn gyhoeddus. Rydyn ni'n cadw cofnod o'r caniatâd ar ôl i drac gael ei dynnu'n ôl.",
           "Ymweliadau: faint sydd, pa adrannau sy'n cael eu hagor, y math o wefan y daeth pobl ohoni (fel Facebook neu Google), y math o ddyfais, yr iaith a'r wlad. Daw'r wlad o'ch cysylltiad rhyngrwyd; dydyn ni ddim yn canfod eich tref. Cyfansymiau yw'r rhain. Dydyn ni ddim yn cadw eich cyfeiriad rhyngrwyd nac yn cysylltu ymweliad â chi na'ch cyfrif.",
           "Cofnodion cymedroli: adroddiadau, gwiriadau awtomatig, penderfyniadau a'r rhesymau drostyn nhw, unrhyw rybuddion ar eich cyfrif, a'r hyn rydych chi'n ei ddweud os ydych chi'n gofyn am adolygiad.",
@@ -63,6 +64,7 @@ export const legalCy: typeof legalEn = {
           "I roi'r gwasanaeth y gwnaethoch chi gofrestru ar ei gyfer: eich cyfrif, postiadau, negeseuon ac unrhyw beth rydych chi'n ei archebu (ein contract gyda chi).",
           "I gadw'r safle'n ddiogel, atal twyll a delio ag adroddiadau (ein buddiannau dilys a'n dyletswyddau cyfreithiol).",
           "I weld sut mae'r wefan yn cael ei defnyddio a'i gwella (ein buddiannau dilys). Dim ond cyfansymiau rydyn ni'n eu defnyddio.",
+          "I ddarllen adborth a gweithredu arno, ac ateb os gofynnwch i ni (ein buddiannau dilys).",
           "I gadw cofnodion taliadau ar gyfer treth (dyletswydd gyfreithiol).",
           `I anfon newyddion am ${siteNames.cy} atoch, dim ond os gwnaethoch chi ofyn amdano (eich caniatâd, y gallwch ei dynnu'n ôl unrhyw bryd).`,
         ],
@@ -71,7 +73,7 @@ export const legalCy: typeof legalEn = {
         title: "Pwy sy'n ein helpu i'w redeg",
         points: [
           "Supabase sy'n storio'r gronfa ddata, y cyfrifon a'r lluniau. Unlimited Web Hosting UK sy'n cynnal y wefan.",
-          "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw'r ffurflen fewngofnodi'n dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu.",
+          "Os ydych chi'n ein talu â cherdyn, Stripe sy'n trin y taliad. Resend sy'n anfon ein negeseuon e-bost. Os yw ffurflen yn dangos gwiriad diogelwch, Cloudflare sy'n ei ddarparu, ac mae'n gweld eich cyfeiriad rhyngrwyd a manylion eich porwr i wahaniaethu rhwng pobl a robotiaid.",
           "Daw rhai swyddi o Adzuna. Does dim byd amdanoch chi'n cael ei anfon at Adzuna oni bai eich bod yn agor un, sy'n mynd â chi i'w gwefan.",
           "Mae mapiau'n llwytho o OpenStreetMap, sy'n gweld eich cyfeiriad rhyngrwyd a'r ardal rydych chi'n edrych arni pan fyddwch chi'n agor un. Ar fap byw, gall honno fod yr ardal o'ch cwmpas. Os gofynnwch am gyfarwyddiadau, eich ap mapiau eich hun sy'n eu rhoi.",
           "Os ydych chi'n chwarae'r radio, daw'r sain o'n cwmni ffrydio, sy'n gweld eich cyfeiriad rhyngrwyd tra byddwch chi'n gwrando.",
@@ -108,6 +110,7 @@ export const legalCy: typeof legalEn = {
           "Swyddi rydych chi'n eu postio: wedi'u dileu 90 diwrnod ar ôl iddyn nhw gau.",
           "Cofnodion unrhyw daliadau: chwe blynedd ar ôl diwedd y flwyddyn dreth.",
           "Cofrestriadau diddordeb: nes i chi eu dileu, neu 12 mis ar ôl lansio.",
+          "Adborth: 12 mis, neu nes i chi ofyn i ni ei ddileu.",
           "Ymweliadau: mae cod ar hap ar gyfer pob ymweliad yn cael ei ddileu o fewn awr i'r ymweliad ddod i ben. Mae'r cyfansymiau'n cael eu cadw am ddwy flynedd.",
           "Cofnodion penderfyniadau cymedroli a gweithredoedd staff: hyd at chwe blynedd. Gwiriadau awtomatig na ddaeth o hyd i ddim: 90 diwrnod.",
         ],

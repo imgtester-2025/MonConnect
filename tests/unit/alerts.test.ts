@@ -28,6 +28,14 @@ describe("alert emails", () => {
     expect(text).toContain("now”");
   });
 
+  it("tells the administrator about feedback, with a link and never its words", () => {
+    const { subject, text } = mail([alert({ kind: "feedback", about: "idea", reasons: null, title: null })]);
+    expect(subject).toBe("New feedback on Hello Anglesey (1)");
+    expect(text).toContain("Idea\nSent from the feedback page");
+    expect(text).toContain("https://example.test/en/admin/feedback/#inbox");
+    expect(mail([alert({}), alert({ kind: "feedback", about: "idea", reasons: null, title: null })]).subject).toBe("2 to check on Hello Anglesey");
+  });
+
   it("is in Welsh for a Welsh administrator, and has a test message", () => {
     expect(mail([alert({ about: "review", reasons: ["scam"], title: null })], "cy").text).toContain("Adolygiad ffug");
     expect(mail([alert({ kind: "test", about: null, reasons: null, title: null })]).subject).toMatch(/^Test/);

@@ -52,6 +52,7 @@ export const visitorsEn = {
     donate: "Donate",
     event: "Event pages",
     "explore-anglesey": "Explore Anglesey",
+    feedback: "Feedback",
     "founding-business": "Founding business offer",
     job: "Job adverts",
     "learn-welsh": "Learn Welsh",

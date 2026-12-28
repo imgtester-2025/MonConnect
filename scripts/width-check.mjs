@@ -1,6 +1,6 @@
 // Opens every page of the built site at phone widths, signed in as an administrator (the fullest header),
 // and fails if anything runs off the right-hand edge of the screen or the admin menu can't be scrolled to its end. Supabase is stubbed, so no real data is used.
-// Usage: NEXT_PUBLIC_SUPABASE_URL=http://supabase.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=width-check-only-not-a-key npm run build
+// Usage: NEXT_PUBLIC_SUPABASE_URL=http://supabase.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=width-check-only-not-a-key NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA npm run build
 //        npm run test:width        (uses installed Chrome; set CHROME_PATH for another Chromium)
 import { readFile, readdir } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -97,6 +97,9 @@ const welcome = {
   done: [{ id: "2", display_name: longName, outcome: "sent", created_at: "2026-12-26T00:00:00Z", read: true }],
 };
 
+const feedbackMessage = { id: "1", kind: "problem", message: `${longName} ${listing.website}`, name: longName, email: `${longName.replace(/\W/g, "")}@example.test`, locale: "en", status: "new", created_at: "2026-12-26T00:00:00Z" };
+const outcome = { id: "1", said_en: longName, did_en: longName, said_cy: null, did_cy: null, done_on: "2026-12-26", published: true };
+
 function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
   if (url.pathname === "/auth/v1/user") return user;
@@ -108,6 +111,9 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/functions/v1/moderation-alerts") return { configured: true };
   if (url.pathname === "/rest/v1/rpc/admin_signups") return { total: 12345, unconfirmed: 12345, rows: [signup] };
   if (url.pathname === "/rest/v1/rpc/admin_welcome") return welcome;
+  if (url.pathname === "/rest/v1/feedback") return [feedbackMessage];
+  if (url.pathname === "/rest/v1/feedback_outcomes") return [outcome];
+  if (url.pathname === "/functions/v1/feedback") return { configured: false };
   if (url.pathname === "/rest/v1/signup_approvals") return wantsOneRow ? { state: "waiting" } : [{ state: "waiting" }];
   if (url.pathname === "/rest/v1/rpc/admin_listings") return listings;
   if (url.pathname === "/rest/v1/rpc/admin_bookings_list") return [booking];

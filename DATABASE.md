@@ -335,12 +335,20 @@ Listings, events and reviews pass through `app.bot_review` as they are sent in. 
 (`user_moderation_settings.set_by_bot`). Settings: `moderation.bot.*`, `moderation.ai.*`. With the AI check on, pg_cron and
 pg_net call the `moderate-content` Edge Function. Private messages aren't checked.
 
+### Feedback (built)
+
+`feedback` holds messages from the public feedback page. They arrive only through the `feedback` Edge Function, which asks
+Cloudflare Turnstile whether a person sent each one, then calls `feedback_submit_internal`. Administrators read, mark and
+delete them; `ip_hash` isn't readable. There is no audit trigger, so no copy outlives a deleted message. `app.clear_feedback`
+removes the address hash after two days and the message after 12 months. `feedback_outcomes` is the public "You said, we did"
+list, written by administrators and audited; Welsh is optional. Settings: `feedback.max_per_hour`, `feedback.max_per_day`.
+
 ### Email alerts (built)
 
-`moderation_alerts` holds one row per report or held post: urgent or not, tries, and when its email went. Administrators can
+`moderation_alerts` holds one row per report, held post or feedback message: urgent or not, tries, and when its email went. Administrators can
 read it; triggers on `reports` and `moderation_queue` write it, and a failure there never stops a report. pg_net calls the
 `moderation-alerts` Edge Function at once and pg_cron every five minutes. `moderation_alerts_claim` decides what goes, to
-whom and how often; `moderation_alerts_result` records the outcome. The address and last error are in `app.alert_state`.
+whom and how often (feedback at most once an hour, after everything else); `moderation_alerts_result` records the outcome. The address and last error are in `app.alert_state`.
 Settings: `alerts.*`. Sent rows go after 90 days.
 
 ### Community radio (built)

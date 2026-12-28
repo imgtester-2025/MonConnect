@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { OperatorDetails } from "@/components/legal/operator-details";
 import { Sections } from "@/components/legal/sections";
 import { PhotoPanelPage } from "@/components/photo-panel-page";
+import { botCheckInBuild } from "@/lib/env";
 import { getDictionary, isLocale } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
 import { href } from "@/lib/routes";
@@ -31,6 +32,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         <p className="mt-2">
           <Link className="font-semibold text-teal-700 underline" href={`${href(locale, "account/messages")}?box=team&new=1`}>{p.contactMember}</Link>
         </p>
+        {botCheckInBuild && <p className="mt-2"><Link className="font-semibold text-teal-700 underline" href={href(locale, "feedback")}>{t.feedback.title}</Link></p>}
         <p className="mt-2 text-sm text-slate-700">{p.emergency}</p>
       </section>
       <OperatorDetails t={t} />

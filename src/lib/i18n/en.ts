@@ -7,6 +7,7 @@ import { historyEn } from "./history-en";
 import { exploreEn } from "./explore-en";
 import { spotsEn } from "./spots-en";
 import { welshEn } from "./welsh-en";
+import { feedbackEn } from "./feedback-en";
 import { legalEn } from "./legal-en";
 import { newsEn } from "./news-en";
 import { travelEn } from "./travel-en";
@@ -220,6 +221,7 @@ export const en = {
   explore: exploreEn,
   spots: spotsEn,
   welsh: welshEn,
+  feedback: feedbackEn,
   legal: legalEn,
   support: supportEn,
   places: placesEn,

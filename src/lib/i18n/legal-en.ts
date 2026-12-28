@@ -2,7 +2,7 @@ import { siteNames } from "./config";
 
 /** Privacy notice, terms and help. When the meaning changes, also change `legal.terms_version` in site_settings. */
 export const legalEn = {
-  updated: "Last updated 27 December 2026",
+  updated: "Last updated 28 December 2026",
   operator: {
     title: `Who runs ${siteNames.en}`,
     name: "Name",
@@ -44,6 +44,7 @@ export const legalEn = {
           "Messages between members, and messages to our team. Our moderators can see a message between members only after someone reports it.",
           "If you pay us: Stripe takes your card details, not us. We keep the amount, the date and what it was for.",
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
+          "If you send us feedback: your message, and your name and email if you give them. Only we read it. We also keep a scrambled form of your internet address for two days to stop abuse. If we act on your idea, we may say so on the site in our own words, without your name.",
           "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
           "Visits: how many there are, which sections are opened, the kind of site people came from (such as Facebook or Google), the kind of device, the language and the country. The country comes from your internet connection; we don't work out your town. These are totals. We don't keep your internet address or link a visit to you or your account.",
           "Moderation records: reports, automatic checks, decisions and the reasons for them, any strikes on your account, and what you say if you ask for a review.",
@@ -63,6 +64,7 @@ export const legalEn = {
           "To give you the service you signed up for: your account, posts, messages and anything you order (our contract with you).",
           "To keep the site safe, prevent fraud and deal with reports (our legitimate interests and our legal duties).",
           "To see how the site is used and make it better (our legitimate interests). We only use totals.",
+          "To read and act on feedback, and reply if you ask us to (our legitimate interests).",
           "To keep payment records for tax (legal duty).",
           `To send you news about ${siteNames.en}, only if you asked for it (your consent, which you can withdraw at any time).`,
         ],
@@ -71,7 +73,7 @@ export const legalEn = {
         title: "Who helps us run it",
         points: [
           "Supabase stores the database, accounts and uploaded photos. Unlimited Web Hosting UK hosts the website.",
-          "If you pay us by card, Stripe handles the payment. Resend sends our emails. If the sign-in form shows a security check, Cloudflare provides it.",
+          "If you pay us by card, Stripe handles the payment. Resend sends our emails. If a form shows a security check, Cloudflare provides it, and sees your internet address and details of your browser to tell people from robots.",
           "Some jobs come from Adzuna. Nothing about you is sent to Adzuna unless you open one, which takes you to its website.",
           "Maps load from OpenStreetMap, which sees your internet address and the area you look at when you open one. On a live map, that can be the area around you. If you ask for directions, your own maps app gives them.",
           "If you play the radio, the audio comes from our streaming company, which sees your internet address while you listen.",
@@ -108,6 +110,7 @@ export const legalEn = {
           "Jobs you post: deleted 90 days after they close.",
           "Records of any payments: six years after the end of the tax year.",
           "Interest registrations: until you delete them, or 12 months after launch.",
+          "Feedback: 12 months, or until you ask us to delete it.",
           "Visits: a random code for each visit is deleted within an hour of it ending. The totals are kept for two years.",
           "Records of moderation decisions and staff actions: up to six years. Automatic checks that found nothing: 90 days.",
         ],

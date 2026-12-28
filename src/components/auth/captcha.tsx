@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
-import { publicEnv } from "@/lib/env";
+import { botCheckInBuild, publicEnv } from "@/lib/env";
 import type { Locale } from "@/lib/i18n";
 
 interface TurnstileApi {
@@ -34,12 +34,15 @@ function loadTurnstile(): Promise<void> {
 }
 
 /** True when a bot check is set up. Supabase must have CAPTCHA protection switched on with the matching secret. */
-export const captchaEnabled = Boolean(publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+export const captchaEnabled = botCheckInBuild;
 
 export interface CaptchaHandle { reset(): void }
 
-/** Cloudflare Turnstile. Renders nothing until a site key is configured. Each token works once, so reset after use. */
-export function Captcha({ ref, locale, onToken }: { ref?: Ref<CaptchaHandle>; locale: Locale; onToken: (token: string | null) => void }) {
+/**
+ * Cloudflare Turnstile. Renders nothing until a site key is configured. Each token works once, so reset after use.
+ * `action` names the form, for a server that checks which one the token came from.
+ */
+export function Captcha({ ref, locale, action, onToken }: { ref?: Ref<CaptchaHandle>; locale: Locale; action?: string; onToken: (token: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const id = useRef<string | null>(null);
   const report = useRef(onToken);
@@ -61,6 +64,9 @@ export function Captcha({ ref, locale, onToken }: { ref?: Ref<CaptchaHandle>; lo
       if (!active || !box.current || !window.turnstile) return;
       id.current = window.turnstile.render(box.current, {
         sitekey: publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+        ...(action ? { action } : {}),
+        // The usual box is at least 300px wide, which is more than a small phone has room for.
+        size: box.current.clientWidth < 300 ? "compact" : "flexible",
         language: locale === "cy" ? "cy" : "en",
         callback: (token: string) => report.current(token),
         "expired-callback": () => report.current(null),
@@ -72,7 +78,7 @@ export function Captcha({ ref, locale, onToken }: { ref?: Ref<CaptchaHandle>; lo
       if (id.current) window.turnstile?.remove(id.current);
       id.current = null;
     };
-  }, [locale]);
+  }, [locale, action]);
 
   return captchaEnabled ? <div ref={box} data-captcha className="min-h-[65px]" /> : null;
 }

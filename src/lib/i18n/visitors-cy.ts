@@ -53,6 +53,7 @@ export const visitorsCy: typeof visitorsEn = {
     donate: "Rhoi",
     event: "Tudalennau digwyddiad",
     "explore-anglesey": "Crwydro Môn",
+    feedback: "Adborth",
     "founding-business": "Cynnig busnes sefydlu",
     job: "Hysbysebion swyddi",
     "learn-welsh": "Dysgu Cymraeg",

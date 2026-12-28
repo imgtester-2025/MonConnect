@@ -76,6 +76,10 @@ when they confirm their email. `welcome_messages` records who has had it. Wordin
 Turning it on also sends to everyone already in who hasn't had one. A failed send never blocks a sign-up; the
 member stays on the list there.
 
+**Feedback.** The page `feedback` is open to visitors. Its form shows only in a build with `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+and the `feedback` Edge Function refuses everything until `TURNSTILE_SECRET_KEY` is set, so nothing arrives unchecked.
+Links to the page appear with the form. Admin → Feedback says which half is missing.
+
 **Switching.** The one hosted project moves from demo to live with the switch on Admin → Launch. Sign-up
 follows `launch_state.stage` in the browser (`useSiteState`), so it opens at once. Page metadata,
 the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches

@@ -42,6 +42,8 @@ export const puffinCardInBuild = publicEnv.NEXT_PUBLIC_PUFFIN_CARD;
 export const charityInBuild = publicEnv.NEXT_PUBLIC_CHARITY === "on";
 /** Whether this build lets search engines in. It has nothing to do with who can join (useSiteState). */
 export const searchEnginesAllowed = publicEnv.NEXT_PUBLIC_SEARCH_ENGINES === "on";
+/** Whether this build has the bot check (Cloudflare Turnstile). The feedback form is closed without it. */
+export const botCheckInBuild = Boolean(publicEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 export const isSupabaseConfigured = Boolean(
   publicEnv.NEXT_PUBLIC_SUPABASE_URL && publicEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 );

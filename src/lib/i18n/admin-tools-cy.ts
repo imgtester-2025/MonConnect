@@ -26,6 +26,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
       },
       members: { all: "chwilio gwahardd atal rolau", waiting: "cymeradwyo cofrestru newydd ymuno", welcome: "croeso cyfarch neges awtomatig aelodau newydd" },
       moderation: { reports: "cwynion", queue: "cymeradwyo hysbysebion aros" },
+      feedback: { inbox: "syniadau problemau awgrymiadau cysylltu ffurflen captcha botiau", said: "syniadau cyhoeddus rhestr" },
       bot: { appeals: "rhybuddion adolygiad", decisions: "log dal rhwystro", rules: "rhybuddion gwahardd lluniau AI", words: "rhegi gwaharddedig" },
       commercial: {
         claims: "perchennog dilysu", adverts: "ymgyrchoedd baneri noddwyr", founding: "50 cyntaf misoedd am ddim", prices: "cost haenau ffioedd",
@@ -59,6 +60,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
   tools: {
     members: { all: "Pob aelod", waiting: "Yn aros i ymuno", welcome: "Neges groeso" },
     moderation: { reports: "Adroddiadau", queue: "Ciw cymeradwyo" },
+    feedback: { inbox: "Negeseuon", said: "Dywedoch chi, gwnaethon ni" },
     bot: { appeals: "Ceisiadau am adolygiad", decisions: "Beth wnaeth y bot", rules: "Sut mae'n gweithio", words: "Geiriau" },
     commercial: {
       claims: "Hawliadau", adverts: "Hysbysebion", founding: "Cynnig sefydlu", prices: "Prisiau", codes: "Codau disgownt",
