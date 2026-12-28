@@ -19,7 +19,7 @@ export const adminToolsEn = {
         visitors: "statistics stats traffic views visits country",
         audit: "history changes who",
       },
-      members: { all: "search ban suspend roles", waiting: "approve new sign-ups signups join", welcome: "greeting hello automatic message new members" },
+      members: { all: "search ban suspend roles delete remove account close", waiting: "approve new sign-ups signups join", welcome: "greeting hello automatic message new members" },
       moderation: { reports: "complaints flagged", queue: "approve pending listings waiting" },
       feedback: { inbox: "ideas problems suggestions contact form captcha bots", said: "you said we did public ideas" },
       bot: { appeals: "strikes review", decisions: "log held blocked", rules: "strikes ban photos AI", words: "swearing banned blocked" },

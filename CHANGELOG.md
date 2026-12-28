@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.63.0 — 2026-12-28 — Delete a member
+
+### Added
+- Admin → Members: administrators can delete a member's account. It shows whose account it is and what goes with it, asks for a reason, and can't be undone. It refuses the main administrator, staff, and accounts with a running paid plan, a paid card, a shared business only they own, or an open report.
+
+## 0.62.0 — 2026-12-28 — Feedback page, welcome message and Mônuts theme
+
+### Added
+- "Tell us what you think", Admin → Feedback, "You said, we did", and feedback in email alerts.
+- Admin → Members → Welcome message: a message to each new member, by name and in their language, once each. It starts off. Turning it on also sends to members who joined earlier.
+- Mônuts theme: a shop beside the windmill above the footer, shown from Admin → Themes, with an optional link to its website.
+- Photos for six more places on Explore Anglesey: Red Wharf Bay, Anglesey Sea Zoo, Cemlyn Bay, Point Lynas, Aberlleiniog Castle and Church Island.
+
+### Changed
+- The security check fits small phones, and the privacy notice covers feedback.
+
 ## 0.61.1 — 2026-12-28 — Credit for the logo's map
 
 ### Added

@@ -5,6 +5,7 @@ import { MessageMember } from "@/components/admin/messages";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
+import { DeleteMember } from "@/components/admin/delete-member";
 import { DecideSignup, Signups, type SignupHold } from "@/components/admin/signups";
 import { Welcome } from "@/components/admin/welcome";
 import { inputClass } from "@/components/auth/field";
@@ -129,6 +130,13 @@ function AllMembers() {
             setSelected(null);
             void load();
           }}
+          onDeleted={() => {
+            feedback.ok(format(m.remove.done, { name: selected.display_name }));
+            setSelected(null);
+            void load();
+            // On a phone the panel was below the list, so go back up to where it says it's done.
+            document.getElementById("member-search")?.scrollIntoView({ block: "center" });
+          }}
         />
       )}
     </div>
@@ -140,11 +148,13 @@ function MemberPanel({
   canSetStatuses,
   isSelf,
   onChanged,
+  onDeleted,
 }: {
   member: MemberRow;
   canSetStatuses: MemberStatus[];
   isSelf: boolean;
   onChanged: () => void;
+  onDeleted: () => void;
 }) {
   const { supabase, t, isAdmin, locale } = useAdmin();
   const m = t.admin.members;
@@ -253,6 +263,7 @@ function MemberPanel({
           </ul>
         </div>
       )}
+      {isAdmin && !isSelf && <DeleteMember member={member} onDeleted={onDeleted} />}
       {feedback.node}
     </aside>
   );
