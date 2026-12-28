@@ -11,6 +11,7 @@ import { format } from "@/lib/i18n";
 import { localName, scannerUrl } from "@/lib/pass";
 import { publicEnv } from "@/lib/env";
 import { QrCode } from "@/components/pass/qr";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface OfferRow { id: string; category_code: string; title: string; details: string | null; active: boolean }
@@ -102,7 +103,7 @@ export function PassOffersPanel({ ctx }: { ctx: OrgContext }) {
       >
         <label className="block text-sm font-medium">{b.category}
           <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
-            {catalogue.categories.map((c) => <option key={c.code} value={c.code}>{localName(c, ctx.locale)}</option>)}
+            {byName(catalogue.categories, ctx.locale).map((c) => <option key={c.code} value={c.code}>{localName(c, ctx.locale)}</option>)}
           </select>
         </label>
         <label className="block text-sm font-medium">{b.offerTitle}

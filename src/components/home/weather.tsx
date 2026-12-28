@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { inputClass } from "@/components/auth/field";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 import {
   compass, covered, degrees, gpsSpot, hoursToShow, isNight, mph, placeSpot, pointFromHex, saveSpot, skyOf,
@@ -174,7 +175,7 @@ function PlacePicker({ locale, t, spot, done }: { locale: Locale; t: Dictionary;
             done();
           }}>
           {!(spot.kind === "place" && places?.some((p) => p.slug === spot.slug)) && <option value={spot.kind === "place" ? spot.slug ?? "" : ""}>{spot.kind === "place" ? (locale === "cy" ? spot.name_cy : spot.name_en) : w.select}</option>}
-          {places?.map((p) => <option key={p.slug} value={p.slug}>{locale === "cy" ? p.name_cy : p.name_en}</option>)}
+          {places && byName(places, locale).map((p) => <option key={p.slug} value={p.slug}>{locale === "cy" ? p.name_cy : p.name_en}</option>)}
         </select>
       </label>
       {(state === "denied" || state === "failed" || state === "tooFar") && <p role="alert" className="mt-2 text-sm font-semibold text-alert-700">{w[state]}</p>}

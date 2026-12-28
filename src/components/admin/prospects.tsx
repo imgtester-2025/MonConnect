@@ -13,6 +13,7 @@ import { businessHref } from "@/components/business/shared";
 import { ilikeTerm } from "@/lib/business/model";
 import { format, type Locale } from "@/lib/i18n";
 import { basePath } from "@/lib/routes";
+import { byName } from "@/lib/sort";
 
 const statuses = ["new", "contacted", "page_created", "claimed", "not_interested", "do_not_contact"] as const;
 type ProspectStatus = (typeof statuses)[number];
@@ -151,14 +152,14 @@ export function AdminProspects() {
                 <select value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })} className={inputClass}>
                   <option value="">{p.anyCategory}</option>
                   <option value="none">{p.noCategory}</option>
-                  {categories.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+                  {byName(categories, locale).map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
                 </select>
               </label>
               <label className="text-sm font-medium">
                 {p.locality}
                 <select value={filters.locality} onChange={(e) => setFilters({ ...filters, locality: e.target.value })} className={inputClass}>
                   <option value="">{p.anyLocality}</option>
-                  {localities.map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
+                  {byName(localities, locale).map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
                 </select>
               </label>
               <label className="text-sm font-medium">
@@ -229,14 +230,14 @@ function AddProspect({ categories, localities, onAdded }: { categories: Category
           {p.category}
           <select {...field("category")} className={inputClass}>
             <option value="">{p.chooseCategory}</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+            {byName(categories, locale).map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
           </select>
         </label>
         <label className="text-sm font-medium">
           {p.locality}
           <select {...field("locality")} className={inputClass}>
             <option value="">{p.anyLocality}</option>
-            {localities.map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
+            {byName(localities, locale).map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
           </select>
         </label>
         <label className="text-sm font-medium">{p.telephone}<input {...field("telephone")} maxLength={40} inputMode="tel" className={inputClass} /></label>
@@ -351,7 +352,7 @@ function ProspectItem({ row, categories, onChanged }: { row: ProspectRow; catego
           <span className="font-medium">{p.category}</span>
           <select defaultValue="" onChange={(e) => e.target.value && void update(row.status, { category: e.target.value })} className={inputClass}>
             <option value="">{p.chooseCategory}</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+            {byName(categories, locale).map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
           </select>
         </label>
       )}

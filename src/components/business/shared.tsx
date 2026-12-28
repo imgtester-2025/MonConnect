@@ -6,6 +6,7 @@ import { DemoBadge, localName, type Named } from "@/components/marketplace/share
 import type { DirectoryStatus } from "@/lib/business/model";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
+import { byLabel, byName } from "@/lib/sort";
 
 export const BUSINESS_IMAGES_BUCKET = "business-images";
 export const AD_CREATIVES_BUCKET = "ad-creatives";
@@ -77,9 +78,9 @@ export function CategorySelect({ t, locale, categories, value, onChange, id, emp
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-teal-600">
       <option value="">{emptyLabel}</option>
-      {groups.map(([label, items]) => (
+      {byLabel(groups, ([label]) => label, locale).map(([label, items]) => (
         <optgroup key={label} label={label}>
-          {items.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+          {byName(items, locale).map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
         </optgroup>
       ))}
     </select>

@@ -9,6 +9,7 @@ import { AddressInputs, emptyAddress, isAddressFilled } from "@/components/pass/
 import { isValidReason } from "@/lib/admin/access";
 import { format } from "@/lib/i18n";
 import { formatPrice, isCardName, isResidentPostcode, localName, poundsToPence, type PassCatalogue } from "@/lib/pass";
+import { byName } from "@/lib/sort";
 
 interface DesignRow { code: string; name_en: string; name_cy: string; active: boolean }
 type Status = "awaiting_proof" | "approved" | "declined";
@@ -290,7 +291,7 @@ function AddResident({ designs, areas, onAdded }: { designs: DesignRow[]; areas:
         <AddressInputs value={address} onChange={setAddress} t={t} />
         <label className="block text-sm font-medium">{t.pass.order.designLegend}
           <select className={inputClass} value={chosen} onChange={(e) => setDesign(e.target.value)}>
-            {designs.map((d) => <option key={d.code} value={d.code}>{localName(d, locale)}</option>)}
+            {byName(designs, locale).map((d) => <option key={d.code} value={d.code}>{localName(d, locale)}</option>)}
           </select></label>
         <label className="block text-sm font-medium">{a.addProof}
           <input className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} required /></label>

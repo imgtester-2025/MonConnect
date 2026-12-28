@@ -9,6 +9,7 @@ import type { CommunityBrief } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { closesText, jobCategories, jobHours, jobSites, payText, scamAdvice, type JobCard, type JobCategory, type JobHours, type JobsPage } from "@/lib/jobs";
 import { href } from "@/lib/routes";
+import { byLabel, byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const pageSize = 30;
@@ -121,7 +122,7 @@ export function JobsBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   if (!supabase) return <div className="space-y-6"><Notice tone="info">{j.unavailable}</Notice><JobSites locale={locale} t={t} /></div>;
   if (page && !page.open) return <div className="space-y-6"><Notice tone="info">{j.closed}</Notice><JobSites locale={locale} t={t} /></div>;
-  const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const sorted = byName(communities, locale);
   const filtered = !!(q.trim() || category || hours || community);
   const hasAdzuna = page?.jobs.some((x) => x.source === "adzuna");
   return (
@@ -138,14 +139,14 @@ export function JobsBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
             {j.category}
             <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value as JobCategory | "")}>
               <option value="">{j.allCategories}</option>
-              {jobCategories.map((c) => <option key={c} value={c}>{j.categories[c]}</option>)}
+              {byLabel(jobCategories, (c) => j.categories[c], locale).map((c) => <option key={c} value={c}>{j.categories[c]}</option>)}
             </select>
           </label>
           <label className="block text-sm font-medium">
             {j.hoursLabel}
             <select className={inputClass} value={hours} onChange={(e) => setHours(e.target.value as JobHours | "")}>
               <option value="">{j.allHours}</option>
-              {jobHours.map((h) => <option key={h} value={h}>{j.hours[h]}</option>)}
+              {byLabel(jobHours, (h) => j.hours[h], locale).map((h) => <option key={h} value={h}>{j.hours[h]}</option>)}
             </select>
           </label>
           <label className="block text-sm font-medium">

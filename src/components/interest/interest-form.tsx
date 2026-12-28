@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, withBase } from "@/lib/routes";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 import { INTEREST_TYPES, TOPICS, type Topic } from "../../../supabase/functions/_shared/interest";
 
@@ -81,7 +82,7 @@ export function InterestForm({ locale, t }: { locale: Locale; t: Dictionary }) {
         <span className="font-medium">{i.locality}</span>
         <select name="locality" required defaultValue="" className={inputClass}>
           <option value="" disabled>{t.auth.chooseLocality}</option>
-          {localities.map((l) => <option key={l.slug} value={l.slug}>{locale === "cy" ? l.name_cy : l.name_en}</option>)}
+          {byName(localities, locale).map((l) => <option key={l.slug} value={l.slug}>{locale === "cy" ? l.name_cy : l.name_en}</option>)}
         </select>
       </label>
       <fieldset>

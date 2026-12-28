@@ -12,6 +12,7 @@ import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { closesText, jobState, payText, type JobDetail } from "@/lib/jobs";
 import { reportReasons, type ReportReason } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
+import { byLabel } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const link = "font-semibold text-teal-700 underline [overflow-wrap:anywhere]";
@@ -90,12 +91,12 @@ export function JobView({ locale, t }: { locale: Locale; t: Dictionary }) {
         <p className="mt-3 text-sm text-slate-600">{p.checkNote}</p>
       </div>
       <StaySafe t={t} />
-      {uid && !job.mine && job.live && <ReportJob id={job.id} t={t} />}
+      {uid && !job.mine && job.live && <ReportJob id={job.id} locale={locale} t={t} />}
     </article>
   );
 }
 
-function ReportJob({ id, t }: { id: string; t: Dictionary }) {
+function ReportJob({ id, locale, t }: { id: string; locale: Locale; t: Dictionary }) {
   const supabase = getSupabase()!;
   const d = t.market.detail;
   const [open, setOpen] = useState(false);
@@ -115,7 +116,7 @@ function ReportJob({ id, t }: { id: string; t: Dictionary }) {
       <label className={fieldLabel}>
         {d.reportReason}
         <select value={reason} onChange={(e) => setReason(e.target.value as ReportReason)} className={inputClass}>
-          {reportReasons.map((r) => <option key={r} value={r}>{t.market.reportReasons[r]}</option>)}
+          {byLabel(reportReasons, (r) => t.market.reportReasons[r], locale).map((r) => <option key={r} value={r}>{t.market.reportReasons[r]}</option>)}
         </select>
       </label>
       <label className={fieldLabel}>

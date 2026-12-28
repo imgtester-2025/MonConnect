@@ -11,6 +11,7 @@ import {
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { availableActions, listingGroup, type ExchangeStatus, type ListingAction, type ListingGroup } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
+import { byLabel } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Exchange {
@@ -131,13 +132,13 @@ function MyListingRow({ listing, t, locale, onChanged }: { listing: CardListing;
           ))}
         </div>
       )}
-      {handOver && <HandOver listingId={listing.id} t={t} onDone={onChanged} />}
+      {handOver && <HandOver listingId={listing.id} locale={locale} t={t} onDone={onChanged} />}
       {error && <p role="alert" className="mt-2 text-sm text-alert-700">{error}</p>}
     </li>
   );
 }
 
-function HandOver({ listingId, t, onDone }: { listingId: string; t: Dictionary; onDone: () => void }) {
+function HandOver({ listingId, locale, t, onDone }: { listingId: string; locale: Locale; t: Dictionary; onDone: () => void }) {
   const supabase = getSupabase()!;
   const mi = t.market.mine;
   const [buyers, setBuyers] = useState<{ id: string; name: string }[] | null>(null);
@@ -166,7 +167,7 @@ function HandOver({ listingId, t, onDone }: { listingId: string; t: Dictionary; 
           <p className="text-sm text-slate-700">{mi.handOverHint}</p>
           <select value={choice} onChange={(e) => setChoice(e.target.value)} className={inputClass} aria-label={mi.handOverTitle}>
             <option value="">—</option>
-            {buyers.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            {byLabel(buyers, (b) => b.name, locale).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
           <button type="button" className={buttonPrimary} disabled={!choice}
             onClick={async () => {

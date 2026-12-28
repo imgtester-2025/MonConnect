@@ -14,6 +14,7 @@ import {
   conditions, filtersFromParams, filtersToParams, savedQuery, type BrowseFilters, type ListingKind,
 } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const PAGE_SIZE = 24;
@@ -123,14 +124,14 @@ export function MarketplaceBrowse({ kind, locale, t }: { kind: ListingKind; loca
             {m.filters.category}
             <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} className={inputClass}>
               <option value="">{m.filters.any}</option>
-              {categories.map((c) => <option key={c.id} value={c.slug}>{localName(c, locale)}</option>)}
+              {byName(categories, locale).map((c) => <option key={c.id} value={c.slug}>{localName(c, locale)}</option>)}
             </select>
           </label>
           <label className={fieldLabel}>
             {m.filters.locality}
             <select value={draft.locality} onChange={(e) => setDraft({ ...draft, locality: e.target.value })} className={inputClass}>
               <option value="">{m.filters.any}</option>
-              {localities.map((l) => <option key={l.id} value={l.slug}>{localName(l, locale)}</option>)}
+              {byName(localities, locale).map((l) => <option key={l.id} value={l.slug}>{localName(l, locale)}</option>)}
             </select>
           </label>
           <label className={fieldLabel}>

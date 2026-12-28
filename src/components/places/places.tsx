@@ -21,6 +21,7 @@ import { PlaceMap } from "@/components/places/place-map";
 import { SaveButton } from "@/components/places/save-button";
 import { RatingLine, Reviews } from "@/components/reviews/reviews";
 import { usePageMeta } from "@/components/use-page-meta";
+import { byLabel, byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const pageSize = 60;
@@ -177,7 +178,7 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
   }, [supabase, view, type, community, filter, hygiene, debounced]);
 
   if (!supabase) return <Notice tone="info">{pl.unavailable}</Notice>;
-  const sorted = [...communities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const sorted = byName(communities, locale);
   const family = section.family;
   const familyOnly = !!family && filter === family;
   // Choosing a type leaves the children's list, and the children's list covers every type.
@@ -206,7 +207,7 @@ export function PlacesList({ kind, locale, t }: { kind: PlaceKind; locale: Local
         {pl.filter}
         <select id="pl-filter" className={inputClass} value={familyOnly ? "" : filter} onChange={(e) => setFilter(e.target.value as PlaceFilter | "")}>
           <option value="">{pl.anything}</option>
-          {filters.filter((f) => f !== family).map((f) => <option key={f} value={f}>{pl.filters[f]}</option>)}
+          {byLabel(filters.filter((f) => f !== family), (f) => pl.filters[f], locale).map((f) => <option key={f} value={f}>{pl.filters[f]}</option>)}
         </select>
       </label>
       {kind === "eat_drink" && (

@@ -9,6 +9,7 @@ import { communityPhoto } from "@/lib/content-photos";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { usePageMeta } from "@/components/use-page-meta";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 type Props = { locale: Locale; t: Dictionary };
@@ -117,7 +118,7 @@ export function LocalHistory({ locale, t }: Props) {
 
   if (data === null) return <p className="text-slate-600">{h.loading}</p>;
   if (data === "failed") return <p role="alert" className={card}>{h.unavailable}</p>;
-  const areas = [...data.areas].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale));
+  const areas = byName(data.areas, locale);
   return (
     <div className="space-y-8">
       <section aria-labelledby="areas" className={card}>

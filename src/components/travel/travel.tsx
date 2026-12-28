@@ -18,6 +18,7 @@ import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { directionsLink, distanceLabel } from "@/lib/places";
 import { href } from "@/lib/routes";
 import { usePageMeta } from "@/components/use-page-meta";
+import { byLabel } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 import {
   boardState, clockTime, stationFor, stopLabel, stopModes, trainBookingUrl, type Board, type RailStation, type StopCard, type StopDetail, type StopMode, type TravelLink,
@@ -117,7 +118,7 @@ function TrainBoard({ locale, t }: { locale: Locale; t: Dictionary }) {
           <label className="block text-sm font-medium" htmlFor="tr-station">
             {tr.station}
             <select id="tr-station" className={inputClass} value={crs} onChange={(e) => setCrs(e.target.value)}>
-              {stations.map((s) => <option key={s.crs} value={s.crs}>{name(s)}</option>)}
+              {byLabel(stations, (s) => name(s), locale).map((s) => <option key={s.crs} value={s.crs}>{name(s)}</option>)}
             </select>
           </label>
           <button type="button" onClick={() => void load()} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-sea-900 hover:bg-slate-50">
@@ -218,7 +219,7 @@ function StopFinder({ locale, t }: { locale: Locale; t: Dictionary }) {
           {b.mode}
           <select id="st-mode" className={inputClass} value={mode} onChange={(e) => setMode(e.target.value as StopMode | "")}>
             <option value="">{b.modes.all}</option>
-            {stopModes.map((m) => <option key={m} value={m}>{b.modes[m]}</option>)}
+            {byLabel(stopModes, (m) => b.modes[m], locale).map((m) => <option key={m} value={m}>{b.modes[m]}</option>)}
           </select>
         </label>
       </div>

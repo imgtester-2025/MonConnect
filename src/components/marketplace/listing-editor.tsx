@@ -16,6 +16,7 @@ import {
 } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
 import { cleanImage } from "@/lib/images";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Option extends Named {
@@ -229,7 +230,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
             {e.category}
             <select value={form.categoryId} onChange={(ev) => set("categoryId", ev.target.value)} className={inputClass} aria-invalid={!!errors.categoryId}>
               <option value="">{e.chooseCategory}</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
+              {byName(categories, locale).map((c) => <option key={c.id} value={c.id}>{localName(c, locale)}</option>)}
             </select>
             {err("categoryId")}
           </label>
@@ -275,7 +276,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
             <select value={form.localityId} onChange={(ev) => set("localityId", ev.target.value)} className={inputClass}
               aria-invalid={!!errors.localityId} aria-describedby="locality-hint">
               <option value="">—</option>
-              {localities.map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
+              {byName(localities, locale).map((l) => <option key={l.id} value={l.id}>{localName(l, locale)}</option>)}
             </select>
             <span id="locality-hint" className="mt-1 block text-xs font-normal text-slate-500">{e.localityHint}</span>
             {err("localityId")}

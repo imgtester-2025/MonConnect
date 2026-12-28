@@ -16,6 +16,7 @@ import {
 import { advertState } from "@/lib/business/advert-maker";
 import { format } from "@/lib/i18n";
 import { imageExtension } from "@/lib/marketplace/model";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 interface Placement extends PlacementSize, Named {
@@ -142,7 +143,7 @@ function NewCampaign({ ctx, placements, categories, localities, onCreated }: {
         {c.placement}
         <select value={placement} onChange={(e) => setPlacement(e.target.value)} required className={inputClass}>
           <option value="" />
-          {placements.map((p) => <option key={p.code} value={p.code}>{localName(p, ctx.locale)} ({sizesLabel(p)})</option>)}
+          {byName(placements, ctx.locale).map((p) => <option key={p.code} value={p.code}>{localName(p, ctx.locale)} ({sizesLabel(p)})</option>)}
         </select>
       </label>
       <label className={fieldLabel}>{c.starts}<input type="datetime-local" value={starts} onChange={(e) => setStarts(e.target.value)} required className={inputClass} /></label>
@@ -155,7 +156,7 @@ function NewCampaign({ ctx, placements, categories, localities, onCreated }: {
         {c.targetLocality}
         <select value={locality} onChange={(e) => setLocality(e.target.value)} className={inputClass}>
           <option value="">{c.anyTarget}</option>
-          {localities.map((l) => <option key={l.id} value={l.id}>{localName(l, ctx.locale)}</option>)}
+          {byName(localities, ctx.locale).map((l) => <option key={l.id} value={l.id}>{localName(l, ctx.locale)}</option>)}
         </select>
       </label>
       <div className="flex gap-2 sm:col-span-2">

@@ -14,6 +14,7 @@ import {
   directoryFiltersFromParams, directoryFiltersToParams, ilikeTerm, type DirectoryFilters,
 } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
 
 const PAGE_SIZE = 24;
@@ -110,7 +111,7 @@ export function BusinessDirectory({ locale, t }: { locale: Locale; t: Dictionary
             {d.locality}
             <select value={draft.locality} onChange={(e) => setDraft({ ...draft, locality: e.target.value })} className={inputClass}>
               <option value="">{d.any}</option>
-              {localities.map((l) => <option key={l.id} value={l.slug}>{localName(l, locale)}</option>)}
+              {byName(localities, locale).map((l) => <option key={l.id} value={l.slug}>{localName(l, locale)}</option>)}
             </select>
           </label>
           <label className={fieldLabel}>
