@@ -3,7 +3,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { JobCard } from "@/lib/jobs";
 import type { ListingKind, ListingStatus, PriceType } from "@/lib/marketplace/model";
 import type { PlaceType } from "@/lib/places";
-import { mainNav, navLabel, type NavItem } from "@/lib/routes";
+import { mainNav, type NavItem } from "@/lib/routes";
 
 /** The groups of results, in the order the page shows them. The same names as in public.site_search. */
 export const searchSections = ["towns", "eat_drink", "visit", "sport", "events", "businesses", "freebay", "for_sale", "jobs"] as const;
@@ -74,6 +74,8 @@ export const foldWords = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f'’‘`´]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 export interface PageMatch { slug: string; name: string }
+const menuName = (t: Dictionary, nav: NavItem["nav"]) =>
+  nav === "localHelp" ? t.helpNear.title : nav in t.nav ? t.nav[nav as keyof Dictionary["nav"]] : "";
 const pages: readonly NavItem[] = mainNav.flatMap((e): readonly NavItem[] => ("items" in e ? e.items : [e])).filter((p) => !p.only);
 
 /** Pages of the site a search is really asking for, such as Travel for "bus times". */
@@ -82,7 +84,7 @@ export function matchingPages(query: string, t: Dictionary): PageMatch[] {
   if (q.length < minSearch) return [];
   const asked = pages.map((p) => ({
     slug: p.slug,
-    name: p.nav === "myGuide" ? "" : navLabel(t, p.nav),
+    name: menuName(t, p.nav),
     words: (pageWords[p.slug] ?? []).filter((w) => ` ${q} `.includes(` ${w} `)),
   }));
   // The fullest wording wins: "food bank" is a request for help, not for "food".

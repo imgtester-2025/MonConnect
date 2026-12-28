@@ -8,7 +8,7 @@ import { GuideLink } from "@/components/places/save-button";
 import { LogoMark } from "@/components/logo";
 import { useSiteState } from "@/components/site-state";
 import { switchLocalePath, type Dictionary, type Locale } from "@/lib/i18n";
-import { href, inSection, mainNav, navLabel, withBase, type NavItem } from "@/lib/routes";
+import { href, inSection, mainNav, withBase, type NavItem } from "@/lib/routes";
 
 const topItem = "block rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
 
@@ -52,7 +52,8 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   // The admin centre has its own menu and search, so the public ones step aside there.
   const admin = inSection(pathname, locale, "admin");
   const isActive = (slug: string) => inSection(pathname, locale, slug);
-  const label = (nav: Exclude<NavItem["nav"], "myGuide">) => navLabel(t, nav);
+  const label = (nav: Exclude<NavItem["nav"], "myGuide">) =>
+    nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
 
   const search = (id: string, className: string) => (
     <form action={withBase(href(locale, "search"))} method="get" role="search" className={className}>
