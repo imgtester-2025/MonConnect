@@ -49,10 +49,18 @@ interface StripePriceLike {
   currency: string;
   unit_amount: number | null;
   recurring?: { interval: string } | null;
+  product?: string | { id: string } | null;
 }
 
 /** The few Stripe calls ensureStripePrice and ensureCustomer need, so they can be tested without Stripe. */
-export interface StripePricesLike {
+export interface StripeProductsLike {
+  products: {
+    retrieve(id: string): Promise<{ id: string }>;
+    create(params: { id: string; name: string; metadata: Record<string, string> }): Promise<{ id: string }>;
+  };
+}
+
+export interface StripePricesLike extends StripeProductsLike {
   prices: { retrieve(id: string): Promise<StripePriceLike>; create(params: ReturnType<typeof planPriceParams>): Promise<{ id: string }> };
 }
 
@@ -61,16 +69,34 @@ export function planPriceParams(price: PlanPrice) {
     currency: "gbp" as const,
     unit_amount: price.amount_pence,
     recurring: { interval: price.billing_interval },
-    product_data: { name: `Hello Anglesey ${price.plan_name}`, metadata: { plan_code: price.plan_code } },
+    product: planProductId(price.plan_code),
     metadata: { plan_code: price.plan_code, plan_price_id: price.id },
   };
 }
 
-const isMissing = (err: unknown) => (err as { code?: string } | null)?.code === "resource_missing";
+export const isMissing = (err: unknown) => (err as { code?: string } | null)?.code === "resource_missing";
+
+/** One Stripe product per plan, with a fixed id, so discount codes can be limited to the right plans. */
+export const planProductId = (planCode: string) => `hello-anglesey-${planCode}`;
+
+export async function ensurePlanProduct(stripe: StripeProductsLike, planCode: string, planName: string): Promise<void> {
+  const id = planProductId(planCode);
+  try {
+    await stripe.products.retrieve(id);
+  } catch (err) {
+    if (!isMissing(err)) throw err;
+    try {
+      await stripe.products.create({ id, name: `Hello Anglesey ${planName}`, metadata: { plan_code: planCode } });
+    } catch (again) {
+      // Someone else's checkout made it a moment ago.
+      if ((again as { code?: string } | null)?.code !== "resource_already_exists") throw again;
+    }
+  }
+}
 
 /**
  * The Stripe price for a plan at the amount shown on the site. Creates one the first time a plan is
- * sold, after its price changes, and when the stored one belongs to Stripe's other mode.
+ * sold, after its price changes, when it hangs off another product, and when the stored one belongs to Stripe's other mode.
  * Existing subscribers stay on the price they signed up at.
  */
 export async function ensureStripePrice(stripe: StripePricesLike, price: PlanPrice): Promise<{ id: string; created: boolean }> {
@@ -78,11 +104,13 @@ export async function ensureStripePrice(stripe: StripePricesLike, price: PlanPri
     try {
       const found = await stripe.prices.retrieve(price.stripe_price_id);
       if (found.active && found.currency === "gbp" && found.unit_amount === price.amount_pence
-          && found.recurring?.interval === price.billing_interval) return { id: found.id, created: false };
+          && found.recurring?.interval === price.billing_interval
+          && (typeof found.product === "string" ? found.product : found.product?.id) === planProductId(price.plan_code)) return { id: found.id, created: false };
     } catch (err) {
       if (!isMissing(err)) throw err;
     }
   }
+  await ensurePlanProduct(stripe, price.plan_code, price.plan_name);
   return { id: (await stripe.prices.create(planPriceParams(price))).id, created: true };
 }
 

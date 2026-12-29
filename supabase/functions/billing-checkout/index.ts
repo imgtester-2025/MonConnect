@@ -5,9 +5,10 @@
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  customerExists, ensureStripePrice, keyProblemError, partnerCouponParams, promoStripeParams, returnUrl, stripeKeyProblem, trialEnd, type PromoForCheckout,
+  customerExists, ensureStripePrice, keyProblemError, partnerCouponParams, returnUrl, stripeKeyProblem, trialEnd,
 } from "../_shared/billing.ts";
 import { cors, env, json } from "../_shared/http.ts";
+import { syncSitePromos } from "../_shared/promos-db.ts";
 
 Deno.serve(async (req) => {
   const headers = cors(req.headers.get("origin"));
@@ -56,21 +57,23 @@ Deno.serve(async (req) => {
     await admin.rpc("billing_set_customer", { p_org: org, p_customer: customer });
   }
 
-  // An optional discount code is checked here and again by Stripe (expiry, limit, customer).
+  // Codes this business could use are copied to Stripe first, so they also work on Stripe's own page.
+  // If that fails, the payment still goes ahead without Stripe's code box, which would refuse every code.
+  const promos = await syncSitePromos(stripe, admin, { id: org, customer }).catch((err) => {
+    console.error("Discount codes not copied to Stripe:", err?.message ?? err);
+    return null;
+  });
+
+  // An optional discount code is checked here and again by Stripe (expiry, limit, plan, customer).
   let promotionCode: string | null = null;
   const promoInput = String(body.promoCode ?? "").trim();
   if (promoInput) {
     if (!/^[A-Za-z0-9_-]{3,40}$/.test(promoInput)) return json(400, { error: "promo_invalid" }, headers);
     const { data: promo } = await admin.rpc("billing_promo_for_checkout", { p_org: org, p_code: promoInput, p_plan: price.plan_code });
     if (!promo?.ok) return json(400, { error: promo?.error ?? "promo_invalid" }, headers);
-    promotionCode = promo.stripe_promotion_code_id;
-    if (!promotionCode) {
-      const params = promoStripeParams(promo as PromoForCheckout, customer);
-      const coupon = promo.stripe_coupon_id ?? (await stripe.coupons.create(params.coupon)).id;
-      const created = await stripe.promotionCodes.create({ coupon, ...params.promotionCode });
-      promotionCode = created.id;
-      await admin.rpc("billing_set_promo_stripe", { p_code: promo.code, p_coupon: coupon, p_promotion: promotionCode });
-    }
+    promotionCode = promos?.ready.get(promo.code) ?? null;
+    // Never charge full price to someone who entered a good code.
+    if (!promotionCode) return json(502, { error: "promo_unavailable" }, headers);
   }
 
   // Businesses with a live Puffin Card offer get the partner discount, unless they entered a code.
@@ -98,7 +101,7 @@ Deno.serve(async (req) => {
     client_reference_id: org,
     line_items: [{ price: stripePrice.id, quantity: 1 }],
     ...(promotionCode ? { discounts: [{ promotion_code: promotionCode }] }
-      : partnerCoupon ? { discounts: [{ coupon: partnerCoupon }] } : { allow_promotion_codes: true }),
+      : partnerCoupon ? { discounts: [{ coupon: partnerCoupon }] } : promos ? { allow_promotion_codes: true } : {}),
     subscription_data: {
       metadata: { organisation_id: org },
       ...(firstPayment ? { trial_end: firstPayment } : price.trial_days > 0 ? { trial_period_days: price.trial_days } : {}),

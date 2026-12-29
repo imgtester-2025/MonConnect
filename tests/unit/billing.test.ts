@@ -32,8 +32,11 @@ describe("stripeKeyProblem", () => {
 
 describe("ensureStripePrice", () => {
   const price = { id: "pp1", plan_code: "premium", billing_interval: "month" as const, amount_pence: 999, stripe_price_id: "price_old", plan_name: "Premium" };
-  const good = { id: "price_old", active: true, currency: "gbp", unit_amount: 999, recurring: { interval: "month" } };
-  const fake = (retrieve: () => Promise<typeof good>) => ({ prices: { retrieve, create: async () => ({ id: "price_new" }) } });
+  const good = { id: "price_old", active: true, currency: "gbp", unit_amount: 999, recurring: { interval: "month" }, product: "hello-anglesey-premium" };
+  const fake = (retrieve: () => Promise<typeof good>) => ({
+    prices: { retrieve, create: async () => ({ id: "price_new" }) },
+    products: { retrieve: async (id: string) => ({ id }), create: async (p: { id: string }) => p },
+  });
   it("reuses a matching price", async () => {
     expect(await ensureStripePrice(fake(async () => good), price)).toEqual({ id: "price_old", created: false });
   });
@@ -41,6 +44,7 @@ describe("ensureStripePrice", () => {
     const created = { id: "price_new", created: true };
     expect(await ensureStripePrice(fake(async () => good), { ...price, stripe_price_id: null })).toEqual(created);
     expect(await ensureStripePrice(fake(async () => good), { ...price, amount_pence: 1200 })).toEqual(created);
+    expect(await ensureStripePrice(fake(async () => ({ ...good, product: "prod_other" })), price)).toEqual(created);
     expect(await ensureStripePrice(fake(async () => { throw { code: "resource_missing" }; }), price)).toEqual(created);
   });
   it("doesn't hide other Stripe errors", async () => {

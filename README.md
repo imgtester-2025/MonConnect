@@ -366,9 +366,15 @@ Administrators create codes in Admin → Businesses and adverts → Discount cod
 lists repeat advertisers (businesses with at least `ads.repeat_advertiser_min_campaigns`
 reviewed campaigns). A code can be tied to one business or open to anyone, and limited
 by plan type (advertising or directory), duration, uses and expiry. The business sees
-its code on its Plan page. At checkout the Edge Function checks the code and creates the
-matching Stripe coupon and promotion code (test mode), so Stripe enforces the same
-limits. Every code change is audited.
+its code on its Plan page. Every code change is audited, including deleting one.
+
+Codes are copied to Stripe as promotion codes, so they work both on the Plan page and in the code box on
+Stripe's payment page, with the same limits (`supabase/functions/_shared/promos.ts`). `promo-sync` does it when
+an administrator creates a code, switches one on or off, or deletes one. `billing-checkout` does it again for the codes the
+business could use, so older codes and any that failed are picked up. A code for one business is copied when that
+business first starts to pay, because Stripe ties it to their billing account. Make codes on the site, not in
+Stripe. Each plan has one Stripe product (`hello-anglesey-<plan>`), which is how Stripe knows which plans a code
+covers; Stripe fixes that list when the code is copied, so a plan added later needs new codes.
 
 ## Charity transparency
 
