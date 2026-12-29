@@ -53,7 +53,7 @@ async function functionError(error: unknown): Promise<ErrorCode> {
   const code = (body as { error?: string } | null)?.error;
   const known: ErrorCode[] = [
     "billing_unavailable", "billing_disabled", "live_key_refused", "price_unavailable", "not_allowed", "no_billing_account",
-    "promo_invalid", "promo_expired", "promo_used_up", "promo_wrong_plan",
+    "promo_invalid", "promo_expired", "promo_used_up", "promo_wrong_plan", "promo_unavailable",
   ];
   return known.includes(code as ErrorCode) ? (code as ErrorCode) : "generic";
 }

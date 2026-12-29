@@ -97,6 +97,11 @@ const welcome = {
   done: [{ id: "2", display_name: longName, outcome: "sent", created_at: "2026-12-26T00:00:00Z", read: true }],
 };
 
+const discountCode = {
+  code: "MON-1A2B3C4D", percent_off: 100, applies_to: "advertising", duration: "repeating", duration_months: 12, max_redemptions: 12345, times_redeemed: 12344,
+  expires_at: "2026-12-26T00:00:00Z", active: true, origin: "genuine", stripe_promotion_code_id: null, organisation: { name: longName },
+};
+
 const feedbackMessage = { id: "1", kind: "problem", message: `${longName} ${listing.website}`, name: longName, email: `${longName.replace(/\W/g, "")}@example.test`, locale: "en", status: "new", created_at: "2026-12-26T00:00:00Z" };
 const outcome = { id: "1", said_en: longName, did_en: longName, said_cy: null, did_cy: null, done_on: "2026-12-26", published: true };
 
@@ -111,6 +116,7 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/functions/v1/moderation-alerts") return { configured: true };
   if (url.pathname === "/rest/v1/rpc/admin_signups") return { total: 12345, unconfirmed: 12345, rows: [signup] };
   if (url.pathname === "/rest/v1/rpc/admin_welcome") return welcome;
+  if (url.pathname === "/rest/v1/promo_codes" && !wantsOneRow) return [discountCode];
   if (url.pathname === "/rest/v1/feedback") return [feedbackMessage];
   if (url.pathname === "/rest/v1/feedback_outcomes") return [outcome];
   if (url.pathname === "/functions/v1/feedback") return { configured: false };

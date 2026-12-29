@@ -246,6 +246,7 @@ export const businessEn = {
       promo_expired: "That discount code has expired.",
       promo_used_up: "That discount code has already been used.",
       promo_wrong_plan: "That discount code doesn't apply to this plan.",
+      promo_unavailable: "We couldn't apply that discount code just now, so nothing was started. Please try again in a minute.",
     },
   },
   enquiries: {

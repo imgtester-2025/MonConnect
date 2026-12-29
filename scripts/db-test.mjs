@@ -1684,6 +1684,28 @@ try {
     await expectError("select admin_create_promo_code(null, 50, 'any', 'forever', null, null, null, 'Just because')", [], /Administrator/);
   });
 
+  await test("only administrators delete discount codes, with a reason, a log entry and no leftover notification", async () => {
+    const admin = await makeStaff("admin");
+    const mod = await makeStaff("moderator");
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await as("authenticated", admin, "aal2");
+    const code = (await db.query("select admin_create_promo_code($1, 20, 'any', 'once', null, 1, null, 'Made by mistake') c", [org])).rows[0].c;
+    await expectError("select admin_delete_promo_code($1, '')", [code], /reason/i);
+    await as("authenticated", owner);
+    await expectError("select admin_delete_promo_code($1, 'Not mine to delete')", [code], /Administrator/);
+    await as("authenticated", mod, "aal2");
+    await expectError("select admin_delete_promo_code($1, 'Not mine to delete')", [code], /Administrator/);
+    await as("authenticated", admin, "aal2");
+    await db.query("select admin_delete_promo_code($1, 'Made by mistake')", [code]);
+    await expectError("select admin_delete_promo_code($1, 'Made by mistake')", [code], /not found/i);
+    await asOwner();
+    if ((await db.query("select 1 from promo_codes where code = $1", [code])).rowCount) throw new Error("code still there");
+    if ((await db.query("select 1 from notifications where payload ->> 'code' = $1", [code])).rowCount) throw new Error("notification left");
+    const log = await db.query("select before_data from audit_logs where action = 'promo_code_deleted' and entity_id = $1", [code]);
+    if (log.rows[0]?.before_data.percent_off !== 20) throw new Error("not logged");
+  });
+
   await test("checkout accepts a discount code only for its business, plan type, dates and limit", async () => {
     const admin = await makeStaff("admin");
     const owner = await createUser();

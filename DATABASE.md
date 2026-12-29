@@ -224,7 +224,7 @@ paid fields, `directory_status`); `business_images`, `business_services`,
 `business_offers`, `business_enquiries`, `business_claims`; `billing_customers` and
 `billing_events` (one row per Stripe event). `promo_codes` carries the discount
 (percent, plan type, duration, limit, expiry, optional business) and Stripe's coupon and
-promotion-code ids. Transparency: `charity_years` (one charity per year, public),
+promotion-code ids; deleting one (`admin_delete_promo_code`) keeps a log entry with its details. Transparency: `charity_years` (one charity per year, public),
 `charity_donations` and `offline_revenue` (administrators only); `charity_tally()`
 reports them, plus paid invoices in a live database, when `charity.tally_public` is on.
 Donations by visitors: `donation_accounts` (each year's charity's Stripe account and the hash of its set-up link) and

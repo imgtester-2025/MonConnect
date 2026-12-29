@@ -249,6 +249,7 @@ export const businessCy: Widen<typeof businessEn> = {
       promo_expired: "Mae'r cod disgownt hwnnw wedi dod i ben.",
       promo_used_up: "Mae'r cod disgownt hwnnw wedi'i ddefnyddio'n barod.",
       promo_wrong_plan: "Dydy'r cod disgownt hwnnw ddim yn berthnasol i'r cynllun hwn.",
+      promo_unavailable: "Doedd dim modd defnyddio'r cod disgownt hwnnw nawr, felly does dim wedi'i gychwyn. Rhowch gynnig arall arni ymhen munud.",
     },
   },
   enquiries: {

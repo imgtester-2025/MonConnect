@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.65.0 — 2026-12-29 — Discount codes in Stripe, and removing a business
+
+### Added
+- Discount codes are copied to Stripe automatically, with the same limits, so they also work in the code box on Stripe's payment page.
+- Admin → Businesses and adverts → Discount codes: each code shows whether it is in Stripe, and administrators can delete codes. A deleted code stops working in Stripe too.
+- Owners can remove their business from their account, and administrators from Admin → Businesses and adverts.
+
+### Fixed
+- Stripe's payment page no longer offers a code box when no code could work there.
+
 ## 0.64.0 — 2026-12-28 — Search, shared links and joining from a listing
 
 ### Added

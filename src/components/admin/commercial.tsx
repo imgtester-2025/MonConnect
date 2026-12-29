@@ -465,6 +465,7 @@ interface CodeRow {
   expires_at: string | null;
   active: boolean;
   origin: "genuine" | "demo";
+  stripe_promotion_code_id: string | null;
   organisation: { name: string } | null;
 }
 
@@ -482,13 +483,14 @@ function DiscountCodes() {
   const [expires, setExpires] = useState("");
   const [reason, setReason] = useState("");
   const [toggleReason, setToggleReason] = useState("");
+  const [deleting, setDeleting] = useState<string | null>(null);
   const feedback = useFeedback(t);
 
   const load = useCallback(async () => {
     const [r, k] = await Promise.all([
       supabase.rpc("admin_repeat_advertisers"),
       supabase.from("promo_codes")
-        .select("code, percent_off, applies_to, duration, duration_months, max_redemptions, times_redeemed, expires_at, active, origin, organisation:organisations(name)")
+        .select("code, percent_off, applies_to, duration, duration_months, max_redemptions, times_redeemed, expires_at, active, origin, stripe_promotion_code_id, organisation:organisations(name)")
         .order("created_at", { ascending: false }).limit(100),
     ]);
     if (r.error) feedback.fail(r.error);
@@ -500,6 +502,13 @@ function DiscountCodes() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // The code is already saved, so a problem here is reported beside the result rather than instead of it.
+  async function copyToStripe(code: string, done: string, problem = c.stripeFailed) {
+    const { data, error } = await supabase.functions.invoke("promo-sync", { body: {} });
+    const failed = Boolean(error) || !data || (data as { failed: string[] }).failed.includes(code);
+    feedback.ok(failed ? `${done.replace(/\.$/, "")}. ${problem}` : done);
+  }
 
   const pct = Number(percent);
   const valid = Number.isInteger(pct) && pct >= 1 && pct <= 100 && isValidReason(reason)
@@ -542,7 +551,7 @@ function DiscountCodes() {
             p_expires: isoFromLocal(expires), p_reason: reason,
           });
           if (error) return feedback.fail(error);
-          feedback.ok(format(org ? c.codeCreated : c.codeCreatedOpen, { code: String(data) }));
+          await copyToStripe(String(data), format(org ? c.codeCreated : c.codeCreatedOpen, { code: String(data) }));
           setReason("");
           setOrg(null);
           await load();
@@ -596,30 +605,57 @@ function DiscountCodes() {
         <p className="text-sm text-slate-600">{c.noCodes}</p>
       ) : (
         <>
+          <p className="mt-1 text-sm text-slate-600">{c.codeReasonHint}</p>
+          <div className="mt-2 max-w-md"><ReasonField t={t} value={toggleReason} onChange={setToggleReason} id="code-toggle-reason" /></div>
           <ul className="mt-2 divide-y divide-slate-100 text-sm">
             {codes.map((k) => (
               <li key={k.code} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span className="flex flex-wrap items-center gap-2">
+                <span className="flex min-w-0 flex-wrap items-center gap-2 [overflow-wrap:anywhere]">
                   {k.origin === "demo" && <DemoBadge t={t} />}
                   <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold">{k.code}</code>
                   {k.percent_off}% · {c.appliesOptions[k.applies_to]} · {k.organisation?.name ?? c.allBusinesses}
                   · {k.max_redemptions === null ? format(c.usesUnlimited, { used: k.times_redeemed }) : format(c.usesOf, { used: k.times_redeemed, max: k.max_redemptions })}
                   {k.expires_at && <> · {formatDate(k.expires_at, locale)}</>}
-                  {!k.active && <span className="rounded bg-alert-100 px-1.5 py-0.5 text-xs text-alert-700">{c.inactive}</span>}
+                  {!k.active ? <span className="rounded bg-alert-100 px-1.5 py-0.5 text-xs text-alert-700">{c.inactive}</span>
+                    : k.origin !== "demo" && <span className="text-xs text-slate-600">· {k.stripe_promotion_code_id ? c.stripeReady : c.stripeWaiting}</span>}
                 </span>
-                <button type="button" className={buttonSecondary} disabled={!isValidReason(toggleReason)}
-                  onClick={async () => {
-                    const { error } = await supabase.rpc("admin_set_promo_active", { p_code: k.code, p_active: !k.active, p_reason: toggleReason });
-                    if (error) return feedback.fail(error);
-                    feedback.ok(c.codeChanged);
-                    await load();
-                  }}>
-                  {k.active ? c.disable : c.enable}
-                </button>
+                <span className="flex flex-wrap gap-2">
+                  <button type="button" className={buttonSecondary} disabled={!isValidReason(toggleReason)}
+                    onClick={async () => {
+                      const { error } = await supabase.rpc("admin_set_promo_active", { p_code: k.code, p_active: !k.active, p_reason: toggleReason });
+                      if (error) return feedback.fail(error);
+                      await copyToStripe(k.code, c.codeChanged);
+                      await load();
+                    }}>
+                    {k.active ? c.disable : c.enable}
+                  </button>
+                  <button type="button" className={buttonSecondary} disabled={!isValidReason(toggleReason)} aria-expanded={deleting === k.code}
+                    onClick={() => setDeleting(deleting === k.code ? null : k.code)}>
+                    {c.deleteCode}
+                  </button>
+                </span>
+                {deleting === k.code && (
+                  <div className="w-full rounded-lg bg-alert-100 p-3 text-alert-700" data-delete-code>
+                    <p className="font-semibold">{format(c.deleteConfirm, { code: k.code })}</p>
+                    <p>{c.deleteNote}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button type="button" className={buttonPrimary} disabled={!isValidReason(toggleReason)}
+                        onClick={async () => {
+                          const { error } = await supabase.rpc("admin_delete_promo_code", { p_code: k.code, p_reason: toggleReason });
+                          if (error) return feedback.fail(error);
+                          setDeleting(null);
+                          await copyToStripe(k.code, format(c.codeDeleted, { code: k.code }), c.deleteStripeFailed);
+                          await load();
+                        }}>
+                        {c.deleteYes}
+                      </button>
+                      <button type="button" className={buttonSecondary} onClick={() => setDeleting(null)}>{c.deleteNo}</button>
+                    </div>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
-          <div className="mt-2 max-w-md"><ReasonField t={t} value={toggleReason} onChange={setToggleReason} id="code-toggle-reason" /></div>
         </>
       )}
     </section>
