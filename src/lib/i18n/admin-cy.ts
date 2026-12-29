@@ -524,7 +524,7 @@ export const adminCy: Widen<typeof adminEn> = {
     endPlan: "Gorffen y cynllun",
     ended: "Cynllun wedi dod i ben.",
     source: { stripe: "Stripe", manual: "Wedi'i roi" },
-    businessesTitle: "Atal, adfer neu gyfuno",
+    businessesTitle: "Atal, adfer, cyfuno neu dynnu",
     suspend: "Atal",
     restore: "Adfer",
     statusChanged: "Statws y busnes wedi newid.",

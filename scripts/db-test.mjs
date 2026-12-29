@@ -5334,6 +5334,127 @@ try {
     await expectBlocks(buyer, "paid_card");
   });
 
+  // Removing a business, from its owner's account or Admin → Businesses and adverts
+  const removal = async (org) => (await db.query("select business_removal($1) r", [org])).rows[0].r;
+  const removeSql = "select business_remove($1, $2)";
+
+  await test("only its owner or an administrator can remove a business, and an administrator says why", async () => {
+    const [owner, manager, stranger] = [await createUser(), await createUser(), await createUser()];
+    const [adminId, moderator] = [await makeStaff("admin"), await makeStaff("moderator")];
+    const [org, second] = [await createBusiness(owner, { name: "Added By Mistake" }), await createBusiness(owner)];
+    await asOwner();
+    await db.query("insert into organisation_members (organisation_id, user_id, member_role) values ($1, $2, 'manager')", [org, manager]);
+    for (const [uid, aal] of [[manager, "aal1"], [stranger, "aal1"], [moderator, "aal2"], [adminId, "aal1"]]) {
+      await as("authenticated", uid, aal);
+      await expectError(removeSql, [org, "Not mine"], /Only the owner/);
+      await expectError("select business_removal($1)", [org], /Only the owner/);
+    }
+    await as("anon", null);
+    await expectError(removeSql, [org, null], /permission denied/);
+    await asOwner();
+    for (const name of [`${org}/logo.png`, `${second}/logo.png`]) await putFile("business-images", name);
+    await as("authenticated", owner);
+    const shown = await removal(org);
+    if (shown.blocks.length || shown.files.length !== 1) throw new Error(JSON.stringify(shown));
+    await expectError(removeSql, [org, null], /pictures are still here/);
+    if (!await removeFile("business-images", `${org}/logo.png`)) throw new Error("the owner couldn't remove the picture");
+    await db.query(removeSql, [org, null]);
+    await asOwner();
+    if (await count("organisations where id = $1", [org]) || await count("organisation_members where organisation_id = $1", [org])) throw new Error("left behind");
+    if (!await count("organisations where id = $1", [second]) || !await count("storage.objects where name = $1", [`${second}/logo.png`])) throw new Error("another business went");
+    if (await count("audit_logs where action = 'business_removed' and entity_id = $1 and actor_id = $2", [org, owner]) !== 1) throw new Error("not logged");
+    if (await count("audit_logs where action = 'business_removed' and before_data::text like '%Mistake%'")) throw new Error("name in the log");
+    await as("authenticated", adminId, "aal2");
+    await expectError(removeSql, [second, null], /reason/i);
+    if (!await removeFile("business-images", `${second}/logo.png`)) throw new Error("an administrator couldn't remove the picture");
+    await db.query(removeSql, [second, "Test business"]);
+    await expectError(removeSql, [second, "Test business"], /not found/);
+  });
+
+  await test("a business can't be removed while a payment or report depends on it, or by an owner while it is suspended", async () => {
+    const [owner, member, adminId] = [await createUser(), await createUser(), await makeStaff("admin")];
+    const org = await publishedBusiness(owner);
+    const expectBlocks = async (forOwner, forAdmin) => {
+      for (const [uid, aal, want] of [[owner, "aal1", forOwner], [adminId, "aal2", forAdmin]]) {
+        await as("authenticated", uid, aal);
+        const got = (await removal(org)).blocks.join();
+        if (got !== want) throw new Error(`expected "${want}", got "${got}"`);
+        if (want) await expectError(removeSql, [org, "Test business"], /can't be removed/);
+      }
+      await asOwner();
+    };
+    await expectBlocks("", "");
+    await db.query("insert into subscriptions (organisation_id, plan_code, status, source, stripe_subscription_id) values ($1, 'premium', 'active', 'stripe', 'sub_removing')", [org]);
+    await expectBlocks("subscription", "subscription");
+    await db.query("update subscriptions set status = 'cancelled' where organisation_id = $1", [org]);
+    await db.query("insert into payments (stripe_invoice_id, organisation_id, amount_pence, status) values ('in_removing', $1, 500, 'paid')", [org]);
+    await as("authenticated", member);
+    await db.query("insert into reports (target_organisation_id, reason) values ($1, 'scam')", [org]);
+    await expectBlocks("open_reports", "open_reports");
+    await db.query("update reports set status = 'dismissed' where target_organisation_id = $1", [org]);
+    await db.query("update organisations set directory_status = 'suspended' where id = $1", [org]);
+    await expectBlocks("suspended", "");
+    await db.query("update organisations set directory_status = 'published' where id = $1", [org]);
+    await db.query("insert into reviews (author_id, target, organisation_id, criteria_set, rating, status) values ($1, 'organisation', $2, 'business', 1, 'published')", [member, org]);
+    await expectBlocks("", "");
+    // Duplicates merged into it, even through another one, go with it.
+    const [dupe, older] = [await createBusiness(owner), await createBusiness(owner)];
+    await asOwner();
+    await db.query("update organisations set deleted_at = now(), merged_into = $1 where id = $2", [org, dupe]);
+    await db.query("update organisations set deleted_at = now(), merged_into = $1 where id = $2", [dupe, older]);
+    // The owner can take it all away: reviews, a running advert with its locked picture, and the duplicates' pictures.
+    await grantPlan(org, "island_advertiser");
+    const c = await campaign(owner, org);
+    await asOwner();
+    await db.query("update advertising_campaigns set status = 'approved' where id = $1", [c]);
+    await db.query("delete from organisation_members where organisation_id = $1", [older]);
+    const files = [["ad-creatives", `${org}/ad.png`], ["business-images", `${older}/logo.png`]];
+    for (const f of files) await putFile(...f);
+    await as("authenticated", owner);
+    for (const f of files) if (await removeFile(...f)) throw new Error("a locked picture went before removal was confirmed");
+    await as("authenticated", member);
+    await expectError("select business_removal_start($1)", [org], /Only the owner/);
+    await as("authenticated", owner);
+    if ((await db.query("select business_removal_start($1) r", [org])).rows[0].r.files.length !== 2) throw new Error("files not listed");
+    await as("authenticated", member);
+    for (const f of files) if (await removeFile(...f)) throw new Error("someone else removed a picture");
+    await as("authenticated", owner);
+    for (const f of files) if (!await removeFile(...f)) throw new Error(`the owner couldn't remove ${f[1]}`);
+    await asOwner();
+    await db.query("insert into notifications (user_id, kind, payload) values ($1, 'business_decision', $2), ($1, 'campaign_decision', $3), ($1, 'message', '{}')",
+      [owner, { organisation_id: org }, { campaign_id: c }]);
+    await as("authenticated", owner);
+    await db.query(removeSql, [org, null]);
+    if (await count("organisation_members where user_id = $1", [owner])) throw new Error("still under their account");
+    await asOwner();
+    if (await count("notifications where user_id = $1", [owner]) !== 1) throw new Error("notifications about it left, or others gone");
+    if (await count("organisations where id = any($1)", [[org, dupe, older]])) throw new Error("left behind");
+    if (!await count("payments where stripe_invoice_id = 'in_removing' and organisation_id is null")) throw new Error("payment record lost");
+  });
+
+  await test("removing a business that replaced an open data entry offers the entry again, and a draft leaves it alone", async () => {
+    const [adminId, owner] = [await makeStaff("admin"), await createUser()];
+    const shop = await listOne(adminId);
+    await as("authenticated", adminId, "aal2");
+    if ((await removal(shop.organisation_id)).blocks.join() !== "unclaimed") throw new Error("an entry we made could be removed here");
+    await asOwner();
+    const { name, locality_id } = (await db.query("select name, locality_id from organisations where id = $1", [shop.organisation_id])).rows[0];
+    const org = await createBusiness(owner, { name });
+    await asOwner();
+    await db.query("update organisations set locality_id = $1 where id = $2", [locality_id, org]);
+    await as("authenticated", owner);
+    await db.query("savepoint draft");
+    await db.query(removeSql, [org, null]);
+    if ((await listing("node/1")).organisation_id !== shop.organisation_id) throw new Error("a draft took the entry with it");
+    await db.query("rollback to savepoint draft");
+    await asOwner();
+    await db.query("update organisations set directory_status = 'published' where id = $1", [org]);
+    if ((await listing("node/1")).listing !== "duplicate") throw new Error("not replaced");
+    await as("authenticated", owner);
+    await db.query(removeSql, [org, null]);
+    if ((await listing("node/1")).listing !== "ready") throw new Error(JSON.stringify(await listing("node/1")));
+  });
+
   await test("visitors can't write to any table, and every table has row-level security", async () => {
     await asOwner();
     const { rows } = await db.query(`select c.relname, c.relrowsecurity rls,

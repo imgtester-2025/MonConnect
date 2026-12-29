@@ -25,7 +25,7 @@ export const adminToolsEn = {
       bot: { appeals: "strikes review", decisions: "log held blocked", rules: "strikes ban photos AI", words: "swearing banned blocked" },
       commercial: {
         claims: "owner verify", adverts: "campaigns banners sponsors", founding: "first 50 free months", prices: "cost tiers fees",
-        codes: "promo voucher", plans: "free subscription", charity: "donations revenue", businesses: "duplicate ban",
+        codes: "promo voucher", plans: "free subscription", charity: "donations revenue", businesses: "duplicate ban delete remove mistake",
       },
       prospects: { directory: "open data unclaimed remove", prospects: "invite contact status", add: "new" },
       communities: {
@@ -59,7 +59,7 @@ export const adminToolsEn = {
     bot: { appeals: "Reviews asked for", decisions: "What it did", rules: "How it works", words: "Words" },
     commercial: {
       claims: "Claims", adverts: "Adverts", founding: "Founding offer", prices: "Prices", codes: "Discount codes",
-      plans: "Complimentary plans", charity: "Charity", businesses: "Suspend or merge",
+      plans: "Complimentary plans", charity: "Charity", businesses: "Suspend, merge or remove",
     },
     prospects: { directory: "Directory", prospects: "Prospects", add: "Add a business" },
     communities: {

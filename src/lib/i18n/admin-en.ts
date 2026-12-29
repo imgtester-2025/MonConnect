@@ -520,7 +520,7 @@ export const adminEn = {
     endPlan: "End plan",
     ended: "Plan ended.",
     source: { stripe: "Stripe", manual: "Granted" },
-    businessesTitle: "Suspend, restore or merge",
+    businessesTitle: "Suspend, restore, merge or remove",
     suspend: "Suspend",
     restore: "Restore",
     statusChanged: "Business status changed.",

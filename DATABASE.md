@@ -406,6 +406,16 @@ Stripe plan, a paid card order, an open report). The page removes the uploaded f
 
 A new table that holds something a member wrote needs `on delete cascade`, or a line in `admin_delete_member`. A new place for uploads needs adding to `app.member_files`.
 
+### Removing a business (built)
+
+The owner removes one from its Details page, an administrator from Admin → Businesses and adverts → Suspend, merge or remove.
+`business_removal` lists its pictures and any reason to refuse (`app.business_removal_blocks`: an entry from open data, a running Stripe
+plan, an open report; and for its owner only, a suspension). Once confirmed, `business_removal_start` unlocks its advert pictures for that
+owner for an hour (`app.business_removals`), the page removes the pictures through Supabase Storage, then calls `business_remove`, which refuses while any are left. It is immediate, with no recovery.
+
+- Goes: everything with `on delete cascade` from `organisations`, including its founding place and its place on its team's accounts, notifications about it, and duplicates merged into it.
+- Stays: `payments`, and the `audit_logs` entry, without its name. An open data entry it came from or replaced is sorted again, normally back to "ready".
+
 ### Visitor statistics (built)
 
 `record_visit` is called by every page (`VisitCounter`) as it opens and every 45 seconds while it is on screen. `app.visits_now`

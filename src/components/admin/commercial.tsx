@@ -10,6 +10,7 @@ import { AdminTools } from "@/components/admin/admin-tools";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass, Notice } from "@/components/auth/field";
 import { businessHref, creativeStorageUrl, DirectoryStatusBadge } from "@/components/business/shared";
+import { RemoveBusiness } from "@/components/business/remove-business";
 import { DemoBadge } from "@/components/marketplace/shared";
 import { useSiteState } from "@/components/site-state";
 import { isValidReason } from "@/lib/admin/access";
@@ -380,7 +381,7 @@ function Complimentary() {
 }
 
 function Businesses() {
-  const { supabase, t } = useAdmin();
+  const { supabase, t, locale } = useAdmin();
   const c = t.admin.commercial;
   const [target, setTarget] = useState<OrgPick | null>(null);
   const [reason, setReason] = useState("");
@@ -412,6 +413,12 @@ function Businesses() {
         >
           {target.directory_status === "suspended" ? c.restore : c.suspend}
         </button>
+      )}
+      {target && (
+        <div className="mt-3">
+          <RemoveBusiness key={target.id} supabase={supabase} business={target} locale={locale} t={t} admin
+            onRemoved={() => { setTarget(null); setReason(""); feedback.ok(t.business.removal.done); }} />
+        </div>
       )}
 
       <h3 className="mt-6 font-semibold text-sea-900">{c.mergeTitle}</h3>

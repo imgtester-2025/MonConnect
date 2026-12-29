@@ -13,6 +13,7 @@ import { EnquiriesPanel } from "@/components/business/enquiries";
 import { JoinFromListing, JoinSteps } from "@/components/business/join-listing";
 import { FoundingBanner } from "@/components/business/founding";
 import { PlanPanel, type PlanInfo } from "@/components/business/plan";
+import { RemoveBusiness } from "@/components/business/remove-business";
 import { businessHref, DirectoryStatusBadge, manageHref } from "@/components/business/shared";
 import { SignInPrompt, useMemberId } from "@/components/marketplace/shared";
 import { entitlementsFromRows, type Entitlements, type Feature } from "@/lib/business/model";
@@ -52,10 +53,10 @@ export function BusinessDashboard({ locale, t }: { locale: Locale; t: Dictionary
   if (listing) return <JoinFromListing slug={listing} uid={uid} locale={locale} t={t} />;
   if (orgId === "new") return <BusinessEditor locale={locale} t={t} />;
   if (orgId) return <ManageOrg orgId={orgId} uid={uid} locale={locale} t={t} />;
-  return <OrgList uid={uid} locale={locale} t={t} />;
+  return <OrgList uid={uid} locale={locale} t={t} removed={params.get("removed") === "1"} />;
 }
 
-function OrgList({ uid, locale, t }: { uid: string; locale: Locale; t: Dictionary }) {
+function OrgList({ uid, locale, t, removed }: { uid: string; locale: Locale; t: Dictionary; removed: boolean }) {
   const supabase = getSupabase()!;
   const [rows, setRows] = useState<{ member_role: OrgRole; org: OrgRow }[] | null>(null);
   const b = t.business.dashboard;
@@ -68,6 +69,7 @@ function OrgList({ uid, locale, t }: { uid: string; locale: Locale; t: Dictionar
 
   return (
     <div className="space-y-4">
+      {removed && <Notice tone="info">{t.business.removal.done}</Notice>}
       <p className="text-slate-700">{b.intro}</p>
       <FoundingBanner locale={locale} t={t} />
       <Link href={`${href(locale, "account/business")}?org=new`} className="inline-block rounded-md bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">
@@ -173,6 +175,13 @@ function ManageOrg({ orgId, uid, locale, t }: { orgId: string; uid: string; loca
         <>
           <CardInterestPanel ctx={full} />
           <BusinessEditor locale={locale} t={t} ctx={full} />
+          {ctx.role === "owner" && (
+            <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm" data-remove-business>
+              <h3 className="font-semibold text-sea-900">{t.business.removal.title}</h3>
+              <RemoveBusiness supabase={supabase} business={ctx.org} locale={locale} t={t}
+                onRemoved={() => router.replace(`${href(locale, "account/business")}?removed=1`)} />
+            </section>
+          )}
         </>
       )}
       {tab === "content" && (
