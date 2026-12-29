@@ -30,7 +30,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
       bot: { appeals: "rhybuddion adolygiad", decisions: "log dal rhwystro", rules: "rhybuddion gwahardd lluniau AI", words: "rhegi gwaharddedig" },
       commercial: {
         claims: "perchennog dilysu", adverts: "ymgyrchoedd baneri noddwyr", founding: "50 cyntaf misoedd am ddim", prices: "cost haenau ffioedd",
-        codes: "hyrwyddo taleb", plans: "am ddim tanysgrifiad", charity: "rhoddion refeniw", businesses: "dyblyg gwahardd",
+        codes: "hyrwyddo taleb", plans: "am ddim tanysgrifiad", charity: "rhoddion refeniw", businesses: "dyblyg gwahardd dileu tynnu camgymeriad",
       },
       prospects: { directory: "data agored heb eu hawlio tynnu", prospects: "gwahodd cysylltu statws", add: "newydd" },
       communities: {
@@ -64,7 +64,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
     bot: { appeals: "Ceisiadau am adolygiad", decisions: "Beth wnaeth y bot", rules: "Sut mae'n gweithio", words: "Geiriau" },
     commercial: {
       claims: "Hawliadau", adverts: "Hysbysebion", founding: "Cynnig sefydlu", prices: "Prisiau", codes: "Codau disgownt",
-      plans: "Cynlluniau am ddim", charity: "Elusen", businesses: "Atal neu gyfuno",
+      plans: "Cynlluniau am ddim", charity: "Elusen", businesses: "Atal, cyfuno neu dynnu",
     },
     prospects: { directory: "Cyfeiriadur", prospects: "Darpar fusnesau", add: "Ychwanegu busnes" },
     communities: {

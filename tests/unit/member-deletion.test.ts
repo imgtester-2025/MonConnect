@@ -20,4 +20,11 @@ describe("deleting a member", () => {
     expect(reasons.length).toBeGreaterThan(5);
     for (const t of [en, cy]) expect(Object.keys(t.admin.members.remove.blocks).sort()).toEqual(reasons);
   });
+
+  it("explains every reason for not removing a business", () => {
+    const sql = readFileSync(join(__dirname, "../../supabase/migrations/20261229001000_remove_business.sql"), "utf8");
+    const reasons = [...sql.matchAll(/then '([a-z_]+)' end/g)].map((m) => m[1]).sort();
+    expect(reasons).toHaveLength(4);
+    for (const t of [en, cy]) expect(Object.keys(t.business.removal.blocks).sort()).toEqual(reasons);
+  });
 });

@@ -75,6 +75,12 @@ export const claimSchema = z.object({
 
 export const enquirySchema = z.string().trim().min(10).max(2000);
 
+/** What `business_removal` says: any reasons to refuse, as `app.business_removal_blocks` names them, and the pictures to remove first. */
+export interface BusinessRemoval {
+  blocks: ("unclaimed" | "subscription" | "open_reports" | "suspended")[];
+  files: { bucket: string; name: string }[];
+}
+
 /** What an owner can do with a business in a given state. The database re-checks each one. */
 export function businessActions(status: DirectoryStatus): ("submit" | "withdraw" | "view")[] {
   switch (status) {
