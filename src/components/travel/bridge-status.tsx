@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { formatDay } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase/client";
-import { bridgeAlertsUrl, bridgeWindUrl, clockTime, roadMapUrl, type BridgeStatus } from "@/lib/travel";
+import { bridgeAlertsUrl, bridgeWindUrl, clockTime, roadMapUrl, speedLimit, type BridgeStatus } from "@/lib/travel";
 
 const refreshMs = 5 * 60_000;
 const staleMs = 15 * 60_000;
@@ -65,11 +65,15 @@ export function BridgeAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
                 {g.list.map((a) => {
                   const welsh = locale === "cy" && a.text_cy;
                   const url = (welsh && a.link_cy) || a.link_en;
+                  const limit = speedLimit(a.text_en);
                   return (
-                    <li key={a.ref} className="mt-1">
-                      <p lang={locale === "cy" && !welsh ? "en" : undefined}>{(welsh || a.text_en).replaceAll(" : ", " · ")}</p>
-                      {a.updated_at && <span className="mr-3 text-sm">{format(b.updated, { date: formatDay(a.updated_at, locale), time: clockTime(a.updated_at) })}</span>}
-                      {url && <a href={url} target="_blank" rel="noopener noreferrer" className={`text-sm ${link}`}>{b.details}</a>}
+                    <li key={a.ref} className="mt-1 flex items-center gap-3">
+                      {limit && <SpeedSign limit={limit} />}
+                      <div className="min-w-0">
+                        <p lang={locale === "cy" && !welsh ? "en" : undefined}>{(welsh || a.text_en).replaceAll(" : ", " · ")}</p>
+                        {a.updated_at && <span className="mr-3 text-sm">{format(b.updated, { date: formatDay(a.updated_at, locale), time: clockTime(a.updated_at) })}</span>}
+                        {url && <a href={url} target="_blank" rel="noopener noreferrer" className={`text-sm ${link}`}>{b.details}</a>}
+                      </div>
                     </li>
                   );
                 })}
@@ -90,5 +94,16 @@ export function BridgeAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
         <a href={roadMapUrl[locale]} target="_blank" rel="noopener noreferrer" className={link}>{b.roadMap}</a>
       </p>
     </div>
+  );
+}
+
+/** The UK speed limit sign: black figures on white in a red ring. The limit is always written beside it. */
+function SpeedSign({ limit }: { limit: number }) {
+  return (
+    <svg viewBox="0 0 100 100" className="size-16 shrink-0" aria-hidden data-speed-sign={limit}>
+      <circle cx="50" cy="50" r="49.5" fill="#fff" />
+      <circle cx="50" cy="50" r="42" fill="#fff" stroke="#d4121a" strokeWidth="12" />
+      <text x="50" y="50" dy=".36em" textAnchor="middle" fill="#000" fontFamily="Arial, Helvetica, sans-serif" fontWeight="700" fontSize="48" letterSpacing="-1.5">{limit}</text>
+    </svg>
   );
 }

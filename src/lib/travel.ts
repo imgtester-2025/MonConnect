@@ -181,3 +181,9 @@ export const bridgeWindUrl: Record<Locale, string> = {
 export const roadMapUrl: Record<Locale, string> = {
   en: "https://traffic.wales/road-traffic-map", cy: "https://traffig.cymru/map-traffig",
 };
+/** The speed limit in an alert's English wording, such as "Speed limit 30 mph"; null unless it is one a UK sign can show. */
+export function speedLimit(text: string): number | null {
+  const m = text.match(/speed (?:limit|restriction)(?: of)?\s*:?\s*(\d+)\s*mph|(\d+)\s*mph speed (?:limit|restriction)/i);
+  const n = Number(m?.[1] ?? m?.[2]);
+  return [10, 20, 30, 40, 50, 60, 70].includes(n) ? n : null;
+}

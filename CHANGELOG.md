@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.69.0 — 2026-12-30 — Speed limits as road signs
+
+### Changed
+- Speed limits in the Britannia Bridge and A55 alerts show as the UK round red sign, beside the written alert.
+
 ## 0.68.0 — 2026-12-30 — Road incidents on the A55 and Menai Bridge
 
 ### Added
