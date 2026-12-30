@@ -65,8 +65,9 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
       {error && <p role="alert" className="rounded-md bg-alert-100 p-3 text-sm text-alert-700">{error}</p>}
 
       <PageSetup ctx={ctx} />
-      {tailored ? listsFor(layout, rows.services).map((l) => (
-        <Section key={l} ctx={ctx} feature="services" title={ctx.t.business.tailored.lists[l].items} used={rows.services.length} empty={!rows.services.some((s) => s.list === l)}>
+      {tailored ? listsFor(layout, rows.services).map((l, i) => (
+        <Section key={l} ctx={ctx} feature="services" title={ctx.t.business.tailored.lists[l].items} used={rows.services.length} empty={!rows.services.some((s) => s.list === l)}
+          folded={i > 0 && !rows.services.some((s) => s.list === l) ? format(ctx.t.business.tailored.alsoList, { list: ctx.t.business.tailored.lists[l].items.toLocaleLowerCase(ctx.locale) }) : undefined}>
           <ItemListEditor ctx={ctx} layout={layout} items={rows.services} list={l} run={run} onError={setError} />
         </Section>
       )) : (
@@ -116,11 +117,19 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
   );
 }
 
-function Section({ ctx, feature, title, used, empty = used === 0, children }: {
-  ctx: OrgContext; feature: Feature; title: string; used: number; empty?: boolean; children: React.ReactNode;
+function Section({ ctx, feature, title, used, empty = used === 0, folded, children }: {
+  ctx: OrgContext; feature: Feature; title: string; used: number; empty?: boolean; /** Shows only this line until it is opened. */ folded?: string; children: React.ReactNode;
 }) {
   const c = ctx.t.business.content;
   const limit = ctx.ent[feature];
+  if (folded && has(ctx.ent, feature)) {
+    return (
+      <details className="rounded-xl bg-white p-5 shadow-sm">
+        <summary className="cursor-pointer font-semibold text-teal-700">{folded}</summary>
+        <div className="mt-3">{children}</div>
+      </details>
+    );
+  }
   return (
     <section className="rounded-xl bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

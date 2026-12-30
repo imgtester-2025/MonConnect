@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  asLayout, factsFor, featureLines, groupItems, itemLists, layoutConfig, listsFor, moveInOrder, pageLayouts, pageOrder, previewLink, type ItemList,
+  asLayout, categoryOptions, factsFor, featureLines, groupItems, itemLists, layoutConfig, listsFor, moveInOrder, pageFacts, pageLayouts, pageOrder, previewLink, registrationHint, type ItemList,
 } from "@/lib/business/layouts";
 import { getDictionary } from "@/lib/i18n";
 
@@ -61,12 +61,22 @@ describe("tailored business pages", () => {
     const words = getDictionary("en").business.tailored;
     for (const layout of pageLayouts) {
       expect(words.types[layout]).toBeTruthy();
-      for (const f of factsFor(layout)) {
-        expect(sql).toContain(`'${f}'`);
-        expect(words.facts[f]).toBeTruthy();
-      }
     }
+    const facts = readFileSync(join(__dirname, "../../supabase/migrations/20261230004000_page_facts_by_category.sql"), "utf8");
+    expect([...facts.matchAll(/'(\w+)'/g)].map((m) => m[1])).toEqual([...pageFacts]);
+    for (const f of pageFacts) expect(words.facts[f]).toBeTruthy();
     for (const l of itemLists) expect(words.lists[l].add).toBeTruthy();
+  });
+
+  it("offers each category its own options, and the page type's when the owner picks another", () => {
+    expect(factsFor("trades", "electricians")).toContain("ev_chargers");
+    expect(factsFor("trades", "garages")).not.toContain("free_quotes");
+    for (const f of ["posts_orders", "commissions", "by_appointment"]) expect(factsFor("retail", "retail")).toContain(f);
+    expect(factsFor("retail", "electricians")).toEqual(factsFor("retail"));
+    expect(factsFor("trades", "added-later")).toEqual(factsFor("trades"));
+    expect([registrationHint("trades", "plumbers"), registrationHint("services", "it-web"), registrationHint("trades")]).toEqual(["plumbers", null, "general"]);
+    const seeds = readdirSync(join(__dirname, "../../supabase/migrations")).map((f) => readFileSync(join(__dirname, "../../supabase/migrations", f), "utf8")).join("");
+    for (const slug of Object.keys(categoryOptions)) expect(seeds).toMatch(new RegExp(`'(businesses|eat_drink)', '${slug}'`));
   });
 
   it("keeps showing a list that still has items after the page type changes", () => {

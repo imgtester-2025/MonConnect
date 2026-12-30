@@ -144,7 +144,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const enquiryOpen = page.status === "published" && !role && page.takes_enquiries;
   const ctaHref = config.cta === "call" && telHref ? telHref : enquiryOpen ? "#enquiry" : telHref;
 
-  const facts = page.tailored ? factsFor(layout).filter((f) => page.facts?.includes(f)) : [];
+  const facts = page.tailored ? factsFor(layout, page.category?.slug).filter((f) => page.facts?.includes(f)) : [];
   const tailoredText = t.business.tailored;
   const onAsk = enquiryOpen ? (name: string) => {
     setAsking(name);
@@ -326,6 +326,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
               <ul className="mt-1 space-y-1">
                 {facts.map((f) => <li key={f} className="flex gap-2"><span aria-hidden="true" className="text-teal-700">✓</span>{tailoredText.facts[f]}</li>)}
               </ul>
+              <p className="mt-1 text-xs text-slate-600">{tailoredText.factsNote}</p>
             </section>
           )}
           {page.tailored && page.registrations && (

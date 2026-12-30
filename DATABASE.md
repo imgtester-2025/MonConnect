@@ -240,7 +240,7 @@ link, and approving a claim marks the prospect claimed and ends the link.
 Pages that fit the trade: the `tailored_page` feature (Island Advertiser) opens every `business_services.list` (products,
 services, packages, menu, rooms, treatments, activities) and the details that suit each (`features`, `availability`,
 `duration_text`, `sleeps`, `dietary`, `featured`), plus `organisations.page_layout` (the owner's own page type; null follows
-the category), `page_facts` and `registrations`. Triggers refuse new extras without the feature but never block clearing one.
+the category), `page_facts` (which ones each category offers is `categoryOptions` in `src/lib/business/layouts.ts`) and `registrations`. Triggers refuse new extras without the feature but never block clearing one.
 Other plans have one list, `app.main_list(app.org_layout(org))`, which must match the first list in
 `src/lib/business/layouts.ts`. Only as many items as the plan allows are public (`app.item_within_limit`), and
 `business_items_order` saves their order as the caller.
