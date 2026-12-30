@@ -7,6 +7,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { formatDay, localName } from "@/components/marketplace/shared";
 import { UpdateCard } from "@/components/news/updates";
 import { OperatorList } from "@/components/reviews/pages";
+import { BridgeAlerts } from "@/components/travel/bridge-status";
 import { LiveBusMap } from "@/components/travel/bus-map";
 import { BusRouteList, StopRoutes } from "@/components/travel/bus-routes";
 import { TrafficCameraLink } from "@/components/travel/cameras";
@@ -64,6 +65,7 @@ function TravelAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <section id="alerts" className={sectionCard} aria-labelledby="travel-alerts-heading">
       <h2 id="travel-alerts-heading" className="text-xl font-bold text-sea-900">{t.travel.sections.alerts}</h2>
+      <BridgeAlerts locale={locale} t={t} />
       {items === null ? <p className="mt-3 text-slate-600">{t.travel.loading}</p> : failed ? (
         <p className="mt-3 font-semibold text-alert-700" data-travel-alerts="failed">{t.travel.alertsFailed}</p>
       ) : items.length === 0 ? (

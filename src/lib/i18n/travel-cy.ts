@@ -11,6 +11,17 @@ export const travelCy: Widen<typeof travelEn> = {
   loading: "Wrthi'n llwytho…",
   sections: { alerts: "Rhybuddion", trains: "Trenau", ferries: "Fferïau", cameras: "Camerâu traffig", live: "Bysiau byw", routes: "Llwybrau bws", buses: "Safleoedd bws", links: "Ffyrdd a mwy" },
   alertsNone: "Does dim rhybuddion teithio ar hyn o bryd.",
+  bridge: {
+    title: "Pont Britannia",
+    none: "Dim cyfyngiadau wedi'u nodi gan Traffig Cymru.",
+    unavailable: "Nid yw gwybodaeth fyw am y bont ar gael. Gwiriwch gyda Traffig Cymru cyn teithio.",
+    details: "Manylion",
+    source: "Traffig Cymru",
+    crown: "Hawlfraint y Goron",
+    updated: "Diweddarwyd {date}, {time}",
+    checked: "Gwiriwyd {time}",
+    rules: "Rheolau gwyntoedd cryfion",
+  },
   alertsFailed: "Doedd dim modd llwytho rhybuddion. Gwiriwch Traffig Cymru a Trafnidiaeth Cymru.",
   trains: {
     title: "Trenau'n gadael",

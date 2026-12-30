@@ -227,6 +227,8 @@ so it can never be mistaken for, or mixed with, the live service.
 - **Weather**: forecasts from MET Norway's Locationforecast service (CC BY 4.0), through the `weather`
   Edge Function. No key is needed. MET Norway requires callers to identify themselves: the function
   sends `SITE_URL`, or the first of `ALLOWED_ORIGINS`.
+- **Britannia Bridge**: restrictions from Traffic Wales's open incident feeds (English and Welsh), through the
+  `bridge-status` Edge Function. No key is needed; Traffic Wales must be credited.
 
 Reference localities and categories are written for this project. External sources
 (OpenStreetMap, NaPTAN, National Rail, TrawsCymru and others) will each be documented

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WeatherNow } from "@/components/home/weather";
 import { HomeAlerts } from "@/components/news/updates";
+import { BridgeAlerts } from "@/components/travel/bridge-status";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { longDay } from "@/lib/long-day";
 import { href } from "@/lib/routes";
@@ -43,6 +44,7 @@ export function TodayPanel({ locale, t }: { locale: Locale; t: Dictionary }) {
       </div>
       <div className="border-coral-500 p-6 max-lg:border-t-8 lg:border-l-8">
         <h3 className="text-xl text-sea-900">{t.home.alertsTitle}</h3>
+        <BridgeAlerts locale={locale} t={t} />
         <HomeAlerts locale={locale} t={t} />
       </div>
       <div className="p-6 max-lg:border-t max-lg:border-slate-200">

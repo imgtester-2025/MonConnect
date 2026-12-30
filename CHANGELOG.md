@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.67.0 — 2026-12-30 — Live Britannia Bridge restrictions
+
+### Added
+- Britannia Bridge restrictions, such as speed limits and closures in high winds, beside the weather warnings on the home page and under Alerts on Travel. They come from Traffic Wales's open feed in English and Welsh, are checked every few minutes, and link to the full alert and the high wind rules.
+- When the feed can't be read, the page says so rather than showing no restrictions.
+
 ## 0.66.0 — 2026-12-30 — Business pages that fit the trade
 
 ### Added

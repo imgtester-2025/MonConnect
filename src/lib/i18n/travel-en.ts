@@ -7,6 +7,17 @@ export const travelEn = {
   loading: "Loading…",
   sections: { alerts: "Alerts", trains: "Trains", ferries: "Ferries", cameras: "Traffic cameras", live: "Live buses", routes: "Bus routes", buses: "Bus stops", links: "Roads and more" },
   alertsNone: "No travel alerts at the moment.",
+  bridge: {
+    title: "Britannia Bridge",
+    none: "No restrictions reported by Traffic Wales.",
+    unavailable: "Live bridge information is unavailable. Check with Traffic Wales before you travel.",
+    details: "Details",
+    source: "Traffic Wales",
+    crown: "Crown copyright",
+    updated: "Updated {date}, {time}",
+    checked: "Checked {time}",
+    rules: "High wind rules",
+  },
   alertsFailed: "Alerts could not be loaded. Please check Traffic Wales and Transport for Wales.",
   trains: {
     title: "Train departures",
