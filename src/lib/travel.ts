@@ -153,3 +153,17 @@ export const linkText = (l: TravelLink, locale: Locale) => ({
 export const trafficCamerasUrl: Record<Locale, string> = {
   en: "https://traffic.wales/cctv-cameras/a55", cy: "https://traffig.cymru/camerau-traffig/a55",
 };
+
+/** Restrictions on the Britannia Bridge, as the bridge-status function sends them. */
+export interface BridgeStatus {
+  status: "live" | "unavailable";
+  checked_at: string | null;
+  alerts: { ref: string; text_en: string; text_cy: string | null; link_en: string | null; link_cy: string | null; updated_at: string | null }[];
+}
+/** Traffic Wales's own list of alerts, and what it does on the bridge at each wind speed. */
+export const bridgeAlertsUrl: Record<Locale, string> = {
+  en: "https://traffic.wales/road-traffic-alerts", cy: "https://traffig.cymru/rhybuddion-traffig",
+};
+export const bridgeWindUrl: Record<Locale, string> = {
+  en: "https://traffic.wales/high-winds-britannia-bridge", cy: "https://traffig.cymru/a55-pont-britannia-gwyntoedd-cryfion",
+};

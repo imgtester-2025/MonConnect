@@ -69,6 +69,10 @@ verify_jwt = false
 [functions.weather]
 verify_jwt = false
 
+# Public restrictions on the Britannia Bridge, from Traffic Wales's open feed; no key needed.
+[functions.bridge-status]
+verify_jwt = false
+
 # Called by pg_cron with a database-generated secret, or by an administrator's "Check now".
 [functions.check-bookings]
 verify_jwt = false

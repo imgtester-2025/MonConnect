@@ -186,7 +186,7 @@ a clear unavailable/stale state instead of breaking a page.
 | TrawsCymru Open Data, Traveline Cymru | Bus timetables | Dataset coverage of Anglesey services; licence |
 | NaPTAN | Stops and stations | Open Government Licence |
 | Bus Open Data Service | Live bus positions where available | **Not guaranteed for Anglesey**; test real coverage first |
-| Traffic Wales | Roads, A55, Britannia Bridge | Feed access and terms |
+| Traffic Wales | Britannia Bridge restrictions | Open RSS feeds, updated every five minutes, no registration, credit required (`bridge-status`). The exact wording on the roadside signs is a separate DATEX II feed that needs an application to Traffic Wales |
 | Community radio (AzuraCast, hosted) | Automatic playing, stream, live desk | Not signed up yet. `radio-now` reads the station's public now-playing feed; the audio goes straight to listeners |
 | Ferry operators (Holyhead) | Schedules/status | No licensed feed found (Dec 2026). Irish Ferries' published timetable is kept by hand in `ferry_sailings`; live status is a link to each operator. Stena Line's website terms need its written consent before its times are reused |
 | Adzuna (jobs) | Job adverts on Anglesey | Needs a free key. Terms (Dec 2026): name and link on every advert, closed jobs removed, no published counts or averages. The free tier is described as for evaluation, so written confirmation is needed. Never yet called with a real key |
