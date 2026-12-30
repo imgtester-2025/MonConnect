@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { countedLink } from "@/components/visits/link-click";
 import { format, type Dictionary } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -29,7 +30,7 @@ export function BookTable({ id, name, t, detail = false, className = "" }: { id:
   if (!url) return null;
   return (
     <div className={className}>
-      <a href={url} target="_blank" rel="noopener noreferrer nofollow" aria-label={format(t.bookings.bookAt, { name })} data-book-table
+      <a href={url} {...countedLink("booking", "place", id)} target="_blank" rel="noopener noreferrer nofollow" aria-label={format(t.bookings.bookAt, { name })} data-book-table
         className={`inline-block rounded-full bg-teal-600 font-semibold text-white hover:bg-teal-700 ${detail ? "px-6 py-2.5" : "px-4 py-1.5 text-sm"}`}>
         {t.bookings.book}
       </a>

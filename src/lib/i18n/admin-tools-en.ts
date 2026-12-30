@@ -16,11 +16,11 @@ export const adminToolsEn = {
         reviews: "ratings stars",
         interest: "register newsletter early access",
         themes: "season christmas easter colours look",
-        visitors: "statistics stats traffic views visits country",
         audit: "history changes who",
       },
       members: { all: "search ban suspend roles delete remove account close", waiting: "approve new sign-ups signups join", welcome: "greeting hello automatic message new members" },
       moderation: { reports: "complaints flagged", queue: "approve pending listings waiting" },
+      visitors: { visits: "statistics stats traffic views country", clicks: "statistics website links click through type of business booking" },
       feedback: { inbox: "ideas problems suggestions contact form captcha bots", said: "you said we did public ideas" },
       bot: { appeals: "strikes review", decisions: "log held blocked", rules: "strikes ban photos AI", words: "swearing banned blocked" },
       commercial: {
@@ -55,6 +55,7 @@ export const adminToolsEn = {
   tools: {
     members: { all: "All members", waiting: "Waiting to join", welcome: "Welcome message" },
     moderation: { reports: "Reports", queue: "Approval queue" },
+    visitors: { visits: "Visits", clicks: "Clicks to businesses" },
     feedback: { inbox: "Messages", said: "You said, we did" },
     bot: { appeals: "Reviews asked for", decisions: "What it did", rules: "How it works", words: "Words" },
     commercial: {

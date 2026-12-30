@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
+import { AdminTools } from "@/components/admin/admin-tools";
+import { Clicks } from "@/components/admin/link-clicks";
 import { buttonSecondary, card, useFeedback } from "@/components/admin/ui";
 import { format, type Dictionary } from "@/lib/i18n";
 import { chartTop, countryName, visitPageLabel, type VisitorStatistics, type VisitRow } from "@/lib/visits";
@@ -16,8 +18,12 @@ const dateLocale = (locale: string) => (locale === "cy" ? ["cy-GB", "en-GB"] : "
 const visitsText = (t: Dictionary, n: number) => (n === 1 ? t.visitors.visitsOne : format(t.visitors.visits, { count: number(n) }));
 const viewsText = (t: Dictionary, n: number) => (n === 1 ? t.visitors.viewsOne : format(t.visitors.views, { count: number(n) }));
 
-/** Live visitor statistics. The database gives them to the main administrator only. */
+/** Visitor statistics. The database gives them to the main administrator only. */
 export function AdminVisitors() {
+  return <AdminTools section="visitors" panels={{ visits: <Visits />, clicks: <Clicks /> }} />;
+}
+
+function Visits() {
   const { supabase, t, locale } = useAdmin();
   const v = t.visitors;
   const [range, setRange] = useState<Range>("1");

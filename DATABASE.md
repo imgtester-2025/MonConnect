@@ -432,6 +432,14 @@ Visits by staff, robots and people who ask not to be counted are left out. `admi
 and answers only the account in `app.main_admin`: the first administrator the site had. To hand that over, change the row in the
 Supabase SQL editor: `update app.main_admin set user_id = '…' where id;`
 
+### Clicks to businesses (built)
+
+`record_link_click` counts someone following a business's website link, or a place's website or booking link (`countedLink` in
+`src/components/visits/link-click.ts`: use it on any new link to a business's own site). A trigger on `ad_events` adds advert clicks that leave the site.
+`app.link_clicks` holds daily totals with the type at the time, which stays when the business goes; `app.link_clicks_recent` holds a hash for up to an
+hour so that a repeat isn't counted. A place claimed by a business counts for the business. Staff, robots and people who opted out aren't counted.
+`admin_link_clicks` feeds Admin → Visitors → Clicks to businesses, for the main administrator only.
+
 ## Retention
 
 | Data | Retention |

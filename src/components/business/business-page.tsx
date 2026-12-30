@@ -17,6 +17,7 @@ import { usePageMeta } from "@/components/use-page-meta";
 import { errorText } from "@/lib/admin/access";
 import { asLayout, factsFor, itemColumns, layoutConfig, listConfigs, listsFor, type PageItem } from "@/lib/business/layouts";
 import { businessTheme, illustration, illustrations } from "@/lib/illustrations";
+import { countedLink } from "@/components/visits/link-click";
 import { claimSchema, enquirySchema, type DirectoryStatus } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { Reviews } from "@/components/reviews/reviews";
@@ -311,7 +312,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                   <div><dt className="font-medium text-slate-600">{p.email}</dt><dd><a className="break-all text-teal-700 underline" href={`mailto:${page.email}`}>{page.email}</a></dd></div>
                 )}
                 {page.website && (
-                  <div><dt className="font-medium text-slate-600">{p.website}</dt><dd><a className="break-all text-teal-700 underline" href={page.website} rel="noopener noreferrer nofollow" target="_blank">{page.website.replace(/^https:\/\//, "")}</a></dd></div>
+                  <div><dt className="font-medium text-slate-600">{p.website}</dt><dd><a className="break-all text-teal-700 underline" href={page.website} {...(page.status === "published" && countedLink("website", "business", page.id))} rel="noopener noreferrer nofollow" target="_blank">{page.website.replace(/^https:\/\//, "")}</a></dd></div>
                 )}
                 {page.address && (
                   <div><dt className="font-medium text-slate-600">{p.address}</dt><dd className="whitespace-pre-wrap">{page.address}</dd></div>

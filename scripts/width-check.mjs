@@ -51,6 +51,13 @@ const visitors = {
   breakdown: { page: busy("founding-business", "account"), source: busy("direct", "social"), country: busy("GB", "VC", "unknown"), device: busy("computer"), language: busy("en") },
 };
 
+const longClick = (extra) => ({ total: 12345, type_en: null, type_cy: null, place_type: null, slug: null, place_id: null, ...extra });
+const linkClicks = () => ({
+  since: "2026-12-30", total: 12345, kinds: { website: 12345, booking: 12345, advert: 12345 },
+  types: [{ name_en: "Attractions and activities", name_cy: "Atyniadau a gweithgareddau", place_type: null, total: 12345, listed: 123 }],
+  businesses: [longClick({ name: longName, slug: "prawf", type_en: "Retail", type_cy: "Manwerthu" })],
+});
+
 const longName = "Siop Prawf Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch";
 const listing = { id: "1", name: longName, category_id: null, source: "fsa", hold: null, slug: "prawf", website: `https://${longName.replaceAll(" ", "-").toLowerCase()}.example`, address: "1 High Street, Llangefni, LL77 7AA", locality: null, now: null };
 const listings = {
@@ -114,6 +121,7 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/profiles" && wantsOneRow) return { id: user.id, display_name: "Member" };
   if (url.pathname === "/rest/v1/rpc/is_main_admin") return true;
   if (url.pathname === "/rest/v1/rpc/admin_visitor_statistics") return visitors;
+  if (url.pathname === "/rest/v1/rpc/admin_link_clicks") return linkClicks();
   if (url.pathname === "/rest/v1/rpc/admin_alerts") return alerts;
   if (url.pathname === "/functions/v1/moderation-alerts") return { configured: true };
   if (url.pathname === "/rest/v1/rpc/admin_signups") return { total: 12345, unconfirmed: 12345, rows: [signup] };

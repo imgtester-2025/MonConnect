@@ -1,4 +1,5 @@
 import { isLocale, type Dictionary, type Locale } from "@/lib/i18n";
+import type { PlaceType } from "@/lib/places";
 import { moduleRoutes } from "@/lib/routes";
 
 /** Visitor counting. Nothing here is stored on the visitor's device except a wish not to be counted. */
@@ -82,6 +83,15 @@ export interface VisitorStatistics {
   periods: Record<"today" | "yesterday" | "week" | "month", VisitTotals>;
   chart: ({ at: string } & VisitTotals)[];
   breakdown: Partial<Record<"page" | "source" | "country" | "device" | "language", VisitRow[]>>;
+}
+
+/** Clicks through to businesses' own websites (Admin → Visitors → Clicks to businesses). */
+export interface LinkClicks {
+  since: string | null;
+  total: number;
+  kinds: Partial<Record<"website" | "booking" | "advert", number>>;
+  types: { name_en: string | null; name_cy: string | null; place_type: PlaceType | null; total: number; listed: number }[];
+  businesses: { name: string; slug: string | null; place_id: string | null; type_en: string | null; type_cy: string | null; place_type: PlaceType | null; total: number }[];
 }
 
 /** A country's name from its two-letter code. Browsers without Welsh names give the English one. */
