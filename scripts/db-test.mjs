@@ -2250,7 +2250,7 @@ try {
     await expectError("insert into business_services (organisation_id, name, list) values ($1, 'An item', 'weapons')", [org], /list_check/);
     await expectError("insert into business_services (organisation_id, name, features) values ($1, 'An item', array[''])", [org], /features_check/);
     await expectError("insert into business_services (organisation_id, name, dietary) values ($1, 'An item', array['nut_free'])", [org], /dietary_check/);
-    await db.query("update organisations set page_layout = 'packages', page_facts = array['free_quotes'], registrations = 'Gas Safe 000000' where id = $1", [org]);
+    await db.query("update organisations set page_layout = 'packages', page_facts = array['free_quotes', 'landlord_certificates'], registrations = 'Gas Safe 000000' where id = $1", [org]);
     await expectError("update organisations set page_facts = array['best_on_anglesey'] where id = $1", [org], /page_facts_check/);
     const defaulted = (await add("price_text", "'£1'")).rows[0];
     if (defaulted.list !== "packages") throw new Error(`new items don't follow the page type: ${defaulted.list}`);
@@ -2269,7 +2269,7 @@ try {
 
     const page = async () => (await db.query("select business_page(slug) p from organisations where id = $1", [org])).rows[0].p;
     const full = await page();
-    if (!full.tailored || full.category.layout !== "packages" || full.facts.join() !== "free_quotes" || !full.registrations) throw new Error(JSON.stringify(full));
+    if (!full.tailored || full.category.layout !== "packages" || full.facts.join() !== "free_quotes,landlord_certificates" || !full.registrations) throw new Error(JSON.stringify(full));
 
     // Back on Premium: nothing is lost, the extras stop showing, and old details don't block an edit.
     await asOwner();

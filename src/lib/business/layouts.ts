@@ -78,21 +78,97 @@ export function listsFor(layout: PageLayout, items: { list: ItemList }[] = []): 
   return [...offered, ...itemLists.filter((l) => !offered.includes(l) && items.some((i) => i.list === l))];
 }
 
-const factsByLayout = {
+/** Every fact a page can hold. The database accepts the same list (organisations_page_facts_check). */
+export const pageFacts = [
+  "free_quotes", "free_consultation", "emergency", "evenings_weekends", "home_visits", "remote_help",
+  "walk_ins", "card_payments", "monthly_payments", "click_collect", "local_delivery", "gift_vouchers",
+  "takeaway", "dogs_welcome", "family_friendly", "parking", "step_free", "wifi",
+  "insured", "planning_help", "references", "landlord_certificates", "ev_chargers", "drop_off",
+  "no_fix_no_fee", "bilingual_websites", "aftercare", "mot", "courtesy_car", "car_collection",
+  "breakdown", "dbs_checked", "own_supplies", "holiday_lets", "waste_removed", "regular_visits",
+  "tree_work", "breakfast", "ev_charging", "book_ahead", "airport_ferry", "wheelchair_vehicle",
+  "large_groups", "takes_bookings", "phone_orders", "outdoor_seating", "indoor_seating", "live_music",
+  "shows_sport", "cakes_to_order", "dairy_free", "online_sessions", "weddings", "farm_gate",
+  "trade_orders", "posts_orders", "visitors_welcome", "pet_collection", "overnight_stays",
+] as const;
+export type PageFact = (typeof pageFacts)[number];
+
+/** For categories without options of their own, and for a page type the owner chose instead. */
+const factsByLayout: Record<PageLayout, readonly PageFact[]> = {
   general: ["free_quotes", "home_visits", "evenings_weekends", "card_payments", "parking", "step_free"],
-  trades: ["free_quotes", "emergency", "evenings_weekends", "card_payments"],
+  trades: ["free_quotes", "emergency", "evenings_weekends", "insured", "card_payments"],
   food: ["takeaway", "local_delivery", "dogs_welcome", "family_friendly", "parking", "step_free", "wifi", "card_payments"],
-  accommodation: ["parking", "wifi", "dogs_welcome", "family_friendly", "step_free"],
+  accommodation: ["breakfast", "parking", "wifi", "dogs_welcome", "family_friendly", "step_free", "ev_charging"],
   retail: ["click_collect", "local_delivery", "gift_vouchers", "card_payments", "parking", "step_free"],
   wellbeing: ["walk_ins", "home_visits", "evenings_weekends", "gift_vouchers", "card_payments", "parking", "step_free"],
   attraction: ["family_friendly", "dogs_welcome", "gift_vouchers", "card_payments", "parking", "step_free"],
   services: ["free_consultation", "home_visits", "remote_help", "evenings_weekends", "card_payments"],
   packages: ["free_consultation", "remote_help", "monthly_payments", "evenings_weekends"],
-} as const satisfies Record<PageLayout, readonly string[]>;
-export type PageFact = (typeof factsByLayout)[PageLayout][number];
+};
 
-/** The "Good to know" facts a layout offers. */
-export const factsFor = (layout: PageLayout): readonly PageFact[] => factsByLayout[layout];
+/** Which registrations wording suits a business. Null hides the box: most shops and kitchens have none to give. */
+export type RegistrationHint = "general" | "builders" | "plumbers" | "electricians" | "garages" | "taxis" | "professional" | "pets" | "producers" | "visitors";
+const registrationsByLayout: Record<PageLayout, RegistrationHint | null> = {
+  general: "general", trades: "general", food: null, accommodation: "visitors", retail: null, wellbeing: "professional",
+  attraction: "visitors", services: "general", packages: null,
+};
+
+interface CategoryOptions {
+  /** The layout these belong to. They're set aside when the page uses another. */
+  layout: PageLayout;
+  facts: readonly PageFact[];
+  registrations: RegistrationHint | null;
+}
+
+const eatIn: CategoryOptions = { layout: "food", facts: ["takes_bookings", "takeaway", "outdoor_seating", "dogs_welcome", "family_friendly", "parking", "step_free", "wifi"], registrations: null };
+const pub: CategoryOptions = { layout: "food", facts: ["takes_bookings", "outdoor_seating", "dogs_welcome", "family_friendly", "live_music", "shows_sport", "parking", "step_free"], registrations: null };
+const takeaway: CategoryOptions = { layout: "food", facts: ["phone_orders", "local_delivery", "indoor_seating", "card_payments", "parking", "step_free"], registrations: null };
+
+/** By category slug. A category an administrator adds later gets its layout's options. */
+export const categoryOptions: Record<string, CategoryOptions> = {
+  builders: { layout: "trades", facts: ["free_quotes", "insured", "references", "planning_help"], registrations: "builders" },
+  plumbers: { layout: "trades", facts: ["free_quotes", "emergency", "evenings_weekends", "landlord_certificates", "insured", "card_payments"], registrations: "plumbers" },
+  electricians: { layout: "trades", facts: ["free_quotes", "emergency", "evenings_weekends", "landlord_certificates", "ev_chargers", "insured"], registrations: "electricians" },
+  garages: { layout: "trades", facts: ["mot", "courtesy_car", "car_collection", "breakdown", "card_payments"], registrations: "garages" },
+  cleaning: { layout: "trades", facts: ["free_quotes", "regular_visits", "holiday_lets", "own_supplies", "dbs_checked", "insured"], registrations: "general" },
+  gardening: { layout: "trades", facts: ["free_quotes", "regular_visits", "tree_work", "waste_removed", "insured"], registrations: "general" },
+  "it-web": { layout: "services", facts: ["home_visits", "remote_help", "drop_off", "no_fix_no_fee", "evenings_weekends", "card_payments"], registrations: null },
+  professional: { layout: "services", facts: ["free_consultation", "home_visits", "remote_help", "evenings_weekends", "step_free"], registrations: "professional" },
+  taxis: { layout: "services", facts: ["book_ahead", "airport_ferry", "wheelchair_vehicle", "large_groups", "evenings_weekends", "card_payments"], registrations: "taxis" },
+  pets: { layout: "services", facts: ["home_visits", "pet_collection", "overnight_stays", "evenings_weekends", "insured"], registrations: "pets" },
+  "web-design": { layout: "packages", facts: ["free_consultation", "monthly_payments", "bilingual_websites", "aftercare", "remote_help"], registrations: null },
+  agriculture: { layout: "retail", facts: ["farm_gate", "click_collect", "local_delivery", "trade_orders", "parking"], registrations: "producers" },
+  "food-producers": { layout: "retail", facts: ["visitors_welcome", "click_collect", "local_delivery", "posts_orders", "trade_orders"], registrations: "producers" },
+  "hair-beauty": { layout: "wellbeing", facts: ["walk_ins", "home_visits", "evenings_weekends", "weddings", "gift_vouchers", "step_free"], registrations: "professional" },
+  wellbeing: { layout: "wellbeing", facts: ["home_visits", "online_sessions", "evenings_weekends", "gift_vouchers", "parking", "step_free"], registrations: "professional" },
+  "cafes-restaurants": eatIn,
+  restaurants: eatIn,
+  cafes: eatIn,
+  "fine-dining": eatIn,
+  carveries: eatIn,
+  "pubs-bars": pub,
+  pubs: pub,
+  bars: pub,
+  takeaways: takeaway,
+  "fish-and-chips": takeaway,
+  bakeries: { layout: "food", facts: ["cakes_to_order", "click_collect", "takeaway", "indoor_seating", "card_payments", "step_free"], registrations: null },
+  "ice-cream": { layout: "food", facts: ["takeaway", "outdoor_seating", "dairy_free", "dogs_welcome", "card_payments", "step_free"], registrations: null },
+};
+
+const optionsFor = (layout: PageLayout, category?: string | null) => {
+  const own = category ? categoryOptions[category] : undefined;
+  return own?.layout === layout ? own : undefined;
+};
+
+/** The "Good to know" facts offered for a business's category, or for its page type. */
+export function factsFor(layout: PageLayout, category?: string | null): readonly PageFact[] {
+  return optionsFor(layout, category)?.facts ?? factsByLayout[layout];
+}
+
+export function registrationHint(layout: PageLayout, category?: string | null): RegistrationHint | null {
+  const own = optionsFor(layout, category);
+  return own ? own.registrations : registrationsByLayout[layout];
+}
 
 /** One line each: trimmed, blanks dropped, within what the database accepts. */
 export function featureLines(text: string): string[] {

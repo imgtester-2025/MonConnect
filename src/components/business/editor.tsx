@@ -28,7 +28,7 @@ export const orgColumns =
   "id, name, slug, category_id, locality_id, summary, description, address_text, telephone, email, website, " +
   "is_mainland, serves_whole_island, service_locality_ids, social_links, logo_path, cover_path, directory_status, moderation_note, origin, " +
   "page_layout, page_facts, registrations, " +
-  "category:categories(page_layout)";
+  "category:categories(slug, name_en, name_cy, page_layout)";
 
 export interface OrgRow {
   id: string;
@@ -56,7 +56,7 @@ export interface OrgRow {
   page_facts: string[];
   registrations: string | null;
   /** Decides the page layout and the names used for items (menu, products, services…). */
-  category: { page_layout: string } | null;
+  category: { slug: string; name_en: string; name_cy: string; page_layout: string } | null;
 }
 
 interface Form {
