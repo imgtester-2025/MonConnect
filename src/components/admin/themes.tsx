@@ -10,7 +10,7 @@ import { localDay } from "@/lib/events";
 import { format, type Locale } from "@/lib/i18n";
 import { welshMonths } from "@/lib/long-day";
 import { href, withBase } from "@/lib/routes";
-import { currentTheme, hasYearlyDates, isPlaceTheme, isThemeId, nextDates, previewParam, shiftDay, webAddress, type ThemeId, type ThemeRow } from "@/lib/themes";
+import { currentTheme, hasYearlyDates, isOneRun, isPlaceTheme, isThemeId, nextDates, previewParam, shiftDay, webAddress, type ThemeId, type ThemeRow } from "@/lib/themes";
 
 const monthNames = (locale: Locale): string[] =>
   locale === "cy" ? welshMonths : Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(2001, m, 1)).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" }));
@@ -22,7 +22,7 @@ function dateText(day: string, locale: Locale): string {
 }
 
 type Row = ThemeRow & { id: ThemeId };
-type Change = Partial<Pick<ThemeRow, "yearly" | "start_day" | "end_day" | "shown_until" | "link_url">>;
+type Change = Partial<Pick<ThemeRow, "yearly" | "start_day" | "end_day" | "shown_until" | "link_url" | "only_year">>;
 
 export function AdminThemes() {
   const { supabase, t, locale } = useAdmin();
@@ -108,6 +108,10 @@ function ThemeCard({ row, today, showing, busy, change, show, fail }: {
   const s = t.admin.themes;
   const name = s.names[row.id];
   const next = hasYearlyDates(row) ? nextDates(row, today) : null;
+  const oneRun = isOneRun(row.id);
+  const nextYear = next && Number(next.from.slice(0, 4));
+  // A one-off run that has finished counts as off, so switching it on again books the next one.
+  const scheduled = row.yearly && (!row.only_year || row.only_year === nextYear);
   const [until, setUntil] = useState(row.shown_until ?? (next && next.from <= today ? next.to : shiftDay(today, 14)));
   const [start, setStart] = useState(row.start_day);
   const [end, setEnd] = useState(row.end_day);
@@ -136,10 +140,11 @@ function ThemeCard({ row, today, showing, busy, change, show, fail }: {
       </div>
 
       {next && <label className="flex items-start gap-3">
-        <input type="checkbox" role="switch" checked={row.yearly} disabled={busy} className="mt-0.5 h-5 w-5 shrink-0"
-          aria-label={format(s.yearlyFor, { name })} onChange={() => void change(row.id, { yearly: !row.yearly })} />
+        <input type="checkbox" role="switch" checked={scheduled} disabled={busy} className="mt-0.5 h-5 w-5 shrink-0"
+          aria-label={format(oneRun ? s.onceFor : s.yearlyFor, { name })}
+          onChange={() => void change(row.id, { yearly: !scheduled, ...(oneRun ? { only_year: scheduled ? null : nextYear } : {}) })} />
         <span>
-          {format(s.yearly, { dates: row.start_day && row.end_day ? between(row.start_day, row.end_day) : name })}
+          {oneRun ? format(s.once, { dates: between(next.from, next.to) }) : format(s.yearly, { dates: row.start_day && row.end_day ? between(row.start_day, row.end_day) : name })}
           {!row.start_day && <span className="block text-sm text-slate-600">{format(s.easterDates, { dates: between(next.from, next.to) })}</span>}
         </span>
       </label>}

@@ -90,7 +90,8 @@ const signup = { id: "1", display_name: longName, email: `${"a".repeat(60)}@exam
 const themes = [
   { id: "christmas", yearly: false, start_day: "12-01", end_day: "01-06", shown_until: null, link_url: null },
   { id: "menai-bridge", yearly: false, start_day: "01-26", end_day: "01-31", shown_until: null, link_url: null },
-  { id: "monuts", yearly: false, start_day: null, end_day: null, shown_until: null, link_url: listing.website },
+  { id: "monuts-valentines", yearly: false, start_day: "02-08", end_day: "02-14", shown_until: null, link_url: null },
+  { id: "monuts", yearly: false, start_day: "02-01", end_day: "02-22", shown_until: null, link_url: listing.website },
 ];
 const welcome = {
   enabled: true, due_total: 12345, done_total: 12345, wording: { subject_en: longName, body_en: longName, subject_cy: longName, body_cy: longName },

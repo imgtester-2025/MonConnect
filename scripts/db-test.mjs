@@ -2887,7 +2887,9 @@ try {
     await expectError("select admin_show_theme('carnival', current_date + 1)", [], /not found/);
     await expectError("update site_themes set start_day = '02-29' where id = 'spring'", [], /out of range/);
     await expectError("update site_themes set start_day = null where id = 'spring'", [], /both_days/);
-    await expectError("update site_themes set yearly = true where id = 'monuts'", [], /yearly_dates/);
+    await expectError("update site_themes set yearly = true, start_day = null, end_day = null where id = 'monuts'", [], /yearly_dates/);
+    await expectError("update site_themes set only_year = 1999 where id = 'monuts'", [], /only_year/);
+    if ((await db.query("update site_themes set yearly = true, only_year = 2027 where id like 'monuts%'")).rowCount !== 2) throw new Error("admin couldn't schedule both Mônuts themes");
     await expectError("update site_themes set link_url = 'javascript:alert(1)' where id = 'monuts'", [], /link_url/);
     if ((await db.query("update site_themes set link_url = 'https://example.org/' where id = 'monuts'")).rowCount !== 1) throw new Error("admin couldn't set the shop's address");
     if ((await db.query("update site_themes set yearly = true where id = 'easter'")).rowCount !== 1) throw new Error("Easter should come back every year");
