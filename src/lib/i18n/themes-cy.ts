@@ -1,7 +1,10 @@
 import type { themesEn } from "./themes-en";
 
 export const themesCy: typeof themesEn = {
-  title: "Themâu tymhorol",
+  title: "Themâu",
+  seasons: "Tymhorau ac achlysuron",
+  places: "Trefi a phentrefi",
+  placesHint: "Mae gan bob un ei lliwiau ei hun a thirnod lleol uwchben y troedyn.",
   intro: "Mae pob thema yn newid lliwiau'r safle ac yn ychwanegu addurniadau. Pan nad oes un ymlaen, bydd y safle yn ei arddull arferol.",
   now: "Yn dangos nawr: {name}, tan {date}",
   usual: "Yn dangos nawr: yr arddull arferol",
@@ -42,5 +45,15 @@ export const themesCy: typeof themesEn = {
     bonfire: "Noson Tân Gwyllt",
     christmas: "Y Nadolig",
     monuts: "Mônuts",
+    amlwch: "Amlwch",
+    beaumaris: "Biwmares",
+    benllech: "Benllech",
+    holyhead: "Caergybi",
+    llanfairpwll: "Llanfairpwll",
+    llangefni: "Llangefni",
+    "menai-bridge": "Porthaethwy",
+    moelfre: "Moelfre",
+    newborough: "Niwbwrch",
+    rhosneigr: "Rhosneigr",
   },
 };

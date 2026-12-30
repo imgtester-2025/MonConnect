@@ -10,7 +10,7 @@ import { localDay } from "@/lib/events";
 import { format, type Locale } from "@/lib/i18n";
 import { welshMonths } from "@/lib/long-day";
 import { href, withBase } from "@/lib/routes";
-import { currentTheme, hasYearlyDates, isThemeId, nextDates, previewParam, shiftDay, webAddress, type ThemeId, type ThemeRow } from "@/lib/themes";
+import { currentTheme, hasYearlyDates, isPlaceTheme, isThemeId, nextDates, previewParam, shiftDay, webAddress, type ThemeId, type ThemeRow } from "@/lib/themes";
 
 const monthNames = (locale: Locale): string[] =>
   locale === "cy" ? welshMonths : Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(2001, m, 1)).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" }));
@@ -84,12 +84,18 @@ export function AdminThemes() {
       </section>
 
       <p className="text-sm text-slate-600">{s.overlap}</p>
-      <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {rows?.map((row) => (
-          <ThemeCard key={`${row.id} ${row.start_day} ${row.end_day}`} row={row} today={today} showing={now?.id === row.id} busy={busy} change={change}
-            show={(until) => run(supabase.rpc("admin_show_theme", { p_theme: row.id, p_until: until }))} fail={feedback.fail} />
-        ))}
-      </ul>
+      {rows && [false, true].map((places) => (
+        <section key={String(places)} aria-labelledby={places ? "place-themes" : "season-themes"}>
+          <h2 id={places ? "place-themes" : "season-themes"} className="text-lg font-bold text-sea-900">{places ? s.places : s.seasons}</h2>
+          {places && <p className="mt-1 text-sm text-slate-600">{s.placesHint}</p>}
+          <ul className="mt-4 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {rows.filter((row) => isPlaceTheme(row.id) === places).map((row) => (
+              <ThemeCard key={`${row.id} ${row.start_day} ${row.end_day}`} row={row} today={today} showing={now?.id === row.id} busy={busy} change={change}
+                show={(until) => run(supabase.rpc("admin_show_theme", { p_theme: row.id, p_until: until }))} fail={feedback.fail} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

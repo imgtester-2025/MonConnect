@@ -89,6 +89,7 @@ const signup = { id: "1", display_name: longName, email: `${"a".repeat(60)}@exam
 
 const themes = [
   { id: "christmas", yearly: false, start_day: "12-01", end_day: "01-06", shown_until: null, link_url: null },
+  { id: "menai-bridge", yearly: false, start_day: "01-26", end_day: "01-31", shown_until: null, link_url: null },
   { id: "monuts", yearly: false, start_day: null, end_day: null, shown_until: null, link_url: listing.website },
 ];
 const welcome = {
