@@ -43,6 +43,13 @@ describe("which theme shows", () => {
     expect(currentTheme([christmas, shown], "2027-01-02")).toEqual({ id: "monuts", until: "2027-01-02" });
     expect(currentTheme([christmas, shown], "2027-01-03")?.id).toBe("christmas");
   });
+  it("runs Mônuts through February once, with the Valentine's version inside it", () => {
+    const rows = [row("monuts", "02-01", "02-22", { only_year: 2027 }), row("monuts-valentines", "02-08", "02-14", { only_year: 2027 }), row("st-davids", "02-23", "03-01")];
+    const on = (day: string) => currentTheme(rows, day)?.id ?? null;
+    expect(["2027-01-31", "2027-02-01", "2027-02-07", "2027-02-08", "2027-02-14", "2027-02-15", "2027-02-22", "2027-02-23"].map(on))
+      .toEqual([null, "monuts", "monuts", "monuts-valentines", "monuts-valentines", "monuts", "monuts", "st-davids"]);
+    expect([on("2026-02-10"), on("2028-02-10")]).toEqual([null, null]);
+  });
   it("ignores a theme this version of the site has no artwork for", () => {
     expect(currentTheme([row("carnival", "01-01", "12-31")], "2026-06-01")).toBeNull();
   });
@@ -84,8 +91,8 @@ describe.each(themeIds)("%s", (id) => {
   });
   it("has its artwork", () => {
     const files = readdirSync(dir).filter((f) => f.startsWith(`${id}-`));
-    // Mônuts leaves the logo as it is.
-    for (const part of ["garland", "scene", ...(id === "monuts" ? [] : ["badge"])]) expect(files).toContain(`${id}-${part}.svg`);
+    // The Mônuts themes leave the logo as it is.
+    for (const part of ["garland", "scene", ...(id.startsWith("monuts") ? [] : ["badge"])]) expect(files).toContain(`${id}-${part}.svg`);
   });
 });
 

@@ -2,9 +2,9 @@
 export const placeThemeIds = [
   "amlwch", "beaumaris", "benllech", "holyhead", "llanfairpwll", "llangefni", "menai-bridge", "moelfre", "newborough", "rhosneigr",
 ] as const;
-/** The themes there are colours and artwork for (src/app/seasons): the seasons in calendar order, Mônuts, which has no season, then the places. */
+/** The themes there are colours and artwork for (src/app/seasons): the seasons in calendar order, the two Mônuts themes, then the places. */
 export const themeIds = [
-  "new-year", "st-dwynwen", "st-davids", "easter", "spring", "summer", "autumn", "halloween", "bonfire", "christmas", "monuts",
+  "new-year", "st-dwynwen", "st-davids", "easter", "spring", "summer", "autumn", "halloween", "bonfire", "christmas", "monuts", "monuts-valentines",
   ...placeThemeIds,
 ] as const;
 export type ThemeId = (typeof themeIds)[number];
@@ -19,6 +19,8 @@ export interface ThemeRow {
   shown_until: string | null;
   /** Where the shop in the Mônuts scene leads; null while it isn't a link. */
   link_url?: string | null;
+  /** Set when the dates count in one year only, the year they start in. Null repeats them every year. */
+  only_year?: number | null;
 }
 
 /** First and last date, both "YYYY-MM-DD" and included. */
@@ -36,6 +38,11 @@ export function isThemeId(value: unknown): value is ThemeId {
 
 export function isPlaceTheme(id: ThemeId): boolean {
   return (placeThemeIds as readonly string[]).includes(id);
+}
+
+/** A theme for a business shows for one agreed run, so its dates don't come round again by themselves. */
+export function isOneRun(id: ThemeId): boolean {
+  return id === "monuts" || id === "monuts-valentines";
 }
 
 export function shiftDay(day: string, by: number): string {
@@ -77,7 +84,7 @@ export function webAddress(typed: string): string | null {
   return url.href;
 }
 
-/** A theme with no season, such as Mônuts, is only ever shown by hand. */
+/** Without dates of its own, only Easter can come round; any other theme is shown by hand. */
 export function hasYearlyDates(row: Pick<ThemeRow, "id" | "start_day">): boolean {
   return row.start_day !== null || row.id === "easter";
 }
@@ -100,8 +107,8 @@ export function currentTheme(rows: readonly ThemeRow[], today: string): CurrentT
   if (byHand) return { id: byHand.id, until: byHand.shown_until! };
   const on = known
     .filter((r) => r.yearly && hasYearlyDates(r))
-    .map((r) => ({ id: r.id, dates: nextDates(r, today) }))
-    .filter(({ dates }) => dates.from <= today)
+    .map((r) => ({ id: r.id, dates: r.only_year ? datesIn(r, r.only_year) : nextDates(r, today) }))
+    .filter(({ dates }) => dates.from <= today && dates.to >= today)
     .sort((a, b) => length(a.dates) - length(b.dates))[0];
   return on ? { id: on.id, until: on.dates.to } : null;
 }
