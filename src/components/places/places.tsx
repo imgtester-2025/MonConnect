@@ -20,6 +20,7 @@ import { BookTable } from "@/components/places/book-table";
 import { PlaceMap } from "@/components/places/place-map";
 import { SaveButton } from "@/components/places/save-button";
 import { RatingLine, Reviews } from "@/components/reviews/reviews";
+import { countedLink } from "@/components/visits/link-click";
 import { usePageMeta } from "@/components/use-page-meta";
 import { byLabel, byName } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
@@ -341,7 +342,7 @@ export function PlacePage({ locale, t }: { locale: Locale; t: Dictionary }) {
             </div>
           )}
           {p.telephone && <div className={row}><dt className="font-semibold">{pp.phone}</dt><dd><a className="text-teal-700 underline" href={`tel:${p.telephone.replace(/\s+/g, "")}`}>{p.telephone}</a></dd></div>}
-          {p.website && <div className={row}><dt className="font-semibold">{pp.website}</dt><dd><a className="break-all text-teal-700 underline" href={p.website} target="_blank" rel="noopener noreferrer nofollow">{new URL(p.website).hostname.replace(/^www\./, "")}</a></dd></div>}
+          {p.website && <div className={row}><dt className="font-semibold">{pp.website}</dt><dd><a className="break-all text-teal-700 underline" href={p.website} {...countedLink("website", "place", p.id)} target="_blank" rel="noopener noreferrer nofollow">{new URL(p.website).hostname.replace(/^www\./, "")}</a></dd></div>}
           {p.opening_hours && (
             <div className={row}>
               <dt className="font-semibold">{pp.hours}</dt>

@@ -3,27 +3,18 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { isStandalone } from "@/components/app/use-install";
+import { optedOut } from "@/components/visits/opted-out";
 import { looksLikeBot } from "@/lib/business/model";
 import { publicEnv } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase/client";
 import {
-  asksNotToBeCounted, carriesOn, handedOver, VISIT_BEAT_MS, VISIT_GAP_MS, VISIT_OPT_OUT_KEY, visitPage, visitSource,
+  carriesOn, handedOver, VISIT_BEAT_MS, VISIT_GAP_MS, visitPage, visitSource,
   type VisitDevice, type VisitSource,
 } from "@/lib/visits";
 
 // Kept in memory only, so counting stores nothing on the visitor's device.
 let visit: { id: string; source: VisitSource; isNew: boolean; sentAt: number } | null = null;
 let stopped = false;
-
-function optedOut(): boolean {
-  let choice: string | null = null;
-  try {
-    choice = window.localStorage.getItem(VISIT_OPT_OUT_KEY);
-  } catch {
-    // Storage is blocked, so there is no saved choice.
-  }
-  return asksNotToBeCounted(navigator, choice);
-}
 
 function device(): VisitDevice {
   if (!window.matchMedia("(pointer: coarse)").matches) return "computer";

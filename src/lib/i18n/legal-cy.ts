@@ -46,7 +46,7 @@ export const legalCy: typeof legalEn = {
           "Os ydych chi'n cofrestru eich diddordeb: eich e-bost, eich ardal a'ch dewisiadau. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd i atal camddefnydd.",
           "Os ydych chi'n anfon adborth atom: eich neges, a'ch enw a'ch e-bost os ydych chi'n eu rhoi. Dim ond ni sy'n ei ddarllen. Rydyn ni hefyd yn cadw ffurf gudd o'ch cyfeiriad rhyngrwyd am ddau ddiwrnod i atal camddefnydd. Os gweithredwn ar eich syniad, efallai y byddwn yn dweud hynny ar y safle yn ein geiriau ein hunain, heb eich enw.",
           "Os ydych chi'n anfon cerddoriaeth atom ar gyfer y radio: y recordiad, eich enw, y caniatâd a roesoch a phryd. Gall y teitl, enw'r artist, o ble rydych chi'n dod a'ch dolen fod yn gyhoeddus. Rydyn ni'n cadw cofnod o'r caniatâd ar ôl i drac gael ei dynnu'n ôl.",
-          "Ymweliadau: faint sydd, pa adrannau sy'n cael eu hagor, y math o wefan y daeth pobl ohoni (fel Facebook neu Google), y math o ddyfais, yr iaith a'r wlad. Daw'r wlad o'ch cysylltiad rhyngrwyd; dydyn ni ddim yn canfod eich tref. Cyfansymiau yw'r rhain. Dydyn ni ddim yn cadw eich cyfeiriad rhyngrwyd nac yn cysylltu ymweliad â chi na'ch cyfrif.",
+          "Ymweliadau: faint sydd, pa adrannau sy'n cael eu hagor, y math o wefan y daeth pobl ohoni (fel Facebook neu Google), y math o ddyfais, yr iaith a'r wlad. Daw'r wlad o'ch cysylltiad rhyngrwyd; dydyn ni ddim yn canfod eich tref. Rydyn ni hefyd yn cyfrif cliciau i wefan neu dudalen archebu pob busnes. Cyfansymiau yw'r rhain. Dydyn ni ddim yn cadw eich cyfeiriad rhyngrwyd nac yn cysylltu ymweliad na chlic â chi na'ch cyfrif.",
           "Cofnodion cymedroli: adroddiadau, gwiriadau awtomatig, penderfyniadau a'r rhesymau drostyn nhw, unrhyw rybuddion ar eich cyfrif, a'r hyn rydych chi'n ei ddweud os ydych chi'n gofyn am adolygiad.",
         ],
         charityPoints: [
@@ -100,7 +100,7 @@ export const legalCy: typeof legalEn = {
           "Y lle a ddewiswch ar gyfer y tywydd. Os ydych chi'n defnyddio eich lleoliad, rydyn ni'n ei gadw o fewn tua chilometr.",
           "Os ydych chi'n agor y map diffibrilwyr: copi o'r rhestr gyhoeddus, fel ei fod yn dal i weithio heb signal. Dydy eich lleoliad ar hwn nac ar unrhyw fap byw arall byth yn cael ei anfon atom ni na'i gadw.",
           "Mae'r rhain yn gwneud i'r safle weithio fel y gofynnoch chi, felly does dim baner cwcis. Gallwch eu clirio yng ngosodiadau eich porwr.",
-          "Rydyn ni'n cyfrif ymweliadau, a pha mor aml mae hysbysebion yn cael eu gweld a'u clicio, heb storio dim ar eich dyfais na'i gysylltu â chi. Gallwch ofyn i ni beidio â chyfrif eich ymweliadau, ymhellach i lawr y dudalen hon. Os gwnewch chi, rydyn ni'n cadw'r dewis hwnnw ar eich dyfais.",
+          "Rydyn ni'n cyfrif ymweliadau, cliciau i wefannau busnesau, a pha mor aml mae hysbysebion yn cael eu gweld a'u clicio, heb storio dim ar eich dyfais na'i gysylltu â chi. Gallwch ofyn i ni beidio â chyfrif eich ymweliadau a'ch cliciau i wefannau, ymhellach i lawr y dudalen hon. Os gwnewch chi, rydyn ni'n cadw'r dewis hwnnw ar eich dyfais.",
         ],
       },
       keep: {

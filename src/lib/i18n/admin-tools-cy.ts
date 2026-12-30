@@ -21,11 +21,11 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
         reviews: "sgôr sêr",
         interest: "cofrestru cylchlythyr mynediad cynnar",
         themes: "tymor Nadolig Pasg lliwiau golwg",
-        visitors: "ystadegau traffig ymweliadau gwlad",
         audit: "hanes newidiadau pwy",
       },
       members: { all: "chwilio gwahardd atal rolau dileu tynnu cyfrif cau", waiting: "cymeradwyo cofrestru newydd ymuno", welcome: "croeso cyfarch neges awtomatig aelodau newydd" },
       moderation: { reports: "cwynion", queue: "cymeradwyo hysbysebion aros" },
+      visitors: { visits: "ystadegau traffig gwlad", clicks: "ystadegau gwefan dolenni math o fusnes archebu" },
       feedback: { inbox: "syniadau problemau awgrymiadau cysylltu ffurflen captcha botiau", said: "syniadau cyhoeddus rhestr" },
       bot: { appeals: "rhybuddion adolygiad", decisions: "log dal rhwystro", rules: "rhybuddion gwahardd lluniau AI", words: "rhegi gwaharddedig" },
       commercial: {
@@ -60,6 +60,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
   tools: {
     members: { all: "Pob aelod", waiting: "Yn aros i ymuno", welcome: "Neges groeso" },
     moderation: { reports: "Adroddiadau", queue: "Ciw cymeradwyo" },
+    visitors: { visits: "Ymweliadau", clicks: "Cliciau i fusnesau" },
     feedback: { inbox: "Negeseuon", said: "Dywedoch chi, gwnaethon ni" },
     bot: { appeals: "Ceisiadau am adolygiad", decisions: "Beth wnaeth y bot", rules: "Sut mae'n gweithio", words: "Geiriau" },
     commercial: {

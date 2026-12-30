@@ -5097,6 +5097,83 @@ try {
     if ((await statistics()).periods.today.visits !== 1) throw new Error("totals changed");
   });
 
+  const click = (kind, item, id, n = 1) =>
+    db.query("select record_link_click($1, $2, $3, $4) ok", [kind, item, id, `link-visitor-000${n}`]).then((r) => r.rows[0].ok);
+  const linkClicks = async (days = 30) => (await db.query("select admin_link_clicks($1) c", [days])).rows[0].c;
+  const clickPlace = async (org = null) => (await db.query(`insert into places (kind, type, name, point, osm_ref, website, organisation_id)
+    values ('eat_drink', 'cafe', 'Caffi Prawf', 'point(-4.3 53.25)', $1, 'https://caffi.example.test', $2) returning id`, [`node/${crypto.randomInt(1e9)}`, org])).rows[0].id;
+
+  await test("clicks to a business's website are totals by type, once an hour each, for the main administrator only", async () => {
+    const main = await makeStaff("admin");
+    const other = await makeStaff("admin");
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await asOwner();
+    await db.query("update organisations set website = 'https://siop.example.test', category_id = (select id from categories where slug = 'retail' and module = 'businesses') where id = $1", [org]);
+    const cafe = await clickPlace();
+    const claimed = await clickPlace(org);
+    const bare = (await db.query("insert into organisations (name, directory_status) values ('Dim Gwefan', 'published') returning id")).rows[0].id;
+    const draft = (await db.query("insert into organisations (name, website) values ('Drafft', 'https://drafft.example.test') returning id")).rows[0].id;
+    await as("anon");
+    if (!(await click("website", "business", org)) || !(await click("website", "business", org, 2))) throw new Error("not counted");
+    if (await click("website", "business", org)) throw new Error("counted twice in an hour");
+    if (!(await click("website", "place", claimed, 3)) || !(await click("booking", "place", cafe))) throw new Error("place not counted");
+    for (const [kind, item, id] of [["website", "business", bare], ["website", "business", draft], ["booking", "business", org], ["advert", "business", org],
+      ["website", "place", org], ["website", "nonsense", org], ["website", "business", null]]) {
+      if (await click(kind, item, id, 4)) throw new Error(`took ${kind} ${item} ${id}`);
+    }
+    await expectError("select * from app.link_clicks", [], /permission denied/);
+    await expectError("select app.count_link_click('website', $1, null)", [org], /permission denied/);
+    await expectError("select admin_link_clicks(30)", [], /permission denied/);
+    await as("authenticated", main);
+    if (await click("website", "business", org, 5)) throw new Error("staff counted");
+    await expectErrorAs(other, "select admin_link_clicks(30)", /main administrator/);
+    await as("authenticated", main, "aal2");
+    const s = await linkClicks();
+    if (s.total !== 4 || s.kinds.website !== 3 || s.kinds.booking !== 1) throw new Error(JSON.stringify(s));
+    if (JSON.stringify(s.types.map((x) => [x.name_en, x.place_type, x.total, x.listed])) !== JSON.stringify([["Retail", null, 3, 1], [null, "cafe", 1, 1]])) throw new Error(JSON.stringify(s.types));
+    if (s.businesses.map((x) => x.total).join() !== "3,1" || s.businesses[1].place_id !== cafe) throw new Error(JSON.stringify(s.businesses));
+    // Older clicks drop out of a shorter range, and a type keeps its total when the business goes.
+    await asOwner();
+    await db.query("update app.link_clicks set day = day - 10 where place_id = $1", [cafe]);
+    await db.query("delete from organisations where id = $1", [org]);
+    await as("authenticated", main, "aal2");
+    const week = await linkClicks(7);
+    if (week.total !== 3 || week.types[0].name_en !== "Retail" || week.businesses.length || (await linkClicks()).total !== 4) throw new Error(JSON.stringify(week));
+    await asOwner();
+    await db.query("update app.link_clicks_recent set clicked_at = now() - interval '61 minutes'");
+    await db.query("select app.clear_visits()");
+    if ((await db.query("select 1 from app.link_clicks_recent")).rowCount) throw new Error("click kept");
+  });
+
+  await test("an advert click counts for its business unless it opens the business's page here", async () => {
+    const main = await makeStaff("admin");
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "island_advertiser");
+    const c = await campaign(owner, org, "in_content");
+    await as("authenticated", owner);
+    await db.query("select campaign_submit($1)", [c]);
+    await as("authenticated", main, "aal2");
+    await db.query("select admin_campaign_action($1, 'approve')", [c]);
+    await as("anon");
+    const ad = (await db.query("select advertisement_id from ads_for_placement('in_content')")).rows[0].advertisement_id;
+    const adClick = (n, bot = false) => db.query("select record_ad_event($1, 'click', $2, $3)", [ad, `advert-visitor-000${n}`, bot]);
+    await asOwner();
+    await db.query("update advertisements set destination_url = 'https://siop.example.test/' where id = $1", [ad]);
+    await as("anon");
+    await adClick(1);
+    await adClick(1);
+    await adClick(2, true);
+    await asOwner();
+    await db.query("update advertisements set destination_url = 'https://hello.example.test/cy/business/?slug=siop' where id = $1", [ad]);
+    await as("anon");
+    await adClick(3);
+    await as("authenticated", main, "aal2");
+    const s = await linkClicks();
+    if (s.total !== 1 || s.kinds.advert !== 1) throw new Error(JSON.stringify(s));
+  });
+
   await test("another administrator can't become the main one", async () => {
     const main = await makeStaff("admin");
     const other = await makeStaff("admin");

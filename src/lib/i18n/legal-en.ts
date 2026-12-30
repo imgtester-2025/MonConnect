@@ -46,7 +46,7 @@ export const legalEn = {
           "If you register your interest: your email, area and choices. We also keep a scrambled form of your internet address to stop abuse.",
           "If you send us feedback: your message, and your name and email if you give them. Only we read it. We also keep a scrambled form of your internet address for two days to stop abuse. If we act on your idea, we may say so on the site in our own words, without your name.",
           "If you send us music for the radio: the recording, your name, the permission you gave and when. The title, artist name, where you're from and your link can be public. We keep a record of the permission after a track is withdrawn.",
-          "Visits: how many there are, which sections are opened, the kind of site people came from (such as Facebook or Google), the kind of device, the language and the country. The country comes from your internet connection; we don't work out your town. These are totals. We don't keep your internet address or link a visit to you or your account.",
+          "Visits: how many there are, which sections are opened, the kind of site people came from (such as Facebook or Google), the kind of device, the language and the country. The country comes from your internet connection; we don't work out your town. We also count clicks to each business's website or booking page. These are totals. We don't keep your internet address or link a visit or click to you or your account.",
           "Moderation records: reports, automatic checks, decisions and the reasons for them, any strikes on your account, and what you say if you ask for a review.",
         ],
         charityPoints: [
@@ -100,7 +100,7 @@ export const legalEn = {
           "The place you choose for the weather. If you use your location, we keep it to within about a kilometre.",
           "If you open the defibrillator map: a copy of the public list, so it still works with no signal. Your position on this or any other live map is never sent to us or saved.",
           "These make the site work as you asked, so there is no cookie banner. You can clear them in your browser settings.",
-          "We count visits, and how often adverts are seen and clicked, without storing anything on your device or linking it to you. You can ask not to have your visits counted, further down this page. If you do, we keep that choice on your device.",
+          "We count visits, clicks to businesses' websites, and how often adverts are seen and clicked, without storing anything on your device or linking it to you. You can ask not to have your visits and clicks to websites counted, further down this page. If you do, we keep that choice on your device.",
         ],
       },
       keep: {
