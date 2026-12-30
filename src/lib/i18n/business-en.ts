@@ -503,6 +503,8 @@ export const businessEn = {
       visitors_welcome: "Visitors welcome",
       pet_collection: "Collects and drops off pets",
       overnight_stays: "Overnight stays",
+      commissions: "Takes commissions",
+      by_appointment: "By appointment",
     },
     lists: {
       products: { items: "Products", item: "Product", add: "Add a product" },

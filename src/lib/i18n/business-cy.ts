@@ -506,6 +506,8 @@ export const businessCy: Widen<typeof businessEn> = {
       visitors_welcome: "Croeso i ymwelwyr",
       pet_collection: "Yn casglu a dychwelyd anifeiliaid",
       overnight_stays: "Aros dros nos",
+      commissions: "Yn derbyn comisiynau",
+      by_appointment: "Trwy apwyntiad",
     },
     lists: {
       products: { items: "Cynhyrchion", item: "Cynnyrch", add: "Ychwanegu cynnyrch" },

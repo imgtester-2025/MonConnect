@@ -71,6 +71,7 @@ describe("tailored business pages", () => {
   it("offers each category its own options, and the page type's when the owner picks another", () => {
     expect(factsFor("trades", "electricians")).toContain("ev_chargers");
     expect(factsFor("trades", "garages")).not.toContain("free_quotes");
+    for (const f of ["posts_orders", "commissions", "by_appointment"]) expect(factsFor("retail", "retail")).toContain(f);
     expect(factsFor("retail", "electricians")).toEqual(factsFor("retail"));
     expect(factsFor("trades", "added-later")).toEqual(factsFor("trades"));
     expect([registrationHint("trades", "plumbers"), registrationHint("services", "it-web"), registrationHint("trades")]).toEqual(["plumbers", null, "general"]);

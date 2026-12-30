@@ -4,6 +4,7 @@
 
 ### Changed
 - Your businesses → Page content: the "Good to know" options now suit the business's own category, such as MOT tests for a garage or landlord certificates for an electrician. Registrations show an example that fits, and are left out where they don't apply.
+- Shops can also tick "Takes commissions", "By appointment" and "Posts orders".
 - Choosing a page type saves at once, so everything below it matches straight away.
 - Extra lists stay folded until they're wanted. The public page says the facts come from the business.
 

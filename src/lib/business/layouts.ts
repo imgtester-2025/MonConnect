@@ -90,6 +90,7 @@ export const pageFacts = [
   "large_groups", "takes_bookings", "phone_orders", "outdoor_seating", "indoor_seating", "live_music",
   "shows_sport", "cakes_to_order", "dairy_free", "online_sessions", "weddings", "farm_gate",
   "trade_orders", "posts_orders", "visitors_welcome", "pet_collection", "overnight_stays",
+  "commissions", "by_appointment",
 ] as const;
 export type PageFact = (typeof pageFacts)[number];
 
@@ -99,7 +100,7 @@ const factsByLayout: Record<PageLayout, readonly PageFact[]> = {
   trades: ["free_quotes", "emergency", "evenings_weekends", "insured", "card_payments"],
   food: ["takeaway", "local_delivery", "dogs_welcome", "family_friendly", "parking", "step_free", "wifi", "card_payments"],
   accommodation: ["breakfast", "parking", "wifi", "dogs_welcome", "family_friendly", "step_free", "ev_charging"],
-  retail: ["click_collect", "local_delivery", "gift_vouchers", "card_payments", "parking", "step_free"],
+  retail: ["click_collect", "local_delivery", "posts_orders", "commissions", "by_appointment", "gift_vouchers", "card_payments", "parking", "step_free"],
   wellbeing: ["walk_ins", "home_visits", "evenings_weekends", "gift_vouchers", "card_payments", "parking", "step_free"],
   attraction: ["family_friendly", "dogs_welcome", "gift_vouchers", "card_payments", "parking", "step_free"],
   services: ["free_consultation", "home_visits", "remote_help", "evenings_weekends", "card_payments"],

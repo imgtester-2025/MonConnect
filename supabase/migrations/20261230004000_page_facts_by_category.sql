@@ -12,5 +12,6 @@ alter table public.organisations add constraint organisations_page_facts_check c
     'tree_work', 'breakfast', 'ev_charging', 'book_ahead', 'airport_ferry', 'wheelchair_vehicle',
     'large_groups', 'takes_bookings', 'phone_orders', 'outdoor_seating', 'indoor_seating', 'live_music',
     'shows_sport', 'cakes_to_order', 'dairy_free', 'online_sessions', 'weddings', 'farm_gate',
-    'trade_orders', 'posts_orders', 'visitors_welcome', 'pet_collection', 'overnight_stays'
+    'trade_orders', 'posts_orders', 'visitors_welcome', 'pet_collection', 'overnight_stays',
+    'commissions', 'by_appointment'
   ]);
