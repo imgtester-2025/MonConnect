@@ -340,7 +340,7 @@ export const adminCy: Widen<typeof adminEn> = {
   },
   settings: {
     socialTitle: "Dolenni cyfryngau cymdeithasol",
-    socialIntro: "I'w gweld ar waelod pob tudalen. Gludwch gyfeiriad llawn pob tudalen neu sianel. Gadewch flwch yn wag i guddio'r ddolen honno. Llenwch flwch dim ond pan fydd y cyfrif ar agor.",
+    socialIntro: "I'w gweld ar waelod pob tudalen ac mewn baner ar yr hafan. Gludwch gyfeiriad llawn pob tudalen neu sianel. Gadewch flwch yn wag i guddio'r ddolen honno. Llenwch flwch dim ond pan fydd y cyfrif ar agor.",
     socialInvalid: "Dydy'r cyfeiriad {network} ddim yn iawn. Copïwch ef o'r dudalen ei hun, neu gadewch y blwch yn wag.",
     searchTitle: "Google a pheiriannau chwilio eraill",
     searchSwitch: "Gadael i beiriannau chwilio restru'r safle",

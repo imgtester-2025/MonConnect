@@ -14,25 +14,53 @@ const icons: Record<SocialNetwork, string> = {
   linkedin: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z",
 };
 
-/** Links to the site's own social pages. A network shows only once it has an address in Admin → Settings. */
-export function SocialLinks({ t }: { t: Dictionary }) {
+/** The networks that have an address in Admin → Settings, in a fixed order. */
+function useShownLinks() {
   const { socialLinks } = useSiteState();
-  const shown = socialNetworks.filter((n) => socialLinks[n]);
-  if (!shown.length) return null;
+  return socialNetworks.filter((n) => socialLinks[n]).map((n) => ({ network: n, address: socialLinks[n] }));
+}
+
+function LinkList({ links, labelledBy, className, linkClass }: { links: ReturnType<typeof useShownLinks>; labelledBy: string; className: string; linkClass: string }) {
+  return (
+    <ul aria-labelledby={labelledBy} className={`flex flex-wrap ${className}`}>
+      {links.map(({ network, address }) => (
+        <li key={network}>
+          <a href={address} target="_blank" rel="me noopener noreferrer" className={`inline-flex items-center gap-2 rounded-full ${linkClass}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[1.1em] w-[1.1em] fill-current"><path d={icons[network]} /></svg>
+            {socialLabels[network]}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Links to the site's own social pages, for the footer. A network shows only once it has an address. */
+export function SocialLinks({ t }: { t: Dictionary }) {
+  const links = useShownLinks();
+  if (!links.length) return null;
   return (
     <div className="mt-5" data-social-links>
       <p id="social-links-heading" className="text-sm font-semibold text-white">{t.footer.follow}</p>
-      <ul aria-labelledby="social-links-heading" className="mt-2 flex flex-wrap gap-2">
-        {shown.map((n) => (
-          <li key={n}>
-            <a href={socialLinks[n]} target="_blank" rel="me noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sea-100/40 px-4 text-sm font-medium text-white hover:bg-white/10">
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-current"><path d={icons[n]} /></svg>
-              {socialLabels[n]}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <LinkList links={links} labelledBy="social-links-heading" className="mt-2 gap-2"
+        linkClass="min-h-11 border border-sea-100/40 px-4 text-sm font-medium text-white hover:bg-white/10" />
     </div>
+  );
+}
+
+/** The home page's invitation to follow the site's social pages. Hidden while there are none. */
+export function FollowBand({ t }: { t: Dictionary }) {
+  const links = useShownLinks();
+  if (!links.length) return null;
+  return (
+    <section aria-labelledby="follow-heading" data-follow-band
+      className="flex flex-col gap-5 rounded-3xl bg-sea-900 p-6 shadow-sm sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <h2 id="follow-heading" className="text-3xl text-white">{t.home.followTitle}</h2>
+        <p className="mt-1 text-lg text-sea-100">{t.home.followBody}</p>
+      </div>
+      <LinkList links={links} labelledBy="follow-heading" className="shrink-0 gap-3"
+        linkClass="min-h-12 bg-sun-400 px-5 text-lg font-bold text-sea-900 shadow hover:bg-white" />
+    </section>
   );
 }

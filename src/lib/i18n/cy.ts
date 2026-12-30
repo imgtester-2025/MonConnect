@@ -124,6 +124,8 @@ export const cy: Dictionary = {
     registerInterestTitle: "Cofrestrwch eich diddordeb",
     registerInterestBody: `Cewch wybod pan fydd ${siteNames.cy} yn agor, neu hawliwch restriad sefydlu am ddim i'ch busnes.`,
     registerInterestCta: "Cofrestru diddordeb",
+    followTitle: `Dilynwch ${siteNames.cy}`,
+    followBody: "Ffeithiau am yr ynys, cwisiau ac enwau lleoedd, yn Gymraeg a Saesneg.",
     joinTitle: `Ymunwch â ${siteNames.cy}`,
     joinBody: "Crëwch gyfrif am ddim i hysbysebu ar Am Ddim ac Ar Werth, anfon neges at aelodau eraill a rhestru eich busnes.",
     joinCta: "Creu cyfrif",

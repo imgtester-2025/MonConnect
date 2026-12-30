@@ -16,6 +16,7 @@ import { Wave } from "@/components/wave";
 import { LearnWelshBand } from "@/components/welsh/learn-page";
 import { JoinBand } from "@/components/home/join-band";
 import { PuffinCardOnly } from "@/components/site-state";
+import { FollowBand } from "@/components/social-links";
 import { DonationBand } from "@/components/donations/shared";
 import { RadioBand } from "@/components/radio/home-band";
 import { ComingSoonBadge, SampleCard } from "@/components/pass/coming-soon";
@@ -49,6 +50,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* Today's panel overlaps the waves, so it reads as part of the opening. */}
       <div className="relative z-10 mx-auto -mt-6 max-w-6xl space-y-14 px-4 pb-14 sm:-mt-12">
         <TodayPanel locale={locale} t={t} />
+        <FollowBand t={t} />
         <Finder locale={locale} t={t} />
 
         <ExploreBand locale={locale} t={t} />

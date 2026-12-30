@@ -336,7 +336,7 @@ export const adminEn = {
   },
   settings: {
     socialTitle: "Social media links",
-    socialIntro: "Shown at the bottom of every page. Paste the full address of each page or channel. Leave a box empty to hide that link. Fill one in only once the account is open.",
+    socialIntro: "Shown at the bottom of every page and in a banner on the home page. Paste the full address of each page or channel. Leave a box empty to hide that link. Fill one in only once the account is open.",
     socialInvalid: "The {network} address isn't right. Copy it from the page itself, or leave the box empty.",
     searchTitle: "Google and other search engines",
     searchSwitch: "Let search engines list the site",
