@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.73.0 — 2026-12-30 — Mônuts previews
+
+### Added
+- Mônuts Valentine's theme: the shop with hearts, a pink sky and two puffins. Both Mônuts themes have February dates, and each is switched on for one run at a time.
+- The Mônuts logo on the shop's sign. Both themes are switched off and can be previewed.
+
 ## 0.72.0 — 2026-12-30 — Page options for each business category
 
 ### Changed

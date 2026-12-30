@@ -512,8 +512,8 @@ html[data-theme] main:not(:has(.season-hero)) { padding-top: 1.75rem; }
   --season-badge: url("./benllech-badge.svg");
 }
 
-/* Not a season: the usual colours and logo, with the Mônuts shop beside the windmill. Its sign stays blank until
-   Mônuts have agreed to their logo being used; the logo then goes inside #monuts-sign in the scene, as shapes. */
+/* Not a season: the usual colours and logo, with the Mônuts shop beside the windmill. The logo on its sign belongs to
+   Mônuts: both Mônuts themes stay switched off, for previews only, until they have agreed to it being used. */
 [data-theme="monuts"] {
   --color-sea-950: #082a40;
   --color-sea-900: #0b3954;
@@ -535,7 +535,7 @@ html[data-theme] main:not(:has(.season-hero)) { padding-top: 1.75rem; }
   --season-badge: none;
 }
 
-/* The same shop for Valentine's Day: a pink evening, hearts and two puffins. Its sign follows the same rule. */
+/* The same shop for Valentine's Day: a pink evening, hearts and two puffins. */
 [data-theme="monuts-valentines"] {
   --color-sea-950: #082a40;
   --color-sea-900: #0b3954;
