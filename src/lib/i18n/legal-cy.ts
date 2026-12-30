@@ -214,7 +214,7 @@ export const legalCy: typeof legalEn = {
       info: {
         title: "Gwybodaeth ar y safle",
         points: [
-          "Mae amseroedd bysiau a threnau, rhybuddion tywydd, cyfyngiadau ar y bont, manylion agor, sgoriau hylendid a hysbysebion swyddi Adzuna yn dod gan sefydliadau eraill a gallan nhw newid. Gwiriwch gyda nhw cyn dibynnu arnyn nhw.",
+          "Mae amseroedd bysiau a threnau, rhybuddion tywydd, rhybuddion ffyrdd a phontydd, manylion agor, sgoriau hylendid a hysbysebion swyddi Adzuna yn dod gan sefydliadau eraill a gallan nhw newid. Gwiriwch gyda nhw cyn dibynnu arnyn nhw.",
           "Rydyn ni'n gweithio i gadw'r safle i redeg ond allwn ni ddim addo y bydd ar gael bob amser.",
         ],
       },

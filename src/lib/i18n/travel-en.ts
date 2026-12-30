@@ -10,7 +10,11 @@ export const travelEn = {
   bridge: {
     title: "Britannia Bridge",
     none: "No restrictions reported by Traffic Wales.",
-    unavailable: "Live bridge information is unavailable. Check with Traffic Wales before you travel.",
+    roadsTitle: "A55 and Menai Bridge",
+    roadsNone: "No incidents reported by Traffic Wales.",
+    localRoads: "Incidents on local roads are not included.",
+    roadMap: "Road map with council reports",
+    unavailable: "Live road and bridge information is unavailable. Check with Traffic Wales before you travel.",
     details: "Details",
     source: "Traffic Wales",
     crown: "Crown copyright",

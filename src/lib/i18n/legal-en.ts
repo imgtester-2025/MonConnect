@@ -214,7 +214,7 @@ export const legalEn = {
       info: {
         title: "Information on the site",
         points: [
-          "Bus and train times, weather warnings, bridge restrictions, opening details, hygiene ratings and Adzuna's job adverts come from other organisations and can change. Check with them before you rely on it.",
+          "Bus and train times, weather warnings, road and bridge alerts, opening details, hygiene ratings and Adzuna's job adverts come from other organisations and can change. Check with them before you rely on it.",
           "We work to keep the site running but can't promise it will always be available.",
         ],
       },

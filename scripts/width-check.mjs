@@ -121,7 +121,7 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/promo_codes" && !wantsOneRow) return [discountCode];
   if (url.pathname === "/rest/v1/feedback") return [feedbackMessage];
   if (url.pathname === "/rest/v1/feedback_outcomes") return [outcome];
-  if (url.pathname === "/functions/v1/bridge-status") return { status: "live", checked_at: "2026-12-30T08:00:00Z", alerts: [{ ref: "1", text_en: `Speed limit 30 mph : ${longName}`, text_cy: null, link_en: "https://example.test/", link_cy: null, updated_at: "2026-12-29T20:52:00Z" }] };
+  if (url.pathname === "/functions/v1/bridge-status") return { status: "live", checked_at: "2026-12-30T08:00:00Z", alerts: [{ ref: "1", text_en: `Speed limit 30 mph : ${longName}`, text_cy: null, link_en: "https://example.test/", link_cy: null, updated_at: "2026-12-29T20:52:00Z" }], roads: [{ ref: "2", text_en: `A55 : ${longName}`, text_cy: null, link_en: "https://example.test/", link_cy: null, updated_at: "2026-12-29T20:52:00Z" }] };
   if (url.pathname === "/functions/v1/feedback") return { configured: false };
   if (url.pathname === "/rest/v1/signup_approvals") return wantsOneRow ? { state: "waiting" } : [{ state: "waiting" }];
   if (url.pathname === "/rest/v1/rpc/admin_listings") return listings;

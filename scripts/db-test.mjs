@@ -3025,6 +3025,7 @@ try {
   await test("webcams and traffic cameras are public links that only administrators can change or hide", async () => {
     await as("anon", null);
     const count = async (c) => (await db.query("select 1 from travel_links where category = $1", [c])).rowCount;
+    if ((await count("roads")) !== 3) throw new Error("road links missing");
     if ((await count("traffic_camera")) !== 8 || (await count("webcam")) !== 7) throw new Error("camera links missing");
     await as("authenticated", await createUser());
     await expectError("insert into travel_links (category, title_en, url) values ('webcam', 'Mine', 'https://example.org')", [], /row-level security/);

@@ -1,10 +1,11 @@
-// Supabase Edge Function: restrictions in force on the Britannia Bridge, for the home and travel pages.
+// Supabase Edge Function: restrictions on the Britannia Bridge and incidents on
+// the island's trunk roads, for the home and travel pages.
 // Public (verify_jwt = false). Reads Traffic Wales's open incident feeds in English and Welsh, which
 // they update every five minutes (traffic.wales/developers: no registration, Traffic Wales credited).
 // One answer is shared by every visitor for three minutes. If the feed fails, the last answer is used
 // for up to 15 minutes with its own time; after that it says so rather than implying the bridge is clear.
 // Deploy: merged to main (supabase/config.toml). Secrets: ALLOWED_ORIGINS.
-import { bridgeAlerts, bridgeFeeds, type BridgeStatus, unavailableBridge } from "../_shared/bridge.ts";
+import { bridgeFeeds, type BridgeStatus, islandAlerts, unavailableBridge } from "../_shared/bridge.ts";
 import { cors, json } from "../_shared/http.ts";
 
 const keepMs = 3 * 60_000;
@@ -33,7 +34,7 @@ async function ask(): Promise<void> {
       }),
     ]);
     const at = Date.now();
-    good = { at, answer: { status: "live", checked_at: new Date(at).toISOString(), alerts: bridgeAlerts(en, cy, at) } };
+    good = { at, answer: { status: "live", checked_at: new Date(at).toISOString(), ...islandAlerts(en, cy, at) } };
   } catch (err) {
     failedAt = Date.now();
     console.error("bridge-status", err instanceof Error ? err.message : "error");
