@@ -650,7 +650,7 @@ export const adminCy: Widen<typeof adminEn> = {
     layouts: {
       general: "Cyffredinol", trades: "Crefftau (gwasanaethau, prisiau)", food: "Bwyd (bwydlen, ffonio i archebu)",
       accommodation: "Llety (ystafelloedd)", retail: "Siop (arddangos cynhyrchion)", wellbeing: "Llesiant (triniaethau)",
-      attraction: "Atyniad (gweithgareddau, tocynnau)", services: "Gwasanaethau",
+      attraction: "Atyniad (gweithgareddau, tocynnau)", services: "Gwasanaethau", packages: "Pecynnau (ochr yn ochr)",
     },
   },
   radio: {

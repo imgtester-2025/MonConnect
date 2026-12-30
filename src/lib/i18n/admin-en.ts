@@ -646,7 +646,7 @@ export const adminEn = {
     layouts: {
       general: "General", trades: "Trades (services, quotes)", food: "Food (menu, call to order)",
       accommodation: "Accommodation (rooms)", retail: "Shop (product showcase)", wellbeing: "Wellbeing (treatments)",
-      attraction: "Attraction (activities, tickets)", services: "Services",
+      attraction: "Attraction (activities, tickets)", services: "Services", packages: "Packages (set plans side by side)",
     },
   },
   radio: {

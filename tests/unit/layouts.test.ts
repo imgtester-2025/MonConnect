@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { asLayout, groupItems, layoutConfig, pageLayouts, previewLink } from "@/lib/business/layouts";
+import {
+  asLayout, factsFor, featureLines, groupItems, itemLists, layoutConfig, listsFor, moveInOrder, pageLayouts, pageOrder, previewLink, type ItemList,
+} from "@/lib/business/layouts";
 import { getDictionary } from "@/lib/i18n";
 
 describe("business page layouts", () => {
@@ -38,5 +42,49 @@ describe("business page layouts", () => {
     // Sample prices never show a made-up amount.
     const all = pageLayouts.flatMap((x) => getDictionary("en").business.layouts[x].samples as { price?: string }[]);
     for (const s of all) expect(s.price ?? "").not.toMatch(/\d/);
+  });
+});
+
+describe("tailored business pages", () => {
+  const sql = readFileSync(join(__dirname, "../../supabase/migrations/20261230000100_tailored_business_pages.sql"), "utf8");
+  const at = (id: string, list: ItemList, section: string | null = null) => ({ id, list, section });
+
+  it("puts the list that suits the trade first, as the database does", () => {
+    expect([listsFor("retail")[0], listsFor("trades")[0], listsFor("services")[0], listsFor("packages")[0], listsFor("food")[0]])
+      .toEqual(["products", "services", "services", "packages", "menu"]);
+    const body = sql.slice(sql.indexOf("function app.main_list"), sql.indexOf("-- Items: which list"));
+    const pairs = Object.fromEntries([...body.matchAll(/when '(\w+)' then '(\w+)'/g)].map((m) => [m[1], m[2]]));
+    for (const layout of pageLayouts) expect(pairs[layout] ?? "services").toBe(listsFor(layout)[0]);
+  });
+
+  it("offers only facts and lists the database accepts, all with wording", () => {
+    const words = getDictionary("en").business.tailored;
+    for (const layout of pageLayouts) {
+      expect(words.types[layout]).toBeTruthy();
+      for (const f of factsFor(layout)) {
+        expect(sql).toContain(`'${f}'`);
+        expect(words.facts[f]).toBeTruthy();
+      }
+    }
+    for (const l of itemLists) expect(words.lists[l].add).toBeTruthy();
+  });
+
+  it("keeps showing a list that still has items after the page type changes", () => {
+    expect(listsFor("food", [at("1", "rooms")])).toEqual(["menu", "products", "rooms"]);
+  });
+
+  it("moves items within their category, and categories within their list", () => {
+    const items = [at("a", "products", "Mugs"), at("s", "services"), at("b", "products", "Mugs"), at("c", "products", "Prints"), at("n", "products")];
+    expect(pageOrder(items, "retail")).toEqual(["n", "a", "b", "c", "s"]);
+    expect(moveInOrder(items, "retail", { id: "b" }, -1)).toEqual(["n", "b", "a", "c", "s"]);
+    expect(moveInOrder(items, "retail", { id: "b" }, 1)).toBeNull();
+    expect(moveInOrder(items, "retail", { list: "products", section: "Prints" }, -1)).toEqual(["n", "c", "a", "b", "s"]);
+    // Items without a category stay first.
+    expect(moveInOrder(items, "retail", { list: "products", section: "Mugs" }, -1)).toBeNull();
+  });
+
+  it("turns lines into what's included, within the limits", () => {
+    expect(featureLines(" Hosting \n\nSupport")).toEqual(["Hosting", "Support"]);
+    expect(featureLines(Array(20).fill("x".repeat(150)).join("\n"))).toEqual(Array(12).fill("x".repeat(100)));
   });
 });

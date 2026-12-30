@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.66.0 — 2026-12-30 — Business pages that fit the trade
+
+### Added
+- Island Advertiser: a business page built around the kind of business. Shops list products by category with stock, trades and IT support list services with what's included, web designers show packages side by side, and there are versions for food, accommodation, hair and beauty, and attractions. Each page can hold more than one kind of list, up to 150 items in all.
+- The owner can change the page type, tick "Good to know" facts, and add registrations, which are marked as the business's own statement.
+- Visitors can choose a product category, and "Ask about this" starts an enquiry about that item.
+- Every plan with a page list can now edit, reorder and regroup items. Before, an item had to be deleted and added again.
+- A "Web design and marketing" business category. "IT and web support" is now "IT and computer support".
+
+### Changed
+- Businesses filed under an Eat and drink category get a menu rather than a services list.
+- Only as many items as the plan includes are public. The rest are kept for the owner.
+
 ## 0.65.0 — 2026-12-29 — Discount codes in Stripe, and removing a business
 
 ### Added
