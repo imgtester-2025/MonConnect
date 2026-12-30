@@ -169,7 +169,7 @@ with evidence, status and reviewer. `events` with recurrence rule, status
 `start_day`/`end_day` ("MM-DD", null for Easter and for Mônuts, which has no season and is only shown by hand), or `shown_until` when shown by hand (one at a time, set by
 `admin_show_theme`). `link_url` is the page the shop in the Mônuts scene opens. Everyone can read it; only administrators can update it, and changes are audited. The browser
 works out today's theme, so no scheduled job is needed. To add a theme: a palette and artwork in `src/app/seasons`,
-its id in `themeIds`, its name in both `themes-*.ts` files, and a row in a migration.
+its id in `themeIds` (in `placeThemeIds` for a town or village), its name in both `themes-*.ts` files, and a row in a migration.
 
 ### Founding offer and plan endings (built)
 

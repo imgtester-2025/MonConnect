@@ -1,4 +1,4 @@
-/* Seasonal themes. An administrator chooses when each one shows (Admin → Themes); src/lib/themes.ts works out
+/* Seasonal and village themes. An administrator chooses when each one shows (Admin → Themes); src/lib/themes.ts works out
    which is on, and <html data-theme="…"> applies it. With no data-theme, nothing here applies.
    A theme swaps the palette in globals.css and adds a garland, a scene above the footer, a badge on the logo and,
    on the home page, a few seconds of falling pieces. tests/unit/themes.test.ts checks every palette's contrast.
@@ -299,6 +299,217 @@ html[data-theme] main:not(:has(.season-hero)) { padding-top: 1.75rem; }
   --season-scene: url("./bonfire-scene.svg");
   --season-badge: url("./bonfire-badge.svg");
   --season-fall: url("./bonfire-fall.svg");
+}
+
+/* Towns and villages: each has its own colours and its landmark in the scene, the bunting and the badge. */
+[data-theme="amlwch"] {
+  --color-sea-950: #2b1812;
+  --color-sea-900: #47281a;
+  --color-sea-800: #653a25;
+  --color-sea-700: #85502f;
+  --color-sea-100: #f7e6d8;
+  --color-sea-50: #fdf8f3;
+  --color-teal-700: #1a6656;
+  --color-teal-600: #1f7564;
+  --color-teal-100: #d5efe6;
+  --color-sun-400: #f0a04b;
+  --color-sun-300: #f6bd80;
+  --color-mint-300: #c8623a;
+  --color-mint-100: #fbe8de;
+  --color-sand-100: #fbeede;
+  --color-sand-200: #ecd0a8;
+  --season-garland: url("./amlwch-garland.svg");
+  --season-scene: url("./amlwch-scene.svg");
+  --season-badge: url("./amlwch-badge.svg");
+}
+
+[data-theme="llanfairpwll"] {
+  --color-sea-950: #101f45;
+  --color-sea-900: #1b2f66;
+  --color-sea-800: #294385;
+  --color-sea-700: #3a5aa5;
+  --color-sea-100: #e0e8f7;
+  --color-sea-50: #f6f8fd;
+  --color-teal-700: #2a55a0;
+  --color-teal-600: #3563b3;
+  --color-teal-100: #dbe6fa;
+  --color-sun-400: #e5b84a;
+  --color-sun-300: #eecb77;
+  --color-mint-300: #c3a15a;
+  --color-mint-100: #f6eedb;
+  --color-sand-100: #faf3e0;
+  --color-sand-200: #ecd9a6;
+  --season-garland: url("./llanfairpwll-garland.svg");
+  --season-scene: url("./llanfairpwll-scene.svg");
+  --season-badge: url("./llanfairpwll-badge.svg");
+}
+
+[data-theme="llangefni"] {
+  --color-sea-950: #1a2d3a;
+  --color-sea-900: #24394a;
+  --color-sea-800: #355063;
+  --color-sea-700: #486a80;
+  --color-sea-100: #e0ebf0;
+  --color-sea-50: #f5f9fb;
+  --color-teal-700: #256250;
+  --color-teal-600: #2b705c;
+  --color-teal-100: #d8efe6;
+  --color-sun-400: #f2c14e;
+  --color-sun-300: #f6d27f;
+  --color-mint-300: #8cc7e2;
+  --color-mint-100: #e6f3f9;
+  --color-sand-100: #f8f3e4;
+  --color-sand-200: #e6d8b2;
+  --season-garland: url("./llangefni-garland.svg");
+  --season-scene: url("./llangefni-scene.svg");
+  --season-badge: url("./llangefni-badge.svg");
+}
+
+[data-theme="holyhead"] {
+  --color-sea-950: #0a2740;
+  --color-sea-900: #0f3757;
+  --color-sea-800: #174b74;
+  --color-sea-700: #206394;
+  --color-sea-100: #dcebf5;
+  --color-sea-50: #f3f8fc;
+  --color-teal-700: #145c86;
+  --color-teal-600: #1a6d9c;
+  --color-teal-100: #d4eaf6;
+  --color-sun-400: #ffd45c;
+  --color-sun-300: #ffdf87;
+  --color-mint-300: #c98abb;
+  --color-mint-100: #f7e9f4;
+  --color-sand-100: #f6f1e2;
+  --color-sand-200: #e6d9b4;
+  --season-garland: url("./holyhead-garland.svg");
+  --season-scene: url("./holyhead-scene.svg");
+  --season-badge: url("./holyhead-badge.svg");
+}
+
+[data-theme="beaumaris"] {
+  --color-sea-950: #2c2614;
+  --color-sea-900: #443a1e;
+  --color-sea-800: #5c4a24;
+  --color-sea-700: #7a6433;
+  --color-sea-100: #f0ead8;
+  --color-sea-50: #fbf9f2;
+  --color-teal-700: #4a5f1e;
+  --color-teal-600: #576e25;
+  --color-teal-100: #e6eecf;
+  --color-sun-400: #f0b84a;
+  --color-sun-300: #f5cb7a;
+  --color-mint-300: #c7ab7e;
+  --color-mint-100: #f5ecdb;
+  --color-sand-100: #f9f1de;
+  --color-sand-200: #e6d2a4;
+  --season-garland: url("./beaumaris-garland.svg");
+  --season-scene: url("./beaumaris-scene.svg");
+  --season-badge: url("./beaumaris-badge.svg");
+}
+
+[data-theme="menai-bridge"] {
+  --color-sea-950: #062f38;
+  --color-sea-900: #0a424e;
+  --color-sea-800: #0f5866;
+  --color-sea-700: #177283;
+  --color-sea-100: #d8eff1;
+  --color-sea-50: #f2fafb;
+  --color-teal-700: #0d645d;
+  --color-teal-600: #11746c;
+  --color-teal-100: #d0efea;
+  --color-sun-400: #ffcf5a;
+  --color-sun-300: #ffdb85;
+  --color-mint-300: #8bd0d6;
+  --color-mint-100: #e3f5f6;
+  --color-sand-100: #f8f2e0;
+  --color-sand-200: #e8d9b2;
+  --season-garland: url("./menai-bridge-garland.svg");
+  --season-scene: url("./menai-bridge-scene.svg");
+  --season-badge: url("./menai-bridge-badge.svg");
+}
+
+[data-theme="moelfre"] {
+  --color-sea-950: #0a2150;
+  --color-sea-900: #122f6b;
+  --color-sea-800: #1d428a;
+  --color-sea-700: #2b59ad;
+  --color-sea-100: #dde7f7;
+  --color-sea-50: #f4f7fd;
+  --color-teal-700: #1f5296;
+  --color-teal-600: #2861ab;
+  --color-teal-100: #d9e6f9;
+  --color-sun-400: #ff9d4d;
+  --color-sun-300: #ffb87d;
+  --color-mint-300: #f26a1b;
+  --color-mint-100: #ffece0;
+  --color-sand-100: #fdf1e4;
+  --color-sand-200: #f3d3b4;
+  --season-garland: url("./moelfre-garland.svg");
+  --season-scene: url("./moelfre-scene.svg");
+  --season-badge: url("./moelfre-badge.svg");
+}
+
+[data-theme="newborough"] {
+  --color-sea-950: #17332c;
+  --color-sea-900: #204a3e;
+  --color-sea-800: #2d6353;
+  --color-sea-700: #3a7a66;
+  --color-sea-100: #e1f0ea;
+  --color-sea-50: #f7fbf8;
+  --color-teal-700: #27633a;
+  --color-teal-600: #2f7345;
+  --color-teal-100: #daf0dd;
+  --color-sun-400: #f8b69f;
+  --color-sun-300: #fbccba;
+  --color-mint-300: #e58d72;
+  --color-mint-100: #fdebe4;
+  --color-sand-100: #fcf2e1;
+  --color-sand-200: #efd9ac;
+  --season-garland: url("./newborough-garland.svg");
+  --season-scene: url("./newborough-scene.svg");
+  --season-badge: url("./newborough-badge.svg");
+}
+
+[data-theme="rhosneigr"] {
+  --color-sea-950: #043a4c;
+  --color-sea-900: #06506a;
+  --color-sea-800: #0a6888;
+  --color-sea-700: #0f80a5;
+  --color-sea-100: #d6f2f8;
+  --color-sea-50: #f1fbfd;
+  --color-teal-700: #086a80;
+  --color-teal-600: #0a7a93;
+  --color-teal-100: #cbf0f6;
+  --color-sun-400: #ffd23a;
+  --color-sun-300: #ffde70;
+  --color-mint-300: #ff7a94;
+  --color-mint-100: #ffe9ed;
+  --color-sand-100: #fff5d9;
+  --color-sand-200: #f3dfa0;
+  --season-garland: url("./rhosneigr-garland.svg");
+  --season-scene: url("./rhosneigr-scene.svg");
+  --season-badge: url("./rhosneigr-badge.svg");
+}
+
+[data-theme="benllech"] {
+  --color-sea-950: #0f3556;
+  --color-sea-900: #164b77;
+  --color-sea-800: #1f6296;
+  --color-sea-700: #2a78b3;
+  --color-sea-100: #dbeefa;
+  --color-sea-50: #f3fafe;
+  --color-teal-700: #0f648c;
+  --color-teal-600: #14739f;
+  --color-teal-100: #d2ebf8;
+  --color-sun-400: #ffd766;
+  --color-sun-300: #ffe28e;
+  --color-mint-300: #ff9c80;
+  --color-mint-100: #ffece6;
+  --color-sand-100: #fff4dc;
+  --color-sand-200: #f5dca0;
+  --season-garland: url("./benllech-garland.svg");
+  --season-scene: url("./benllech-scene.svg");
+  --season-badge: url("./benllech-badge.svg");
 }
 
 /* Not a season: the usual colours and logo, with the Mônuts shop beside the windmill. Its sign stays blank until

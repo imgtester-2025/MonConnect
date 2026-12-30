@@ -1,6 +1,11 @@
-/** The themes there are colours and artwork for (src/app/seasons): the seasons in calendar order, then Mônuts, which has no season. */
+/** Themes for a town or village, with its landmark in the scene. */
+export const placeThemeIds = [
+  "amlwch", "beaumaris", "benllech", "holyhead", "llanfairpwll", "llangefni", "menai-bridge", "moelfre", "newborough", "rhosneigr",
+] as const;
+/** The themes there are colours and artwork for (src/app/seasons): the seasons in calendar order, Mônuts, which has no season, then the places. */
 export const themeIds = [
   "new-year", "st-dwynwen", "st-davids", "easter", "spring", "summer", "autumn", "halloween", "bonfire", "christmas", "monuts",
+  ...placeThemeIds,
 ] as const;
 export type ThemeId = (typeof themeIds)[number];
 
@@ -27,6 +32,10 @@ export const themeStorageKey = "mc-theme";
 
 export function isThemeId(value: unknown): value is ThemeId {
   return themeIds.includes(value as ThemeId);
+}
+
+export function isPlaceTheme(id: ThemeId): boolean {
+  return (placeThemeIds as readonly string[]).includes(id);
 }
 
 export function shiftDay(day: string, by: number): string {
