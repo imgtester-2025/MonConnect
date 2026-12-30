@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { islandAlerts, onAnglesey, restriction } from "../../supabase/functions/_shared/bridge";
+import { speedLimit } from "@/lib/travel";
 
 const bridgeAlerts = (...a: Parameters<typeof islandAlerts>) => islandAlerts(...a).alerts;
 const now = Date.parse("2026-12-30T08:00:00Z");
@@ -9,6 +10,14 @@ const item = (title: string, { ref = "R1", id = 596859, start = "29/12/2026 20:5
   <pubDate>Tue, 29 Dec 2026 20:52:30 +0000</pubDate><guid isPermaLink="false">${ref}</guid><georss:point>${point}</georss:point></item>`;
 const feed = (...items: string[]) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Traffic Wales</title>${items.join("")}</channel></rss>`;
 const wind = "A55 : Both directions : Britannia Bridge : Speed limit 30 mph : Due to high winds : Until further notice";
+
+describe("speed limit signs", () => {
+  it("reads only a speed limit, never a wind speed or an odd number", () => {
+    expect(speedLimit("Speed limit 30 mph : Due to high winds : Until further notice")).toBe(30);
+    expect(speedLimit("Eastbound : 50 mph speed limit : Lane closed")).toBe(50);
+    for (const t of ["Winds over 40 mph", "Speed limit 35 mph", "Speed limit removed", "Lane closed"]) expect(speedLimit(t)).toBeNull();
+  });
+});
 
 describe("Britannia Bridge alerts", () => {
   it("keeps Traffic Wales's words, without the road and place", () => {
