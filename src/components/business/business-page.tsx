@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useSiteState } from "@/components/site-state";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import { FoundingBadge } from "@/components/business/founding";
+import { ExampleBadge, PageItems } from "@/components/business/page-items";
 import { businessImageUrl, joinHref, manageHref } from "@/components/business/shared";
 import { ListingSources, RemoveListing } from "@/components/business/unclaimed";
 import { signUpsOpen } from "@/lib/site-state";
@@ -14,8 +15,7 @@ import { DemoBadge, fieldLabel, formatDay, localName, SignInPrompt, useMemberId,
 import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
 import { usePageMeta } from "@/components/use-page-meta";
 import { errorText } from "@/lib/admin/access";
-import { asLayout, groupItems, layoutConfig, type PageItem, type PageLayout } from "@/lib/business/layouts";
-import type { ContentPhoto } from "@/lib/content-photos";
+import { asLayout, factsFor, itemColumns, layoutConfig, listConfigs, listsFor, type PageItem } from "@/lib/business/layouts";
 import { businessTheme, illustration, illustrations } from "@/lib/illustrations";
 import { claimSchema, enquirySchema, type DirectoryStatus } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
@@ -51,6 +51,10 @@ interface PageData {
   social_links: Record<string, string>;
   takes_enquiries: boolean;
   full_page: boolean;
+  /** The plan includes a page built around the trade: several lists, their details, and the facts below. */
+  tailored?: boolean;
+  facts?: string[];
+  registrations?: string | null;
 }
 
 interface Section {
@@ -74,6 +78,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
   const [founding, setFounding] = useState(false);
+  const [asking, setAsking] = useState("");
   const p = t.business.page;
 
   useEffect(() => {
@@ -88,7 +93,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       // Sections are only returned while the business's plan includes them (row-level security).
       const [images, services, offers, member, passOffers, badge] = await Promise.all([
         supabase.from("business_images").select("id, storage_path, alt_text").eq("organisation_id", found.id).order("position"),
-        supabase.from("business_services").select("id, name, description, price_text, section, image_path").eq("organisation_id", found.id).order("position").order("created_at"),
+        supabase.from("business_services").select(itemColumns).eq("organisation_id", found.id).order("position").order("created_at"),
         supabase.from("business_offers").select("id, title, details, valid_until").eq("organisation_id", found.id).order("created_at"),
         uid ? supabase.from("organisation_members").select("member_role").eq("organisation_id", found.id).eq("user_id", uid).maybeSingle()
           : Promise.resolve({ data: null }),
@@ -98,7 +103,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       if (!active) return;
       setSections({
         images: (images.data ?? []) as Section["images"],
-        services: (services.data ?? []) as Section["services"],
+        services: (services.data ?? []) as unknown as Section["services"],
         offers: (offers.data ?? []) as Section["offers"],
         passOffers: (passOffers.data ?? []) as Section["passOffers"],
       });
@@ -139,12 +144,29 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const enquiryOpen = page.status === "published" && !role && page.takes_enquiries;
   const ctaHref = config.cta === "call" && telHref ? telHref : enquiryOpen ? "#enquiry" : telHref;
 
+  const facts = page.tailored ? factsFor(layout).filter((f) => page.facts?.includes(f)) : [];
+  const tailoredText = t.business.tailored;
+  const onAsk = enquiryOpen ? (name: string) => {
+    setAsking(name);
+    document.getElementById("enquiry")?.scrollIntoView({ behavior: "smooth" });
+  } : undefined;
+
+  const single = { view: config.cards ? "cards" as const : "rows" as const, grouped: config.grouped, kind: layout, title: labels.items, note: "note" in labels ? labels.note : undefined, t };
   const items = sections.services.length > 0 ? (
-    <Items items={sections.services} layout={layout} title={labels.items} note={"note" in labels ? labels.note : undefined} t={t} />
+    page.tailored ? listsFor(layout, sections.services).map((l) => {
+      const mine = sections.services.filter((x) => x.list === l);
+      return mine.length > 0 && (
+        <PageItems key={l} items={mine} view={listConfigs[l].view} grouped={listConfigs[l].fields.includes("section")} tailored kind={l} title={tailoredText.lists[l].items}
+          note={l === "products" && layout === "retail" ? t.business.layouts.retail.note : undefined} t={t} onAsk={onAsk} />
+      );
+    }) : <PageItems {...single} items={sections.services} />
   ) : showSamples ? (
-    <Items
-      items={(labels.samples as SampleText[]).map((x, i) => ({ id: `sample-${i}`, name: x.name, description: x.description ?? null, price_text: x.price ?? null, section: x.section ?? null, image_path: null }))}
-      layout={layout} title={labels.items} note={"note" in labels ? labels.note : undefined} t={t} sample standIns={illustrations(theme)}
+    <PageItems
+      {...single} sample standIns={illustrations(theme)}
+      items={(labels.samples as SampleText[]).map((x, i) => ({
+        id: `sample-${i}`, name: x.name, description: x.description ?? null, price_text: x.price ?? null, section: x.section ?? null, image_path: null,
+        list: "services", features: [], availability: null, duration_text: null, sleeps: null, dietary: [], featured: false, position: i,
+      }))}
     />
   ) : null;
   const about = page.description ? (
@@ -273,7 +295,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
             </SampleBox>
           )}
           {enquiryOpen && (
-            <Enquiry orgId={page.id} uid={uid ?? null} locale={locale} t={t} />
+            <div id="enquiry" className="scroll-mt-20"><Enquiry orgId={page.id} uid={uid ?? null} about={asking} locale={locale} t={t} /></div>
           )}
         </div>
 
@@ -296,6 +318,21 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                 )}
               </dl>
               {unclaimed && <p className="mt-3 text-sm text-slate-600">{t.listings.contact}</p>}
+            </section>
+          )}
+          {facts.length > 0 && (
+            <section className="rounded-xl bg-white p-5 text-sm shadow-sm" data-facts>
+              <h2 className="text-lg font-bold text-sea-900">{tailoredText.factsTitle}</h2>
+              <ul className="mt-1 space-y-1">
+                {facts.map((f) => <li key={f} className="flex gap-2"><span aria-hidden="true" className="text-teal-700">✓</span>{tailoredText.facts[f]}</li>)}
+              </ul>
+            </section>
+          )}
+          {page.tailored && page.registrations && (
+            <section className="rounded-xl bg-white p-5 text-sm shadow-sm">
+              <h2 className="text-lg font-bold text-sea-900">{tailoredText.registrationsTitle}</h2>
+              <p className="mt-1 break-words">{page.registrations}</p>
+              <p className="mt-1 text-xs text-slate-600">{tailoredText.registrationsNote}</p>
             </section>
           )}
           {!unclaimed && <section className="rounded-xl bg-white p-5 text-sm shadow-sm">
@@ -382,10 +419,11 @@ interface SentEnquiry {
   replied_at: string | null;
 }
 
-function Enquiry({ orgId, uid, locale, t }: { orgId: string; uid: string | null; locale: Locale; t: Dictionary }) {
+function Enquiry({ orgId, uid, about, locale, t }: { orgId: string; uid: string | null; /** The item somebody pressed "Ask about this" on. */ about: string; locale: Locale; t: Dictionary }) {
   const supabase = getSupabase()!;
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<SentEnquiry[]>([]);
+  const started = useRef("");
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const q = t.business.enquiry;
 
@@ -400,9 +438,17 @@ function Enquiry({ orgId, uid, locale, t }: { orgId: string; uid: string | null;
     void load();
   }, [load]);
 
+  // Starts the message for them, and never over something they've written.
+  useEffect(() => {
+    if (!about) return;
+    const start = format(t.business.tailored.askMessage, { name: about });
+    setMessage((now) => (now === "" || now === started.current ? start : now));
+    started.current = start;
+  }, [about, t]);
+
   if (!uid) return <SignInPrompt locale={locale} text={q.signIn} />;
   return (
-    <section id="enquiry" className="scroll-mt-4 rounded-xl bg-white p-5 shadow-sm">
+    <section className="rounded-xl bg-white p-5 shadow-sm">
       <h2 className="text-xl font-bold text-sea-900">{q.title}</h2>
       <p className="mt-1 text-sm text-slate-700">{q.intro}</p>
       <form
@@ -444,79 +490,11 @@ function Enquiry({ orgId, uid, locale, t }: { orgId: string; uid: string | null;
   );
 }
 
-function ExampleBadge({ t }: { t: Dictionary }) {
-  return <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-900">{t.business.layouts.exampleBadge}</span>;
-}
-
 function SampleBox({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-xl border-2 border-dashed border-amber-300 bg-white p-5 text-slate-600" data-sample="true">
       <h2 className="text-xl font-bold text-sea-900">{title}</h2>
       <div className="mt-2">{children}</div>
-    </section>
-  );
-}
-
-/** The page's items, laid out for its niche: menus grouped by section, products and rooms as cards, services as a list. */
-function Items({ items, layout, title, note, t, sample = false, standIns }: {
-  items: PageItem[]; layout: PageLayout; title: string; note?: string; t: Dictionary; sample?: boolean; standIns?: ContentPhoto[];
-}) {
-  const supabase = getSupabase()!;
-  const config = layoutConfig(layout);
-  const badge = sample ? <ExampleBadge t={t} /> : null;
-  const price = (s: PageItem) => s.price_text && <p className="shrink-0 font-semibold text-teal-700">{s.price_text}</p>;
-  const frame = sample ? "rounded-xl border-2 border-dashed border-amber-300 bg-white p-5 shadow-sm" : "rounded-xl bg-white p-5 shadow-sm";
-  const row = (s: PageItem) => (
-    <li key={s.id} className="flex justify-between gap-3 py-2">
-      <div>
-        <p className="font-semibold">{s.name} {badge}</p>
-        {s.description && <p className="text-sm text-slate-600">{s.description}</p>}
-      </div>
-      {price(s)}
-    </li>
-  );
-  return (
-    <section className={frame} data-layout={layout} data-sample={sample || undefined}>
-      <h2 className="text-xl font-bold text-sea-900">{title}</h2>
-      {note && <p className="mt-1 text-sm text-slate-600">{note}</p>}
-      {config.cards ? (
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {items.map((s, i) => {
-            const stand = standIns?.[i % standIns.length];
-            return (
-            <li key={s.id} className="overflow-hidden rounded-lg ring-1 ring-slate-200">
-              {s.image_path ? (
-                // eslint-disable-next-line @next/next/no-img-element -- business photo from storage
-                <img src={businessImageUrl(supabase, s.image_path)} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-              ) : stand ? (
-                <>
-                  <IllustrativePhoto photo={stand} t={t} className="aspect-[4/3] w-full" sizes="(min-width: 640px) 22rem, 100vw" />
-                  <PhotoCreditLine photo={stand} t={t} className="block truncate px-3 pt-1 text-[11px] text-slate-500" />
-                </>
-              ) : null}
-              <div className="flex justify-between gap-3 p-3">
-                <div>
-                  <p className="font-semibold">{s.name} {badge}</p>
-                  {s.description && <p className="text-sm text-slate-600">{s.description}</p>}
-                </div>
-                {price(s)}
-              </div>
-            </li>
-            );
-          })}
-        </ul>
-      ) : config.grouped ? (
-        <div className="mt-2 space-y-4">
-          {groupItems(items).map((g) => (
-            <div key={g.section ?? "_"}>
-              {g.section && <h3 className="border-b border-slate-200 pb-1 font-semibold text-sea-800">{g.section}</h3>}
-              <ul className="divide-y divide-slate-100">{g.items.map(row)}</ul>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <ul className="mt-2 divide-y divide-slate-100">{items.map(row)}</ul>
-      )}
     </section>
   );
 }

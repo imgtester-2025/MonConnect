@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { inputClass } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import type { OrgContext } from "@/components/business/dashboard";
+import { ItemListEditor } from "@/components/business/items-editor";
+import { PageSetup } from "@/components/business/page-setup";
 import { BUSINESS_IMAGES_BUCKET, businessImageUrl } from "@/components/business/shared";
 import { fieldLabel, formatDay } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
-import { layoutConfig, asLayout, type PageItem } from "@/lib/business/layouts";
+import { asLayout, itemColumns, listsFor, type PageItem } from "@/lib/business/layouts";
 import { has, UNLIMITED, type Feature } from "@/lib/business/model";
 import { format } from "@/lib/i18n";
 import { imageExtension, imageProblem } from "@/lib/marketplace/model";
@@ -27,17 +29,18 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
   const [error, setError] = useState<string | null>(null);
   const c = ctx.t.business.content;
   const orgId = ctx.org.id;
-  const layout = asLayout(ctx.org.category?.page_layout);
+  const tailored = has(ctx.ent, "tailored_page");
+  const layout = asLayout((tailored && ctx.org.page_layout) || ctx.org.category?.page_layout);
   const labels = ctx.t.business.layouts[layout];
 
   const load = useCallback(async () => {
     const [services, offers, images] = await Promise.all([
-      supabase.from("business_services").select("id, name, description, price_text, section, image_path").eq("organisation_id", orgId).order("position").order("created_at"),
+      supabase.from("business_services").select(itemColumns).eq("organisation_id", orgId).order("position").order("created_at"),
       supabase.from("business_offers").select("id, title, details, valid_from, valid_until").eq("organisation_id", orgId).order("created_at"),
       supabase.from("business_images").select("id, storage_path, alt_text, position").eq("organisation_id", orgId).order("position"),
     ]);
     setRows({
-      services: (services.data ?? []) as Rows["services"],
+      services: (services.data ?? []) as unknown as Rows["services"],
       offers: (offers.data ?? []) as Rows["offers"],
       images: (images.data ?? []) as Rows["images"],
     });
@@ -61,32 +64,17 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
     <div className="space-y-6">
       {error && <p role="alert" className="rounded-md bg-alert-100 p-3 text-sm text-alert-700">{error}</p>}
 
-      <Section ctx={ctx} feature="services" title={labels.items} used={rows.services.length}>
-        {"note" in labels && <p className="text-sm text-slate-600">{labels.note}</p>}
-        <ul className="divide-y divide-slate-100">
-          {rows.services.map((s) => (
-            <li key={s.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
-              {s.image_path && (
-                // eslint-disable-next-line @next/next/no-img-element -- business photo from storage
-                <img src={businessImageUrl(supabase, s.image_path)} alt="" className="h-16 w-16 rounded object-cover" />
-              )}
-              <div className="min-w-0 flex-1">
-                {s.section && <p className="text-xs font-semibold uppercase text-slate-500">{s.section}</p>}
-                <p className="font-semibold">{s.name}</p>
-                {s.description && <p className="text-sm text-slate-600">{s.description}</p>}
-                {s.price_text && <p className="text-sm font-semibold text-teal-700">{s.price_text}</p>}
-              </div>
-              <button type="button" className={buttonSecondary}
-                onClick={async () => {
-                  if (await run(supabase.from("business_services").delete().eq("id", s.id)) && s.image_path) {
-                    await supabase.storage.from(BUSINESS_IMAGES_BUCKET).remove([s.image_path]);
-                  }
-                }}>{c.delete}</button>
-            </li>
-          ))}
-        </ul>
-        <ServiceForm ctx={ctx} onError={setError} onAdd={(row) => run(supabase.from("business_services").insert({ ...row, organisation_id: orgId, position: rows.services.length }))} />
-      </Section>
+      <PageSetup ctx={ctx} />
+      {tailored ? listsFor(layout, rows.services).map((l) => (
+        <Section key={l} ctx={ctx} feature="services" title={ctx.t.business.tailored.lists[l].items} used={rows.services.length} empty={!rows.services.some((s) => s.list === l)}>
+          <ItemListEditor ctx={ctx} layout={layout} items={rows.services} list={l} run={run} onError={setError} />
+        </Section>
+      )) : (
+        <Section ctx={ctx} feature="services" title={labels.items} used={rows.services.length}>
+          {"note" in labels && <p className="text-sm text-slate-600">{labels.note}</p>}
+          <ItemListEditor ctx={ctx} layout={layout} items={rows.services} list={null} run={run} onError={setError} />
+        </Section>
+      )}
 
       <Section ctx={ctx} feature="offers" title={c.offers} used={rows.offers.length}>
         <ul className="space-y-2">
@@ -128,8 +116,8 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
   );
 }
 
-function Section({ ctx, feature, title, used, children }: {
-  ctx: OrgContext; feature: Feature; title: string; used: number; children: React.ReactNode;
+function Section({ ctx, feature, title, used, empty = used === 0, children }: {
+  ctx: OrgContext; feature: Feature; title: string; used: number; empty?: boolean; children: React.ReactNode;
 }) {
   const c = ctx.t.business.content;
   const limit = ctx.ent[feature];
@@ -141,95 +129,13 @@ function Section({ ctx, feature, title, used, children }: {
       </div>
       {has(ctx.ent, feature) ? (
         <div className="mt-3 space-y-3">
-          {used === 0 && <p className="text-sm text-slate-600">{c.empty}</p>}
+          {empty && <p className="text-sm text-slate-600">{c.empty}</p>}
           {children}
         </div>
       ) : (
         <p className="mt-2 text-sm text-slate-600">{format(c.locked, { plan: ctx.planFor(feature) })}</p>
       )}
     </section>
-  );
-}
-
-function ServiceForm({ ctx, onAdd, onError }: {
-  ctx: OrgContext; onAdd: (row: Record<string, string | null>) => Promise<boolean>; onError: (m: string | null) => void;
-}) {
-  const supabase = getSupabase()!;
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
-  const [section, setSection] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [busy, setBusy] = useState(false);
-  const c = ctx.t.business.content;
-  const e = ctx.t.business.editor.errors;
-  const layout = asLayout(ctx.org.category?.page_layout);
-  const config = layoutConfig(layout);
-  const labels = ctx.t.business.layouts[layout];
-  const prices = has(ctx.ent, "prices");
-  // Item photos use the gallery allowance, like the gallery itself.
-  const photos = config.cards && has(ctx.ent, "gallery");
-  return (
-    <form
-      className="grid gap-2 border-t border-slate-200 pt-3 sm:grid-cols-3"
-      onSubmit={async (ev) => {
-        ev.preventDefault();
-        onError(null);
-        let imagePath: string | null = null;
-        if (photos && file) {
-          if (imageProblem({ type: file.type, size: 0 })) return onError(e.uploadType);
-          setBusy(true);
-          const clean = await cleanImage(file);
-          const problem = clean ? imageProblem(clean) : "type";
-          if (!clean || problem) {
-            setBusy(false);
-            return onError(problem === "size" ? e.uploadSize : e.uploadType);
-          }
-          imagePath = `${ctx.org.id}/item-${crypto.randomUUID()}.${imageExtension(clean.type)}`;
-          const stored = await supabase.storage.from(BUSINESS_IMAGES_BUCKET).upload(imagePath, clean, { contentType: clean.type, upsert: false });
-          if (stored.error) {
-            setBusy(false);
-            return onError(e.uploadFailed);
-          }
-        }
-        const ok = await onAdd({
-          name: name.trim(), description: description.trim() || null, price_text: prices ? price.trim() || null : null,
-          section: config.grouped ? section.trim() || null : null, image_path: imagePath,
-        });
-        setBusy(false);
-        if (!ok && imagePath) await supabase.storage.from(BUSINESS_IMAGES_BUCKET).remove([imagePath]);
-        if (ok) {
-          setName("");
-          setDescription("");
-          setPrice("");
-          setFile(null);
-        }
-      }}
-    >
-      {config.grouped && (
-        <label className={fieldLabel}>
-          {c.section}
-          <input value={section} onChange={(ev) => setSection(ev.target.value)} maxLength={60} className={inputClass} aria-describedby="section-hint" />
-          <span id="section-hint" className="mt-0.5 block text-xs font-normal text-slate-500">{c.sectionHint}</span>
-        </label>
-      )}
-      <label className={fieldLabel}>{labels.item}<input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={120} className={inputClass} /></label>
-      <label className={fieldLabel}>{c.serviceDescription}<input value={description} onChange={(ev) => setDescription(ev.target.value)} maxLength={500} className={inputClass} /></label>
-      {prices && (
-        <label className={fieldLabel}>
-          {c.servicePrice}
-          <input value={price} onChange={(ev) => setPrice(ev.target.value)} maxLength={60} className={inputClass} aria-describedby="price-hint" />
-          <span id="price-hint" className="mt-0.5 block text-xs font-normal text-slate-500">{c.servicePriceHint}</span>
-        </label>
-      )}
-      {photos && (
-        <label className={fieldLabel}>
-          {c.itemPhoto}
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(ev) => setFile(ev.target.files?.[0] ?? null)} className="mt-1 block text-sm" />
-        </label>
-      )}
-      <div className="sm:col-span-3"><button type="submit" className={buttonPrimary} disabled={name.trim().length < 2 || busy}>{labels.add}</button></div>
-    </form>
   );
 }
 

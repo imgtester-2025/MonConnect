@@ -73,7 +73,7 @@ export function listingTheme(slug: string | undefined): Theme {
 
 const layoutThemes: Record<PageLayout, Theme> = {
   general: "general", trades: "business_trades", food: "restaurant", accommodation: "business_accommodation", retail: "business_retail",
-  wellbeing: "business_wellbeing", attraction: "business_attractions", services: "business_professional",
+  wellbeing: "business_wellbeing", attraction: "business_attractions", services: "business_professional", packages: "business_it_web",
 };
 
 /** Business categories, by slug, then by the page layout the category uses. */

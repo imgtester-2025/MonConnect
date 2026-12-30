@@ -2224,6 +2224,89 @@ try {
     await expectError("insert into business_services (organisation_id, name, section) values ($1, 'Chips', 'Sides')", [basic], /Premium/);
   });
 
+  await test("Island Advertiser pages fit the trade: every list and its details, and only on that plan", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "premium");
+    await as("authenticated", owner);
+    const add = (cols, values) => db.query(`insert into business_services (organisation_id, name, ${cols}) values ($1, 'An item', ${values}) returning id, list`, [org]);
+    const refused = (cols, values) => expectError(`insert into business_services (organisation_id, name, ${cols}) values ($1, 'An item', ${values})`, [org], /Island Advertiser plan/);
+    // Premium keeps its one list, which follows the category (plumbers here).
+    const plain = (await add("price_text", "'£40'")).rows[0];
+    if (plain.list !== "services") throw new Error(plain.list);
+    await refused("list", "'products'");
+    await refused("features", "array['Hosting']");
+    await refused("availability", "'in_stock'");
+    await refused("featured", "true");
+    await expectError("update business_services set list = 'packages' where id = $1", [plain.id], /Island Advertiser plan/);
+    for (const set of ["page_layout = 'retail'", "page_facts = array['free_quotes']", "registrations = 'Gas Safe 000000'"]) {
+      await expectError(`update organisations set ${set} where id = $1`, [org], /Island Advertiser plan/);
+    }
+
+    await grantPlan(org, "island_advertiser");
+    await as("authenticated", owner);
+    await add("list, availability, section", "'products', 'in_stock', 'Taps'");
+    const pack = (await add("list, features, featured", "'packages', array['Hosting', 'Support'], true")).rows[0];
+    await expectError("insert into business_services (organisation_id, name, list) values ($1, 'An item', 'weapons')", [org], /list_check/);
+    await expectError("insert into business_services (organisation_id, name, features) values ($1, 'An item', array[''])", [org], /features_check/);
+    await expectError("insert into business_services (organisation_id, name, dietary) values ($1, 'An item', array['nut_free'])", [org], /dietary_check/);
+    await db.query("update organisations set page_layout = 'packages', page_facts = array['free_quotes'], registrations = 'Gas Safe 000000' where id = $1", [org]);
+    await expectError("update organisations set page_facts = array['best_on_anglesey'] where id = $1", [org], /page_facts_check/);
+    const defaulted = (await add("price_text", "'£1'")).rows[0];
+    if (defaulted.list !== "packages") throw new Error(`new items don't follow the page type: ${defaulted.list}`);
+
+    // Another business can't reorder these, and the owner can.
+    const order = () => db.query("select id from business_services where organisation_id = $1 order by position, created_at, id", [org]).then((r) => r.rows.map((x) => x.id));
+    const ids = (await order()).reverse();
+    await as("authenticated", await createUser());
+    await db.query("select business_items_order($1, $2)", [org, ids]);
+    await as("authenticated", owner);
+    if ((await order()).join() === ids.join()) throw new Error("a stranger changed the order");
+    await db.query("select business_items_order($1, $2)", [org, ids]);
+    if ((await order()).join() !== ids.join()) throw new Error("the order wasn't saved");
+    await as("anon");
+    await expectError("select business_items_order($1, $2)", [org, ids], /permission denied/);
+
+    const page = async () => (await db.query("select business_page(slug) p from organisations where id = $1", [org])).rows[0].p;
+    const full = await page();
+    if (!full.tailored || full.category.layout !== "packages" || full.facts.join() !== "free_quotes" || !full.registrations) throw new Error(JSON.stringify(full));
+
+    // Back on Premium: nothing is lost, the extras stop showing, and old details don't block an edit.
+    await asOwner();
+    await db.query("delete from subscriptions where organisation_id = $1 and plan_code = 'island_advertiser'", [org]);
+    await as("anon");
+    const less = await page();
+    if (less.tailored || less.category.layout !== "trades" || less.facts.length || less.registrations) throw new Error(JSON.stringify(less));
+    await as("authenticated", owner);
+    await db.query("update business_services set price_text = '£99' where id = $1", [pack.id]);
+    await db.query("update business_services set features = '{}', featured = false where id = $1", [pack.id]);
+    await db.query("update organisations set page_layout = null, page_facts = '{}', summary = 'Still editable after the change.' where id = $1", [org]);
+  });
+
+  await test("only as many page items as the plan includes are public", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "island_advertiser");
+    await asOwner();
+    await db.query("insert into business_services (organisation_id, name, list, position) select $1, 'Item ' || n, 'products', n from generate_series(1, 35) n", [org]);
+    const count = async () => (await db.query("select count(*)::int n from business_services where organisation_id = $1", [org])).rows[0].n;
+    await as("anon");
+    if (await count() !== 35) throw new Error("items missing on Island Advertiser");
+    await asOwner();
+    await db.query("update subscriptions set plan_code = 'premium' where organisation_id = $1", [org]);
+    await as("anon");
+    if (await count() !== 30) throw new Error(`${await count()} items public on Premium`);
+    await as("authenticated", owner);
+    if (await count() !== 35) throw new Error("the owner lost sight of the rest");
+  });
+
+  await test("a cafe filed under Eat and drink gets a menu, and web designers get packages", async () => {
+    await as("anon");
+    const rows = (await db.query("select slug, page_layout from categories where (module = 'eat_drink' and slug = 'cafes') or slug in ('web-design', 'it-web')")).rows;
+    const got = Object.fromEntries(rows.map((r) => [r.slug, r.page_layout]));
+    if (got.cafes !== "food" || got["web-design"] !== "packages" || got["it-web"] !== "services") throw new Error(JSON.stringify(got));
+  });
+
   await test("communities, wards and the ward map come from official data and are public", async () => {
     await as("anon", null);
     const n = (await db.query("select count(*)::int n from communities")).rows[0].n;

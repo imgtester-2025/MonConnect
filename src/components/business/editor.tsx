@@ -27,6 +27,7 @@ import { getSupabase } from "@/lib/supabase/client";
 export const orgColumns =
   "id, name, slug, category_id, locality_id, summary, description, address_text, telephone, email, website, " +
   "is_mainland, serves_whole_island, service_locality_ids, social_links, logo_path, cover_path, directory_status, moderation_note, origin, " +
+  "page_layout, page_facts, registrations, " +
   "category:categories(page_layout)";
 
 export interface OrgRow {
@@ -50,6 +51,10 @@ export interface OrgRow {
   directory_status: DirectoryStatus;
   moderation_note: string | null;
   origin: "genuine" | "demo";
+  /** The owner's own page type; null follows the category. Counts only while the plan has `tailored_page`. */
+  page_layout: string | null;
+  page_facts: string[];
+  registrations: string | null;
   /** Decides the page layout and the names used for items (menu, products, services…). */
   category: { page_layout: string } | null;
 }

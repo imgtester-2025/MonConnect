@@ -17,7 +17,7 @@ export type SubscriptionStatus = (typeof subscriptionStatuses)[number];
 
 export const features = [
   "listing", "logo", "cover", "enhanced_description", "social_links", "full_page", "gallery",
-  "services", "prices", "enquiries", "offers", "banner_placements", "homepage_exposure", "campaign_analytics",
+  "services", "prices", "tailored_page", "enquiries", "offers", "banner_placements", "homepage_exposure", "campaign_analytics",
 ] as const;
 export type Feature = (typeof features)[number];
 
