@@ -4,6 +4,7 @@
 
 ### Added
 - Live incidents on Anglesey's trunk roads, with the Britannia Bridge restrictions on the home page and Travel. Incidents on the mainland are left out. The page says that local roads are not included and links to Traffic Wales's map, which has council reports.
+- A link to Waze's live map under Roads and bridges on Travel, for driver reports on smaller roads. Nothing from Waze loads on our pages.
 
 ## 0.67.0 — 2026-12-30 — Live Britannia Bridge restrictions
 
