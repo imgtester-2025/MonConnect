@@ -12,8 +12,10 @@ import {
 
 const refreshMs = 10 * 60_000;
 
-/** The forecast for the visitor's place, and the control that changes the place. */
-export function WeatherNow({ locale, t, now, spot }: { locale: Locale; t: Dictionary; now: Date; spot: WeatherSpot }) {
+type Fact = { label: string; value: string };
+
+/** The forecast and daylight for the visitor's place, and the control that changes the place. */
+export function WeatherNow({ locale, t, now, spot, sun }: { locale: Locale; t: Dictionary; now: Date; spot: WeatherSpot; sun: Fact[] }) {
   const supabase = getSupabase();
   const w = t.explore.weather;
   const { lat, lon } = spot;
@@ -54,8 +56,19 @@ export function WeatherNow({ locale, t, now, spot }: { locale: Locale; t: Dictio
   const near = locale === "cy" ? spot.name_cy : spot.name_en;
   const place = spot.kind === "gps" ? (near ? format(w.near, { place: near }) : w.yourLocation) : near;
 
+  const facts: Fact[] = [];
+  if (shown && shown.now.wind !== null) {
+    const from = shown.now.wind_from === null ? "" : ` ${w.compass[compass(shown.now.wind_from)]}`;
+    facts.push({ label: w.wind, value: format(w.mph, { speed: String(mph(shown.now.wind)) }) + from });
+  }
+  if (shown && shown.now.rain !== null) {
+    facts.push({ label: w.rain, value: `${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(shown.now.rain)} mm` });
+  }
+  // Daylight is calculated, so it shows even when the forecast can't.
+  facts.push(...sun);
+
   return (
-    <div className="border-sea-950/25 max-sm:mt-4 max-sm:border-t max-sm:pt-4 sm:border-l sm:pl-6" data-weather={shown ? "live" : supabase && !current ? "loading" : "unavailable"}>
+    <div className="mt-4 border-t border-sea-950/25 pt-4" data-weather={shown ? "live" : supabase && !current ? "loading" : "unavailable"}>
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="font-sans text-base font-bold" data-weather-place>{place}</h3>
         <button type="button" aria-expanded={open} aria-controls="weather-place" onClick={() => setOpen(!open)}
@@ -64,39 +77,33 @@ export function WeatherNow({ locale, t, now, spot }: { locale: Locale; t: Dictio
         </button>
       </div>
       {open && <PlacePicker locale={locale} t={t} spot={spot} done={() => setOpen(false)} />}
-      <div aria-live="polite">
-        {shown ? (
-          <>
-            <div className="mt-1 flex items-center gap-3">
-              {sky && <SkyIcon sky={sky} night={isNight(shown.now.symbol)} className="size-14 shrink-0" />}
+      <div className="sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:items-center sm:max-lg:gap-6">
+        <div aria-live="polite">
+          {shown ? (
+            <div className="mt-2 flex items-center gap-4">
+              {sky && <SkyIcon sky={sky} night={isNight(shown.now.symbol)} className="size-16 shrink-0" />}
               <p>
-                <span className="block font-display text-4xl font-semibold leading-none tabular-nums">{degrees(shown.now.temp)}C</span>
+                <span className="block font-display text-5xl font-semibold leading-none tabular-nums">{degrees(shown.now.temp)}C</span>
                 {sky && <span className="mt-1 block font-semibold leading-tight">{w.sky[sky]}</span>}
               </p>
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              {shown.now.wind !== null && (
-                <div>
-                  <dt>{w.wind}</dt>
-                  <dd className="font-semibold">{format(w.mph, { speed: String(mph(shown.now.wind)) })}{shown.now.wind_from !== null && ` ${w.compass[compass(shown.now.wind_from)]}`}</dd>
-                </div>
-              )}
-              {shown.now.rain !== null && (
-                <div>
-                  <dt>{w.rain}</dt>
-                  <dd className="font-semibold">{new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(shown.now.rain)} mm</dd>
-                </div>
-              )}
-            </dl>
-          </>
-        ) : (
-          <p className="mt-2 text-sm">{supabase && !current ? w.loading : w.unavailable}</p>
-        )}
+          ) : (
+            <p className="mt-2 text-sm">{supabase && !current ? w.loading : w.unavailable}</p>
+          )}
+        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+          {facts.map((f) => (
+            <div key={f.label}>
+              <dt className="text-sm">{f.label}</dt>
+              <dd className="font-semibold tabular-nums">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
       {shown && (
         <>
           {shown.later.length > 0 && (
-            <ul className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-white/50 p-2 text-center text-sm">
+            <ul className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-white/50 p-2 text-center text-sm">
               {shown.later.map((h) => {
                 const s = skyOf(h.symbol);
                 return (
@@ -110,7 +117,7 @@ export function WeatherNow({ locale, t, now, spot }: { locale: Locale; t: Dictio
               })}
             </ul>
           )}
-          <p className="mt-2 text-xs">
+          <p className="mt-3 text-xs">
             <a className="underline underline-offset-2" href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a>
             {" · "}
             <a className="underline underline-offset-2" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>

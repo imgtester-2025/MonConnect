@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.71.0 — 2026-12-30 — Tidier "Today on the island"
+
+### Changed
+- On the home page, the weather sits under "Today on the island" on every screen size instead of beside it. Wind, rain, sunrise and sunset line up in one set, and sunrise and sunset still show if the forecast can't be loaded.
+
 ## 0.70.0 — 2026-12-30 — Follow us on the home page
 
 ### Added

@@ -26,21 +26,14 @@ export function TodayPanel({ locale, t }: { locale: Locale; t: Dictionary }) {
   const sun = now && sunTimes(now, spot ?? undefined);
   const link = "font-semibold text-teal-700 underline underline-offset-2";
   return (
-    <section aria-labelledby="today-heading" className="grid overflow-hidden rounded-2xl bg-white shadow-sm lg:grid-cols-[32rem_1fr_14rem]">
-      <div className="bg-sun-400 p-6 text-sea-950 sm:grid sm:grid-cols-[12rem_1fr] sm:gap-6">
-        <div>
-          <h2 id="today-heading" className="text-2xl">{d.title}</h2>
-          <p className="mt-1 min-h-6 font-semibold">{now && longDay(now, locale)}</p>
-          <dl className="mt-3 grid min-h-14 grid-cols-2 gap-2" data-sun>
-            {sun && ([[d.sunrise, sun.sunrise], [d.sunset, sun.sunset]] as const).map(([label, at]) => (
-              <div key={label}>
-                <dt className="text-sm">{label}</dt>
-                <dd className="font-display text-2xl font-semibold tabular-nums">{time(at)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        {now && spot && <WeatherNow locale={locale} t={t} now={now} spot={spot} />}
+    <section aria-labelledby="today-heading" className="grid overflow-hidden rounded-2xl bg-white shadow-sm lg:grid-cols-[23rem_1fr_14rem]">
+      <div className="bg-sun-400 p-6 text-sea-950">
+        <h2 id="today-heading" className="text-2xl">{d.title}</h2>
+        <p className="mt-1 min-h-6 font-semibold">{now && longDay(now, locale)}</p>
+        {now && spot && sun && (
+          <WeatherNow locale={locale} t={t} now={now} spot={spot}
+            sun={[{ label: d.sunrise, value: time(sun.sunrise) }, { label: d.sunset, value: time(sun.sunset) }]} />
+        )}
       </div>
       <div className="border-coral-500 p-6 max-lg:border-t-8 lg:border-l-8">
         <h3 className="text-xl text-sea-900">{t.home.alertsTitle}</h3>
