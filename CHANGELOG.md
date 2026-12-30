@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.70.0 — 2026-12-30 — Follow us on the home page
+
+### Added
+- A "Follow Hello Anglesey" banner under "Today on the island" on the home page, in English and Welsh, with a button for each social page. The buttons use the addresses in Admin → Settings → Social media links, and the banner is hidden while there are none.
+
 ## 0.69.0 — 2026-12-30 — Speed limits as road signs
 
 ### Changed

@@ -124,6 +124,8 @@ export const en = {
     registerInterestTitle: "Register your interest",
     registerInterestBody: `Be notified when ${siteNames.en} opens, or claim a free founding listing for your business.`,
     registerInterestCta: "Register interest",
+    followTitle: `Follow ${siteNames.en}`,
+    followBody: "Island facts, quizzes and place names, in Welsh and English.",
     joinTitle: `Join ${siteNames.en}`,
     joinBody: "Create a free account to post on Freebay and For Sale, message other members and list your business.",
     joinCta: "Create an account",
