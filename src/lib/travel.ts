@@ -154,11 +154,21 @@ export const trafficCamerasUrl: Record<Locale, string> = {
   en: "https://traffic.wales/cctv-cameras/a55", cy: "https://traffig.cymru/camerau-traffig/a55",
 };
 
-/** Restrictions on the Britannia Bridge, as the bridge-status function sends them. */
+/** One alert from Traffic Wales, in its own words. */
+export interface RoadAlert {
+  ref: string;
+  text_en: string;
+  text_cy: string | null;
+  link_en: string | null;
+  link_cy: string | null;
+  updated_at: string | null;
+}
+/** What the bridge-status function sends: the Britannia Bridge, then the island's other trunk roads. */
 export interface BridgeStatus {
   status: "live" | "unavailable";
   checked_at: string | null;
-  alerts: { ref: string; text_en: string; text_cy: string | null; link_en: string | null; link_cy: string | null; updated_at: string | null }[];
+  alerts: RoadAlert[];
+  roads?: RoadAlert[];
 }
 /** Traffic Wales's own list of alerts, and what it does on the bridge at each wind speed. */
 export const bridgeAlertsUrl: Record<Locale, string> = {
@@ -166,4 +176,8 @@ export const bridgeAlertsUrl: Record<Locale, string> = {
 };
 export const bridgeWindUrl: Record<Locale, string> = {
   en: "https://traffic.wales/high-winds-britannia-bridge", cy: "https://traffig.cymru/a55-pont-britannia-gwyntoedd-cryfion",
+};
+/** Traffic Wales's map, which adds what councils report for local roads. */
+export const roadMapUrl: Record<Locale, string> = {
+  en: "https://traffic.wales/road-traffic-map", cy: "https://traffig.cymru/map-traffig",
 };

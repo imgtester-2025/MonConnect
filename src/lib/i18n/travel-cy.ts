@@ -14,7 +14,11 @@ export const travelCy: Widen<typeof travelEn> = {
   bridge: {
     title: "Pont Britannia",
     none: "Dim cyfyngiadau wedi'u nodi gan Traffig Cymru.",
-    unavailable: "Nid yw gwybodaeth fyw am y bont ar gael. Gwiriwch gyda Traffig Cymru cyn teithio.",
+    roadsTitle: "A55 a Phont y Borth",
+    roadsNone: "Dim digwyddiadau wedi'u nodi gan Traffig Cymru.",
+    localRoads: "Nid yw digwyddiadau ar ffyrdd lleol wedi'u cynnwys.",
+    roadMap: "Map ffyrdd gydag adroddiadau'r cyngor",
+    unavailable: "Nid yw gwybodaeth fyw am y ffyrdd a'r bont ar gael. Gwiriwch gyda Traffig Cymru cyn teithio.",
     details: "Manylion",
     source: "Traffig Cymru",
     crown: "Hawlfraint y Goron",

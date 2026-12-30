@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { formatDay } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase/client";
-import { bridgeAlertsUrl, bridgeWindUrl, clockTime, type BridgeStatus } from "@/lib/travel";
+import { bridgeAlertsUrl, bridgeWindUrl, clockTime, roadMapUrl, type BridgeStatus } from "@/lib/travel";
 
 const refreshMs = 5 * 60_000;
 const staleMs = 15 * 60_000;
 
-/** Restrictions on the Britannia Bridge from Traffic Wales, such as speed limits and closures in high winds. */
+/** The Britannia Bridge, such as speed limits in high winds, and incidents on the A55 and Menai Bridge, from Traffic Wales. */
 export function BridgeAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const b = t.travel.bridge;
@@ -47,36 +47,47 @@ export function BridgeAlerts({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   if (!supabase || bridge === undefined) return null;
   const link = "font-semibold underline underline-offset-2";
-  const alerts = bridge?.alerts ?? [];
+  // An answer from before road incidents were added has no list of them: say nothing about roads then.
+  const groups = [
+    { key: "bridge", title: b.title, none: b.none, list: bridge?.alerts ?? [] },
+    ...(bridge?.roads ? [{ key: "roads", title: b.roadsTitle, none: b.roadsNone, list: bridge.roads }] : []),
+  ];
   return (
-    <div className={`mt-3 rounded-lg p-3 ${alerts.length > 0 ? "bg-alert-100 text-alert-700" : "bg-slate-100 text-slate-700"}`}
-      data-bridge={!bridge ? "unavailable" : alerts.length > 0 ? "alert" : "none"}>
-      <p className="font-semibold">{b.title}</p>
-      <div aria-live="polite">
-        {!bridge && <p className="mt-1 text-sm">{b.unavailable}</p>}
-        {bridge && alerts.length === 0 && <p className="mt-1 text-sm">{b.none}</p>}
-        {alerts.length > 0 && (
-          <ul className="space-y-2">
-            {alerts.map((a) => {
-              const welsh = locale === "cy" && a.text_cy;
-              const url = (welsh && a.link_cy) || a.link_en;
-              return (
-                <li key={a.ref} className="mt-1">
-                  <p lang={locale === "cy" && !welsh ? "en" : undefined}>{(welsh || a.text_en).replaceAll(" : ", " · ")}</p>
-                  {a.updated_at && <span className="mr-3 text-sm">{format(b.updated, { date: formatDay(a.updated_at, locale), time: clockTime(a.updated_at) })}</span>}
-                  {url && <a href={url} target="_blank" rel="noopener noreferrer" className={`text-sm ${link}`}>{b.details}</a>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+    <div className="mt-3" data-roads={bridge ? "live" : "unavailable"}>
+      <div aria-live="polite" className="space-y-2">
+        {!bridge && <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{b.unavailable}</p>}
+        {bridge && groups.map((g) => (
+          <div key={g.key} className={`rounded-lg p-3 ${g.list.length > 0 ? "bg-alert-100 text-alert-700" : "bg-slate-100 text-slate-700"}`} data-road-group={g.key}>
+            <p className="font-semibold">{g.title}</p>
+            {g.list.length === 0 && <p className="mt-1 text-sm">{g.none}</p>}
+            {g.list.length > 0 && (
+              <ul className="space-y-2">
+                {g.list.map((a) => {
+                  const welsh = locale === "cy" && a.text_cy;
+                  const url = (welsh && a.link_cy) || a.link_en;
+                  return (
+                    <li key={a.ref} className="mt-1">
+                      <p lang={locale === "cy" && !welsh ? "en" : undefined}>{(welsh || a.text_en).replaceAll(" : ", " · ")}</p>
+                      {a.updated_at && <span className="mr-3 text-sm">{format(b.updated, { date: formatDay(a.updated_at, locale), time: clockTime(a.updated_at) })}</span>}
+                      {url && <a href={url} target="_blank" rel="noopener noreferrer" className={`text-sm ${link}`}>{b.details}</a>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        ))}
       </div>
-      <p className="mt-2 text-xs">
+      <p className="mt-2 text-xs text-slate-700">
         <a href={bridgeAlertsUrl[locale]} target="_blank" rel="noopener noreferrer" className={link}>{b.source}</a>
         {" © "}{b.crown}
         {bridge?.checked_at && <> · {format(b.checked, { time: clockTime(bridge.checked_at) })}</>}
         {" · "}
         <a href={bridgeWindUrl[locale]} target="_blank" rel="noopener noreferrer" className={link}>{b.rules}</a>
+      </p>
+      <p className="mt-1 text-xs text-slate-700">
+        {b.localRoads}{" "}
+        <a href={roadMapUrl[locale]} target="_blank" rel="noopener noreferrer" className={link}>{b.roadMap}</a>
       </p>
     </div>
   );
