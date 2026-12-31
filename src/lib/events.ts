@@ -24,6 +24,15 @@ export interface Bilingual {
   summary_cy?: string | null;
 }
 
+/** An organiser's poster, shown with their permission. */
+export interface EventPoster {
+  path: string;
+  credit: string | null;
+}
+
+/** The copy of a poster made for lists, stored beside the full one. */
+export const smallPoster = (path: string) => path.replace(/\.jpg$/, "-small.jpg");
+
 export interface EventOccurrence extends Bilingual {
   id: string;
   category: EventCategory;
@@ -39,6 +48,7 @@ export interface EventOccurrence extends Bilingual {
   featured: boolean;
   source_name: string | null;
   origin: "genuine" | "demo";
+  poster?: EventPoster | null;
 }
 
 export interface UpdateItem extends Bilingual {

@@ -19,9 +19,10 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Prom
 
 /**
  * Returns a clean copy, or null when the file can't be read as an image. PNG stays PNG so logos keep
- * their transparency. Browsers that can't write WebP give a PNG instead.
+ * their transparency. Browsers that can't write WebP give a PNG instead. With `jpeg`, the copy is always a
+ * JPEG on white, which keeps a large poster small.
  */
-export async function cleanImage(file: File): Promise<File | null> {
+export async function cleanImage(file: File, { max = maxImageSide, jpeg = false }: { max?: number; jpeg?: boolean } = {}): Promise<File | null> {
   if (file.size > maxSourceBytes) return null;
   let bitmap: ImageBitmap;
   try {
@@ -30,15 +31,20 @@ export async function cleanImage(file: File): Promise<File | null> {
     return null;
   }
   try {
-    const size = fitWithin(bitmap.width, bitmap.height, maxImageSide);
+    const size = fitWithin(bitmap.width, bitmap.height, max);
     const canvas = document.createElement("canvas");
     canvas.width = size.width;
     canvas.height = size.height;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     ctx.imageSmoothingQuality = "high";
+    if (jpeg) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, size.width, size.height);
+    }
     ctx.drawImage(bitmap, 0, 0, size.width, size.height);
-    const blob = await toBlob(canvas, file.type, file.type === "image/png" ? undefined : 0.86);
+    const type = jpeg ? "image/jpeg" : file.type;
+    const blob = await toBlob(canvas, type, type === "image/png" ? undefined : 0.86);
     // Never fall back to the original: it could still hold the location.
     return blob ? new File([blob], "photo", { type: blob.type }) : null;
   } finally {

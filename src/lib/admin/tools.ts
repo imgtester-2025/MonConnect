@@ -13,7 +13,7 @@ export const adminTools = {
   commercial: ["claims", "adverts", "founding", "prices", "codes", "plans", "charity", "businesses"],
   prospects: ["directory", "prospects", "add"],
   communities: ["services", "helplines", "advice", "stories", "links", "welsh", "councillors", "councils"],
-  news: ["events", "notices", "live", "upcoming", "feeds", "schedule"],
+  news: ["events", "notices", "live", "upcoming", "posters", "feeds", "schedule"],
   jobs: ["list", "feed"],
   places: ["list", "explore", "bookings", "import"],
   travel: ["ferries", "links", "boards", "stops"],
