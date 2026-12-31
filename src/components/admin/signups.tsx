@@ -19,6 +19,8 @@ interface Signup {
   locality_en: string | null;
   locality_cy: string | null;
   created_at: string;
+  /** Approved themselves with an emailed code, and nobody on the team has authenticated them yet. */
+  by_email?: boolean;
 }
 interface SignupList {
   total: number;
@@ -73,8 +75,9 @@ export function Signups() {
               {r.locality_en && <p className="text-sm text-slate-600">{locale === "cy" ? r.locality_cy : r.locality_en}</p>}
               <p className="text-sm text-slate-600">{format(s.joined, { date: formatDate(r.created_at, locale) })}</p>
             </div>
-            <DecideSignup member={r} state="waiting" onDecided={(approved) => {
-              feedback.ok(format(approved ? s.approved : s.declined, { name: r.display_name }));
+            {r.by_email && <p className="text-sm text-slate-700">{s.codeOnly}</p>}
+            <DecideSignup member={r} state={r.by_email ? "code" : "waiting"} onDecided={(approved) => {
+              feedback.ok(format(r.by_email ? s.authenticated : approved ? s.approved : s.declined, { name: r.display_name }));
             }} />
           </li>
         ))}
@@ -87,7 +90,7 @@ export function Signups() {
 
 /** Lets someone in, or turns them down with a reason they will see. Someone turned down can still be let in. */
 export function DecideSignup({ member, state, onDecided }: {
-  member: { id: string; display_name: string }; state: SignupHold; onDecided: (approved: boolean) => void;
+  member: { id: string; display_name: string }; state: SignupHold | "code"; onDecided: (approved: boolean) => void;
 }) {
   const { supabase, t } = useAdmin();
   const s = t.admin.members.signup;
@@ -121,7 +124,7 @@ export function DecideSignup({ member, state, onDecided }: {
   return (
     <div>
       <div className="flex gap-2">
-        <button type="button" className={buttonPrimary} disabled={busy} onClick={() => void decide(true)} aria-label={`${s.approve}: ${member.display_name}`}>{s.approve}</button>
+        <button type="button" className={buttonPrimary} disabled={busy} onClick={() => void decide(true)} aria-label={`${state === "code" ? s.authenticate : s.approve}: ${member.display_name}`}>{state === "code" ? s.authenticate : s.approve}</button>
         {state === "waiting" && (
           <button type="button" className={buttonSecondary} disabled={busy} onClick={() => setDeclining(true)} aria-label={`${s.decline}: ${member.display_name}`}>{s.decline}</button>
         )}

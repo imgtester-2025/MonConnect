@@ -168,6 +168,7 @@ so it can never be mistaken for, or mixed with, the live service.
    and signing in. The other way round locks everyone out of signing in.
    To let members approve themselves with an emailed code: Supabase → Authentication → Emails → Confirm sign up, replace the
    message with `supabase/templates/confirm-signup.html`, then switch on Admin → Settings → Approval by emailed code.
+   Codes for listings are sent by the `listing-code` function with the secrets in step 2.
 5. **Admin → Settings → Who runs the site:** name, address and email.
 6. **Admin → Launch → Open by invitation:** businesses join first, each with a link made on the same page. Finish
    steps 2 and 3 first, because new members confirm their email address.

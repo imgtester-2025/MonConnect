@@ -43,7 +43,7 @@ export interface MyModeration {
 }
 
 export type ListingOutcome =
-  | { kind: "live" | "checking" | "held" | "heldPhotos" | "heldMember" | "heldFirst" }
+  | { kind: "live" | "checking" | "held" | "heldPhotos" | "heldMember" }
   | { kind: "blocked"; category: BotCategory; fixable: boolean };
 
 /** What to tell a member about their listing, or null when the bot has nothing to say. */
@@ -58,7 +58,6 @@ export function listingOutcome(check: ListingCheck | null): ListingOutcome | nul
   if (check.reasons.includes("bot:checking")) return { kind: "checking" };
   if (check.reasons.length === 1 && check.reasons[0] === "bot:photos") return { kind: "heldPhotos" };
   if (check.reasons.includes("member_approval_required")) return { kind: "heldMember" };
-  if (check.reasons.length === 1 && check.reasons[0] === "flag:first_listing") return { kind: "heldFirst" };
   return { kind: "held" };
 }
 

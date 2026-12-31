@@ -4,7 +4,8 @@
 
 ### Added
 - Admin → Settings → Approval by emailed code. While on, a new member types in a code sent to their email address and is approved straight away. It starts off, and switching it off goes back to approving everyone.
-- The first For Sale or Freebay listing from a member who joined that way waits for staff to check.
+- A member who joined that way types in a new emailed code for each For Sale or Freebay listing, until an administrator or moderator presses Authenticate in Admin → Members → Waiting to join.
+- New listings from a member with an open report wait for staff, until the report is dealt with.
 - Posters on What's On events. Administrators add them under Admin → News and events → Event posters once the organiser agrees, with a private note of who gave permission.
 
 ### Changed

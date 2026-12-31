@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { ListingCode } from "@/components/marketplace/listing-code";
 import { CheckResult } from "@/components/marketplace/check-result";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import {
@@ -11,7 +12,7 @@ import {
 } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import {
-  conditions, imageExtension, imageProblem, kindFromParam, listingInputSchema, parsePounds, penceToInput,
+  conditions, imageExtension, imageProblem, kindFromParam, LISTING_CODE_NEEDED, listingInputSchema, parsePounds, penceToInput,
   type Condition, type ListingKind, type ListingStatus, type PriceType,
 } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
@@ -71,6 +72,8 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, true>>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Asking for the emailed code. My listings opens this page with it showing. */
+  const [codeOpen, setCodeOpen] = useState(params.get("code") === "1");
   /** Goes up with each save, so that the moderation result is read again. */
   const [round, setRound] = useState(0);
   const [loaded, setLoaded] = useState(!params.get("id"));
@@ -174,11 +177,20 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
 
   async function publish() {
     const id = await save();
-    if (!id || !supabase) return;
+    if (id) await submitListing(id);
+  }
+
+  async function submitListing(id: string) {
+    if (!supabase) return;
     setBusy(true);
     const { data, error } = await supabase.rpc("marketplace_submit_listing", { p_listing: id });
     setBusy(false);
+    if (error?.code === LISTING_CODE_NEEDED) {
+      setMessage(null);
+      return setCodeOpen(true);
+    }
     if (error) return setMessage({ ok: false, text: error.message });
+    setCodeOpen(false);
     setStored((s) => (s ? { ...s, status: data as ListingStatus } : s));
     setRound((n) => n + 1);
     setMessage(data === "published" ? { ok: true, text: e.published } : null);
@@ -315,6 +327,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
           </div>
         </fieldset>
       </form>
+      {codeOpen && stored?.status === "draft" && <ListingCode key={stored.id} listingId={stored.id} t={t} onDone={() => submitListing(stored.id)} />}
       {message && (
         <p role={message.ok ? "status" : "alert"} className={`rounded-md p-3 text-sm ${message.ok ? "bg-teal-100 text-teal-800" : "bg-alert-100 text-alert-700"}`}>
           {message.text}

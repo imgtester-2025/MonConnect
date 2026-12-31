@@ -93,6 +93,7 @@ const spotRow = {
 };
 
 const signup = { id: "1", display_name: longName, email: `${"a".repeat(60)}@example.test`, locality_en: "Llangefni", locality_cy: "Llangefni", created_at: "2026-12-26T00:00:00Z" };
+const codeOnly = { ...signup, id: "2", by_email: true };
 
 const themes = [
   { id: "christmas", yearly: false, start_day: "12-01", end_day: "01-06", shown_until: null, link_url: null },
@@ -134,7 +135,7 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/rpc/admin_link_clicks") return linkClicks();
   if (url.pathname === "/rest/v1/rpc/admin_alerts") return alerts;
   if (url.pathname === "/functions/v1/moderation-alerts") return { configured: true };
-  if (url.pathname === "/rest/v1/rpc/admin_signups") return { total: 12345, unconfirmed: 12345, rows: [signup] };
+  if (url.pathname === "/rest/v1/rpc/admin_signups") return { total: 12345, unconfirmed: 12345, rows: [signup, codeOnly] };
   if (url.pathname === "/rest/v1/rpc/admin_welcome") return welcome;
   if (url.pathname === "/rest/v1/promo_codes" && !wantsOneRow) return [discountCode];
   if (url.pathname === "/rest/v1/feedback") return [feedbackMessage];
