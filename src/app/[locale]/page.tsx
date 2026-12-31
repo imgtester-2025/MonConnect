@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const { canonical, languages } = pageAlternates(locale);
-  return { alternates: { canonical, languages: { ...languages, "x-default": "/" } } };
+  return { alternates: { canonical, languages: { ...languages, "x-default": "/en/" } } };
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
