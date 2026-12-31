@@ -7,7 +7,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { AdSlot } from "@/components/business/ad-slot";
 import { DemoBadge, localName, useMemberId } from "@/components/marketplace/shared";
 import {
-  eventCategories, eventHref, formatDayHeading, formatEventWhen, groupByDay, pick, pickLang, rangeFor, smallPoster,
+  eventCategories, eventHref, formatDayHeading, formatEventWhen, groupByDay, localDay, pick, pickLang, rangeFor, runningLast, smallPoster,
   type CommunityBrief, type EventCategory, type EventOccurrence, type RangeKey,
 } from "@/lib/events";
 import { posterUrl } from "@/components/news/poster";
@@ -132,7 +132,7 @@ export function WhatsOn({ locale, t }: { locale: Locale; t: Dictionary }) {
       ) : (
         <>
           <p className="text-sm text-slate-600" aria-live="polite">{rows.length === 1 ? w.countOne : format(w.count, { count: rows.length })}</p>
-          {groupByDay(rows).map(([day, list], i) => (
+          {groupByDay(rows, localDay(new Date().toISOString())).map(([day, list], i) => (
             <Fragment key={day}>
             <section aria-labelledby={`day-${day}`}>
               <h2 id={`day-${day}`} className="mb-2 text-lg font-bold text-sea-900">{formatDayHeading(day, locale)}</h2>
@@ -158,7 +158,7 @@ export function HomeEvents({ locale, t }: { locale: Locale; t: Dictionary }) {
     if (!supabase) return;
     const { from, to } = rangeFor("month");
     void supabase.rpc("events_list", { p_from: from, p_to: to, p_limit: 40 }).then(({ data }) => {
-      const list = (data ?? []) as EventOccurrence[];
+      const list = runningLast((data ?? []) as EventOccurrence[], localDay(new Date().toISOString()));
       const seen = new Set<string>();
       const firsts = list.filter((e) => e.status !== "cancelled" && !seen.has(e.id) && seen.add(e.id));
       setRows([...firsts.filter((e) => e.featured), ...firsts.filter((e) => !e.featured)].slice(0, 4));
