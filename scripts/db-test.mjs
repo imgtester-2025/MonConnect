@@ -2646,7 +2646,7 @@ try {
     const q = (await db.query("select id from moderation_queue where event_id = $1 and status = 'pending'", [saved.id])).rows[0].id;
     await db.query("select moderation_decide($1, 'approved')", [q]);
     await as("anon", null);
-    const list = (await db.query("select events_list(now(), now() + interval '30 days') l")).rows[0].l;
+    const list = (await db.query("select events_list(now(), now() + interval '30 days', null, 'beaumaris') l")).rows[0].l;
     if (list.length < 4 || list.some((e) => e.id !== saved.id) || list[0].community.slug !== "beaumaris") throw new Error(`${list.length} dates`);
     const gap = (new Date(list[1].occ_start) - new Date(list[0].occ_start)) / 86400000;
     if (Math.round(gap) !== 7) throw new Error(`gap ${gap}`);
@@ -2699,6 +2699,15 @@ try {
     await as("anon", null);
     const e = (await db.query("select category, status, recurrence, source_name, origin from events where source_ref = 'uid-1'")).rows[0];
     if (e.category !== "arts" || e.status !== "cancelled" || e.recurrence !== "monthly_weekday" || e.source_name !== "Test hall" || e.origin !== "genuine") throw new Error(JSON.stringify(e));
+  });
+
+  await test("Soup & Song is on What's On for everyone, without personal phone numbers", async () => {
+    await as("anon", null);
+    const list = (await db.query("select events_list('2027-01-08', '2027-01-09', null, 'amlwch') l")).rows[0].l;
+    if (list.length !== 1) throw new Error(`listed: ${list.length}`);
+    const e = (await db.query("select event_page($1) r", [list[0].id])).rows[0].r;
+    if (new Date(e.starts_at).toISOString() !== "2027-01-08T19:00:00.000Z" || e.price_text !== "£15" || e.community?.slug !== "amlwch") throw new Error(JSON.stringify(e));
+    if (/07\d{9}/.test(JSON.stringify(e).replace(/\s/g, ""))) throw new Error("phone number");
   });
 
   await test("events from organisers' pages wait for a tick, need permission, and come down when dropped", async () => {
