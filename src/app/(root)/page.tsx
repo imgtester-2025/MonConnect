@@ -10,9 +10,9 @@ export const metadata: Metadata = {
   title: `${siteNames.en} / ${siteNames.cy}`,
   description: getDictionary("en").meta.description,
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
-  // Sends people on to their language, so search engines may follow it to the real home pages.
+  // Only sends people on to their language, so search engines list the real home pages instead.
   robots: searchEnginesAllowed ? undefined : { index: false, follow: false },
-  alternates: { languages: { en: "/en/", cy: "/cy/", "x-default": "/" } },
+  alternates: { canonical: "/en/", languages: { en: "/en/", cy: "/cy/", "x-default": "/en/" } },
   // The address people are most likely to paste into Facebook or WhatsApp.
   ...sharing("en"),
 };

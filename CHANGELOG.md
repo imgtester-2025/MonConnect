@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.73.1 — 2026-12-31 — Clearer addresses for Google
+
+### Fixed
+- Each place, business, community, event, job, listing, stop and bus route now gives search engines its own address straight away, so they aren't taken for copies of one page.
+- The bare address points search engines to the English home page, and the register interest page names its own address.
+- Data files that sit beside each page stay out of search engines.
+
 ## 0.73.0 — 2026-12-30 — Mônuts previews
 
 ### Added

@@ -16,6 +16,13 @@ describe("search engines", () => {
     expect(urls.en).toMatch(/\/en\/business\/\?slug=a%26b$/);
     expect(urls.cy).toMatch(/\/cy\/business\/\?slug=a%26b$/);
   });
+  it("has the web host send an address for every page whose record loads in the browser", () => {
+    const files = readdirSync(join(process.cwd(), "src/components"), { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx"));
+    const paths = files.flatMap((f) => [...readFileSync(join(process.cwd(), "src/components", f), "utf8").matchAll(/usePageMeta\(\{ locale, path: "([^"]+)"/g)].map((m) => m[1]));
+    const rule = readFileSync(join(process.cwd(), "public/.htaccess"), "utf8").match(/\(\?:en\|cy\)\/\(\?:(place\|[^)]+)\)/)?.[1].split("|") ?? [];
+    expect(paths.length).toBeGreaterThan(5);
+    expect(rule.sort()).toEqual(paths.sort());
+  });
   it("keeps private pages out of search results", () => {
     for (const page of ["account/layout.tsx", "member/page.tsx", "search/page.tsx", "offline/page.tsx", "donate/setup/page.tsx", "pass/page.tsx", "pass/scan/page.tsx", "register-interest/manage/page.tsx", "register-interest/verify/page.tsx"]) {
       expect(source(page), page).toMatch(/robots: \{ index: false/);

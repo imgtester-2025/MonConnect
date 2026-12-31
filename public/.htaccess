@@ -16,6 +16,10 @@ ErrorDocument 404 /404.html
   # its address to the interest page.
   RewriteCond %{REQUEST_URI} ^(.*)/(en|cy)/about-demo(/.*)?$
   RewriteRule ^ %1/%2/register-interest/ [L,R=301]
+  # Every place, business and so on is the same file until its script runs, so search engines can take them
+  # for copies of one page. Give each its own address in the reply itself (see usePageMeta); it is sent below.
+  RewriteCond %{REQUEST_URI}?%{QUERY_STRING} ^(.*/(?:en|cy)/(?:place|business|community|community-history|event|job|listing|operator|stop|bus-route)/)\?(?:.*&)?((?:id|slug)=[A-Za-z0-9_-]+)(?:&.*)?$
+  RewriteRule ^ - [E=RECORD:https://%{HTTP_HOST}%1?%2]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -25,6 +29,12 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=(self)"
   Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co; media-src 'self' https:; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+  Header set Link "<%{RECORD}e>; rel=\"canonical\"" env=RECORD
+  # The .txt beside each page is that page's data for the site's own links, not a page to list.
+  <FilesMatch "^(?!robots\.txt$).*\.txt$">
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
 
   # Content-hashed build assets can be cached for a year; pages must revalidate.
   <FilesMatch "\.(js|css|woff2)$">
