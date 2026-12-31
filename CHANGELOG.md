@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.73.2 — 2026-12-31 — Soup & Song on What's On
+
+### Added
+- Soup & Song at the Dinorben Arms Hotel, Amlwch, on 8 January 2027, in aid of Eisteddfod Môn Bro Parys 2027.
+
 ## 0.73.1 — 2026-12-31 — Clearer addresses for Google
 
 ### Fixed
