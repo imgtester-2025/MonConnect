@@ -290,6 +290,77 @@ try {
     await expectError("select admin_skip_welcome($1)", [m], /isn't waiting/);
     await expectError(`update site_settings set value = value || '{"body_cy": ""}' where key = 'members.welcome'`, [], /both languages/);
   });
+  await test("confirming an emailed code approves a waiting account, only while switched on, and never one turned down", async () => {
+    const join = async (sent = true) => (await db.query(
+      `insert into auth.users (email, email_confirmed_at, confirmation_sent_at) values ($1, null, ${sent ? "now()" : "null"}) returning id`,
+      [`code${Math.random()}@example.test`])).rows[0].id;
+    const confirm = (id) => db.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
+    const state = async (id) => (await db.query("select state, by_email from signup_approvals where user_id = $1", [id])).rows[0];
+    const adminId = await makeStaff("admin");
+    const m = await createUser();
+    const flip = () => db.query("update feature_flags set enabled = true where key = 'signups.email_approval'");
+
+    const before = await join();
+    await confirm(before);
+    if ((await state(before)).state !== "waiting") throw new Error("approved while off");
+
+    await as("authenticated", m);
+    if ((await flip()).rowCount) throw new Error("a member changed the switch");
+    await expectError("select by_email from signup_approvals", [], /permission denied/);
+    await expectError("update auth.users set email_confirmed_at = now()", [], /permission denied/);
+    await as("authenticated", adminId, "aal2");
+    if ((await flip()).rowCount !== 1) throw new Error("admin couldn't change the switch");
+    await db.query("select admin_set_welcome(true)");
+    await asOwner();
+    if ((await state(before)).state !== "waiting") throw new Error("switching on approved someone already waiting");
+
+    const yes = await join();
+    if ((await db.query("select app.member_status($1) s", [yes])).rows[0].s !== "suspended") throw new Error("in before the code");
+    await confirm(yes);
+    const s = await state(yes);
+    if (s.state !== "approved" || !s.by_email) throw new Error(JSON.stringify(s));
+    if ((await db.query("select app.member_status($1) s", [yes])).rows[0].s !== "active") throw new Error("not let in");
+    if ((await db.query("select 1 from welcome_messages where user_id = $1", [yes])).rowCount !== 1) throw new Error("not welcomed");
+    const log = (await db.query("select actor_id from audit_logs where action = 'signup_approved_by_email' and entity_id = $1", [yes])).rows;
+    if (log.length !== 1 || log[0].actor_id) throw new Error(JSON.stringify(log));
+
+    const unproven = await join(false);
+    await confirm(unproven);
+    if ((await state(unproven)).state !== "waiting") throw new Error("approved with no email sent");
+    const no = await join();
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_decide_signup($1, false, 'Looks like a duplicate account')", [no]);
+    await asOwner();
+    await confirm(no);
+    if ((await state(no)).state !== "declined") throw new Error("a code undid a refusal");
+  });
+  await test("a member who approved themselves has their first listing checked, and later ones go live", async () => {
+    await db.query("update feature_flags set enabled = true where key = 'signups.email_approval'");
+    const adminId = await makeStaff("admin");
+    const byEmail = (await db.query("insert into auth.users (email, email_confirmed_at, confirmation_sent_at) values ('first@example.test', null, now()) returning id")).rows[0].id;
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [byEmail]);
+    const byStaff = await createUser();
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_decide_signup($1, true)", [byStaff]);
+    const list = async (uid, title) => {
+      await as("authenticated", uid);
+      const { rows } = await db.query(`insert into marketplace_listings (kind, category_id, title, description, condition, locality_id)
+        values ('freebay', (select id from categories where module = 'freebay' and not requires_approval and not prohibited limit 1), $1, 'In good order, collect only', 'good',
+                (select id from locations where slug = 'llangefni')) returning id`, [title]);
+      return { id: rows[0].id, status: (await db.query("select marketplace_submit_listing($1) s", [rows[0].id])).rows[0].s };
+    };
+    if ((await list(byStaff, "Oak table")).status !== "published") throw new Error("a member staff approved was held");
+    const first = await list(byEmail, "Pine table");
+    if (first.status !== "awaiting_approval") throw new Error("first listing went live");
+    if ((await list(byEmail, "Garden chair")).status !== "awaiting_approval") throw new Error("second went live before the first was checked");
+    await asOwner();
+    const queued = (await db.query("select id, reasons from moderation_queue where listing_id = $1", [first.id])).rows[0];
+    if (queued.reasons.join() !== "flag:first_listing") throw new Error(JSON.stringify(queued));
+    if (!(await db.query("select 1 from moderation_alerts where queue_id = $1", [queued.id])).rowCount) throw new Error("no email alert");
+    await as("authenticated", adminId, "aal2");
+    await db.query("select moderation_decide($1, 'approved', null)", [queued.id]);
+    if ((await list(byEmail, "Bookcase")).status !== "published") throw new Error("still held after one was approved");
+  });
   // The other tests are about members who are already in.
   await db.query("update feature_flags set enabled = false where key = 'signups.approval'");
   // The donation tests are about the section once it is on.

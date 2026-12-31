@@ -18,6 +18,8 @@ interface SiteState {
   charity: boolean;
   /** New accounts wait for a member of staff to approve them. */
   signupApproval: boolean;
+  /** New accounts approve themselves with the code emailed at sign-up. */
+  signupByEmail: boolean;
   localRadio: boolean;
   radio: boolean;
   /** Null until it has loaded, or if it couldn't be. */
@@ -27,7 +29,7 @@ interface SiteState {
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", charity: charityInBuild, signupApproval: true, localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", charity: charityInBuild, signupApproval: true, signupByEmail: false, localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -40,7 +42,7 @@ export async function refreshSiteState(): Promise<void> {
   } else {
     const [launch, flags, donations, social] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
-      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.charity", "signups.approval", "module.local_radio", "module.radio"]),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.charity", "signups.approval", "signups.email_approval", "module.local_radio", "module.radio"]),
       supabase.rpc("donation_page"),
       supabase.from("site_settings").select("value").eq("key", "social.links").maybeSingle(),
     ]);
@@ -54,6 +56,7 @@ export async function refreshSiteState(): Promise<void> {
       puffinSoon: shown && soon,
       charity: flag("module.charity", state.charity),
       signupApproval: flag("signups.approval", state.signupApproval),
+      signupByEmail: flag("signups.email_approval", state.signupByEmail),
       localRadio: flag("module.local_radio", state.localRadio),
       radio: flag("module.radio", state.radio),
       donations: (donations.data as DonationPage | null) ?? null,

@@ -166,6 +166,8 @@ so it can never be mistaken for, or mixed with, the live service.
    key as the Edge Function secret `TURNSTILE_SECRET_KEY`. Set the `TURNSTILE_SITE_KEY` variable and deploy. Once the check
    shows on the sign-in page, switch on CAPTCHA protection in Supabase Auth with the same secret, which covers joining
    and signing in. The other way round locks everyone out of signing in.
+   To let members approve themselves with an emailed code: Supabase → Authentication → Emails → Confirm sign up, replace the
+   message with `supabase/templates/confirm-signup.html`, then switch on Admin → Settings → Approval by emailed code.
 5. **Admin → Settings → Who runs the site:** name, address and email.
 6. **Admin → Launch → Open by invitation:** businesses join first, each with a link made on the same page. Finish
    steps 2 and 3 first, because new members confirm their email address.

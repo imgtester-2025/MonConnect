@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.75.0 — 2026-12-31 — Members can approve themselves by email
+
+### Added
+- Admin → Settings → Approval by emailed code. While on, a new member types in a code sent to their email address and is approved straight away. It starts off, and switching it off goes back to approving everyone.
+- The first For Sale or Freebay listing from a member who joined that way waits for staff to check.
+- Posters on What's On events. Administrators add them under Admin → News and events → Event posters once the organiser agrees, with a private note of who gave permission.
+
+### Changed
+- Signing in before confirming an email address now says so, instead of saying the password is wrong.
+
 ## 0.74.0 — 2026-12-31 — 31 more dates on What's On
 
 ### Added

@@ -57,7 +57,7 @@ export function CheckResult({ listingId, status, locale, t, onStatus }: {
       </div>
     );
   }
-  const text = { live: r.approved, checking: r.checking, held: r.held, heldPhotos: r.heldPhotos, heldMember: r.heldMember }[outcome.kind];
+  const text = { live: r.approved, checking: r.checking, held: r.held, heldPhotos: r.heldPhotos, heldMember: r.heldMember, heldFirst: r.heldFirst }[outcome.kind];
   return <div data-check={outcome.kind}><Notice tone="info">{text}</Notice></div>;
 }
 

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Captcha, captchaEnabled, type CaptchaHandle } from "@/components/auth/captcha";
+import { CodeForm } from "@/components/auth/code-form";
 import { useInvitation } from "@/components/auth/invitation";
 import { inputClass, Notice } from "@/components/auth/field";
 import { useSiteState } from "@/components/site-state";
@@ -21,6 +23,7 @@ interface Locality {
 }
 
 export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const router = useRouter();
   const supabase = getSupabase();
   const site = useSiteState();
   const invitation = useInvitation();
@@ -33,6 +36,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captcha = useRef<CaptchaHandle>(null);
   const [pending, setPending] = useState(false);
+  const [codeFor, setCodeFor] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
   useEffect(() => {
@@ -51,6 +55,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       .then(({ data }) => setTermsVersion(typeof data?.value === "string" ? data.value : null));
   }, [supabase, open]);
 
+  if (codeFor) return <CodeForm locale={locale} t={t} email={codeFor} sent onDone={() => router.push(href(locale, "account"))} />;
   if (!supabase) return <Notice tone="info">{t.auth.notConfigured}</Notice>;
   if (site.status === "loading" || (byInvitation && invitation.status === "loading")) return <p className="mt-6 text-slate-600">{t.admin.common.loading}</p>;
   if (site.status === "error") return <Notice tone="error">{t.auth.genericError}</Notice>;
@@ -106,6 +111,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
     });
     setPending(false);
     captcha.current?.reset();
+    if (!error && site.signupByEmail) return setCodeFor(parsed.data.email);
     setMessage(error ? { tone: "error", text: error.code === "over_email_send_rate_limit" ? t.auth.emailLimit : t.auth.genericError } : { tone: "info", text: approval ? t.auth.approval.after : t.auth.checkEmail });
   }
 
@@ -160,7 +166,7 @@ export function SignUpForm({ locale, t }: { locale: Locale; t: Dictionary }) {
           {t.legal.acceptAnd} <Link className="text-teal-700 underline" href={href(locale, "privacy")} target="_blank">{t.legal.privacy.title}</Link>
         </span>
       </label>
-      {approval && <p className="text-sm text-slate-700" data-signup-approval>{t.auth.approval.before}</p>}
+      {approval && <p className="text-sm text-slate-700" data-signup-approval>{site.signupByEmail ? t.auth.approval.beforeEmail : t.auth.approval.before}</p>}
       <Captcha ref={captcha} locale={locale} onToken={setCaptchaToken} />
       <button
         type="submit"

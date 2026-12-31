@@ -37,11 +37,11 @@ const reviewReasons: Record<"en" | "cy", Words> = {
 const holdReasons: Record<"en" | "cy", Words> = {
   en: {
     child_safety: "Child safety", weapons: "Weapons", drugs: "Drugs or medicines", sexual: "Sexual content", swearing: "Swearing or abuse",
-    animals: "Live animals", scams: "Possible scam", photos: "Photos to check", unchecked: "The AI check couldn't be done", unsure: "The bot wasn't sure",
+    animals: "Live animals", scams: "Possible scam", photos: "Photos to check", unchecked: "The AI check couldn't be done", unsure: "The bot wasn't sure", first_listing: "First listing from a new member",
   },
   cy: {
     child_safety: "Diogelwch plant", weapons: "Arfau", drugs: "Cyffuriau neu feddyginiaethau", sexual: "Cynnwys rhywiol", swearing: "Rhegi neu gam-drin",
-    animals: "Anifeiliaid byw", scams: "Twyll posibl", photos: "Lluniau i'w gwirio", unchecked: "Doedd dim modd gwneud y gwiriad AI", unsure: "Doedd y bot ddim yn siŵr",
+    animals: "Anifeiliaid byw", scams: "Twyll posibl", photos: "Lluniau i'w gwirio", unchecked: "Doedd dim modd gwneud y gwiriad AI", unsure: "Doedd y bot ddim yn siŵr", first_listing: "Hysbyseb gyntaf gan aelod newydd",
   },
 };
 
@@ -97,7 +97,7 @@ function why(alert: Alert, locale: "en" | "cy"): string {
   }
   const names = reasons.flatMap((r) => {
     const [source, category] = r.split(":");
-    return (source === "bot" || source === "bot_suggests") && holdReasons[locale][category] ? [holdReasons[locale][category]] : [];
+    return (source === "bot" || source === "bot_suggests" || r === "flag:first_listing") && holdReasons[locale][category] ? [holdReasons[locale][category]] : [];
   });
   return [...new Set(names)].join(", ") || copy[locale].flagged;
 }

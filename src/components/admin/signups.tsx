@@ -8,6 +8,7 @@ import { isValidReason } from "@/lib/admin/access";
 import { format } from "@/lib/i18n";
 
 export const SIGNUP_FLAG = "signups.approval";
+export const EMAIL_APPROVAL_FLAG = "signups.email_approval";
 export type SignupHold = "waiting" | "declined";
 
 interface Signup {
@@ -31,16 +32,19 @@ export function Signups() {
   const s = t.admin.members.signup;
   const [list, setList] = useState<SignupList | null>(null);
   const [on, setOn] = useState<boolean | null>(null);
+  const [byEmail, setByEmail] = useState(false);
   const feedback = useFeedback(t);
 
   const load = useCallback(async () => {
-    const [signups, flag] = await Promise.all([
+    const [signups, flags] = await Promise.all([
       supabase.rpc("admin_signups"),
-      supabase.from("feature_flags").select("enabled").eq("key", SIGNUP_FLAG).maybeSingle(),
+      supabase.from("feature_flags").select("key, enabled").in("key", [SIGNUP_FLAG, EMAIL_APPROVAL_FLAG]),
     ]);
     if (signups.error) return feedback.fail(signups.error);
     setList(signups.data as SignupList | null);
-    setOn(flag.data?.enabled ?? null);
+    const flag = (key: string) => flags.data?.find((f) => f.key === key)?.enabled;
+    setOn(flag(SIGNUP_FLAG) ?? null);
+    setByEmail(flag(EMAIL_APPROVAL_FLAG) ?? false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);
   useEffect(() => {
@@ -54,7 +58,7 @@ export function Signups() {
   return (
     <div className="space-y-4" data-signups={list?.total}>
       <div className="max-w-prose space-y-2 text-slate-700">
-        <p>{on === false ? s.off : s.intro}</p>
+        <p>{on === false ? s.off : byEmail ? s.byEmail : s.intro}</p>
         {isAdmin && <p><ToolLink to="settings" tool="switches" className="font-semibold text-teal-700 underline">{s.change}</ToolLink></p>}
       </div>
       {feedback.node}

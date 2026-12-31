@@ -12,6 +12,7 @@ describe("what a member is told about a listing", () => {
     expect(listingOutcome(check("awaiting_approval", "bot:checking"))).toEqual({ kind: "checking" });
     expect(listingOutcome(check("awaiting_approval", "bot:photos"))).toEqual({ kind: "heldPhotos" });
     expect(listingOutcome(check("awaiting_approval", "bot:weapons"))).toEqual({ kind: "held" });
+    expect(listingOutcome(check("awaiting_approval", "flag:first_listing"))).toEqual({ kind: "heldFirst" });
     expect(listingOutcome(check("awaiting_approval", "member_approval_required"))).toEqual({ kind: "heldMember" });
     expect(listingOutcome(check("published"))).toEqual({ kind: "live" });
   });
