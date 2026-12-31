@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Captcha, captchaEnabled, type CaptchaHandle } from "@/components/auth/captcha";
+import { CodeForm } from "@/components/auth/code-form";
 import { inputClass, Notice } from "@/components/auth/field";
 import { useSiteState } from "@/components/site-state";
 import { signInSchema } from "@/lib/auth/validation";
@@ -19,12 +20,20 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const site = useSiteState();
   const [pending, setPending] = useState(false);
+  const [codeFor, setCodeFor] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "info" | "error"; text: string } | null>(null);
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captcha = useRef<CaptchaHandle>(null);
 
   if (!supabase) return <Notice tone="info">{t.auth.notConfigured}</Notice>;
+
+  function signedIn() {
+    // Only ever the name of a listing, never an address, so a link can't send anyone elsewhere.
+    const listing = new URLSearchParams(window.location.search).get("listing");
+    router.push(listing ? joinHref(locale, listing) : href(locale, "account"));
+  }
+  if (codeFor) return <CodeForm locale={locale} t={t} email={codeFor} sent={false} onDone={signedIn} />;
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,12 +52,10 @@ export function SignInForm({ locale, t }: { locale: Locale; t: Dictionary }) {
     const { error } = await supabase!.auth.signInWithPassword({ ...parsed.data, ...(captchaToken ? { options: { captchaToken } } : {}) });
     captcha.current?.reset();
     setPending(false);
-    if (error) setMessage({ tone: "error", text: t.auth.invalidCredentials });
-    else {
-      // Only ever the name of a listing, never an address, so a link can't send anyone elsewhere.
-      const listing = new URLSearchParams(window.location.search).get("listing");
-      router.push(listing ? joinHref(locale, listing) : href(locale, "account"));
-    }
+    if (!error) return signedIn();
+    // Supabase says this only when the password is right.
+    if (error.code === "email_not_confirmed" && site.signupByEmail) return setCodeFor(parsed.data.email);
+    setMessage({ tone: "error", text: error.code === "email_not_confirmed" ? t.auth.checkEmail : t.auth.invalidCredentials });
   }
 
   async function sendMagicLink(event: React.MouseEvent<HTMLButtonElement>) {

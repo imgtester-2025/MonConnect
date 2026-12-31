@@ -9,7 +9,7 @@ import {
   cardColumns, DemoBadge, fieldLabel, formatDay, listingHref, Price, StatusBadge, useMemberId, type CardListing,
 } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
-import { availableActions, listingGroup, type ExchangeStatus, type ListingAction, type ListingGroup } from "@/lib/marketplace/model";
+import { availableActions, listingGroup, LISTING_CODE_NEEDED, type ExchangeStatus, type ListingAction, type ListingGroup } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
 import { byLabel } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
@@ -98,6 +98,7 @@ function MyListingRow({ listing, t, locale, onChanged }: { listing: CardListing;
           .update({ status: action === "reserve" ? "reserved" : action === "unreserve" ? "published" : "withdrawn" })
           .eq("id", listing.id);
     setBusy(false);
+    if (result.error?.code === LISTING_CODE_NEEDED) return router.push(`${href(locale, "account/listings/edit")}?id=${listing.id}&code=1`);
     if (result.error) return setError(result.error.message);
     // Not live yet: the listing's own page says why.
     if (action === "submit" && result.data !== "published") return router.push(`${href(locale, "account/listings/edit")}?id=${listing.id}`);

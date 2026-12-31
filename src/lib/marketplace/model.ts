@@ -32,6 +32,9 @@ export function kindFromParam(value: string | null | undefined): ListingKind | n
 /** Statuses a listing is shown to the public in. */
 export const liveStatuses: ListingStatus[] = ["published", "reserved"];
 
+/** The database's answer when a listing needs an emailed code before it can be published. */
+export const LISTING_CODE_NEEDED = "LC001";
+
 export type ListingAction =
   | "edit" | "submit" | "reserve" | "unreserve" | "withdraw" | "renew" | "handOver" | "delete" | "view";
 

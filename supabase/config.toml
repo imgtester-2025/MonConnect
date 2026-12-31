@@ -101,5 +101,8 @@ verify_jwt = false
 verify_jwt = false
 
 # The feedback form, open to visitors. Stores nothing until Cloudflare Turnstile confirms a person sent it.
+[functions.listing-code]
+verify_jwt = true
+
 [functions.feedback]
 verify_jwt = false

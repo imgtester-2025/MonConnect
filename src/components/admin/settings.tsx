@@ -9,7 +9,8 @@ import { AlertSettings } from "@/components/admin/alert-settings";
 import { OperatorSettings } from "@/components/admin/operator-settings";
 import { RADIO_FLAG, RadioSwitch } from "@/components/admin/radio";
 import { SectionSwitch } from "@/components/admin/section-switch";
-import { SIGNUP_FLAG } from "@/components/admin/signups";
+import { useSiteState } from "@/components/site-state";
+import { EMAIL_APPROVAL_FLAG, SIGNUP_FLAG } from "@/components/admin/signups";
 import { SocialSettings } from "@/components/admin/social-settings";
 import { ToolLink } from "@/components/admin/tool-link";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
@@ -41,15 +42,20 @@ const LOCAL_RADIO_FLAG = "module.local_radio";
 /** The switches the owner uses most, with what each one does. */
 function MainSwitches() {
   const { t, locale } = useAdmin();
+  const { signupApproval, signupByEmail } = useSiteState();
   const s = t.admin.settings;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <SectionSwitch flag={SEARCH_FLAG} name="search-engines" title={s.searchTitle} label={s.searchSwitch} onText={s.searchOn} offText={s.searchOff}>
         <p className="mt-2 text-sm text-slate-600">{s.searchNote}</p>
       </SectionSwitch>
-      <SectionSwitch flag={SIGNUP_FLAG} name="signups" title={s.signupsTitle} label={s.signupsSwitch} onText={s.signupsOn} offText={s.signupsOff}>
+      <SectionSwitch flag={SIGNUP_FLAG} name="signups" title={s.signupsTitle} label={s.signupsSwitch} onText={signupByEmail ? s.signupsOnByEmail : s.signupsOn} offText={s.signupsOff}>
         <p className="mt-2 text-sm text-slate-600">{s.signupsNote}</p>
         <p className="mt-2"><ToolLink to="members" tool="waiting" className="font-semibold text-teal-700 underline">{s.signupsLink}</ToolLink></p>
+      </SectionSwitch>
+      <SectionSwitch flag={EMAIL_APPROVAL_FLAG} name="email-approval" title={s.emailApprovalTitle} label={s.emailApprovalSwitch}
+        onText={signupApproval ? s.emailApprovalOn : s.emailApprovalUnused} offText={s.emailApprovalOff}>
+        <p className="mt-2 text-sm text-slate-600">{s.emailApprovalNote}</p>
       </SectionSwitch>
       <SectionSwitch flag={PUFFIN_FLAG} name="puffin" title={s.puffinTitle} label={s.puffinSwitch} onText={s.puffinOn} offText={s.puffinOff}>
         <p className="mt-2 text-sm text-slate-600">{s.puffinCards}</p>
@@ -78,7 +84,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${SIGNUP_FLAG},${WELCOME_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${CHARITY_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${SIGNUP_FLAG},${EMAIL_APPROVAL_FLAG},${WELCOME_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${CHARITY_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps

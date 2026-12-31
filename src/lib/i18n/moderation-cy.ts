@@ -53,6 +53,7 @@ export const moderationCy: typeof moderationEn = {
       "bot:unsure": "Doedd y bot ddim yn siŵr",
       "bot:child_safety": "Diogelwch plant: edrychwch ar hwn yn gyntaf",
       "flag:banned_name": "Yr un enw ag aelod sydd wedi'i wahardd",
+      "flag:reported": "Mae gan yr aelod hwn adroddiad nad ydych wedi delio ag ef eto",
       "flag:keyword": "Yn cynnwys gair ar y rhestr wylio",
       "flag:link": "Yn cynnwys dolen",
       "flag:short_link": "Yn cynnwys dolen fer",

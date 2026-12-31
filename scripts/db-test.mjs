@@ -290,6 +290,148 @@ try {
     await expectError("select admin_skip_welcome($1)", [m], /isn't waiting/);
     await expectError(`update site_settings set value = value || '{"body_cy": ""}' where key = 'members.welcome'`, [], /both languages/);
   });
+  await test("confirming an emailed code approves a waiting account, only while switched on, and never one turned down", async () => {
+    const join = async (sent = true) => (await db.query(
+      `insert into auth.users (email, email_confirmed_at, confirmation_sent_at) values ($1, null, ${sent ? "now()" : "null"}) returning id`,
+      [`code${Math.random()}@example.test`])).rows[0].id;
+    const confirm = (id) => db.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
+    const state = async (id) => (await db.query("select state, by_email from signup_approvals where user_id = $1", [id])).rows[0];
+    const adminId = await makeStaff("admin");
+    const m = await createUser();
+    const flip = () => db.query("update feature_flags set enabled = true where key = 'signups.email_approval'");
+
+    const before = await join();
+    await confirm(before);
+    if ((await state(before)).state !== "waiting") throw new Error("approved while off");
+
+    await as("authenticated", m);
+    if ((await flip()).rowCount) throw new Error("a member changed the switch");
+    await expectError("select by_email from signup_approvals", [], /permission denied/);
+    await expectError("update auth.users set email_confirmed_at = now()", [], /permission denied/);
+    await as("authenticated", adminId, "aal2");
+    if ((await flip()).rowCount !== 1) throw new Error("admin couldn't change the switch");
+    await db.query("select admin_set_welcome(true)");
+    await asOwner();
+    if ((await state(before)).state !== "waiting") throw new Error("switching on approved someone already waiting");
+
+    const yes = await join();
+    if ((await db.query("select app.member_status($1) s", [yes])).rows[0].s !== "suspended") throw new Error("in before the code");
+    await confirm(yes);
+    const s = await state(yes);
+    if (s.state !== "approved" || !s.by_email) throw new Error(JSON.stringify(s));
+    if ((await db.query("select app.member_status($1) s", [yes])).rows[0].s !== "active") throw new Error("not let in");
+    if ((await db.query("select 1 from welcome_messages where user_id = $1", [yes])).rowCount !== 1) throw new Error("not welcomed");
+    const log = (await db.query("select actor_id from audit_logs where action = 'signup_approved_by_email' and entity_id = $1", [yes])).rows;
+    if (log.length !== 1 || log[0].actor_id) throw new Error(JSON.stringify(log));
+
+    const unproven = await join(false);
+    await confirm(unproven);
+    if ((await state(unproven)).state !== "waiting") throw new Error("approved with no email sent");
+    const no = await join();
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_decide_signup($1, false, 'Looks like a duplicate account')", [no]);
+    await asOwner();
+    await confirm(no);
+    if ((await state(no)).state !== "declined") throw new Error("a code undid a refusal");
+  });
+  // One member who approved themselves by email, and a way to make and publish listings.
+  const selfApproved = async () => {
+    await asOwner();
+    await db.query("update feature_flags set enabled = true where key = 'signups.email_approval'");
+    const { rows } = await db.query("insert into auth.users (email, email_confirmed_at, confirmation_sent_at) values ($1, null, now()) returning id", [`self${Math.random()}@example.test`]);
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [rows[0].id]);
+    return rows[0].id;
+  };
+  const newDraft = async (uid, title) => {
+    await as("authenticated", uid);
+    return (await db.query(`insert into marketplace_listings (kind, category_id, title, description, condition, locality_id)
+      values ('freebay', (select id from categories where module = 'freebay' and not requires_approval and not prohibited limit 1), $1, 'In good order, collect only', 'good',
+              (select id from locations where slug = 'llangefni')) returning id`, [title])).rows[0].id;
+  };
+  const submitDraft = async (id) => (await db.query("select marketplace_submit_listing($1) s", [id])).rows[0].s;
+  const issueCode = async (uid, id, code) => { await asOwner(); return (await db.query("select listing_code_issue($1, $2, $3) r", [uid, id, code])).rows[0].r; };
+  const confirmCode = async (uid, id, code) => { await as("authenticated", uid); return (await db.query("select marketplace_confirm_listing($1, $2) r", [id, code])).rows[0].r; };
+  await test("a self-approved member needs an emailed code for each listing, until an admin authenticates them", async () => {
+    const adminId = await makeStaff("admin");
+    const byStaff = await createUser();
+    const m = await selfApproved();
+    await as("authenticated", adminId, "aal2");
+    await db.query("select admin_decide_signup($1, true)", [byStaff]);
+    if ((await submitDraft(await newDraft(byStaff, "Oak table"))) !== "published") throw new Error("a member staff approved needed a code");
+
+    const first = await newDraft(m, "Pine table");
+    await expectError("select marketplace_submit_listing($1)", [first], /code we email you/);
+    await expectError("select listing_code_issue($1, $2, '123456')", [m, first], /permission denied/);
+    await expectError("select * from listing_codes", [], /permission denied/);
+    await expectError("insert into listing_codes (listing_id, user_id, code_hash, confirmed_at) values ($1, $2, 'x', now())", [first, m], /permission denied/);
+    if ((await issueCode(byStaff, first, "123456")).status !== "not_found") throw new Error("sent for someone else's listing");
+    const sent = await issueCode(m, first, "123456");
+    if (sent.status !== "send" || !sent.email.startsWith("self") || sent.title !== "Pine table") throw new Error(JSON.stringify(sent));
+    if ((await issueCode(m, first, "222222")).status !== "too_soon") throw new Error("sent twice in a minute");
+    if (await confirmCode(m, first, "999999")) throw new Error("wrong code accepted");
+    await expectError("select marketplace_submit_listing($1)", [first], /code we email you/);
+    if (await confirmCode(byStaff, first, "123456")) throw new Error("another member used the code");
+    if (!(await confirmCode(m, first, "123456"))) throw new Error("right code refused");
+    if ((await submitDraft(first)) !== "published") throw new Error("not published after the code");
+
+    const second = await newDraft(m, "Garden chair");
+    await expectError("select marketplace_submit_listing($1)", [second], /code we email you/);
+    await as("authenticated", adminId, "aal2");
+    const list = (await db.query("select admin_signups() s")).rows[0].s;
+    if (!list.rows.find((r) => r.id === m)?.by_email || list.rows.some((r) => r.id === byStaff)) throw new Error(JSON.stringify(list));
+    await expectError("select admin_decide_signup($1, false, 'Not sure about them')", [m], /already decided/);
+    await db.query("select admin_decide_signup($1, true)", [m]);
+    await expectError("select admin_decide_signup($1, true)", [m], /already decided/);
+    if ((await db.query("select admin_signups() s")).rows[0].s.rows.some((r) => r.id === m)) throw new Error("still listed");
+    await as("authenticated", m);
+    if ((await submitDraft(second)) !== "published") throw new Error("still asked for a code");
+    await asOwner();
+    if ((await db.query("select actor_id from audit_logs where action = 'member_authenticated' and entity_id = $1", [m])).rows[0]?.actor_id !== adminId) throw new Error("not audited");
+    if (!(await db.query("select 1 from support_threads where member_id = $1 and subject = 'Your account has been authenticated'", [m])).rowCount) throw new Error("not told");
+  });
+  await test("listing codes run out, allow five tries, and are limited each day", async () => {
+    const m = await selfApproved();
+    const older = () => db.query("update listing_codes set created_at = created_at - interval '2 minutes'");
+    const id = await newDraft(m, "Pine table");
+    await issueCode(m, id, "111111");
+    await db.query("update listing_codes set expires_at = now() where listing_id = $1", [id]);
+    if (await confirmCode(m, id, "111111")) throw new Error("old code accepted");
+    await asOwner(); await older();
+    await issueCode(m, id, "222222");
+    if (await confirmCode(m, id, "111111")) throw new Error("replaced code accepted");
+    for (let i = 0; i < 4; i++) await confirmCode(m, id, "000000");
+    if (await confirmCode(m, id, "222222")) throw new Error("accepted after five wrong tries");
+    await asOwner(); await older();
+    await db.query("update site_settings set value = '2' where key = 'signups.listing_codes_per_day'");
+    if ((await issueCode(m, id, "333333")).status !== "too_many") throw new Error("no daily limit");
+    await db.query("update site_settings set value = '10' where key = 'signups.listing_codes_per_day'");
+    await db.query("update site_settings set value = '2' where key = 'signups.listing_codes_all_per_day'");
+    if ((await issueCode(m, id, "333333")).status !== "too_many") throw new Error("no limit for everyone");
+    await db.query("update site_settings set value = '60' where key = 'signups.listing_codes_all_per_day'");
+    const failed = await issueCode(m, id, "333333");
+    await db.query("select listing_code_failed($1)", [failed.id]);
+    if ((await issueCode(m, id, "444444")).status !== "send") throw new Error("a failed email blocked the next");
+  });
+  await test("a reported member's new listings wait for staff, until the report is dismissed", async () => {
+    const adminId = await makeStaff("admin");
+    const m = await createUser(), other = await createUser();
+    await db.query("update signup_approvals set state = 'approved' where user_id = any($1)", [[m, other]]);
+    const live = await newDraft(m, "Oak table");
+    if ((await submitDraft(live)) !== "published") throw new Error("held with no report");
+    await as("authenticated", other);
+    await db.query("insert into reports (target_listing_id, reason) values ($1, 'scam')", [live]);
+    const held = await newDraft(m, "Garden chair");
+    if ((await submitDraft(held)) !== "awaiting_approval") throw new Error("a reported member posted freely");
+    if ((await submitDraft(await newDraft(other, "Bookcase"))) !== "published") throw new Error("the person reporting was held");
+    await asOwner();
+    const q = (await db.query("select id, reasons from moderation_queue where listing_id = $1", [held])).rows[0];
+    if (q.reasons.join() !== "flag:reported") throw new Error(JSON.stringify(q));
+    if (!(await db.query("select 1 from moderation_alerts where queue_id = $1", [q.id])).rowCount) throw new Error("no email alert");
+    const report = (await db.query("select id from reports where target_listing_id = $1", [live])).rows[0].id;
+    await as("authenticated", adminId, "aal2");
+    await db.query("select moderation_resolve_report($1, 'dismissed', 'Nothing wrong with it')", [report]);
+    if ((await submitDraft(await newDraft(m, "Coat stand"))) !== "published") throw new Error("still held after the report was dismissed");
+  });
   // The other tests are about members who are already in.
   await db.query("update feature_flags set enabled = false where key = 'signups.approval'");
   // The donation tests are about the section once it is on.

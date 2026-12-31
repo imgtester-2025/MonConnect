@@ -52,6 +52,7 @@ export const moderationEn = {
       "bot:unsure": "The bot wasn't sure",
       "bot:child_safety": "Child safety: please look at this first",
       "flag:banned_name": "Same name as a banned member",
+      "flag:reported": "This member has a report you haven't dealt with",
       "flag:keyword": "Contains a word on the watch list",
       "flag:link": "Contains a link",
       "flag:short_link": "Contains a shortened link",

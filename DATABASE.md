@@ -89,7 +89,8 @@ erDiagram
 | `roles` | PK `code` | member, business, moderator, admin | Public read |
 | `user_roles` | PK (`user_id`, `role`) | Granted by admins only; audited | Own + staff read; admin write |
 | `user_moderation_settings` | PK `user_id` | Status, reason (required when restricted), expiry | Own + staff read; staff update; audited |
-| `signup_approvals` | PK `user_id` | Accounts held at sign-up: waiting, approved or declined, reason (required when declined), who and when | Own state and reason; staff through `admin_signups` and `admin_decide_signup`; audited |
+| `signup_approvals` | PK `user_id` | Accounts held at sign-up: waiting, approved or declined, reason (required when declined), who and when, and `by_email` while an emailed code is the only thing that approved it | Own state and reason; staff through `admin_signups` and `admin_decide_signup`; audited |
+| `listing_codes` | PK `id`; idx (`listing_id`, `created_at`) | One row per code emailed for a listing: hash, tries (five), expiry (an hour), when confirmed. Daily limits in `signups.listing_codes_per_day` and `signups.listing_codes_all_per_day` | No direct access; `listing-code` Edge Function sends, `marketplace_confirm_listing` checks |
 | `welcome_messages` | PK `user_id` | One row once a member's welcome message is sent, or an admin chose not to send it; links to the conversation. The primary key is what stops a second one | No direct access; administrators through `admin_welcome`, `admin_set_welcome`, `admin_skip_welcome` |
 | `consents` | PK `id`; idx (`user_id`, `consent_type`, `recorded_at`) | Append-only history of terms/privacy/marketing consent | Own + admin |
 | `organisations` | PK `id` | Separate from people and from subscriptions; origin | Public read; creator inserts; owners/managers/admin update |
@@ -99,7 +100,10 @@ erDiagram
 New accounts are bootstrapped by `app.handle_new_user()`: profile, `member` role,
 moderation row and consent records. Roles are never read from sign-up metadata.
 `app.hold_signup()` then adds a `signup_approvals` row while the `signups.approval` flag is on, unless the account
-came with a valid invitation. No row means the account was never held.
+came with a valid invitation. No row means the account was never held. While `signups.email_approval` is on (it starts
+off), `app.approve_by_email()` approves a waiting account when Supabase Auth confirms its email address. Until staff
+authenticate that member (`admin_decide_signup`), `marketplace_submit_listing` needs a confirmed `listing_codes` row for
+each listing. `app.listing_review_reasons` holds a listing from anyone with an open report, whoever approved them.
 
 ### Reference and configuration (Phase 1, built)
 
