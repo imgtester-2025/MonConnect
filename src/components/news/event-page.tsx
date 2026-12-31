@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
+import { posterUrl } from "@/components/news/poster";
 import { DemoBadge, localName } from "@/components/marketplace/shared";
 import {
-  buildIcs, formatEventWhen, osmSearchLink, pick, pickLang, type CommunityBrief, type EventCategory, type EventModeration, type EventStatus, type Recurrence,
+  buildIcs, formatEventWhen, osmSearchLink, pick, pickLang, type CommunityBrief, type EventCategory, type EventModeration, type EventPoster, type EventStatus, type Recurrence,
 } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
@@ -41,6 +42,7 @@ interface EventDetail {
   source_name: string | null;
   source_url: string | null;
   origin: "genuine" | "demo";
+  poster?: EventPoster | null;
   mine: boolean;
   next: { start: string; end: string | null }[];
 }
@@ -68,6 +70,7 @@ export function EventPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const title = pick(e, "title", locale);
   const lang = pickLang(e, locale);
   const dates = e.next.length ? e.next : [{ start: e.starts_at, end: e.ends_at }];
+  const poster = e.poster ? posterUrl(supabase, e.poster.path) : null;
   const where = [e.venue_name, e.address, e.community && localName(e.community, locale)].filter(Boolean).join(", ");
 
   function download() {
@@ -101,6 +104,17 @@ export function EventPage({ locale, t }: { locale: Locale; t: Dictionary }) {
         <h1 className="mt-2 text-3xl font-bold text-sea-900" lang={lang !== locale ? lang : undefined}>{title}</h1>
         {pick(e, "summary", locale) && <p className="mt-2 text-lg text-slate-700">{pick(e, "summary", locale)}</p>}
         {e.status_note && <p className="mt-2 rounded bg-alert-100 p-2 text-sm text-alert-700">{e.status_note}</p>}
+
+        {poster && (
+          <figure className="mt-4">
+            <a href={poster} target="_blank" rel="noopener noreferrer" className="inline-block max-w-full">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={poster} alt={format(ev.posterAlt, { title })} className="max-h-[36rem] max-w-full rounded-lg ring-1 ring-slate-200" />
+              <span className="mt-1 block text-sm font-semibold text-teal-700 underline">{ev.posterFull}</span>
+            </a>
+            {e.poster?.credit && <figcaption className="text-xs text-slate-500">{format(ev.posterCredit, { name: e.poster.credit })}</figcaption>}
+          </figure>
+        )}
 
         <dl className="mt-4">
           <div className={row}>

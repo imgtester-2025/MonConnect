@@ -114,7 +114,17 @@ const discountCode = {
 const feedbackMessage = { id: "1", kind: "problem", message: `${longName} ${listing.website}`, name: longName, email: `${longName.replace(/\W/g, "")}@example.test`, locale: "en", status: "new", created_at: "2026-12-26T00:00:00Z" };
 const outcome = { id: "1", said_en: longName, did_en: longName, said_cy: null, did_cy: null, done_on: "2026-12-26", published: true };
 
+const poster = { path: "00000000-0000-0000-0000-000000000002/00000000-0000-0000-0000-000000000003.jpg", credit: longName };
+const event = {
+  id: "00000000-0000-0000-0000-000000000002", title_en: longName, title_cy: longName, category: "music", starts_at: "2027-01-08T19:00:00Z", occ_start: "2027-01-08T19:00:00Z", occ_end: null,
+  all_day: false, recurrence: "none", venue_name: longName, community: null, status: "scheduled", is_free: false, price_text: null, featured: true, source_name: longName, origin: "genuine", poster,
+};
+const posterRow = { id: "1", event_id: event.id, storage_path: poster.path, permission_note: longName, credit: longName, event: { ...event, moderation: "published" } };
+
 function stub(url, wantsOneRow) {
+  if (url.pathname === "/rest/v1/rpc/events_list") return [event];
+  if (url.pathname === "/rest/v1/event_posters") return [posterRow];
+  if (url.pathname === "/rest/v1/events" && !wantsOneRow) return [event];
   if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
   if (url.pathname === "/auth/v1/user") return user;
   if (url.pathname === "/rest/v1/user_roles") return [{ role: "member" }, { role: "admin" }];

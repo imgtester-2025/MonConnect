@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { AdminTools } from "@/components/admin/admin-tools";
+import { EventPosters } from "@/components/admin/event-posters";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { localName } from "@/components/marketplace/shared";
@@ -78,6 +79,7 @@ export function AdminNews() {
         notices: <Notices />,
         live: <LiveItems tick={tick} />,
         upcoming: <Events />,
+        posters: <EventPosters tick={tick} />,
         feeds: <><Sources onLoaded={setSources} tick={tick} onChanged={refresh} /><Runs sources={sources} tick={tick} /></>,
         schedule: <Schedule tick={tick} />,
       }} />

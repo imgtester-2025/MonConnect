@@ -7,9 +7,10 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { AdSlot } from "@/components/business/ad-slot";
 import { DemoBadge, localName, useMemberId } from "@/components/marketplace/shared";
 import {
-  eventCategories, eventHref, formatDayHeading, formatEventWhen, groupByDay, pick, pickLang, rangeFor,
+  eventCategories, eventHref, formatDayHeading, formatEventWhen, groupByDay, pick, pickLang, rangeFor, smallPoster,
   type CommunityBrief, type EventCategory, type EventOccurrence, type RangeKey,
 } from "@/lib/events";
+import { posterUrl } from "@/components/news/poster";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { byLabel, byName } from "@/lib/sort";
@@ -18,10 +19,12 @@ import { getSupabase } from "@/lib/supabase/client";
 export function EventRow({ e, t, locale }: { e: EventOccurrence; t: Dictionary; locale: Locale }) {
   const w = t.news.whatsOn;
   const lang = pickLang(e, locale);
+  const supabase = getSupabase();
   return (
     <li>
       <Link href={eventHref(href(locale, "event"), e.id)} data-event={e.id}
-        className="block rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600">
+        className="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-teal-600 focus-visible:ring-2 focus-visible:ring-teal-600">
+        <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <span className="rounded bg-sea-100 px-1.5 py-0.5 text-sea-900">{t.news.categories[e.category]}</span>
           {e.featured && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">{w.featured}</span>}
@@ -39,6 +42,12 @@ export function EventRow({ e, t, locale }: { e: EventOccurrence; t: Dictionary; 
         </span>
         {pick(e, "summary", locale) && <span className="mt-1 block line-clamp-2 text-sm text-slate-600">{pick(e, "summary", locale)}</span>}
         {e.source_name && <span className="mt-1 block text-xs text-slate-500">{format(w.from, { source: e.source_name })}</span>}
+        </div>
+        {e.poster && supabase && (
+          // The event's details are all in the text beside it, so the picture is decorative here.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={posterUrl(supabase, smallPoster(e.poster.path))} alt="" loading="lazy" className="h-28 w-20 shrink-0 rounded bg-slate-100 object-contain sm:h-32 sm:w-24" />
+        )}
       </Link>
     </li>
   );

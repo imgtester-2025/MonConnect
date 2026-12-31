@@ -300,6 +300,12 @@ A `feed_sources` row of kind `page` reads an organiser's own web page; `reader` 
 it comes down, and it goes back up if it returns. `admin_decide_events` approves or leaves out up to 100
 waiting events through `moderation_decide`.
 
+`event_posters` holds one poster per event, added only by administrators through `admin_event_poster_set` with a
+`permission_note` saying who agreed. Only administrators can read the table; `events_list` and `event_page` return
+the picture's path and credit alone, through `app.event_poster`. Files are in the public `event-posters` bucket as
+`<event>/<random>.jpg` plus `<random>-small.jpg` for lists. `admin_event_poster_remove` refuses until both are gone.
+If an event is deleted, its poster row stays with no event so the files can still be removed.
+
 ### Jobs
 
 `jobs` holds both kinds of vacancy: `source` is `member` (posted here, with a closing date, at least

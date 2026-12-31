@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildIcs, draftProblems, formatEventWhen, groupByDay, hostOf, isoToUkLocal, localDay, osmSearchLink, pick, sourceName, ukLocalToIso } from "@/lib/events";
+import { buildIcs, draftProblems, formatEventWhen, groupByDay, hostOf, isoToUkLocal, localDay, osmSearchLink, pick, smallPoster, sourceName, ukLocalToIso } from "@/lib/events";
 import { cy } from "@/lib/i18n/cy";
 import { en } from "@/lib/i18n/en";
 
@@ -45,6 +45,10 @@ describe("What's On helpers", () => {
     expect(sourceName(cyName, "en")).toBe(enName);
     expect(sourceName("BBC News", "cy")).toBe("BBC News");
     expect(sourceName(null, "cy")).toBe("");
+  });
+
+  it("finds the small copy of a poster beside the full one", () => {
+    expect(smallPoster("a/b.jpg")).toBe("a/b-small.jpg");
   });
 
   it("names publishers and venues safely", () => {

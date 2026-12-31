@@ -2710,6 +2710,63 @@ try {
     if (/07\d{9}/.test(JSON.stringify(e).replace(/\s/g, ""))) throw new Error("phone number");
   });
 
+  await test("only administrators add event posters, with permission recorded, and visitors never see the note", async () => {
+    const admin = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    const member = await createUser();
+    await asOwner();
+    const ev = (await db.query("select id from events where title_en like 'Soup & Song%'")).rows[0].id;
+    const waiting = (await db.query("select id from events where moderation = 'awaiting_approval' limit 1")).rows[0].id;
+    const path = (event) => `${event}/${crypto.randomUUID()}.jpg`;
+    const small = (p) => p.replace(".jpg", "-small.jpg");
+    const first = path(ev);
+    const file = "insert into storage.objects (bucket_id, name) values ('event-posters', $1)";
+    const set = "select admin_event_poster_set($1, $2, $3, $4) old";
+    await as("anon", null);
+    await expectError(set, [ev, first, "Yes by phone", null], /permission denied/);
+    await expectError("select * from event_posters", [], /permission denied/);
+    await expectError(file, [first], /row-level security/);
+    for (const [uid, aal] of [[member, "aal1"], [moderator, "aal2"], [admin, "aal1"]]) {
+      await as("authenticated", uid, aal);
+      await expectError(set, [ev, first, "Yes by phone", null], /Administrator/);
+      await expectError(file, [first], /row-level security/);
+      await expectError("insert into event_posters (event_id, storage_path, permission_note) values ($1, $2, 'Yes by phone')", [ev, first], /permission denied/);
+    }
+    await as("authenticated", admin, "aal2");
+    await expectError(set, [ev, first, "  ", null], /Record who gave permission/);
+    await expectError(set, [ev, path(waiting), "Yes by phone", null], /own event/);
+    await expectError(set, [waiting, path(waiting), "Yes by phone", null], /Only published/);
+    await db.query(file, [first]);
+    await db.query(file, [small(first)]);
+    if ((await db.query(set, [ev, first, "Yes from the test organiser by email", "Test Printers"])).rows[0].old !== null) throw new Error("old path");
+
+    await as("authenticated", member);
+    if ((await db.query("select 1 from event_posters")).rowCount) throw new Error("a member can read the permission notes");
+    await as("anon", null);
+    const [listed] = (await db.query("select events_list('2027-01-08', '2027-01-09', null, 'amlwch') l")).rows[0].l;
+    const page = (await db.query("select event_page($1) p", [ev])).rows[0].p;
+    for (const e of [listed, page]) {
+      if (e.poster?.path !== first || e.poster.credit !== "Test Printers") throw new Error(JSON.stringify(e.poster));
+      if (JSON.stringify(e).includes("test organiser")) throw new Error("the permission note is public");
+    }
+
+    // A new poster replaces the old one and hands back the old file to remove.
+    await as("authenticated", admin, "aal2");
+    const second = path(ev);
+    if ((await db.query(set, [ev, second, "Yes by phone", ""])).rows[0].old !== first) throw new Error("old file not returned");
+    await db.query(file, [second]);
+    // Deleting the event keeps the record, so its files can still be found and removed.
+    await asOwner();
+    await db.query("delete from events where id = $1", [ev]);
+    await as("authenticated", admin, "aal2");
+    const left = (await db.query("select id, event_id from event_posters where storage_path = $1", [second])).rows[0];
+    if (!left || left.event_id !== null) throw new Error("poster record lost with its event");
+    await expectError("select admin_event_poster_remove($1)", [left.id], /could not be removed/);
+    if ((await db.query("delete from storage.objects where bucket_id = 'event-posters' and name = $1", [second])).rowCount !== 1) throw new Error("file not removed");
+    await db.query("select admin_event_poster_remove($1)", [left.id]);
+    if ((await db.query("select 1 from event_posters where id = $1", [left.id])).rowCount) throw new Error("poster still there");
+  });
+
   await test("events from organisers' pages wait for a tick, need permission, and come down when dropped", async () => {
     const admin = await makeStaff("admin");
     await as("anon", null);
