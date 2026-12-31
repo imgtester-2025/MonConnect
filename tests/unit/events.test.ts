@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildIcs, draftProblems, formatEventWhen, groupByDay, hostOf, isoToUkLocal, localDay, osmSearchLink, pick, sourceName, ukLocalToIso } from "@/lib/events";
+import { buildIcs, draftProblems, formatEventWhen, groupByDay, hostOf, isoToUkLocal, localDay, osmSearchLink, pick, runningLast, sourceName, ukLocalToIso } from "@/lib/events";
 import { cy } from "@/lib/i18n/cy";
 import { en } from "@/lib/i18n/en";
 
@@ -19,6 +19,9 @@ describe("What's On helpers", () => {
   it("groups dates by UK calendar day and formats ranges", () => {
     const rows = [{ occ_start: "2027-07-15T22:30:00Z" }, { occ_start: "2027-07-16T09:00:00Z" }, { occ_start: "2027-07-16T23:30:00Z" }];
     expect(groupByDay(rows).map(([d, l]) => [d, l.length])).toEqual([["2027-07-15", 1], ["2027-07-16", 1], ["2027-07-17", 1]]);
+    // An event that began before today sits at the end of today, not under its first day.
+    expect(groupByDay(rows, "2027-07-16").map(([d, l]) => [d, l.length])).toEqual([["2027-07-16", 2], ["2027-07-17", 1]]);
+    expect(runningLast(rows, "2027-07-16")[2]).toBe(rows[0]);
     expect(localDay("2027-01-01T00:30:00Z")).toBe("2027-01-01");
     expect(formatEventWhen("2027-07-15T18:30:00Z", "2027-07-15T20:00:00Z", false, "en")).toMatch(/19:30.21:00/);
   });

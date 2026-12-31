@@ -2650,7 +2650,7 @@ try {
     if (list.length < 4 || list.some((e) => e.id !== saved.id) || list[0].community.slug !== "beaumaris") throw new Error(`${list.length} dates`);
     const gap = (new Date(list[1].occ_start) - new Date(list[0].occ_start)) / 86400000;
     if (Math.round(gap) !== 7) throw new Error(`gap ${gap}`);
-    if ((await db.query("select events_list(now(), now() + interval '30 days', 'sport') l")).rows[0].l.length !== 0) throw new Error("category filter");
+    if ((await db.query("select events_list(now(), now() + interval '30 days', 'sport', 'beaumaris') l")).rows[0].l.length !== 0) throw new Error("category filter");
     await expectError("select events_list(now(), now() + interval '400 days')", [], /shorter/);
     const page = (await db.query("select event_page($1) p", [saved.id])).rows[0].p;
     if (page.next.length !== 6 || page.submitted_by !== undefined || page.mine) throw new Error(JSON.stringify(page.next));
@@ -2708,6 +2708,20 @@ try {
     const e = (await db.query("select event_page($1) r", [list[0].id])).rows[0].r;
     if (new Date(e.starts_at).toISOString() !== "2027-01-08T19:00:00.000Z" || e.price_text !== "£15" || e.community?.slug !== "amlwch") throw new Error(JSON.stringify(e));
     if (/07\d{9}/.test(JSON.stringify(e).replace(/\s/g, ""))) throw new Error("phone number");
+  });
+
+  await test("events from the first weekly search are public, linked to their organiser and in both languages", async () => {
+    const added = (await db.query("select * from events where moderation = 'published' and submitted_by is null and organiser_url is not null")).rows;
+    if (added.length !== 31) throw new Error(`added: ${added.length}`);
+    const bad = added.filter((e) => !e.title_cy || !e.summary_en || !e.summary_cy || !e.community_id || !e.published_at || /07\d{9}|@/.test(JSON.stringify(e).replace(/\s/g, "")));
+    if (bad.length) throw new Error(bad.map((e) => e.title_en).join());
+    await as("anon", null);
+    const list = (await db.query("select events_list('2027-03-17', '2027-03-18', null, 'llangefni') l")).rows[0].l;
+    const e = (await db.query("select event_page($1) r", [list[0]?.id])).rows[0].r;
+    if (list.length !== 1 || e.title_en !== "Te Angladd" || new Date(e.starts_at).toISOString() !== "2027-03-17T19:30:00.000Z" || !/Waiting list/.test(e.status_note)) throw new Error(JSON.stringify(e));
+    // A long exhibition stays listed until its last day.
+    const on = async (from, to) => (await db.query("select events_list($1, $2, 'culture', 'llangefni') l", [from, to])).rows[0].l.some((r) => /National Landscape/.test(r.title_en));
+    if (!(await on("2027-02-28", "2027-03-01")) || (await on("2027-03-01", "2027-03-02"))) throw new Error("exhibition dates");
   });
 
   await test("events from organisers' pages wait for a tick, need permission, and come down when dropped", async () => {

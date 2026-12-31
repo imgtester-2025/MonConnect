@@ -103,11 +103,19 @@ export function rangeFor(key: RangeKey, now = new Date()): { from: string; to: s
   return { from: now.toISOString(), to: new Date(now.getTime() + days * 86400000).toISOString() };
 }
 
-/** Groups occurrences under their UK calendar day, in order. */
-export function groupByDay<T extends { occ_start: string }>(rows: T[]): [string, T[]][] {
+/** Puts events already under way, such as a long exhibition, after the ones still to start. */
+export function runningLast<T extends { occ_start: string }>(rows: T[], today: string): T[] {
+  const running = (r: T) => localDay(r.occ_start) < today;
+  return [...rows.filter((r) => !running(r)), ...rows.filter(running)];
+}
+
+/** Groups occurrences under their UK calendar day, in order. Events that began before today go at the end of today. */
+export function groupByDay<T extends { occ_start: string }>(rows: T[], today = ""): [string, T[]][] {
   const map = new Map<string, T[]>();
-  for (const r of rows) {
-    const k = localDay(r.occ_start);
+  if (rows.some((r) => localDay(r.occ_start) <= today)) map.set(today, []);
+  for (const r of runningLast(rows, today)) {
+    const day = localDay(r.occ_start);
+    const k = day < today ? today : day;
     map.set(k, [...(map.get(k) ?? []), r]);
   }
   return [...map.entries()];

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.74.0 — 2026-12-31 — 31 more dates on What's On
+
+### Added
+- Dates found by the first weekly search of organisers' own websites, from gong baths and films in Llangoed to Moto Fest and the Sandman Triathlon. Te Angladd carries a note that it is waiting list only.
+
+### Changed
+- Events already under way, such as a long exhibition, are listed at the end of today instead of under the day they began.
+
 ## 0.73.2 — 2026-12-31 — Soup & Song on What's On
 
 ### Added
