@@ -122,6 +122,10 @@ event needs its everyday names in `app.search_terms`.
 The site's own social pages are in `site_settings` (`social.links`). A trigger, `app.check_social_links`, accepts only
 https addresses on each network; an empty address is hidden on the site.
 
+The main menu's order, names and groups are in `site_settings` (`menu.main`); `{}` is the menu in `src/lib/routes.ts`.
+A trigger, `app.check_main_menu`, checks its shape. `src/lib/menu.ts` reads it, adds pages built since it was saved
+to their usual group and drops pages that no longer exist.
+
 ### Governance and launch (Phase 1 built; Phase 2–3 extend)
 
 - `audit_logs`: identity PK, append-only (update/delete/truncate blocked by trigger),

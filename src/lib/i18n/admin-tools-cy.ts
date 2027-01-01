@@ -21,6 +21,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
         reviews: "sgôr sêr",
         interest: "cofrestru cylchlythyr mynediad cynnar",
         themes: "tymor Nadolig Pasg lliwiau golwg",
+        menu: "llywio dolenni trefn aildrefnu ailenwi cuddio grwpiau",
         audit: "hanes newidiadau pwy",
       },
       members: { all: "chwilio gwahardd atal rolau dileu tynnu cyfrif cau", waiting: "cymeradwyo cofrestru newydd ymuno", welcome: "croeso cyfarch neges awtomatig aelodau newydd" },

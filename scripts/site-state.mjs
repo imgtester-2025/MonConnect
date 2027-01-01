@@ -5,7 +5,7 @@
 // Usage: SUPABASE_URL=… SUPABASE_PUBLISHABLE_KEY=… node scripts/site-state.mjs >> "$GITHUB_ENV"
 import { pathToFileURL } from "node:url";
 
-export function buildSettings(flags) {
+export function buildSettings(flags, menu = {}) {
   if (!flags?.length) throw new Error("feature_flags has no rows");
   // A switch may not exist yet on the deploy that introduces it.
   const flag = (key, before) => flags.find((f) => f.key === key)?.enabled ?? before;
@@ -16,6 +16,8 @@ export function buildSettings(flags) {
     NEXT_PUBLIC_CHARITY: flag("module.charity", false) ? "on" : "off",
     NEXT_PUBLIC_FREEBAY: flag("module.freebay", true) ? "on" : "off",
     NEXT_PUBLIC_FOR_SALE: flag("module.for_sale", true) ? "on" : "off",
+    // One line, as $GITHUB_ENV needs: JSON writes any line break in a name as \n.
+    NEXT_PUBLIC_MENU: JSON.stringify(menu ?? {}),
   };
 }
 
@@ -36,7 +38,9 @@ async function read(path) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const flags = await read("feature_flags?select=key,enabled&key=in.(site.search_engines,module.puffin_card,module.puffin_coming_soon,module.charity,module.freebay,module.for_sale)");
-    for (const [k, v] of Object.entries(buildSettings(flags))) {
+    // No row yet on the deploy that introduces it.
+    const [menu] = await read("site_settings?select=value&key=eq.menu.main");
+    for (const [k, v] of Object.entries(buildSettings(flags, menu?.value))) {
       console.log(`${k}=${v}`);
       console.error(`${k}=${v}`);
     }

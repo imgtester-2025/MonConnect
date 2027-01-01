@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.79.0 — 2027-01-01 — Menu editor and a new look for the menu
+
+### Added
+- Admin → Menu editor: put the main menu's links and groups in order, rename them in English and Welsh, move links between groups, add groups, and hide or show links. A preview shows the result, nothing changes until it is saved, and the original menu can be put back.
+- Every link in the menu has its own icon.
+- On a computer, a group opens as a panel across the page, with a photo of Anglesey beside the links. Admin → Menu editor sets which photo each group has, or none. Phones show the icons without the photo.
+
+### Changed
+- A long menu goes onto a second row on a computer.
+
 ## 0.78.0 — 2027-01-01 — Package tables on business pages
 
 ### Added

@@ -16,6 +16,7 @@ import { ToolLink } from "@/components/admin/tool-link";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { WELCOME_FLAG, WELCOME_SETTING } from "@/components/admin/welcome";
 import { inputClass } from "@/components/auth/field";
+import { menuSetting } from "@/lib/menu";
 import { href } from "@/lib/routes";
 import { byLabel } from "@/lib/sort";
 
@@ -196,8 +197,8 @@ function Categories() {
   );
 }
 
-// Edited with their own forms: who runs the site and the social links (above), and the founding offer (Admin → Commercial).
-const ownForms = ["legal.operator", "social.links", "founding.places", "founding.months", "founding.plan", "plans.reminder_days", WELCOME_SETTING];
+// Edited with their own forms: who runs the site and the social links (above), the menu (Admin → Menu editor), and the founding offer (Admin → Commercial).
+const ownForms = ["legal.operator", "social.links", menuSetting, "founding.places", "founding.months", "founding.plan", "plans.reminder_days", WELCOME_SETTING];
 
 function SiteSettings() {
   const { supabase, t } = useAdmin();

@@ -16,6 +16,7 @@ export const adminToolsEn = {
         reviews: "ratings stars",
         interest: "register newsletter early access",
         themes: "season christmas easter colours look",
+        menu: "navigation links order rearrange rename hide groups top bar",
         audit: "history changes who",
       },
       members: { all: "search ban suspend roles delete remove account close", waiting: "approve new sign-ups signups join", welcome: "greeting hello automatic message new members" },

@@ -1,4 +1,5 @@
 import { adminToolsEn } from "./admin-tools-en";
+import { menuEditorEn } from "./menu-editor-en";
 import { themesEn } from "./themes-en";
 import { siteNames } from "./config";
 
@@ -22,6 +23,7 @@ export const adminEn = {
     travel: "Travel",
     radio: "Radio",
     themes: "Themes",
+    menu: "Menu editor",
     reviews: "Reviews",
     pass: "Puffin Card",
     messages: "Messages",
@@ -1064,5 +1066,6 @@ export const adminEn = {
     },
   },
   themes: themesEn,
+  menuEditor: menuEditorEn,
   ...adminToolsEn,
 };

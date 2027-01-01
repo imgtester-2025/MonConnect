@@ -1,4 +1,5 @@
 import { adminToolsCy } from "./admin-tools-cy";
+import { menuEditorCy } from "./menu-editor-cy";
 import { themesCy } from "./themes-cy";
 import { siteNames } from "./config";
 import type { adminEn } from "./admin-en";
@@ -26,6 +27,7 @@ export const adminCy: Widen<typeof adminEn> = {
     travel: "Teithio",
     radio: "Radio",
     themes: "Themâu",
+    menu: "Golygu'r ddewislen",
     reviews: "Adolygiadau",
     pass: "Cerdyn Pâl",
     messages: "Negeseuon",
@@ -1068,5 +1070,6 @@ export const adminCy: Widen<typeof adminEn> = {
     },
   },
   themes: themesCy,
+  menuEditor: menuEditorCy,
   ...adminToolsCy,
 };
