@@ -7,19 +7,20 @@ import { AccountLink } from "@/components/account-link";
 import { GuideLink } from "@/components/places/save-button";
 import { LanguageLink } from "@/components/language-link";
 import { LogoMark } from "@/components/logo";
+import { IslandMark } from "@/components/magazine/island-mark";
 import { useSiteState } from "@/components/site-state";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { pageOpen } from "@/lib/marketplace/open";
 import { href, inSection, mainNav, withBase, type NavItem } from "@/lib/routes";
 import { byLabel } from "@/lib/sort";
 
-const topItem = "block rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
+const topItem = "block rounded-full px-4 py-2 lg:max-xl:px-3 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const pathname = usePathname() ?? `/${locale}/`;
   const [open, setOpen] = useState(false);
   const menuId = useId();
-  const { radio, donations, markets } = useSiteState();
+  const { radio, donations, markets, islander } = useSiteState();
 
   const [group, setGroup] = useState<string | null>(null);
   const menuRef = useRef<HTMLElement>(null);
@@ -55,7 +56,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const admin = inSection(pathname, locale, "admin");
   const isActive = (slug: string) => inSection(pathname, locale, slug);
   const label = (nav: NavItem["nav"]) =>
-    nav === "myGuide" ? t.explore.guide.nav : nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
+    nav === "myGuide" ? t.explore.guide.nav : nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : nav === "islander" ? t.magazine.title : t.nav[nav];
 
   const search = (id: string, className: string) => (
     <form action={withBase(href(locale, "search"))} method="get" role="search" className={className}>
@@ -136,10 +137,12 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           </li>
           {mainNav.map((entry) => {
             if (!("group" in entry)) {
+              if (entry.only === "islander" && !islander) return null;
               return (
                 <li key={entry.slug}>
-                  <Link href={href(locale, entry.slug)} aria-current={isActive(entry.slug) ? "page" : undefined} className={topItem}>
-                    {t.nav[entry.nav]}
+                  <Link href={href(locale, entry.slug)} aria-current={isActive(entry.slug) ? "page" : undefined} className={entry.nav === "islander" ? `${topItem} whitespace-nowrap` : topItem}>
+                    {entry.nav === "islander" && <IslandMark className="-my-1 mr-2 inline-block h-7 w-7 align-middle" />}
+                    {label(entry.nav)}
                   </Link>
                 </li>
               );

@@ -64,6 +64,7 @@ const pageWords: Record<string, string[]> = {
   "learn-welsh": ["learn welsh", "welsh lessons", "welsh classes", "dysgu cymraeg", "gwersi cymraeg", "cymraeg"],
   "local-help": ["food bank", "food banks", "banc bwyd", "banciau bwyd", "pharmacy", "chemist", "fferyllfa", "doctor", "doctors", "gp", "meddyg", "helpline", "llinell gymorth", "police", "heddlu", "benefits", "budd daliadau"],
   defibrillators: ["defibrillator", "defibrillators", "defib", "aed", "diffibriliwr", "diffibrilwyr"],
+  "the-islander": ["islander", "ynyswr", "magazine", "magazines", "cylchgrawn", "cylchgronau"],
   help: ["contact", "cysylltu"],
   advertise: ["advertise", "advertising", "advert", "hysbysebu"],
   businesses: ["directory", "business", "businesses", "cyfeiriadur", "busnes", "busnesau"],
@@ -75,8 +76,8 @@ export const foldWords = (s: string) =>
 
 export interface PageMatch { slug: string; name: string }
 const menuName = (t: Dictionary, nav: NavItem["nav"]) =>
-  nav === "localHelp" ? t.helpNear.title : nav in t.nav ? t.nav[nav as keyof Dictionary["nav"]] : "";
-const pages: readonly NavItem[] = mainNav.flatMap((e): readonly NavItem[] => ("items" in e ? e.items : [e])).filter((p) => !p.only);
+  nav === "localHelp" ? t.helpNear.title : nav === "islander" ? t.magazine.title : nav in t.nav ? t.nav[nav as keyof Dictionary["nav"]] : "";
+const pages: readonly NavItem[] = mainNav.flatMap((e): readonly NavItem[] => ("items" in e ? e.items : [e])).filter((p) => !p.only || p.only === "islander");
 
 /** Pages of the site a search is really asking for, such as Travel for "bus times". */
 export function matchingPages(query: string, t: Dictionary): PageMatch[] {

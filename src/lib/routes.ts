@@ -22,8 +22,8 @@ export type ModuleRoute = (typeof moduleRoutes)[number];
 
 /** Labels under `nav` in the dictionaries. */
 type NavLabel = keyof Dictionary["nav"];
-export type NavItem = { slug: string; nav: NavLabel | "myGuide" | "localHelp" | "radio" | "donate"; only?: "radio" | "donate" | "phone" };
-type NavEntry = { slug: string; nav: NavLabel } | { group: NavLabel; items: readonly NavItem[] };
+export type NavItem = { slug: string; nav: NavLabel | "myGuide" | "localHelp" | "radio" | "donate" | "islander"; only?: "radio" | "donate" | "phone" | "islander" };
+type NavEntry = { slug: string; nav: NavLabel | "islander"; only?: "islander" } | { group: NavLabel; items: readonly NavItem[] };
 
 /** The main menu: sections people use most as links, the rest grouped. "phone" items have their own button on wide screens. */
 export const mainNav: readonly NavEntry[] = [
@@ -69,6 +69,7 @@ export const mainNav: readonly NavEntry[] = [
       { slug: "advertise", nav: "advertise" },
     ],
   },
+  { slug: "the-islander", nav: "islander", only: "islander" },
 ];
 
 /** True on the section's own page and any page beneath it. */

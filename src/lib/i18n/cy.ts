@@ -23,6 +23,7 @@ import { jobsCy } from "./jobs-cy";
 import { listingsCy } from "./listings-cy";
 import { visitorsCy } from "./visitors-cy";
 import { radioCy } from "./radio-cy";
+import { magazineCy } from "./magazine-cy";
 import { moderationCy } from "./moderation-cy";
 import { marketCy } from "./market-cy";
 import { adminCy } from "./admin-cy";
@@ -231,6 +232,7 @@ export const cy: Dictionary = {
   listings: listingsCy,
   visitors: visitorsCy,
   radio: radioCy,
+  magazine: magazineCy,
   news: newsCy,
   travel: travelCy,
   reviews: reviewsCy,

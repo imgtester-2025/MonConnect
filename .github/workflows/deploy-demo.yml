@@ -90,7 +90,7 @@ jobs:
       - name: Latest bus timetables
         if: steps.settings.outputs.ready == 'true'
         run: npm run bus-routes || echo "::warning::Couldn't fetch bus timetables; using the committed copy."
-      - name: Read the search engine, Puffin Card and charity switches
+      - name: Read the search engine, Puffin Card, charity and magazine switches
         # Set by an administrator on the site. This is what lets search engines in or keeps them out.
         if: steps.settings.outputs.ready == 'true'
         run: node scripts/site-state.mjs >> "$GITHUB_ENV"

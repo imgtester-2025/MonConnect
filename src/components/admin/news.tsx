@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { AdminTools } from "@/components/admin/admin-tools";
 import { EventPosters } from "@/components/admin/event-posters";
+import { AdminMagazine } from "@/components/admin/magazine";
 import { WaitingPictures } from "@/components/admin/waiting-pictures";
 import { buttonPrimary, buttonSecondary, card, formatDate, ReasonField, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
@@ -81,6 +82,7 @@ export function AdminNews() {
         live: <LiveItems tick={tick} />,
         upcoming: <Events />,
         posters: <><WaitingPictures tick={tick} onChanged={refresh} /><EventPosters tick={tick} /></>,
+        magazine: <AdminMagazine />,
         feeds: <><Sources onLoaded={setSources} tick={tick} onChanged={refresh} /><Runs sources={sources} tick={tick} /></>,
         schedule: <Schedule tick={tick} />,
       }} />

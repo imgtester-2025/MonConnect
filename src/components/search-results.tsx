@@ -12,6 +12,7 @@ import { useSiteState } from "@/components/site-state";
 import { eventHref, formatEventWhen, pick, pickLang } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { marketState, pageOpen } from "@/lib/marketplace/open";
+import { ISLANDER_SLUG } from "@/lib/magazine";
 import { placeName } from "@/lib/places";
 import { href } from "@/lib/routes";
 import {
@@ -139,7 +140,7 @@ export function SearchResults({ locale, t }: Text) {
 function Results({ query, locale, t }: { query: string } & Text) {
   const supabase = getSupabase();
   const s = t.search;
-  const { markets } = useSiteState();
+  const { markets, islander } = useSiteState();
   const tooShort = query.length < minSearch;
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busy, setBusy] = useState<SearchSection | null>(null);
@@ -174,7 +175,7 @@ function Results({ query, locale, t }: { query: string } & Text) {
   const count = (group: SearchGroup<unknown>) => (group.total === null ? "" : ` (${group.total})`);
   const answer = state.kind === "done" ? state.answer : null;
   const groups = answer ? searchSections.flatMap((section) => (answer[section]?.rows.length && (section === "freebay" || section === "for_sale" ? markets[section] : true) ? [{ section, group: answer[section] as SearchGroup<unknown> }] : [])) : [];
-  const pages = matchingPages(query, t).filter((p) => pageOpen(p.slug, markets));
+  const pages = matchingPages(query, t).filter((p) => pageOpen(p.slug, markets) && (p.slug !== ISLANDER_SLUG || islander));
 
   return (
     <div className="mt-6 space-y-6">

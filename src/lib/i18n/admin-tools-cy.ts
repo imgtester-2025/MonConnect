@@ -38,7 +38,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
         stories: "treftadaeth hanesion", links: "treftadaeth archifau", welsh: "iaith cyrsiau YouTube dosbarthiadau geiriadur", councillors: "cyngor", councils: "clerc",
       },
       news: {
-        events: "cymeradwyo beth sydd ymlaen", notices: "rhybuddion ysgrifennu cyhoeddi", live: "cuddio tynnu diweddariadau", upcoming: "beth sydd ymlaen amlygu", posters: "beth sydd ymlaen lluniau delweddau caniatâd",
+        events: "cymeradwyo beth sydd ymlaen", notices: "rhybuddion ysgrifennu cyhoeddi", live: "cuddio tynnu diweddariadau", upcoming: "beth sydd ymlaen amlygu", posters: "beth sydd ymlaen lluniau delweddau caniatâd", magazine: "Islander Ynyswr cloriau siopau Instagram",
         feeds: "ffynonellau RSS botiau caniatâd", schedule: "amserydd awtomatig",
       },
       jobs: { list: "swyddi gwag cau", feed: "mewnforio" },
@@ -73,7 +73,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
       links: "Dolenni hanes", welsh: "Dysgu Cymraeg", councillors: "Cynghorwyr", councils: "Cynghorau cymuned",
     },
     news: {
-      events: "Digwyddiadau i'w cymeradwyo", notices: "Ysgrifennu hysbysiad", live: "Yn fyw nawr", upcoming: "Digwyddiadau i ddod", posters: "Posteri digwyddiadau", feeds: "Ffrydiau", schedule: "Diweddaru awtomatig",
+      events: "Digwyddiadau i'w cymeradwyo", notices: "Ysgrifennu hysbysiad", live: "Yn fyw nawr", upcoming: "Digwyddiadau i ddod", posters: "Posteri digwyddiadau", magazine: "Cylchgrawn The Islander", feeds: "Ffrydiau", schedule: "Diweddaru awtomatig",
     },
     jobs: { list: "Pob swydd", feed: "Adzuna" },
     places: { list: "Dod o hyd i le", explore: "Crwydro Môn", bookings: "Archebu bwrdd", import: "Mewnforio" },

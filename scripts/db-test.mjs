@@ -2986,6 +2986,37 @@ try {
     if (/07\d{9}/.test(JSON.stringify(e).replace(/\s/g, ""))) throw new Error("phone number");
   });
 
+  await test("The Islander's page stays hidden until it is switched on, and only administrators can fill it in", async () => {
+    const admin = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    const member = await createUser();
+    const read = async () => (await db.query("select magazine_page() p")).rows[0].p;
+    const addShop = "insert into magazine_stockists (name, place) values ('Siop Prawf', 'Llangefni')";
+    await as("anon", null);
+    if (await read() !== null) throw new Error("visible while off");
+    for (const table of ["magazine", "magazine_editions", "magazine_stockists"]) await expectError(`select 1 from ${table}`, [], /permission denied/);
+    for (const [uid, aal] of [[member, "aal1"], [moderator, "aal2"], [admin, "aal1"]]) {
+      await as("authenticated", uid, aal);
+      await expectError(addShop, [], /row-level security/);
+      await expectError("insert into storage.objects (bucket_id, name) values ('magazine-covers', 'x.jpg')", [], /row-level security/);
+      if ((await db.query("update magazine set price_pence = 1")).rowCount) throw new Error("changed the price");
+      if ((await db.query("select 1 from magazine_editions")).rowCount) throw new Error("read the table");
+    }
+    await as("authenticated", admin, "aal2");
+    await db.query(addShop);
+    await expectError("update magazine set instagram_url = 'https://example.test/islander'", [], /check constraint/);
+    await expectError("update magazine_editions set cover_path = gen_random_uuid() || '/' || gen_random_uuid() || '.jpg' where volume = 1", [], /own_folder/);
+    await db.query("update magazine set instagram_url = 'https://www.instagram.com/example', photo_path = 'page/' || gen_random_uuid() || '.jpg'");
+    await db.query("update magazine_editions set due_month = '2020-01-01' where volume = 3");
+    await db.query("insert into magazine_editions (volume, year, due_month) values (4, 2028, '2099-02-01')");
+    await db.query("update feature_flags set enabled = true where key = 'module.islander'");
+    await as("anon", null);
+    const page = await read();
+    if (page.editions.map((e) => `${e.volume} ${e.status}`).join() !== "4 coming,3 coming,2 in_shops,1 past") throw new Error(JSON.stringify(page.editions));
+    if (page.editions[0].due_month !== "2099-02-01" || page.editions[1].due_month !== null) throw new Error("a month gone by is shown");
+    if (page.price_pence !== 500 || page.stockists[0]?.name !== "Siop Prawf" || !page.photo_path) throw new Error(JSON.stringify(page));
+  });
+
   await test("only administrators add event posters, with permission recorded, and visitors never see the note", async () => {
     const admin = await makeStaff("admin");
     const moderator = await makeStaff("moderator");

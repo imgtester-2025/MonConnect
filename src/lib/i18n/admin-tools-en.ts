@@ -33,7 +33,7 @@ export const adminToolsEn = {
         stories: "heritage past", links: "heritage archives", welsh: "language courses YouTube classes dictionary", councillors: "council", councils: "clerk",
       },
       news: {
-        events: "approve what's on", notices: "alerts write publish", live: "hide remove island updates", upcoming: "what's on feature", posters: "what's on pictures images permission graphics",
+        events: "approve what's on", notices: "alerts write publish", live: "hide remove island updates", upcoming: "what's on feature", posters: "what's on pictures images permission graphics", magazine: "Islander Ynyswr covers shops Instagram",
         feeds: "sources RSS bots permission", schedule: "timer automatic",
       },
       jobs: { list: "vacancies close", feed: "import" },
@@ -68,7 +68,7 @@ export const adminToolsEn = {
       links: "History links", welsh: "Learn Welsh", councillors: "Councillors", councils: "Community councils",
     },
     news: {
-      events: "Events to approve", notices: "Write a notice", live: "Live now", upcoming: "Upcoming events", posters: "Event posters", feeds: "Feeds", schedule: "Automatic updates",
+      events: "Events to approve", notices: "Write a notice", live: "Live now", upcoming: "Upcoming events", posters: "Event posters", magazine: "The Islander magazine", feeds: "Feeds", schedule: "Automatic updates",
     },
     jobs: { list: "All jobs", feed: "Adzuna" },
     places: { list: "Find a place", explore: "Explore Anglesey", bookings: "Table bookings", import: "Import" },

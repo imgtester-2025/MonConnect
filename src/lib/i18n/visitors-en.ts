@@ -70,6 +70,7 @@ export const visitorsEn = {
     privacy: "Privacy notice",
     "puffin-card": "Puffin Card",
     radio: "Radio",
+    "the-islander": "The Islander",
     "register-interest": "Register interest",
     search: "Search",
     stop: "Stops and stations",
