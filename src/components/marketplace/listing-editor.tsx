@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { ListingCode } from "@/components/marketplace/listing-code";
+import { MarketClosed } from "@/components/marketplace/market-open";
+import { useSiteState } from "@/components/site-state";
 import { CheckResult } from "@/components/marketplace/check-result";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import {
@@ -12,7 +14,7 @@ import {
 } from "@/components/marketplace/shared";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import {
-  conditions, imageExtension, imageProblem, kindFromParam, LISTING_CODE_NEEDED, listingInputSchema, parsePounds, penceToInput,
+  conditions, imageExtension, imageProblem, kindFromParam, listingKinds, LISTING_CODE_NEEDED, listingInputSchema, parsePounds, penceToInput,
   type Condition, type ListingKind, type ListingStatus, type PriceType,
 } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
@@ -77,6 +79,14 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
   /** Goes up with each save, so that the moderation result is read again. */
   const [round, setRound] = useState(0);
   const [loaded, setLoaded] = useState(!params.get("id"));
+  const { markets } = useSiteState();
+  const openKinds = listingKinds.filter((k) => markets[k]);
+  /** A new listing asked for in a closed section moves to the one that is open. */
+  const moveTo = !listingId && !markets[form.kind] ? openKinds[0] : undefined;
+
+  useEffect(() => {
+    if (moveTo) setForm((f) => ({ ...f, kind: moveTo, categoryId: "" }));
+  }, [moveTo]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -121,6 +131,8 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
   }
   if (uid === undefined || !loaded) return <p className="mt-4 text-slate-600">{t.admin.common.loading}</p>;
   if (listingId && !stored) return <Notice tone="error">{t.market.detail.notFound}</Notice>;
+
+  if (!stored && !openKinds.length) return <MarketClosed kind={form.kind} locale={locale} t={t} />;
 
   const editable = !stored || ["draft", "awaiting_approval", "published", "reserved", "expired"].includes(stored.status);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
@@ -209,6 +221,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
           <Link href={href(locale, "account/listings")} className="font-semibold text-teal-700 underline">{t.market.mine.title}</Link>
         </div>
       )}
+      {stored && !markets[form.kind] && <Notice tone="info">{format(t.market.closed.yours, { section: t.market.kinds[form.kind] })}</Notice>}
       {stored?.moderation_note && (
         <Notice tone="info">{format(e.moderatorNote, { note: stored.moderation_note })}</Notice>
       )}
@@ -227,7 +240,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
             <fieldset>
               <legend className={fieldLabel}>{e.chooseKind}</legend>
               <div className="mt-1 grid gap-2 sm:grid-cols-2">
-                {(["freebay", "for_sale"] as const).map((k) => (
+                {openKinds.map((k) => (
                   <label key={k} className={`cursor-pointer rounded-md border p-3 ${form.kind === k ? "border-teal-600 bg-teal-50" : "border-slate-300"}`}>
                     <input type="radio" name="kind" value={k} checked={form.kind === k} className="mr-2"
                       onChange={() => setForm((f) => ({ ...f, kind: k, categoryId: "" }))} />
@@ -318,7 +331,7 @@ export function ListingEditor({ locale, t }: { locale: Locale; t: Dictionary }) 
             {(!stored || stored.status === "draft") && (
               <>
                 <button type="submit" className={buttonSecondary}>{e.saveDraft}</button>
-                <button type="button" className={buttonPrimary} onClick={() => void publish()}>{e.submit}</button>
+                {markets[form.kind] && <button type="button" className={buttonPrimary} onClick={() => void publish()}>{e.submit}</button>}
               </>
             )}
             {stored && stored.status !== "draft" && editable && (

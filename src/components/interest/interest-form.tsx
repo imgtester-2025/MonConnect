@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { useSiteState } from "@/components/site-state";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { href, withBase } from "@/lib/routes";
 import { byName } from "@/lib/sort";
@@ -25,6 +26,7 @@ type Outcome = "sent" | "unavailable" | "rateLimited" | "invalid" | "error";
 export function InterestForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const supabase = getSupabase();
   const i = t.interest;
+  const { markets } = useSiteState();
   const [localities, setLocalities] = useState<Locality[]>([]);
   const [consentVersion, setConsentVersion] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -99,7 +101,7 @@ export function InterestForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       <fieldset>
         <legend className="font-medium">{i.topics}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {TOPICS.map((topic) => (
+          {TOPICS.filter((topic) => (topic === "freebay" || topic === "for_sale" ? markets[topic] : true)).map((topic) => (
             <label key={topic} className="flex items-center gap-2">
               <input type="checkbox" name="topics" value={topic} />
               {t.nav[topicNav[topic]]}

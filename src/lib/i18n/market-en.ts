@@ -3,6 +3,50 @@ import { siteNames } from "./config";
 
 export const marketEn = {
   kinds: { freebay: "Freebay", for_sale: "For Sale" },
+  // Wording for each way the two switches can be set.
+  site: {
+    both: {
+      description: "Live travel, places to eat and visit, what's on, Freebay, For Sale and local businesses for the Isle of Anglesey, in English and Welsh.",
+      hero: "Travel updates, places to eat and visit, events, free and for-sale items, and trusted local businesses, in English and Welsh.",
+      life: "Buy, sell and give away items, find local businesses and read the latest island news.",
+      join: "Create a free account to post on Freebay and For Sale, message other members and list your business.",
+      latest: "Latest Freebay and For Sale",
+      latestWithShops: "Latest Freebay, For Sale and local shops",
+      search: "Search towns, places to eat and visit, sport, events, businesses, Freebay, For Sale and jobs, in Welsh or English.",
+    },
+    freebay: {
+      description: "Live travel, places to eat and visit, what's on, Freebay and local businesses for the Isle of Anglesey, in English and Welsh.",
+      hero: "Travel updates, places to eat and visit, events, free items, and trusted local businesses, in English and Welsh.",
+      life: "Give away items, find local businesses and read the latest island news.",
+      join: "Create a free account to post on Freebay, message other members and list your business.",
+      latest: "Latest Freebay",
+      latestWithShops: "Latest Freebay and local shops",
+      search: "Search towns, places to eat and visit, sport, events, businesses, Freebay and jobs, in Welsh or English.",
+    },
+    for_sale: {
+      description: "Live travel, places to eat and visit, what's on, For Sale and local businesses for the Isle of Anglesey, in English and Welsh.",
+      hero: "Travel updates, places to eat and visit, events, for-sale items, and trusted local businesses, in English and Welsh.",
+      life: "Buy and sell items, find local businesses and read the latest island news.",
+      join: "Create a free account to post on For Sale, message other members and list your business.",
+      latest: "Latest For Sale",
+      latestWithShops: "Latest For Sale and local shops",
+      search: "Search towns, places to eat and visit, sport, events, businesses, For Sale and jobs, in Welsh or English.",
+    },
+    none: {
+      description: "Live travel, places to eat and visit, what's on and local businesses for the Isle of Anglesey, in English and Welsh.",
+      hero: "Travel updates, places to eat and visit, events, and trusted local businesses, in English and Welsh.",
+      life: "Find local businesses and jobs, and read the latest island news.",
+      join: "Create a free account to save places, contact local businesses and list your own.",
+      latest: "Latest from local shops",
+      latestWithShops: "Latest from local shops",
+      search: "Search towns, places to eat and visit, sport, events, businesses and jobs, in Welsh or English.",
+    },
+  },
+  closed: {
+    body: "{section} is closed at the moment. The rest of the site is open as usual.",
+    yours: "{section} is closed at the moment, so your listings there are hidden from other people. Nothing has been deleted.",
+    businesses: "See local businesses",
+  },
   intro: {
     freebay: "Give away items you no longer need and find free items near you.",
     for_sale: "Buy and sell second-hand items across Anglesey.",

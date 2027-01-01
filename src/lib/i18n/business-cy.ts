@@ -427,6 +427,7 @@ export const businessCy: Widen<typeof businessEn> = {
     },
   },
   tailored: {
+    frontPage: "Mae'ch cynhyrchion hefyd yn ymddangos ar ein tudalen flaen, gyda dolen i'ch tudalen. Mae unrhyw beth sydd wedi'i nodi allan o stoc yn cael ei hepgor.",
     setupTitle: "Eich math o dudalen",
     setupIntro: "Mae'ch tudalen wedi'i gosod ar gyfer eich math chi o fusnes. Dewiswch fath arall os yw'n eich siwtio'n well.",
     lockedIntro: "Gyda {plan}, mae'ch tudalen wedi'i llunio o gwmpas eich math chi o fusnes: cynhyrchion fesul categori i siop, gwasanaethau i grefftwr, pecynnau ochr yn ochr i ddylunydd gwe, a mwy.",

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { MarketplaceBrowse } from "@/components/marketplace/browse";
+import { MarketClosed, PageOpenOnly } from "@/components/marketplace/market-open";
+import { PhotoPanelPage } from "@/components/photo-panel-page";
 import { PageHero } from "@/components/page-hero";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import type { ListingKind } from "@/lib/marketplace/model";
+import { kindSlug, type ListingKind } from "@/lib/marketplace/model";
 import type { PhotoKey } from "@/lib/photos";
 import { href } from "@/lib/routes";
 
@@ -11,7 +13,10 @@ import { href } from "@/lib/routes";
 export function MarketplacePage({ kind, locale, t, photo }: { kind: ListingKind; locale: Locale; t: Dictionary; photo: PhotoKey }) {
   const m = t.market;
   return (
-    <>
+    <PageOpenOnly
+      slug={kindSlug[kind]}
+      fallback={<PhotoPanelPage photo={photo} locale={locale} title={m.kinds[kind]} width="max-w-lg"><MarketClosed kind={kind} locale={locale} t={t} /></PhotoPanelPage>}
+    >
       <PageHero photo={photo} locale={locale} title={m.kinds[kind]} intro={m.intro[kind]}>
         <Link
           href={`${href(locale, "account/listings/edit")}?kind=${kind}`}
@@ -28,6 +33,6 @@ export function MarketplacePage({ kind, locale, t, photo }: { kind: ListingKind;
           <MarketplaceBrowse kind={kind} locale={locale} t={t} />
         </Suspense>
       </div>
-    </>
+    </PageOpenOnly>
   );
 }

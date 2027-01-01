@@ -8,8 +8,10 @@ import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import {
   cardColumns, DemoBadge, fieldLabel, formatDay, listingHref, Price, StatusBadge, useMemberId, type CardListing,
 } from "@/components/marketplace/shared";
+import { useSiteState } from "@/components/site-state";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
-import { availableActions, listingGroup, LISTING_CODE_NEEDED, type ExchangeStatus, type ListingAction, type ListingGroup } from "@/lib/marketplace/model";
+import { availableActions, listingGroup, listingKinds, LISTING_CODE_NEEDED, type ExchangeStatus, type ListingAction, type ListingGroup } from "@/lib/marketplace/model";
+import { pageOpen } from "@/lib/marketplace/open";
 import { href } from "@/lib/routes";
 import { byLabel } from "@/lib/sort";
 import { getSupabase } from "@/lib/supabase/client";
@@ -32,6 +34,7 @@ export function MyListings({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [rows, setRows] = useState<CardListing[] | null>(null);
   const [group, setGroup] = useState<ListingGroup>("live");
   const mi = t.market.mine;
+  const { markets } = useSiteState();
 
   const load = useCallback(async () => {
     if (!supabase || !uid) return;
@@ -53,7 +56,10 @@ export function MyListings({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   return (
     <div className="mt-4 space-y-8">
-      <Link href={href(locale, "account/listings/edit")} className={`${buttonPrimary} inline-block`}>{t.market.post}</Link>
+      {pageOpen("account/listings/edit", markets) && <Link href={href(locale, "account/listings/edit")} className={`${buttonPrimary} inline-block`}>{t.market.post}</Link>}
+      {listingKinds.filter((k) => !markets[k] && rows.some((r) => r.kind === k)).map((k) => (
+        <Notice key={k} tone="info">{format(t.market.closed.yours, { section: t.market.kinds[k] })}</Notice>
+      ))}
       <Exchanges uid={uid!} t={t} onChanged={load} />
       <section>
         <div role="tablist" aria-label={mi.title} className="flex gap-1 border-b border-slate-200">

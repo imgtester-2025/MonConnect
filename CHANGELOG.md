@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.76.0 — 2027-01-01 — Shop products on the front page, and switches for For Sale and Freebay
+
+### Added
+- Admin → Settings: a switch each for For Sale and Freebay. Both start on. While one is off, its page, links and listings are hidden and nobody can post there. Nothing is deleted, and conversations already started can be finished.
+- Products from businesses with a shop page show on the front page beside the newest listings, with their photo, price and shop name. Shops take turns, and anything out of stock is left out.
+
+### Changed
+- The title of that front page section, and wording elsewhere that mentions For Sale or Freebay, follow the two switches.
+
 ## 0.75.0 — 2026-12-31 — Members can approve themselves by email
 
 ### Added

@@ -14,7 +14,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteTheme } from "@/components/site-theme";
 import { VisitCounter } from "@/components/visits/visit-counter";
-import { publicEnv, searchEnginesAllowed } from "@/lib/env";
+import { marketsInBuild, publicEnv, searchEnginesAllowed } from "@/lib/env";
+import { marketState } from "@/lib/marketplace/open";
 import { withBase } from "@/lib/routes";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { sharing } from "@/lib/share";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
     title: { default: `${t.meta.siteName} | ${t.meta.tagline}`, template: `%s | ${t.meta.siteName}` },
-    description: t.meta.description,
+    description: t.market.site[marketState(marketsInBuild)].description,
     applicationName: t.meta.siteName,
     manifest: withBase("/manifest.webmanifest"),
     // Setting any icon here switches off Next's automatic app/icon.svg link, so list them all.

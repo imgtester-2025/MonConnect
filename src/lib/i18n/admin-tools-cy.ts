@@ -50,7 +50,7 @@ export const adminToolsCy: Widen<typeof adminToolsEn> = {
         designs: "lluniau", discount: "hysbysebion", visits: "defnydd sganiau",
       },
       settings: {
-        switches: "cymeradwyo aelodau Google peiriannau chwilio Pâl elusen radio ymlaen i ffwrdd", operator: "cwmni cyfreithiol cyfeiriad ICO e-bost", social: "Facebook Instagram TikTok troedyn",
+        switches: "cymeradwyo aelodau Ar Werth Am Ddim cynhyrchion siopau Google peiriannau chwilio Pâl elusen radio ymlaen i ffwrdd", operator: "cwmni cyfreithiol cyfeiriad ICO e-bost", social: "Facebook Instagram TikTok troedyn",
         features: "modiwlau ymlaen i ffwrdd", categories: "gwaharddedig cymeradwyaeth", site: "terfynau uwch", wording: "testun cyfieithiadau Cymraeg",
         alerts: "hysbysu adrodd anghyfreithlon brys e-bost",
       },

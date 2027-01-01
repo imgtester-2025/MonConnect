@@ -6,6 +6,50 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 // Draft Welsh for the marketplaces; to be reviewed by a fluent Welsh speaker.
 export const marketCy: Widen<typeof marketEn> = {
   kinds: { freebay: "Am Ddim", for_sale: "Ar Werth" },
+  // Wording for each way the two switches can be set.
+  site: {
+    both: {
+      description: "Teithio byw, llefydd i fwyta ac ymweld â nhw, beth sydd ymlaen, Am Ddim, Ar Werth a busnesau lleol Ynys Môn, yn Gymraeg ac yn Saesneg.",
+      hero: "Newyddion teithio, llefydd i fwyta ac ymweld â nhw, digwyddiadau, eitemau am ddim ac ar werth, a busnesau lleol dibynadwy, yn Gymraeg ac yn Saesneg.",
+      life: "Prynwch, gwerthwch a rhowch eitemau, dewch o hyd i fusnesau lleol a darllenwch newyddion diweddaraf yr ynys.",
+      join: "Crëwch gyfrif am ddim i hysbysebu ar Am Ddim ac Ar Werth, anfon neges at aelodau eraill a rhestru eich busnes.",
+      latest: "Am Ddim ac Ar Werth diweddaraf",
+      latestWithShops: "Y diweddaraf: Am Ddim, Ar Werth a siopau lleol",
+      search: "Chwiliwch drwy drefi, llefydd i fwyta ac ymweld â nhw, chwaraeon, digwyddiadau, busnesau, Am Ddim, Ar Werth a swyddi, yn Gymraeg neu Saesneg.",
+    },
+    freebay: {
+      description: "Teithio byw, llefydd i fwyta ac ymweld â nhw, beth sydd ymlaen, Am Ddim a busnesau lleol Ynys Môn, yn Gymraeg ac yn Saesneg.",
+      hero: "Newyddion teithio, llefydd i fwyta ac ymweld â nhw, digwyddiadau, eitemau am ddim, a busnesau lleol dibynadwy, yn Gymraeg ac yn Saesneg.",
+      life: "Rhowch eitemau am ddim, dewch o hyd i fusnesau lleol a darllenwch newyddion diweddaraf yr ynys.",
+      join: "Crëwch gyfrif am ddim i hysbysebu ar Am Ddim, anfon neges at aelodau eraill a rhestru eich busnes.",
+      latest: "Am Ddim diweddaraf",
+      latestWithShops: "Y diweddaraf: Am Ddim a siopau lleol",
+      search: "Chwiliwch drwy drefi, llefydd i fwyta ac ymweld â nhw, chwaraeon, digwyddiadau, busnesau, Am Ddim a swyddi, yn Gymraeg neu Saesneg.",
+    },
+    for_sale: {
+      description: "Teithio byw, llefydd i fwyta ac ymweld â nhw, beth sydd ymlaen, Ar Werth a busnesau lleol Ynys Môn, yn Gymraeg ac yn Saesneg.",
+      hero: "Newyddion teithio, llefydd i fwyta ac ymweld â nhw, digwyddiadau, eitemau ar werth, a busnesau lleol dibynadwy, yn Gymraeg ac yn Saesneg.",
+      life: "Prynwch a gwerthwch eitemau, dewch o hyd i fusnesau lleol a darllenwch newyddion diweddaraf yr ynys.",
+      join: "Crëwch gyfrif am ddim i hysbysebu ar Ar Werth, anfon neges at aelodau eraill a rhestru eich busnes.",
+      latest: "Ar Werth diweddaraf",
+      latestWithShops: "Y diweddaraf: Ar Werth a siopau lleol",
+      search: "Chwiliwch drwy drefi, llefydd i fwyta ac ymweld â nhw, chwaraeon, digwyddiadau, busnesau, Ar Werth a swyddi, yn Gymraeg neu Saesneg.",
+    },
+    none: {
+      description: "Teithio byw, llefydd i fwyta ac ymweld â nhw, beth sydd ymlaen a busnesau lleol Ynys Môn, yn Gymraeg ac yn Saesneg.",
+      hero: "Newyddion teithio, llefydd i fwyta ac ymweld â nhw, digwyddiadau, a busnesau lleol dibynadwy, yn Gymraeg ac yn Saesneg.",
+      life: "Dewch o hyd i fusnesau a swyddi lleol, a darllenwch newyddion diweddaraf yr ynys.",
+      join: "Crëwch gyfrif am ddim i gadw llefydd, cysylltu â busnesau lleol a rhestru eich busnes eich hun.",
+      latest: "Y diweddaraf o siopau lleol",
+      latestWithShops: "Y diweddaraf o siopau lleol",
+      search: "Chwiliwch drwy drefi, llefydd i fwyta ac ymweld â nhw, chwaraeon, digwyddiadau, busnesau a swyddi, yn Gymraeg neu Saesneg.",
+    },
+  },
+  closed: {
+    body: "Mae {section} ar gau ar hyn o bryd. Mae gweddill y safle ar agor fel arfer.",
+    yours: "Mae {section} ar gau ar hyn o bryd, felly mae'ch hysbysebion yno wedi'u cuddio rhag pobl eraill. Does dim wedi'i ddileu.",
+    businesses: "Gweld busnesau lleol",
+  },
   intro: {
     freebay: "Rhowch eitemau nad oes eu hangen arnoch mwyach a dewch o hyd i eitemau am ddim yn agos atoch.",
     for_sale: "Prynu a gwerthu eitemau ail-law ar draws Ynys Môn.",

@@ -7,6 +7,7 @@ import { QuickLinks } from "@/components/home/quick-links";
 import { TodayPanel } from "@/components/home/today";
 import { FindYourPatch, HandyToKnow, IslandLife, NameStories, OutAndAbout } from "@/components/home/sections";
 import { LatestListings } from "@/components/marketplace/latest-listings";
+import { MarketText } from "@/components/marketplace/market-open";
 import { HomeEvents } from "@/components/news/whats-on";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -43,7 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <HeroSlideshow slides={heroSlides} locale={locale} t={t}>
         <h1 className="text-balance text-4xl leading-[1.02] text-white drop-shadow-md sm:text-7xl">{t.home.heroTitle}</h1>
         {/* On a phone the buttons say the same thing, and the photograph needs the room. */}
-        <p className="mt-4 hidden max-w-2xl text-xl text-white drop-shadow sm:block">{t.home.heroBody}</p>
+        <p className="mt-4 hidden max-w-2xl text-xl text-white drop-shadow sm:block"><MarketText t={t} text="hero" /></p>
         <QuickLinks locale={locale} t={t} />
       </HeroSlideshow>
 
@@ -83,11 +84,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
         <FindYourPatch locale={locale} t={t} />
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section aria-labelledby="listings-heading" className="rounded-2xl border-t-8 border-sun-400 bg-white p-6 shadow-sm">
-            <h2 id="listings-heading" className="text-2xl text-sea-900">{t.home.latestListings}</h2>
-            <LatestListings locale={locale} t={t} />
-          </section>
+        <div className="grid gap-6 lg:has-[>section+section]:grid-cols-2">
+          <LatestListings locale={locale} t={t} />
           <section aria-labelledby="events-heading" className="rounded-2xl border-t-8 border-mint-300 bg-white p-6 shadow-sm">
             <h2 id="events-heading" className="text-2xl text-sea-900">{t.home.featuredEvents}</h2>
             <HomeEvents locale={locale} t={t} />

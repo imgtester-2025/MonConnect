@@ -190,6 +190,11 @@ Members of the business and administrators can read a row; it's written only by 
 
 ### Classifieds (Phase 4, built)
 
+`module.freebay` and `module.for_sale` open or close each marketplace (`app.market_open(kind)`). While one is closed, its listings are
+readable only by the seller, staff and members already in a conversation about them, and triggers refuse new, published or renewed
+listings and new conversations. `shop_products(p_limit)` gives the front page the newest products of published businesses whose page
+layout is `retail`: only what their own pages show, shops taking turns, nothing out of stock. It ignores the two switches.
+
 | Table | Key / uniqueness | Notes | Access |
 | --- | --- | --- | --- |
 | `marketplace_listings` | PK `id`; idx (kind, status, published_at), seller, category, locality, price, GIN full-text | `kind` freebay/for_sale; `status` draft → awaiting_approval → published ⇄ reserved → collected/sold, or withdrawn, expired, rejected, removed; Freebay has no price (check); For Sale price in pence with fixed/offers; `business_seller` is the seller's own statement, For Sale only (check); collection locality only; `expires_at`; `moderation_reasons`, `moderation_note`; origin | Public read when live and unexpired; sellers read and edit their own within guarded transitions; buyers keep sight of listings they discussed; staff read all |

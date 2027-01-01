@@ -42,6 +42,12 @@ export const quickLinks = [
   { key: "business", slug: "businesses" },
 ] as const;
 
+/** Takes Freebay's button while Freebay is closed: the first of these that is open. */
+export const quickStandIns = [
+  { key: "forSale", slug: "for-sale" },
+  { key: "jobs", slug: "jobs" },
+] as const;
+
 /** Ideas for a day out: each opens a list already filtered to that kind of place. */
 const ideas = {
   beach: { type: "beach", page: "places", photo: "traeth-lligwy" },

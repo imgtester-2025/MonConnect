@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LocaleRedirect } from "@/components/locale-redirect";
-import { publicEnv, searchEnginesAllowed } from "@/lib/env";
+import { marketsInBuild, publicEnv, searchEnginesAllowed } from "@/lib/env";
+import { marketState } from "@/lib/marketplace/open";
 import { siteNames } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
 import { withBase } from "@/lib/routes";
@@ -8,7 +9,7 @@ import { sharing } from "@/lib/share";
 
 export const metadata: Metadata = {
   title: `${siteNames.en} / ${siteNames.cy}`,
-  description: getDictionary("en").meta.description,
+  description: getDictionary("en").market.site[marketState(marketsInBuild)].description,
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
   // Only sends people on to their language, so search engines list the real home pages instead.
   robots: searchEnginesAllowed ? undefined : { index: false, follow: false },

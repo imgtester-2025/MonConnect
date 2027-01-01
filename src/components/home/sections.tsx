@@ -1,3 +1,4 @@
+import { MarketText, PageOpenOnly } from "@/components/marketplace/market-open";
 import { PuffinCardOnly } from "@/components/site-state";
 import Link from "next/link";
 import { PhotoImage } from "@/components/content-photo";
@@ -60,22 +61,24 @@ const huts: { slug: Slug; roof: string; wall: string }[] = [
 export function IslandLife({ locale, t }: Props) {
   return (
     <section aria-labelledby="life-heading">
-      <Heading id="life-heading" title={t.home.lifeTitle} body={t.home.lifeBody} />
-      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 border-b-8 border-sand-200 sm:grid-cols-3 lg:grid-cols-6">
+      <Heading id="life-heading" title={t.home.lifeTitle} body={<MarketText t={t} text="life" />} />
+      <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 border-b-8 border-sand-200 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
         {huts.map(({ slug, roof, wall }) => {
           const m = route(slug);
           return (
-            <li key={slug}>
-              <Link href={href(locale, slug)} className="group flex h-full flex-col transition hover:-translate-y-1">
-                <svg aria-hidden="true" viewBox="0 0 200 56" preserveAspectRatio="none" className="block h-12 w-full sm:h-14">
-                  <path d="M100 0l100 44v12H0V44z" fill={roof} />
-                </svg>
-                <span className={`mx-2 block grow px-4 pb-6 pt-4 text-sea-950 ${wall}`}>
-                  <span className="block font-display text-xl font-semibold leading-tight group-hover:underline">{t.modules[m.key].title}</span>
-                  <span className="mt-2 block text-sm">{t.modules[m.key].body}</span>
-                </span>
-              </Link>
-            </li>
+            <PageOpenOnly key={slug} slug={slug}>
+              <li>
+                <Link href={href(locale, slug)} className="group flex h-full flex-col transition hover:-translate-y-1">
+                  <svg aria-hidden="true" viewBox="0 0 200 56" preserveAspectRatio="none" className="block h-12 w-full sm:h-14">
+                    <path d="M100 0l100 44v12H0V44z" fill={roof} />
+                  </svg>
+                  <span className={`mx-2 block grow px-4 pb-6 pt-4 text-sea-950 ${wall}`}>
+                    <span className="block font-display text-xl font-semibold leading-tight group-hover:underline">{t.modules[m.key].title}</span>
+                    <span className="mt-2 block text-sm">{t.modules[m.key].body}</span>
+                  </span>
+                </Link>
+              </li>
+            </PageOpenOnly>
           );
         })}
       </ul>
@@ -154,7 +157,7 @@ export function HandyToKnow({ locale, t }: Props) {
                     <Link href={path.includes("?") ? `${href(locale)}${path}` : href(locale, path)} className="block py-2.5 font-semibold text-teal-700 hover:underline">{label}</Link>
                   </li>
                 );
-                return key === "card" ? <PuffinCardOnly key={key} soon={item(t.pass.soon.link)}>{item(h.links[key])}</PuffinCardOnly> : item(h.links[key]);
+                return key === "card" ? <PuffinCardOnly key={key} soon={item(t.pass.soon.link)}>{item(h.links[key])}</PuffinCardOnly> : <PageOpenOnly key={key} slug={path}>{item(h.links[key])}</PageOpenOnly>;
               })}
             </ul>
           </div>

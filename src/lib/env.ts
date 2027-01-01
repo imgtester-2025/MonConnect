@@ -13,6 +13,9 @@ const schema = z.object({
   NEXT_PUBLIC_PUFFIN_CARD: z.enum(["on", "soon", "off"]).default("on"),
   // Also set by scripts/site-state.mjs: whether the charity pages and promise are shown.
   NEXT_PUBLIC_CHARITY: z.enum(["on", "off"]).default("on"),
+  // And whether Freebay and For Sale are open.
+  NEXT_PUBLIC_FREEBAY: z.enum(["on", "off"]).default("on"),
+  NEXT_PUBLIC_FOR_SALE: z.enum(["on", "off"]).default("on"),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
@@ -32,6 +35,8 @@ export const publicEnv = parsePublicEnv({
   NEXT_PUBLIC_SEARCH_ENGINES: process.env.NEXT_PUBLIC_SEARCH_ENGINES,
   NEXT_PUBLIC_PUFFIN_CARD: process.env.NEXT_PUBLIC_PUFFIN_CARD,
   NEXT_PUBLIC_CHARITY: process.env.NEXT_PUBLIC_CHARITY,
+  NEXT_PUBLIC_FREEBAY: process.env.NEXT_PUBLIC_FREEBAY,
+  NEXT_PUBLIC_FOR_SALE: process.env.NEXT_PUBLIC_FOR_SALE,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -40,6 +45,7 @@ export const publicEnv = parsePublicEnv({
 
 export const puffinCardInBuild = publicEnv.NEXT_PUBLIC_PUFFIN_CARD;
 export const charityInBuild = publicEnv.NEXT_PUBLIC_CHARITY === "on";
+export const marketsInBuild = { freebay: publicEnv.NEXT_PUBLIC_FREEBAY === "on", for_sale: publicEnv.NEXT_PUBLIC_FOR_SALE === "on" };
 /** Whether this build lets search engines in. It has nothing to do with who can join (useSiteState). */
 export const searchEnginesAllowed = publicEnv.NEXT_PUBLIC_SEARCH_ENGINES === "on";
 /** Whether this build has the bot check (Cloudflare Turnstile). The feedback form is closed without it. */
