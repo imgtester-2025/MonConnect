@@ -2425,6 +2425,46 @@ try {
     await db.query("update organisations set page_layout = null, page_facts = '{}', summary = 'Still editable after the change.' where id = $1", [org]);
   });
 
+  await test("package tables: the owner's only, on the plan that has them, hidden but kept when it ends", async () => {
+    const owner = await createUser();
+    const org = await publishedBusiness(owner);
+    await grantPlan(org, "premium");
+    await as("authenticated", owner);
+    const rows = [{ label: "Price", strong: true, cells: ["£35", "£59"] }, { label: "Virus scan", strong: false, cells: ["", "✓"] }];
+    const sql = "insert into business_price_tables (organisation_id, title, columns, rows) values ($1, 'One-off', $2, $3)";
+    const good = [org, ["Bronze", "Silver"], JSON.stringify(rows)];
+    await expectError(sql, good, /Island Advertiser plan/);
+    await grantPlan(org, "island_advertiser");
+    await as("authenticated", owner);
+    await db.query(sql, good);
+    const bad = [
+      [["Bronze"], rows], [[], [{ ...rows[0], cells: [] }]], [["Bronze", " "], rows], [["Bronze", "Silver"], []], [["Bronze", "Silver"], {}], [["Bronze", "Silver"], ["x"]],
+      [["Bronze", "Silver"], [{ ...rows[0], label: "" }]], [["Bronze", "Silver"], [{ label: "Price", cells: ["1", "2"] }]],
+      [["Bronze", "Silver"], [{ ...rows[0], cells: ["£1", 2] }]], [["Bronze", "Silver"], [{ ...rows[0], cells: ["£1", "x".repeat(81)] }]], [["Bronze", "Silver"], [{ ...rows[0], html: "x" }]],
+    ];
+    for (const [columns, r] of bad) await expectError(sql, [org, columns, JSON.stringify(r)], /price_table_shape/);
+
+    const count = async () => (await db.query("select 1 from business_price_tables where organisation_id = $1", [org])).rowCount;
+    await as("authenticated", await createUser());
+    await expectError(sql, good, /row-level security/);
+    if ((await db.query("update business_price_tables set title = 'Mine' where organisation_id = $1", [org])).rowCount) throw new Error("a stranger changed a table");
+    if ((await db.query("delete from business_price_tables where organisation_id = $1", [org])).rowCount) throw new Error("a stranger deleted a table");
+    await as("anon");
+    if (await count() !== 1) throw new Error("the table isn't public");
+    await expectError(sql, good, /permission denied/);
+
+    await as("authenticated", owner);
+    for (let n = 1; n < 6; n += 1) await db.query(sql, good);
+    await expectError(sql, good, /up to 6 tables/);
+
+    await asOwner();
+    await db.query("delete from subscriptions where organisation_id = $1 and plan_code = 'island_advertiser'", [org]);
+    await as("anon");
+    if (await count() !== 0) throw new Error("tables still public after the plan ended");
+    await as("authenticated", owner);
+    if (await count() !== 6) throw new Error("the owner lost the tables");
+  });
+
   await test("only as many page items as the plan includes are public", async () => {
     const owner = await createUser();
     const org = await publishedBusiness(owner);
