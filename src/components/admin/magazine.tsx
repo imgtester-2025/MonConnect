@@ -322,7 +322,7 @@ function Editions() {
                 <p className="font-semibold text-sea-900">{name}, {e.year}</p>
                 <label className={`${label} mt-1 max-w-xs`}>{a.status}
                   <select className={inputClass} value={e.status} disabled={busy} onChange={(x) => void setStatus(e, x.target.value as EditionStatus)}>
-                    {editionStatuses.map((s) => <option key={s} value={s}>{{ coming: m.soon, in_shops: m.inShops, past: m.past }[s]}</option>)}
+                    {editionStatuses.map((s) => <option key={s} value={s}>{{ coming: m.soon, in_shops: m.inShops, sold_out: m.soldOut, past: m.past }[s]}</option>)}
                   </select>
                 </label>
                 {e.status === "coming" && <DueMonth key={e.due_month} value={e.due_month} busy={busy} onSave={(due_month) => void saveDue(e, due_month)} />}

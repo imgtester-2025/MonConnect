@@ -3010,11 +3010,13 @@ try {
     await expectError("update magazine_editions set cover_path = gen_random_uuid() || '/' || gen_random_uuid() || '.jpg' where volume = 1", [], /own_folder/);
     await db.query("update magazine set instagram_url = 'https://www.instagram.com/example', photo_path = 'page/' || gen_random_uuid() || '.jpg'");
     await db.query("update magazine_editions set due_month = '2020-01-01' where volume = 3");
+    await db.query("update magazine_editions set status = 'sold_out' where volume = 1");
+    await expectError("update magazine_editions set status = 'gone' where volume = 2", [], /check constraint/);
     await db.query("insert into magazine_editions (volume, year, due_month) values (4, 2028, '2099-02-01')");
     await db.query("update feature_flags set enabled = true where key = 'module.islander'");
     await as("anon", null);
     const page = await read();
-    if (page.editions.map((e) => `${e.volume} ${e.status}`).join() !== "4 coming,3 coming,2 in_shops,1 past") throw new Error(JSON.stringify(page.editions));
+    if (page.editions.map((e) => `${e.volume} ${e.status}`).join() !== "4 coming,3 coming,2 in_shops,1 sold_out") throw new Error(JSON.stringify(page.editions));
     if (page.editions[0].due_month !== "2099-02-01" || page.editions[1].due_month !== null) throw new Error("a month gone by is shown");
     if (page.price_pence !== 500 || page.stockists[0]?.name !== "Siop Prawf" || !page.photo_path || page.email !== "islander@example.test" || page.wording.en.buyTitle !== "Find a copy") throw new Error(JSON.stringify(page));
   });

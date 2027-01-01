@@ -2,7 +2,7 @@
 --
 --   * module.islander: starts off. While it is off the page, its menu link and everything below stay hidden.
 --   * magazine: one row with the magazine's own links, price and description.
---   * magazine_editions: a volume is coming (with the month it is expected), in the shops, or a past edition. Its cover is optional and
+--   * magazine_editions: a volume is coming (with the month it is expected), in the shops, sold out, or a past edition. Its cover is optional and
 --     is stored in the magazine-covers bucket as <edition>/<random>.jpg.
 --   * magazine_stockists: where people can buy a copy.
 --   * Visitors read all of it through magazine_page(); the tables themselves are for administrators.
@@ -32,7 +32,7 @@ create table public.magazine_editions (
   id uuid primary key default gen_random_uuid(),
   volume smallint not null unique check (volume between 1 and 200),
   year smallint not null check (year between 2000 and 2200),
-  status text not null default 'coming' check (status in ('coming', 'in_shops', 'past')),
+  status text not null default 'coming' check (status in ('coming', 'in_shops', 'sold_out', 'past')),
   -- The first day of the month it is expected.
   due_month date check (extract(day from due_month) = 1),
   cover_path text unique check (cover_path ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.jpg$'),

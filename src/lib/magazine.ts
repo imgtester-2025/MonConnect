@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 
-export const editionStatuses = ["coming", "in_shops", "past"] as const;
+export const editionStatuses = ["coming", "in_shops", "sold_out", "past"] as const;
 export type EditionStatus = (typeof editionStatuses)[number];
 
 /** The Islander's page, from public.magazine_page(). Null while it is switched off. */
@@ -29,7 +29,7 @@ export const MAGAZINE_PHOTO = "/images/the-islander-volumes-1-2.jpg";
 export const coverUrl = (supabase: SupabaseClient, path: string) => supabase.storage.from(MAGAZINE_COVERS_BUCKET).getPublicUrl(path).data.publicUrl;
 
 /** The words on the page an administrator can change, in the order they appear. */
-export const magazineWords = ["otherName", "strapline", "aboutTitle", "instagram", "buyOnline", "email", "independent", "editionsTitle", "coverSoon", "soon", "inShops", "past", "buyTitle", "stockistsSoon"] as const;
+export const magazineWords = ["otherName", "strapline", "aboutTitle", "instagram", "buyOnline", "email", "independent", "editionsTitle", "coverSoon", "soon", "inShops", "soldOut", "past", "buyTitle", "stockistsSoon"] as const;
 export type MagazineWord = (typeof magazineWords)[number];
 export type MagazineWords = Record<MagazineWord, string>;
 

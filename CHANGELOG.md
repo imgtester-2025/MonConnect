@@ -4,7 +4,7 @@
 
 ### Added
 - The Islander, the yearly Anglesey magazine, has a page and its own link in the main menu, with a little island beside it: a photo of volumes 1 and 2, the price, its Instagram, each edition with the next one marked as expected, and where to buy a copy.
-- Admin → News and events → The Islander magazine: a switch for the page, which starts off, and everything on it: description, headings and other wording, email address, photo, price, links, editions, covers and shops. Each edition is coming soon, in shops now or a past edition.
+- Admin → News and events → The Islander magazine: a switch for the page, which starts off, and everything on it: description, headings and other wording, email address, photo, price, links, editions, covers and shops. Each edition is coming soon, in shops now, sold out or a past edition.
 
 ## 0.78.0 — 2027-01-01 — Package tables on business pages
 

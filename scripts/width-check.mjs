@@ -124,7 +124,7 @@ const posterRow = { id: "1", event_id: event.id, storage_path: poster.path, perm
 
 const magazine = {
   instagram_url: `https://www.instagram.com/${longName.replaceAll(" ", "")}`, buy_url: listing.website, price_pence: 12345, email: `${"a".repeat(60)}@example.test`, wording: { en: { buyTitle: longName, aboutTitle: longName, strapline: longName, instagram: longName, past: longName } }, about_en: longName, about_cy: longName, photo_path: null,
-  editions: [{ id: "1", volume: 200, year: 2027, status: "coming", due_month: "2099-09-01", cover_path: null }, { id: "2", volume: 199, year: 2026, status: "in_shops", due_month: null, cover_path: poster.path }],
+  editions: [{ id: "1", volume: 200, year: 2027, status: "coming", due_month: "2099-09-01", cover_path: null }, { id: "2", volume: 199, year: 2026, status: "sold_out", due_month: null, cover_path: poster.path }],
   stockists: [{ id: "1", name: longName, place: longName, url: listing.website }],
 };
 

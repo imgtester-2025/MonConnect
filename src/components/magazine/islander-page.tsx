@@ -87,8 +87,8 @@ export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                 <div className="p-6">
                   <h3 className="text-2xl text-sea-900">{format(m.volume, { volume: e.volume })}</h3>
                   <p className="text-lg text-slate-700">{e.year}</p>
-                  <p className={`mt-3 inline-block rounded-full px-3 py-1 font-semibold ${{ coming: "bg-sun-300 text-sea-900", in_shops: "bg-teal-100 text-teal-800", past: "bg-slate-100 text-slate-700" }[e.status]}`}>
-                    {e.status === "in_shops" ? words.inShops : e.status === "past" ? words.past : e.due_month ? format(m.due, { month: monthName(e.due_month, locale) }) : words.soon}
+                  <p className={`mt-3 inline-block rounded-full px-3 py-1 font-semibold ${{ coming: "bg-sun-300 text-sea-900", in_shops: "bg-teal-100 text-teal-800", sold_out: "bg-alert-100 text-alert-700", past: "bg-slate-100 text-slate-700" }[e.status]}`}>
+                    {e.status === "in_shops" ? words.inShops : e.status === "sold_out" ? words.soldOut : e.status === "past" ? words.past : e.due_month ? format(m.due, { month: monthName(e.due_month, locale) }) : words.soon}
                   </p>
                 </div>
               </li>
