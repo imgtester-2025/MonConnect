@@ -16,6 +16,7 @@ import { ToolLink } from "@/components/admin/tool-link";
 import { buttonPrimary, card, useFeedback } from "@/components/admin/ui";
 import { WELCOME_FLAG, WELCOME_SETTING } from "@/components/admin/welcome";
 import { inputClass } from "@/components/auth/field";
+import { ISLANDER_FLAG } from "@/lib/magazine";
 import { menuSetting } from "@/lib/menu";
 import { href } from "@/lib/routes";
 import { byLabel } from "@/lib/sort";
@@ -95,7 +96,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${SIGNUP_FLAG},${EMAIL_APPROVAL_FLAG},${WELCOME_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${CHARITY_FLAG},${FREEBAY_FLAG},${FOR_SALE_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${SIGNUP_FLAG},${EMAIL_APPROVAL_FLAG},${WELCOME_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${CHARITY_FLAG},${FREEBAY_FLAG},${FOR_SALE_FLAG},${LOCAL_RADIO_FLAG},${ISLANDER_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps

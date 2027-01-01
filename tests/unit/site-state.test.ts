@@ -33,6 +33,10 @@ describe("site state", () => {
     expect(build(false)).toBe("off");
     expect(buildSettings([{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_CHARITY).toBe("off");
   });
+  it("keeps The Islander's page off unless it was switched on", () => {
+    expect(buildSettings([{ key: "module.islander", enabled: true }]).NEXT_PUBLIC_ISLANDER).toBe("on");
+    expect(buildSettings([{ key: "module.charity", enabled: true }]).NEXT_PUBLIC_ISLANDER).toBe("off");
+  });
   it("keeps Freebay and For Sale open unless each was switched off", () => {
     const build = (key: string, enabled: boolean) => {
       const b = buildSettings([{ key, enabled }]);

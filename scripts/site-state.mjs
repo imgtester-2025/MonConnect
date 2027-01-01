@@ -14,6 +14,7 @@ export function buildSettings(flags, menu = {}) {
     NEXT_PUBLIC_SEARCH_ENGINES: flag("site.search_engines", true) ? "on" : "off",
     NEXT_PUBLIC_PUFFIN_CARD: !flag("module.puffin_card", true) ? "off" : flag("module.puffin_coming_soon", false) ? "soon" : "on",
     NEXT_PUBLIC_CHARITY: flag("module.charity", false) ? "on" : "off",
+    NEXT_PUBLIC_ISLANDER: flag("module.islander", false) ? "on" : "off",
     NEXT_PUBLIC_FREEBAY: flag("module.freebay", true) ? "on" : "off",
     NEXT_PUBLIC_FOR_SALE: flag("module.for_sale", true) ? "on" : "off",
     // One line, as $GITHUB_ENV needs: JSON writes any line break in a name as \n.
@@ -37,7 +38,7 @@ async function read(path) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const flags = await read("feature_flags?select=key,enabled&key=in.(site.search_engines,module.puffin_card,module.puffin_coming_soon,module.charity,module.freebay,module.for_sale)");
+    const flags = await read("feature_flags?select=key,enabled&key=in.(site.search_engines,module.puffin_card,module.puffin_coming_soon,module.charity,module.freebay,module.for_sale,module.islander)");
     // No row yet on the deploy that introduces it.
     const [menu] = await read("site_settings?select=value&key=eq.menu.main");
     for (const [k, v] of Object.entries(buildSettings(flags, menu?.value))) {

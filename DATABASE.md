@@ -321,6 +321,11 @@ the picture's path and credit alone, through `app.event_poster`. Files are in th
 `<event>/<random>.jpg` plus `<random>-small.jpg` for lists. `admin_event_poster_remove` refuses until both are gone.
 If an event is deleted while files remain, its poster row stays with no event so the files can still be removed.
 
+`magazine` (one row), `magazine_editions` and `magazine_stockists` fill The Islander's page. Administrators edit them under
+Admin → News and events; visitors read them through `magazine_page()`, which returns null while the `module.islander` flag
+is off. Pictures are in the public `magazine-covers` bucket: covers as `<edition>/<random>.jpg`, the main photo as
+`page/<random>.jpg`.
+
 Organisers send their own picture through `event_picture_submit`, confirming they have the right to use it.
 `event_picture_requests` holds the one picture waiting or turned down per event, with its file in the private
 `event-pictures` bucket under the member's own folder. `admin_event_picture_decide` approves it (the page copies the

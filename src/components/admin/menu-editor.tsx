@@ -31,7 +31,7 @@ const iconButton = "flex h-11 w-11 shrink-0 items-center justify-center rounded-
 export function AdminMenuEditor({ usual }: { usual: Usual }) {
   const { supabase, t, locale } = useAdmin();
   const s = t.admin.menuEditor;
-  const { radio, donations, markets } = useSiteState();
+  const { radio, donations, markets, islander } = useSiteState();
   const [saved, setSaved] = useState<Menu | null>(null);
   const [menu, setMenu] = useState<Menu>([]);
   const [open, setOpen] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export function AdminMenuEditor({ usual }: { usual: Usual }) {
 
   const usualHere = (nav: string) => usual[locale][nav] ?? "";
   const name = (entry: MenuEntry) => entryName(entry, locale, usualHere) || s.newGroup;
-  const sectionOff = (l: MenuLink) => (l.only === "radio" && !radio) || (l.only === "donate" && !donations?.charity) || !pageOpen(l.slug, markets);
+  const sectionOff = (l: MenuLink) => (l.only === "radio" && !radio) || (l.only === "donate" && !donations?.charity) || (l.only === "islander" && !islander) || !pageOpen(l.slug, markets);
   const visible = (l: MenuLink) => !l.hidden && !sectionOff(l);
   const groups = menu.filter(isGroup);
 

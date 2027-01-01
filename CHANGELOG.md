@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.80.0 — 2027-01-01 — A page for The Islander magazine
+
+### Added
+- The Islander, the yearly Anglesey magazine, has a page and its own link in the main menu, with a little island beside it: a photo of the magazines, the price, its Instagram, each edition with the next one marked as expected, and where to buy a copy.
+- Admin → News and events → The Islander magazine: a switch for the page, which starts off, and everything on it: description, headings and other wording, email address, photo, price, links, editions, covers and shops. Each edition is coming soon, in shops now, sold out or a past edition.
+
 ## 0.79.0 — 2027-01-01 — Menu editor and a new look for the menu
 
 ### Added

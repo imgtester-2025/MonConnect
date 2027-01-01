@@ -24,7 +24,7 @@ describe("main menu editor", () => {
     menu = movedTo(menu, "travel", "explore");
     menu = changed(menu, "places", { en: " Days out ", hidden: true });
     const back = readMenu(JSON.parse(JSON.stringify(saveMenu(menu))));
-    expect(back.map(entryId)).toEqual(["whats-on", "group:explore", "group:buySell", "group:localInfo", "group:businesses", "jobs"]);
+    expect(back.map(entryId)).toEqual(["whats-on", "group:explore", "group:buySell", "group:localInfo", "group:businesses", "the-islander", "jobs"]);
     expect(group(back, "explore").items.at(-1)?.slug).toBe("travel");
     expect(group(back, "explore").items.find((l) => l.slug === "places")).toMatchObject({ en: "Days out", hidden: true });
     expect(pages(back)).toEqual(pages(originalMenu()));
@@ -49,7 +49,8 @@ describe("main menu editor", () => {
     expect(group(changed(originalMenu(), "group:businesses", { en: "Trade" }), "businesses")).toMatchObject({ en: "Trade" });
   });
   it("has an icon for every link", () => {
-    for (const e of originalMenu()) for (const l of isGroup(e) ? e.items : [e]) expect(menuIcons[l.nav], l.nav).toBeTruthy();
+    // The Islander has its own little picture, in island-mark.tsx.
+    for (const e of originalMenu()) for (const l of isGroup(e) ? e.items : [e]) if (l.nav !== "islander") expect(menuIcons[l.nav], l.nav).toBeTruthy();
   });
   it("keeps the photo chosen for a group, and ignores one the site doesn't have", () => {
     const back = readMenu(saveMenu(changed(changed(originalMenu(), "group:explore", { photo: "none" }), "group:buySell", { photo: "benllech" })));

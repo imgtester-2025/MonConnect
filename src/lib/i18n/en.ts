@@ -24,6 +24,7 @@ import { jobsEn } from "./jobs-en";
 import { listingsEn } from "./listings-en";
 import { visitorsEn } from "./visitors-en";
 import { radioEn } from "./radio-en";
+import { magazineEn } from "./magazine-en";
 import { moderationEn } from "./moderation-en";
 import { marketEn } from "./market-en";
 import { adminEn } from "./admin-en";
@@ -231,6 +232,7 @@ export const en = {
   listings: listingsEn,
   visitors: visitorsEn,
   radio: radioEn,
+  magazine: magazineEn,
   news: newsEn,
   travel: travelEn,
   reviews: reviewsEn,

@@ -126,9 +126,20 @@ const event = {
 };
 const posterRow = { id: "1", event_id: event.id, storage_path: poster.path, permission_note: longName, credit: longName, event: { ...event, moderation: "published" } };
 
+const magazine = {
+  instagram_url: `https://www.instagram.com/${longName.replaceAll(" ", "")}`, buy_url: listing.website, price_pence: 12345, email: `${"a".repeat(60)}@example.test`, wording: { en: { buyTitle: longName, aboutTitle: longName, strapline: longName, instagram: longName, past: longName } }, about_en: longName, about_cy: longName, photo_path: null,
+  editions: [{ id: "1", volume: 200, year: 2027, status: "coming", due_month: "2099-09-01", cover_path: null }, { id: "2", volume: 199, year: 2026, status: "sold_out", due_month: null, cover_path: poster.path }],
+  stockists: [{ id: "1", name: longName, place: longName, url: listing.website }],
+};
+
 function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/rpc/shop_products") return [{ id: "1", name: longName, price_text: longName, image_path: null, origin: "genuine", shop: { slug: "prawf", name: longName }, locality: null }];
   if (url.pathname === "/rest/v1/rpc/events_list") return [event];
+  if (url.pathname === "/rest/v1/rpc/magazine_page") return magazine;
+  if (url.pathname === "/rest/v1/magazine") return magazine;
+  if (url.pathname === "/rest/v1/magazine_editions") return magazine.editions;
+  if (url.pathname === "/rest/v1/magazine_stockists") return magazine.stockists;
+  if (url.pathname === "/rest/v1/feature_flags" && !wantsOneRow) return [{ key: "module.islander", enabled: true, description: "The Islander magazine" }];
   if (url.pathname === "/rest/v1/event_posters") return [posterRow];
   if (url.pathname === "/rest/v1/event_picture_requests") return [{ ...posterRow, created_at: "2027-01-01T00:00:00Z" }];
   if (url.pathname === "/rest/v1/events" && !wantsOneRow) return [event];
@@ -233,6 +244,7 @@ async function check(page, view, path) {
     for (const part of parts) {
       await page.locator(`[data-admin-tool="${part}"]`).evaluate((link) => link.click());
       await page.locator(`[data-admin-tools="${part}"]`).waitFor();
+      await page.locator("[data-magazine-wording] details").evaluateAll((all) => all.forEach((d) => { d.open = true; }));
       await page.waitForTimeout(100);
       for (const item of await page.evaluate(overflowing)) found.add(`${part}: ${item}`);
     }

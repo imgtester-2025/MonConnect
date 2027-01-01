@@ -35,6 +35,7 @@ export const sharePages = {
   radio: { photo: "cemaes-sunset", title: (t) => t.radio.title },
   "sport-leisure": { photo: "rhosneigr", title: (t) => t.places.sport.title },
   "story-of-welsh": { photo: "coast-path-aberffraw", title: (t) => t.welsh.story.title },
+  "the-islander": { photo: "menai-bridge", title: (t) => t.magazine.title },
   travel: { photo: "holyhead-breakwater", title: (t) => t.travel.title },
   updates: { photo: "menai-bridge", title: (t) => t.news.updates.title },
   "whats-on": { photo: "cemaes-sunset", title: (t) => t.news.whatsOn.title },

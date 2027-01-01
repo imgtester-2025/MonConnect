@@ -71,6 +71,7 @@ export const visitorsCy: typeof visitorsEn = {
     privacy: "Hysbysiad preifatrwydd",
     "puffin-card": "Cerdyn Pâl",
     radio: "Radio",
+    "the-islander": "Yr Ynyswr",
     "register-interest": "Cofrestru diddordeb",
     search: "Chwilio",
     stop: "Arosfannau a gorsafoedd",

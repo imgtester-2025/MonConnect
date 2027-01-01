@@ -88,7 +88,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
   prospects: ["business_prospects", "prospect_feed"],
   communities: ["communities", "councillors", "community_services", "help_lines", "history_entries", "history_links", "welsh_resources"],
-  news: ["feed_sources", "feed_schedule", "community_updates", "events", "event_posters", "event_picture_requests"],
+  news: ["feed_sources", "feed_schedule", "community_updates", "events", "event_posters", "event_picture_requests", "magazine", "magazine_editions", "magazine_stockists"],
   jobs: ["jobs", "job_feed"],
   places: ["places", "place_bookings", "booking_schedule", "explore_spots"],
   travel: ["transport_stops", "rail_stations", "travel_links", "ferry_sailings", "transport_operators"],

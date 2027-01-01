@@ -42,6 +42,7 @@ export function usualName(t: Dictionary, nav: string): string {
   if (nav === "localHelp") return t.helpNear.title;
   if (nav === "radio") return t.radio.title;
   if (nav === "donate") return t.donations.nav;
+  if (nav === "islander") return t.magazine.title;
   return Object.hasOwn(t.nav, nav) ? t.nav[nav as keyof Dictionary["nav"]] : "";
 }
 
