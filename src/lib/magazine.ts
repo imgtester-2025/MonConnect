@@ -13,7 +13,7 @@ export interface MagazinePage {
   about_cy: string | null;
   email: string | null;
   wording: unknown;
-  /** Null shows the photo that comes with the site. */
+  /** Null until an administrator adds a photo. */
   photo_path: string | null;
   editions: { volume: number; year: number; status: EditionStatus; due_month: string | null; cover_path: string | null }[];
   stockists: { name: string; place: string; url: string | null }[];
@@ -22,9 +22,6 @@ export interface MagazinePage {
 export const ISLANDER_FLAG = "module.islander";
 export const ISLANDER_SLUG = "the-islander";
 export const MAGAZINE_COVERS_BUCKET = "magazine-covers";
-
-/** The main photo until an administrator adds another. */
-export const MAGAZINE_PHOTO = "/images/the-islander-volumes-1-2.jpg";
 
 export const coverUrl = (supabase: SupabaseClient, path: string) => supabase.storage.from(MAGAZINE_COVERS_BUCKET).getPublicUrl(path).data.publicUrl;
 

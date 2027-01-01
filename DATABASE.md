@@ -122,6 +122,10 @@ event needs its everyday names in `app.search_terms`.
 The site's own social pages are in `site_settings` (`social.links`). A trigger, `app.check_social_links`, accepts only
 https addresses on each network; an empty address is hidden on the site.
 
+The main menu's order, names and groups are in `site_settings` (`menu.main`); `{}` is the menu in `src/lib/routes.ts`.
+A trigger, `app.check_main_menu`, checks its shape. `src/lib/menu.ts` reads it, adds pages built since it was saved
+to their usual group and drops pages that no longer exist.
+
 ### Governance and launch (Phase 1 built; Phase 2–3 extend)
 
 - `audit_logs`: identity PK, append-only (update/delete/truncate blocked by trigger),
@@ -320,7 +324,7 @@ If an event is deleted while files remain, its poster row stays with no event so
 `magazine` (one row), `magazine_editions` and `magazine_stockists` fill The Islander's page. Administrators edit them under
 Admin → News and events; visitors read them through `magazine_page()`, which returns null while the `module.islander` flag
 is off. Pictures are in the public `magazine-covers` bucket: covers as `<edition>/<random>.jpg`, the main photo as
-`page/<random>.jpg`. Until a main photo is added the page uses the one in `public/images`.
+`page/<random>.jpg`.
 
 Organisers send their own picture through `event_picture_submit`, confirming they have the right to use it.
 `event_picture_requests` holds the one picture waiting or turned down per event, with its file in the private

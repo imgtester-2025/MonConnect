@@ -10,10 +10,10 @@ import { inputClass } from "@/components/auth/field";
 import { format, getDictionary, locales, type Dictionary, type Locale } from "@/lib/i18n";
 import { cleanImage } from "@/lib/images";
 import {
-  changedWords, coverUrl, editionStatuses, isEmail, ISLANDER_FLAG, ISLANDER_SLUG, MAGAZINE_COVERS_BUCKET, MAGAZINE_PHOTO, magazineWords, typedPence, webAddress, wordsFor,
+  changedWords, coverUrl, editionStatuses, isEmail, ISLANDER_FLAG, ISLANDER_SLUG, MAGAZINE_COVERS_BUCKET, magazineWords, typedPence, webAddress, wordsFor,
   type EditionStatus, type MagazineWords,
 } from "@/lib/magazine";
-import { href, withBase } from "@/lib/routes";
+import { href } from "@/lib/routes";
 import { socialAddress } from "@/lib/social";
 
 interface Edition { id: string; volume: number; year: number; status: EditionStatus; due_month: string | null; cover_path: string | null }
@@ -172,7 +172,7 @@ function MainPhoto() {
     void supabase.from("magazine").select("photo_path").eq("id", 1).single().then(({ data }) => setPath(data?.photo_path ?? null));
   }, [supabase]);
 
-  /** With no file, goes back to the photo that comes with the site. */
+  /** With no file, takes the photo off. */
   async function change(file: File | null) {
     feedback.clear();
     setBusy(true);
@@ -196,11 +196,12 @@ function MainPhoto() {
   return (
     <section className={card} aria-labelledby="magazine-photo-heading">
       <h2 id="magazine-photo-heading" className="text-lg font-bold text-sea-900">{a.photoTitle}</h2>
+      {!path && <p className="mt-2 text-sm text-slate-600">{a.noPhoto}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={path ? coverUrl(supabase, path) : withBase(MAGAZINE_PHOTO)} alt="" className="mt-3 max-h-48 max-w-full rounded-md" />
+      {path && <img src={coverUrl(supabase, path)} alt="" className="mt-3 max-h-48 max-w-full rounded-md" />}
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <PictureButton text={a.changePhoto} busy={busy} onPick={(file) => void change(file)} />
-        {path && <button type="button" className={danger} disabled={busy} onClick={() => void change(null)}>{a.firstPhoto}</button>}
+        <PictureButton text={path ? a.changePhoto : a.addPhoto} busy={busy} onPick={(file) => void change(file)} />
+        {path && <button type="button" className={danger} disabled={busy} onClick={() => void change(null)}>{a.removePhoto}</button>}
       </div>
       {feedback.node}
     </section>

@@ -24,7 +24,7 @@ create table public.magazine (
   email text check (email ~* '^[^\s<>"@?&]+@[^\s<>"@?&]+\.[^\s<>"@?&]+$' and char_length(email) <= 254),
   -- Headings and other words an administrator has changed: {"en": {"buyTitle": "…"}, "cy": {…}}. The rest are the site's own.
   wording jsonb not null default '{}' check (jsonb_typeof(wording) = 'object' and char_length(wording::text) <= 12000),
-  -- The main photo. Null shows the one that comes with the site.
+  -- The main photo.
   photo_path text check (photo_path ~ '^page/[0-9a-f-]{36}\.jpg$'),
   updated_at timestamptz not null default now()
 );

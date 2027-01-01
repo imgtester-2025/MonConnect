@@ -6,8 +6,7 @@ import { IslandMark } from "@/components/magazine/island-mark";
 import { useSiteState } from "@/components/site-state";
 import { formatPence } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
-import { coverUrl, MAGAZINE_PHOTO, monthName, wordsFor, type MagazinePage, type MagazineWord } from "@/lib/magazine";
-import { withBase } from "@/lib/routes";
+import { coverUrl, monthName, wordsFor, type MagazinePage, type MagazineWord } from "@/lib/magazine";
 import { getSupabase } from "@/lib/supabase/client";
 
 const panel = "rounded-3xl bg-white p-6 shadow-sm sm:p-8";
@@ -53,8 +52,12 @@ export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   return (
     <div className="space-y-8" data-islander-page>
       <div className="grid items-center gap-8 lg:grid-cols-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={page.photo_path ? coverUrl(supabase, page.photo_path) : withBase(MAGAZINE_PHOTO)} alt={page.photo_path ? m.newPhotoAlt : m.photoAlt} className="h-auto w-full rounded-3xl shadow-sm" />
+        {page.photo_path ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={coverUrl(supabase, page.photo_path)} alt={m.photoAlt} className="h-auto w-full rounded-3xl shadow-sm" />
+        ) : (
+          <div className="flex aspect-[4/3] items-center justify-center rounded-3xl bg-sand-100"><IslandMark className="h-40 w-40" /></div>
+        )}
         <section aria-labelledby="about-heading" className={panel}>
           <h2 id="about-heading" className="text-3xl text-sea-900">{words.aboutTitle}</h2>
           {about && <p className="mt-3 whitespace-pre-line break-words text-lg text-slate-800">{about}</p>}

@@ -28,14 +28,14 @@ export function SaveButton({ id, name, t, className = "" }: { id: string; name: 
   );
 }
 
-/** The heart in the header, with how many places are saved. */
-export function GuideLink({ locale, t, onMenu = false }: { locale: Locale; t: Dictionary; onMenu?: boolean }) {
+/** The heart in the header, with how many places are saved. With `menuName`, a line in the main menu instead. */
+export function GuideLink({ locale, t, menuName, className, children }: { locale: Locale; t: Dictionary; menuName?: string; className?: string; children?: React.ReactNode }) {
   const count = useGuide().ids.length;
   const g = t.explore.guide;
-  if (onMenu) {
+  if (menuName) {
     return (
-      <Link href={href(locale, "my-guide")} className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800">
-        {g.nav}{count > 0 && ` (${count})`}
+      <Link href={href(locale, "my-guide")} className={className}>
+        {children}<span className="min-w-0">{menuName}{count > 0 && ` (${count})`}</span>
       </Link>
     );
   }

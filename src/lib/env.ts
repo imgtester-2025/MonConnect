@@ -18,6 +18,8 @@ const schema = z.object({
   NEXT_PUBLIC_FOR_SALE: z.enum(["on", "off"]).default("on"),
   // And whether The Islander magazine has its page. Off unless a deploy says otherwise.
   NEXT_PUBLIC_ISLANDER: z.enum(["on", "off"]).default("off"),
+  // The main menu as set in Admin → Menu editor, as JSON. Left out, the menu is the original one.
+  NEXT_PUBLIC_MENU: z.string().optional(),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
@@ -40,6 +42,7 @@ export const publicEnv = parsePublicEnv({
   NEXT_PUBLIC_FREEBAY: process.env.NEXT_PUBLIC_FREEBAY,
   NEXT_PUBLIC_FOR_SALE: process.env.NEXT_PUBLIC_FOR_SALE,
   NEXT_PUBLIC_ISLANDER: process.env.NEXT_PUBLIC_ISLANDER,
+  NEXT_PUBLIC_MENU: process.env.NEXT_PUBLIC_MENU,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -50,6 +53,7 @@ export const puffinCardInBuild = publicEnv.NEXT_PUBLIC_PUFFIN_CARD;
 export const charityInBuild = publicEnv.NEXT_PUBLIC_CHARITY === "on";
 export const marketsInBuild = { freebay: publicEnv.NEXT_PUBLIC_FREEBAY === "on", for_sale: publicEnv.NEXT_PUBLIC_FOR_SALE === "on" };
 export const islanderInBuild = publicEnv.NEXT_PUBLIC_ISLANDER === "on";
+export const menuInBuild = publicEnv.NEXT_PUBLIC_MENU;
 /** Whether this build lets search engines in. It has nothing to do with who can join (useSiteState). */
 export const searchEnginesAllowed = publicEnv.NEXT_PUBLIC_SEARCH_ENGINES === "on";
 /** Whether this build has the bot check (Cloudflare Turnstile). The feedback form is closed without it. */

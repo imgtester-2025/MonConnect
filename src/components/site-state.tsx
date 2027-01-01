@@ -3,8 +3,9 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { LaunchStage } from "@/lib/admin/access";
 import type { DonationPage } from "@/lib/donations";
-import { charityInBuild, islanderInBuild, marketsInBuild, puffinCardInBuild } from "@/lib/env";
+import { charityInBuild, islanderInBuild, marketsInBuild, menuInBuild, puffinCardInBuild } from "@/lib/env";
 import type { OpenMarkets } from "@/lib/marketplace/open";
+import { menuSetting, menuStorageKey, originalMenu, readMenu, saveMenu, type Menu } from "@/lib/menu";
 import { parseSocialLinks, type SocialLinks } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -31,10 +32,39 @@ interface SiteState {
   donations: DonationPage | null;
   /** The site's own social pages; an empty address is hidden. */
   socialLinks: SocialLinks;
+  /** The main menu, as set in Admin → Menu editor. */
+  menu: Menu;
+}
+
+/** A menu kept as text: by the build, or on this device. */
+function menuFrom(text: string | null | undefined): Menu {
+  try {
+    return readMenu(JSON.parse(text || "{}"));
+  } catch {
+    return originalMenu();
+  }
+}
+
+/** The menu this device last saw, which can be newer than the build. */
+function rememberedMenu(): Menu | null {
+  try {
+    const text = window.localStorage.getItem(menuStorageKey);
+    return text === null ? null : menuFrom(text);
+  } catch {
+    return null;
+  }
+}
+
+function rememberMenu(menu: Menu) {
+  try {
+    window.localStorage.setItem(menuStorageKey, JSON.stringify(saveMenu(menu)));
+  } catch {
+    // Private windows can refuse storage; the menu still shows on this page.
+  }
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", charity: charityInBuild, islander: islanderInBuild, markets: marketsInBuild, signupApproval: true, signupByEmail: false, localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", charity: charityInBuild, islander: islanderInBuild, markets: marketsInBuild, signupApproval: true, signupByEmail: false, localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null), menu: menuFrom(menuInBuild) };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -45,12 +75,13 @@ export async function refreshSiteState(): Promise<void> {
   if (!supabase) {
     state = { ...state, status: "error" };
   } else {
-    const [launch, flags, donations, social] = await Promise.all([
+    const [launch, flags, donations, settings] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
       supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.charity", "module.islander", "module.freebay", "module.for_sale", "signups.approval", "signups.email_approval", "module.local_radio", "module.radio"]),
       supabase.rpc("donation_page"),
-      supabase.from("site_settings").select("value").eq("key", "social.links").maybeSingle(),
+      supabase.from("site_settings").select("key, value").in("key", ["social.links", menuSetting]),
     ]);
+    const setting = (key: string) => settings.data?.find((s) => s.key === key)?.value;
     const flag = (key: string, before: boolean) => flags.data?.find((f) => f.key === key)?.enabled ?? before;
     const shown = flag("module.puffin_card", state.puffinCard || state.puffinSoon);
     const soon = flag("module.puffin_coming_soon", state.puffinSoon);
@@ -67,8 +98,10 @@ export async function refreshSiteState(): Promise<void> {
       localRadio: flag("module.local_radio", state.localRadio),
       radio: flag("module.radio", state.radio),
       donations: (donations.data as DonationPage | null) ?? null,
-      socialLinks: social.error ? state.socialLinks : parseSocialLinks(social.data?.value),
+      socialLinks: settings.error ? state.socialLinks : parseSocialLinks(setting("social.links")),
+      menu: settings.error ? state.menu : readMenu(setting(menuSetting)),
     };
+    if (!settings.error) rememberMenu(state.menu);
   }
   listeners.forEach((l) => l());
 }
@@ -85,6 +118,11 @@ export function useSiteState(): SiteState {
   useEffect(() => {
     if (started) return;
     started = true;
+    const menu = rememberedMenu();
+    if (menu) {
+      state = { ...state, menu };
+      listeners.forEach((l) => l());
+    }
     void refreshSiteState();
   }, []);
   return value;

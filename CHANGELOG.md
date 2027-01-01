@@ -1,10 +1,20 @@
 # Changelog
 
-## 0.79.0 — 2027-01-01 — A page for The Islander magazine
+## 0.80.0 — 2027-01-01 — A page for The Islander magazine
 
 ### Added
-- The Islander, the yearly Anglesey magazine, has a page and its own link in the main menu, with a little island beside it: a photo of volumes 1 and 2, the price, its Instagram, each edition with the next one marked as expected, and where to buy a copy.
+- The Islander, the yearly Anglesey magazine, has a page and its own link in the main menu, with a little island beside it: a photo of the magazines, the price, its Instagram, each edition with the next one marked as expected, and where to buy a copy.
 - Admin → News and events → The Islander magazine: a switch for the page, which starts off, and everything on it: description, headings and other wording, email address, photo, price, links, editions, covers and shops. Each edition is coming soon, in shops now, sold out or a past edition.
+
+## 0.79.0 — 2027-01-01 — Menu editor and a new look for the menu
+
+### Added
+- Admin → Menu editor: put the main menu's links and groups in order, rename them in English and Welsh, move links between groups, add groups, and hide or show links. A preview shows the result, nothing changes until it is saved, and the original menu can be put back.
+- Every link in the menu has its own icon.
+- On a computer, a group opens as a panel across the page, with a photo of Anglesey beside the links. Admin → Menu editor sets which photo each group has, or none. Phones show the icons without the photo.
+
+### Changed
+- A long menu goes onto a second row on a computer.
 
 ## 0.78.0 — 2027-01-01 — Package tables on business pages
 

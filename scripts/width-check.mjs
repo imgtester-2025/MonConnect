@@ -72,6 +72,10 @@ const socialLinks = { value: {
   linkedin: "https://www.linkedin.com/example", tiktok: "https://www.tiktok.com/@example", youtube: "https://www.youtube.com/@example",
 } };
 
+// Names as long as an administrator can make them.
+const longest = "Llanfairpwllgwyngyllgogerychwyrndrobwlll";
+const menu = { entries: [{ page: "travel", en: longest, cy: longest }, { group: "added", en: longest, cy: longest, items: [{ page: "jobs", en: longest, cy: longest }] }] };
+
 const alerts = {
   enabled: true, email: `${"a".repeat(60)}@example.test`, scheduling_available: true, waiting: 12345, last_sent_at: "2026-12-26T00:00:00Z",
   last_error: `Resend 403: ${longName.replaceAll(" ", "")}`, last_error_at: "2026-12-26T00:00:00Z",
@@ -139,7 +143,8 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/event_posters") return [posterRow];
   if (url.pathname === "/rest/v1/event_picture_requests") return [{ ...posterRow, created_at: "2027-01-01T00:00:00Z" }];
   if (url.pathname === "/rest/v1/events" && !wantsOneRow) return [event];
-  if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
+  if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key")?.includes("social.links")) return wantsOneRow ? socialLinks : [{ key: "social.links", ...socialLinks }, { key: "menu.main", value: menu }];
+  if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.menu.main") return wantsOneRow ? { value: menu } : [{ value: menu }];
   if (url.pathname === "/auth/v1/user") return user;
   if (url.pathname === "/rest/v1/user_roles") return [{ role: "member" }, { role: "admin" }];
   if (url.pathname === "/rest/v1/profiles" && wantsOneRow) return { id: user.id, display_name: "Member" };
