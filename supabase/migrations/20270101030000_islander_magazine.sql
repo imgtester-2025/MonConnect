@@ -21,6 +21,9 @@ create table public.magazine (
   price_pence integer check (price_pence between 0 and 100000),
   about_en text check (char_length(trim(about_en)) between 10 and 1500),
   about_cy text check (char_length(trim(about_cy)) between 10 and 1500),
+  email text check (email ~* '^[^\s<>"@?&]+@[^\s<>"@?&]+\.[^\s<>"@?&]+$' and char_length(email) <= 254),
+  -- Headings and other words an administrator has changed: {"en": {"buyTitle": "…"}, "cy": {…}}. The rest are the site's own.
+  wording jsonb not null default '{}' check (jsonb_typeof(wording) = 'object' and char_length(wording::text) <= 12000),
   -- The main photo. Null shows the one that comes with the site.
   photo_path text check (photo_path ~ '^page/[0-9a-f-]{36}\.jpg$'),
   updated_at timestamptz not null default now()
@@ -70,7 +73,7 @@ insert into public.magazine_editions (volume, year, status, due_month) values
 create or replace function public.magazine_page() returns jsonb
 language sql stable security definer set search_path = public as $$
   select jsonb_build_object(
-    'instagram_url', m.instagram_url, 'buy_url', m.buy_url, 'price_pence', m.price_pence, 'about_en', m.about_en, 'about_cy', m.about_cy, 'photo_path', m.photo_path,
+    'instagram_url', m.instagram_url, 'buy_url', m.buy_url, 'price_pence', m.price_pence, 'about_en', m.about_en, 'about_cy', m.about_cy, 'photo_path', m.photo_path, 'email', m.email, 'wording', m.wording,
     'editions', coalesce((select jsonb_agg(jsonb_build_object(
         'volume', e.volume, 'year', e.year, 'status', e.status, 'cover_path', e.cover_path,
         'due_month', case when e.status = 'coming' and e.due_month >= date_trunc('month', now())::date then e.due_month end

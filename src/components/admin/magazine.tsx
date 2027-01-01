@@ -7,9 +7,12 @@ import { useAdmin } from "@/components/admin/admin-shell";
 import { SectionSwitch } from "@/components/admin/section-switch";
 import { buttonPrimary, buttonSecondary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
-import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { format, getDictionary, locales, type Dictionary, type Locale } from "@/lib/i18n";
 import { cleanImage } from "@/lib/images";
-import { coverUrl, editionStatuses, ISLANDER_FLAG, ISLANDER_SLUG, MAGAZINE_COVERS_BUCKET, MAGAZINE_PHOTO, typedPence, webAddress, type EditionStatus } from "@/lib/magazine";
+import {
+  changedWords, coverUrl, editionStatuses, isEmail, ISLANDER_FLAG, ISLANDER_SLUG, MAGAZINE_COVERS_BUCKET, MAGAZINE_PHOTO, magazineWords, typedPence, webAddress, wordsFor,
+  type EditionStatus, type MagazineWords,
+} from "@/lib/magazine";
 import { href, withBase } from "@/lib/routes";
 import { socialAddress } from "@/lib/social";
 
@@ -32,6 +35,7 @@ export function AdminMagazine() {
       <MainPhoto />
       <Editions />
       <Stockists />
+      <Wording />
     </>
   );
 }
@@ -40,11 +44,11 @@ function Details() {
   const { supabase, t } = useAdmin();
   const a = t.magazine.admin;
   const feedback = useFeedback(t);
-  const [f, setF] = useState<Record<"instagram" | "buy" | "price" | "en" | "cy", string> | null>(null);
+  const [f, setF] = useState<Record<"instagram" | "buy" | "email" | "price" | "en" | "cy", string> | null>(null);
   useEffect(() => {
-    void supabase.from("magazine").select("instagram_url, buy_url, price_pence, about_en, about_cy").eq("id", 1).single().then(({ data: d, error }) => {
+    void supabase.from("magazine").select("instagram_url, buy_url, email, price_pence, about_en, about_cy").eq("id", 1).single().then(({ data: d, error }) => {
       if (error) return feedback.fail(error);
-      setF({ instagram: d.instagram_url ?? "", buy: d.buy_url ?? "", price: d.price_pence === null ? "" : String(d.price_pence / 100), en: d.about_en ?? "", cy: d.about_cy ?? "" });
+      setF({ instagram: d.instagram_url ?? "", buy: d.buy_url ?? "", email: d.email ?? "", price: d.price_pence === null ? "" : String(d.price_pence / 100), en: d.about_en ?? "", cy: d.about_cy ?? "" });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);
@@ -57,10 +61,11 @@ function Details() {
     const price = typedPence(f.price);
     if (instagram === null) return feedback.fail(new Error(a.badInstagram));
     if (buy === null) return feedback.fail(new Error(a.badAddress));
+    if (f.email.trim() && !isEmail(f.email.trim())) return feedback.fail(new Error(a.badEmail));
     if (price === undefined) return feedback.fail(new Error(a.badPrice));
     if ([f.en, f.cy].some((x) => x.trim() && x.trim().length < 10)) return feedback.fail(new Error(a.shortAbout));
     const { data, error } = await supabase.from("magazine")
-      .update({ instagram_url: instagram || null, buy_url: buy || null, price_pence: price, about_en: f.en.trim() || null, about_cy: f.cy.trim() || null })
+      .update({ instagram_url: instagram || null, buy_url: buy || null, email: f.email.trim() || null, price_pence: price, about_en: f.en.trim() || null, about_cy: f.cy.trim() || null })
       .eq("id", 1).select("id");
     if (error || !data?.length) return feedback.fail(error ?? new Error(t.auth.genericError));
     setF({ ...f, instagram, buy });
@@ -75,6 +80,7 @@ function Details() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className={label}>{a.instagram}<input type="url" className={inputClass} maxLength={300} placeholder="https://www.instagram.com/" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} /></label>
             <label className={label}>{a.buyUrl}<input type="url" className={inputClass} maxLength={300} placeholder="https://" value={f.buy} onChange={(e) => setF({ ...f, buy: e.target.value })} /></label>
+            <label className={label}>{a.email}<input type="email" className={inputClass} maxLength={254} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
             <label className={label}>{a.price}<input inputMode="decimal" className={inputClass} maxLength={8} value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
             <label className={`${label} sm:col-start-1`}>{a.aboutEn}<textarea rows={4} className={inputClass} maxLength={1500} value={f.en} onChange={(e) => setF({ ...f, en: e.target.value })} /></label>
             <label className={label}>{a.aboutCy}<textarea rows={4} lang="cy" className={inputClass} maxLength={1500} value={f.cy} onChange={(e) => setF({ ...f, cy: e.target.value })} /></label>
@@ -82,6 +88,53 @@ function Details() {
           <button type="submit" className={`${buttonPrimary} mt-3`}>{t.admin.common.save}</button>
         </>
       )}
+      {feedback.node}
+    </form>
+  );
+}
+
+/** The headings and other words on the page, in both languages. */
+function Wording() {
+  const { supabase, t } = useAdmin();
+  const a = t.magazine.admin;
+  const feedback = useFeedback(t);
+  const [f, setF] = useState<Record<Locale, MagazineWords> | null>(null);
+  const filled = (saved: unknown) => Object.fromEntries(locales.map((l) => [l, wordsFor(getDictionary(l), l, saved)])) as Record<Locale, MagazineWords>;
+  useEffect(() => {
+    void supabase.from("magazine").select("wording").eq("id", 1).single().then(({ data, error }) => (error ? feedback.fail(error) : setF(filled(data.wording))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase]);
+
+  async function save() {
+    if (!f) return;
+    feedback.clear();
+    const wording = Object.fromEntries(locales.map((l) => [l, changedWords(getDictionary(l), l, f[l])]));
+    const { data, error } = await supabase.from("magazine").update({ wording }).eq("id", 1).select("id");
+    if (error || !data?.length) return feedback.fail(error ?? new Error(t.auth.genericError));
+    setF(filled(wording));
+    feedback.ok(t.admin.common.saved);
+  }
+
+  return (
+    <form className={card} aria-labelledby="magazine-wording-heading" data-magazine-wording onSubmit={(e) => { e.preventDefault(); void save(); }}>
+      <h2 id="magazine-wording-heading" className="text-lg font-bold text-sea-900">{a.wordingTitle}</h2>
+      <p className="mt-1 text-sm text-slate-700">{a.wordingIntro}</p>
+      <details className="mt-3 rounded-lg bg-slate-50 p-3">
+        <summary className="cursor-pointer font-semibold text-sea-900">{a.wordingOpen}</summary>
+        {f && magazineWords.map((k) => (
+          <fieldset key={k} className="mt-4">
+            <legend className="text-sm font-semibold text-sea-900">{a.words[k]}</legend>
+            <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2">
+              {locales.map((l) => (
+                <label key={l} className="block text-xs text-slate-600">{l === "en" ? a.inEnglish : a.inWelsh}
+                  <textarea rows={k === "independent" || k === "stockistsSoon" ? 3 : 1} lang={l} maxLength={300} className={`${inputClass} text-base`} value={f[l][k]} onChange={(e) => setF({ ...f, [l]: { ...f[l], [k]: e.target.value } })} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <button type="submit" className={`${buttonPrimary} mt-3`} disabled={!f}>{t.admin.common.save}</button>
+      </details>
       {feedback.node}
     </form>
   );

@@ -123,7 +123,7 @@ const event = {
 const posterRow = { id: "1", event_id: event.id, storage_path: poster.path, permission_note: longName, credit: longName, event: { ...event, moderation: "published" } };
 
 const magazine = {
-  instagram_url: `https://www.instagram.com/${longName.replaceAll(" ", "")}`, buy_url: listing.website, price_pence: 12345, about_en: longName, about_cy: longName, photo_path: null,
+  instagram_url: `https://www.instagram.com/${longName.replaceAll(" ", "")}`, buy_url: listing.website, price_pence: 12345, email: `${"a".repeat(60)}@example.test`, wording: { en: { buyTitle: longName, aboutTitle: longName, strapline: longName, instagram: longName, past: longName } }, about_en: longName, about_cy: longName, photo_path: null,
   editions: [{ id: "1", volume: 200, year: 2027, status: "coming", due_month: "2099-09-01", cover_path: null }, { id: "2", volume: 199, year: 2026, status: "in_shops", due_month: null, cover_path: poster.path }],
   stockists: [{ id: "1", name: longName, place: longName, url: listing.website }],
 };
@@ -239,6 +239,7 @@ async function check(page, view, path) {
     for (const part of parts) {
       await page.locator(`[data-admin-tool="${part}"]`).evaluate((link) => link.click());
       await page.locator(`[data-admin-tools="${part}"]`).waitFor();
+      await page.locator("[data-magazine-wording] details").evaluateAll((all) => all.forEach((d) => { d.open = true; }));
       await page.waitForTimeout(100);
       for (const item of await page.evaluate(overflowing)) found.add(`${part}: ${item}`);
     }

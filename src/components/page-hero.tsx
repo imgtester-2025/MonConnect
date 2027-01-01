@@ -4,7 +4,7 @@ import type { PhotoKey } from "@/lib/photos";
 
 /** The top of every section page: a clear photograph with the title along the shoreline. */
 export function PageHero({ photo, locale, title, subtitle, intro, children }: {
-  photo: PhotoKey; locale: Locale; title: string; subtitle?: string; intro: string; children?: React.ReactNode;
+  photo: PhotoKey; locale: Locale; title: string; subtitle?: React.ReactNode; intro: React.ReactNode; children?: React.ReactNode;
 }) {
   return (
     <PhotoBackground photo={photo} locale={locale} priority wave overlay="scene">

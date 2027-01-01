@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Notice } from "@/components/auth/field";
 import { IslandMark } from "@/components/magazine/island-mark";
 import { useSiteState } from "@/components/site-state";
 import { formatPence } from "@/lib/business/model";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
-import { coverUrl, MAGAZINE_PHOTO, monthName, type MagazinePage } from "@/lib/magazine";
+import { coverUrl, MAGAZINE_PHOTO, monthName, wordsFor, type MagazinePage, type MagazineWord } from "@/lib/magazine";
 import { withBase } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
 
 const panel = "rounded-3xl bg-white p-6 shadow-sm sm:p-8";
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-/** The Islander's page: its covers, its own links and where to buy it. Administrators fill it in. */
-export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
-  const m = t.magazine;
+const Magazine = createContext<{ page: MagazinePage | null; failed: boolean }>({ page: null, failed: false });
+
+/** Loads the page's details once, for both the photograph at the top and everything below it. */
+export function MagazineDetails({ children }: { children: React.ReactNode }) {
   const site = useSiteState();
   const [page, setPage] = useState<MagazinePage | null>(null);
   const [failed, setFailed] = useState(false);
@@ -27,6 +28,19 @@ export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       setPage(data as MagazinePage | null);
     });
   }, [site.islander]);
+  return <Magazine.Provider value={{ page, failed }}>{children}</Magazine.Provider>;
+}
+
+/** One of the lines over the photograph, as the administrator worded it. */
+export function MagazineLine({ locale, t, word }: { locale: Locale; t: Dictionary; word: MagazineWord }) {
+  return <>{wordsFor(t, locale, useContext(Magazine).page?.wording)[word]}</>;
+}
+
+/** The Islander's page: its covers, its own links and where to buy it. Administrators fill it in. */
+export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
+  const m = t.magazine;
+  const site = useSiteState();
+  const { page, failed } = useContext(Magazine);
 
   if (site.status === "loading") return <p className="text-slate-600">{m.loading}</p>;
   if (!site.islander) return <Notice tone="info">{m.off}</Notice>;
@@ -34,6 +48,7 @@ export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   if (!page) return <p className="text-slate-600">{m.loading}</p>;
 
   const supabase = getSupabase()!;
+  const words = wordsFor(t, locale, page.wording);
   const about = locale === "cy" ? page.about_cy ?? page.about_en : page.about_en ?? page.about_cy;
   return (
     <div className="space-y-8" data-islander-page>
@@ -41,20 +56,22 @@ export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={page.photo_path ? coverUrl(supabase, page.photo_path) : withBase(MAGAZINE_PHOTO)} alt={page.photo_path ? m.newPhotoAlt : m.photoAlt} className="h-auto w-full rounded-3xl shadow-sm" />
         <section aria-labelledby="about-heading" className={panel}>
-          <h2 id="about-heading" className="text-3xl text-sea-900">{m.aboutTitle}</h2>
+          <h2 id="about-heading" className="text-3xl text-sea-900">{words.aboutTitle}</h2>
           {about && <p className="mt-3 whitespace-pre-line break-words text-lg text-slate-800">{about}</p>}
           {page.price_pence !== null && <p className="mt-4 font-display text-2xl font-semibold text-sea-900">{format(m.price, { price: formatPence(page.price_pence, locale) })}</p>}
           <div className="mt-5 flex flex-wrap gap-3">
-            {page.instagram_url && <a href={page.instagram_url} {...external} className="rounded-full bg-sea-900 px-6 py-3 font-bold text-white shadow hover:bg-teal-700">{m.instagram}</a>}
-            {page.buy_url && <a href={page.buy_url} {...external} className="rounded-full bg-sun-400 px-6 py-3 font-bold text-sea-900 shadow hover:bg-sun-300">{m.buyOnline}</a>}
+            {page.instagram_url && <a href={page.instagram_url} {...external} className="max-w-full break-words rounded-full bg-sea-900 px-6 py-3 font-bold text-white shadow hover:bg-teal-700">{words.instagram}</a>}
+            {page.buy_url && <a href={page.buy_url} {...external} className="max-w-full break-words rounded-full bg-sun-400 px-6 py-3 font-bold text-sea-900 shadow hover:bg-sun-300">{words.buyOnline}</a>}
+            {page.email && <a href={`mailto:${page.email}`} className="max-w-full break-words rounded-full border-2 border-sea-900 px-6 py-2.5 font-bold text-sea-900 hover:bg-sea-100">{words.email}</a>}
           </div>
-          <p className="mt-5 text-sm text-slate-600">{format(m.independent, { site: t.meta.siteName })}</p>
+          {page.email && <p className="mt-3 break-words text-slate-700">{page.email}</p>}
+          <p className="mt-5 text-sm text-slate-600">{words.independent}</p>
         </section>
       </div>
 
       {page.editions.length > 0 && (
         <section aria-labelledby="editions-heading">
-          <h2 id="editions-heading" className="text-3xl text-sea-900">{m.editionsTitle}</h2>
+          <h2 id="editions-heading" className="text-3xl text-sea-900">{words.editionsTitle}</h2>
           <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {page.editions.map((e) => (
               <li key={e.volume} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm" data-edition={e.volume}>
@@ -64,14 +81,14 @@ export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
                 ) : (
                   <div className={`flex aspect-[4/3] flex-col items-center justify-center gap-3 p-6 ${e.status === "coming" ? "bg-sea-100" : "bg-sand-100"}`}>
                     <IslandMark className="h-24 w-24" />
-                    {e.status === "coming" && <p className="text-center font-display text-xl font-semibold text-sea-900">{m.coverSoon}</p>}
+                    {e.status === "coming" && <p className="text-center font-display text-xl font-semibold text-sea-900">{words.coverSoon}</p>}
                   </div>
                 )}
                 <div className="p-6">
                   <h3 className="text-2xl text-sea-900">{format(m.volume, { volume: e.volume })}</h3>
                   <p className="text-lg text-slate-700">{e.year}</p>
                   <p className={`mt-3 inline-block rounded-full px-3 py-1 font-semibold ${{ coming: "bg-sun-300 text-sea-900", in_shops: "bg-teal-100 text-teal-800", past: "bg-slate-100 text-slate-700" }[e.status]}`}>
-                    {e.status === "in_shops" ? m.inShops : e.status === "past" ? m.past : e.due_month ? format(m.due, { month: monthName(e.due_month, locale) }) : m.soon}
+                    {e.status === "in_shops" ? words.inShops : e.status === "past" ? words.past : e.due_month ? format(m.due, { month: monthName(e.due_month, locale) }) : words.soon}
                   </p>
                 </div>
               </li>
@@ -81,8 +98,8 @@ export function IslanderPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       )}
 
       <section aria-labelledby="buy-heading" className={panel}>
-        <h2 id="buy-heading" className="text-3xl text-sea-900">{m.buyTitle}</h2>
-        {page.stockists.length === 0 ? <p className="mt-3 text-lg text-slate-700">{m.stockistsSoon}</p> : (
+        <h2 id="buy-heading" className="text-3xl text-sea-900">{words.buyTitle}</h2>
+        {page.stockists.length === 0 ? <p className="mt-3 text-lg text-slate-700">{words.stockistsSoon}</p> : (
           <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
             {page.stockists.map((s, i) => (
               <li key={i} className="min-w-0 break-words border-b border-slate-100 py-3">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { IslanderPage } from "@/components/magazine/islander-page";
+import { IslanderPage, MagazineDetails, MagazineLine } from "@/components/magazine/islander-page";
 import { PageHero } from "@/components/page-hero";
 import { islanderInBuild } from "@/lib/env";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
@@ -31,11 +31,12 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   return (
-    <>
-      <PageHero photo="menai-bridge" locale={locale} title={t.magazine.title} subtitle={t.magazine.otherName} intro={t.magazine.strapline} />
+    <MagazineDetails>
+      <PageHero photo="menai-bridge" locale={locale} title={t.magazine.title}
+        subtitle={<MagazineLine locale={locale} t={t} word="otherName" />} intro={<MagazineLine locale={locale} t={t} word="strapline" />} />
       <div className="mx-auto max-w-6xl px-4 py-8">
         <IslanderPage locale={locale} t={t} />
       </div>
-    </>
+    </MagazineDetails>
   );
 }

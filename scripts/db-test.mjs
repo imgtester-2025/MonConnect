@@ -3005,6 +3005,8 @@ try {
     await as("authenticated", admin, "aal2");
     await db.query(addShop);
     await expectError("update magazine set instagram_url = 'https://example.test/islander'", [], /check constraint/);
+    await expectError("update magazine set email = 'not an address'", [], /check constraint/);
+    await db.query("update magazine set email = 'islander@example.test', wording = '{\"en\": {\"buyTitle\": \"Find a copy\"}}'");
     await expectError("update magazine_editions set cover_path = gen_random_uuid() || '/' || gen_random_uuid() || '.jpg' where volume = 1", [], /own_folder/);
     await db.query("update magazine set instagram_url = 'https://www.instagram.com/example', photo_path = 'page/' || gen_random_uuid() || '.jpg'");
     await db.query("update magazine_editions set due_month = '2020-01-01' where volume = 3");
@@ -3014,7 +3016,7 @@ try {
     const page = await read();
     if (page.editions.map((e) => `${e.volume} ${e.status}`).join() !== "4 coming,3 coming,2 in_shops,1 past") throw new Error(JSON.stringify(page.editions));
     if (page.editions[0].due_month !== "2099-02-01" || page.editions[1].due_month !== null) throw new Error("a month gone by is shown");
-    if (page.price_pence !== 500 || page.stockists[0]?.name !== "Siop Prawf" || !page.photo_path) throw new Error(JSON.stringify(page));
+    if (page.price_pence !== 500 || page.stockists[0]?.name !== "Siop Prawf" || !page.photo_path || page.email !== "islander@example.test" || page.wording.en.buyTitle !== "Find a copy") throw new Error(JSON.stringify(page));
   });
 
   await test("only administrators add event posters, with permission recorded, and visitors never see the note", async () => {
