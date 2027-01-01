@@ -126,6 +126,7 @@ function stub(url, wantsOneRow) {
   if (url.pathname === "/rest/v1/rpc/shop_products") return [{ id: "1", name: longName, price_text: longName, image_path: null, origin: "genuine", shop: { slug: "prawf", name: longName }, locality: null }];
   if (url.pathname === "/rest/v1/rpc/events_list") return [event];
   if (url.pathname === "/rest/v1/event_posters") return [posterRow];
+  if (url.pathname === "/rest/v1/event_picture_requests") return [{ ...posterRow, created_at: "2027-01-01T00:00:00Z" }];
   if (url.pathname === "/rest/v1/events" && !wantsOneRow) return [event];
   if (url.pathname === "/rest/v1/site_settings" && url.searchParams.get("key") === "eq.social.links") return wantsOneRow ? socialLinks : [socialLinks];
   if (url.pathname === "/auth/v1/user") return user;

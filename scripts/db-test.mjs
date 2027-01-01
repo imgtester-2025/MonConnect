@@ -3003,6 +3003,95 @@ try {
     if ((await db.query("select 1 from event_posters where id = $1", [left.id])).rowCount) throw new Error("poster still there");
   });
 
+  await test("organisers send pictures for their own events, and nothing shows until an administrator approves it", async () => {
+    const admin = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    const [owner, other] = [await createUser(), await createUser()];
+    await asOwner();
+    await db.query("update feature_flags set enabled = true where key = 'module.events'");
+    const ev = (await db.query("insert into events (title_en, starts_at, submitted_by, moderation) values ('Picture night', now() + interval '3 days', $1, 'published') returning id", [owner])).rows[0].id;
+    const path = (folder) => `${folder}/${crypto.randomUUID()}.jpg`;
+    const put = (bucket, name) => db.query("insert into storage.objects (bucket_id, name) values ($1, $2)", [bucket, name]);
+    const gone = async (bucket, name) => (await db.query("delete from storage.objects where bucket_id = $1 and name = $2 returning id", [bucket, name])).rowCount === 1;
+    const putSql = "insert into storage.objects (bucket_id, name) values ($1, $2)";
+    const submit = "select event_picture_submit($1, $2, $3, $4) old";
+    const decide = "select admin_event_picture_decide($1, $2, $3, $4, $5) old";
+    const mine = async () => (await db.query("select event_picture_mine($1) m", [ev])).rows[0].m;
+    const shown = async () => { await as("anon", null); return (await db.query("select event_page($1) p", [ev])).rows[0].p.poster; };
+    const waiting = async () => { await as("authenticated", admin, "aal2"); return (await db.query("select admin_dashboard() d")).rows[0].d.event_pictures_waiting; };
+    const before = await waiting();
+
+    const first = path(owner);
+    await as("anon", null);
+    await expectError(submit, [ev, first, true, null], /permission denied/);
+    await expectError(putSql, ["event-pictures", first], /row-level security/);
+    await as("authenticated", owner);
+    await expectError(putSql, ["event-pictures", path(other)], /row-level security/);
+    await expectError(putSql, ["event-posters", path(ev)], /row-level security/);
+    await expectError(submit, [ev, first, true, null], /did not upload/);
+    await put("event-pictures", first);
+    await expectError(submit, [ev, first, false, null], /right to use/);
+    await expectError("insert into event_picture_requests (event_id, user_id, storage_path, rights_confirmed_at) values ($1, $2, $3, now())", [ev, owner, first], /permission denied/);
+    await db.query(submit, [ev, first, true, "Test Artist"]);
+    await expectError(decide, [ev, first, true, path(ev), null], /Administrator/);
+
+    await as("authenticated", other);
+    const theirs = path(other);
+    await put("event-pictures", theirs);
+    await expectError(submit, [ev, theirs, true, null], /not found/);
+    await expectError("select event_picture_cancel($1)", [ev], /not found/);
+    await expectError("select event_picture_remove($1)", [ev], /not found/);
+    if (await mine() !== null || (await db.query("select 1 from event_picture_requests")).rowCount) throw new Error("another member sees the request");
+    if ((await db.query("select 1 from storage.objects where name = $1", [first])).rowCount || await gone("event-pictures", first)) throw new Error("another member reaches the waiting file");
+    if (await shown() !== null) throw new Error("shown before approval");
+    if (await waiting() !== before + 1) throw new Error("not on the dashboard");
+
+    // Turned down with a reason; the organiser sees it and sends another.
+    const request = (await db.query("select id from event_picture_requests where event_id = $1", [ev])).rows[0].id;
+    await expectError(decide, [request, first, false, null, " "], /Tell the organiser/);
+    await as("authenticated", moderator, "aal2");
+    await expectError(decide, [request, first, true, path(ev), null], /Administrator/);
+    await as("authenticated", admin, "aal2");
+    await db.query(decide, [request, first, false, null, "Too blurred to read"]);
+    await as("authenticated", owner);
+    if ((await mine()).request.note !== "Too blurred to read") throw new Error("reason not shown");
+    const second = path(owner);
+    await put("event-pictures", second);
+    if ((await db.query(submit, [ev, second, true, "Test Artist"])).rows[0].old !== first) throw new Error("old file not returned");
+    await gone("event-pictures", first);
+    await as("authenticated", admin, "aal2");
+    await expectError(decide, [request, first, true, path(ev), null], /has changed/);
+    await expectError(decide, [request, second, true, path(other), null], /own event/);
+    const live = path(ev);
+    await put("event-posters", live);
+    await db.query(decide, [request, second, true, live, null]);
+    if (!await gone("event-pictures", second)) throw new Error("admin can't clear the waiting file");
+    const note = (await db.query("select permission_note n from event_posters where event_id = $1", [ev])).rows[0].n;
+    if (!/right to use/.test(note)) throw new Error(note);
+    const poster = await shown();
+    if (poster?.path !== live || poster.credit !== "Test Artist") throw new Error(JSON.stringify(poster));
+
+    // A change waits while the approved picture stays up.
+    await as("authenticated", owner);
+    const third = path(owner);
+    await put("event-pictures", third);
+    await db.query(submit, [ev, third, true, null]);
+    if ((await shown())?.path !== live) throw new Error("the approved picture went while a new one waits");
+    await as("authenticated", owner);
+    await expectError("select event_picture_cancel($1)", [ev], /could not be removed/);
+    await gone("event-pictures", third);
+    await db.query("select event_picture_cancel($1)", [ev]);
+    await expectError("select event_picture_remove($1)", [ev], /could not be removed/);
+    if (!await gone("event-posters", live)) throw new Error("organiser can't remove their own picture");
+    await db.query("select event_picture_remove($1)", [ev]);
+    if (await shown() !== null) throw new Error("still shown");
+
+    await asOwner();
+    await db.query("insert into user_moderation_settings (user_id, status, reason) values ($1, 'suspended', 'test') on conflict (user_id) do update set status = 'suspended', reason = 'test'", [owner]);
+    await as("authenticated", owner);
+    await expectError(putSql, ["event-pictures", path(owner)], /row-level security/);
+  });
+
   await test("events from the first weekly search are public, linked to their organiser and in both languages", async () => {
     const added = (await db.query("select * from events where moderation = 'published' and submitted_by is null and organiser_url is not null")).rows;
     if (added.length !== 31) throw new Error(`added: ${added.length}`);
@@ -5763,7 +5852,10 @@ try {
     await db.query("insert into reviews (author_id, target, organisation_id, criteria_set, rating, status) values ($1, 'organisation', $2, 'business', 4, 'published')", [m, await publishedBusiness(other)]);
     await db.query("insert into welcome_messages (user_id, outcome) values ($1, 'skipped')", [m]);
     await db.query("select app.team_message($1, 'Hello', 'From the team', app.default_origin())", [m]);
-    const files = [["listing-images", `${m}/a.jpg`], ["radio", `${m}/b.mp3`], ["business-images", `${org}/c.jpg`]];
+    const event = (await db.query("select id from events where title_en = 'Their event'")).rows[0].id;
+    const poster = `${event}/${crypto.randomUUID()}.jpg`;
+    await db.query("insert into event_posters (event_id, storage_path, permission_note) values ($1, $2, 'Sent by them')", [event, poster]);
+    const files = [["listing-images", `${m}/a.jpg`], ["radio", `${m}/b.mp3`], ["business-images", `${org}/c.jpg`], ["event-pictures", `${m}/d.jpg`], ["event-posters", poster]];
     for (const [bucket, name] of [...files, ["listing-images", `${other}/a.jpg`]]) await putFile(bucket, name);
 
     await as("authenticated", adminId, "aal2");
@@ -5777,7 +5869,7 @@ try {
     await asOwner();
     for (const [what, sql, params] of [
       ["account", "auth.users where id = $1", [m]], ["profile", "profiles where id = $1", [m]], ["listings", "marketplace_listings where id = any($1)", [[mine, waiting]]],
-      ["event", "events where title_en = 'Their event'"], ["job", "jobs"], ["review", "reviews where author_id is null"], ["business", "organisations where id = $1", [org]],
+      ["event", "events where title_en = 'Their event'"], ["event picture", "event_posters where storage_path = $1", [poster]], ["job", "jobs"], ["review", "reviews where author_id is null"], ["business", "organisations where id = $1", [org]],
       ["welcome record", "welcome_messages where user_id = $1", [m]], ["approval record", "signup_approvals where user_id = $1", [m]],
       ["team conversation", "support_threads where member_id = $1", [m]], ["their messages", "messages where body in ('Is this still here?', 'Hello?')"],
       ["conversations", "conversations where id = any($1)", [[unanswered, about]]], ["name in the log", "audit_logs where action = 'member_deleted' and before_data::text like '%Leaving%'"],

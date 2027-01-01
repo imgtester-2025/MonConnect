@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.77.0 — 2027-01-01 — Organisers' own pictures on What's On
+
+### Added
+- Organisers can add a photo or poster when they list an event, and change or remove it later. They confirm they have the right to use it, and each picture waits for an administrator.
+- Admin → News and events → Event posters: pictures waiting for you, to approve or turn down with a reason. They count on the dashboard.
+
+### Changed
+- Deleting an event or a member also deletes their event pictures.
+
 ## 0.76.0 — 2027-01-01 — Shop products on the front page, and switches for For Sale and Freebay
 
 ### Added

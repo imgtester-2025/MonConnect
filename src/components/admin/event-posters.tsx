@@ -5,11 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, formatDate, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
-import { EVENT_POSTERS_BUCKET, posterUrl } from "@/components/news/poster";
+import { EVENT_POSTERS_BUCKET, posterFiles, posterUrl, storePoster } from "@/components/news/poster";
 import { eventHref, pick, smallPoster, type Bilingual } from "@/lib/events";
 import { format, type Locale } from "@/lib/i18n";
-import { cleanImage } from "@/lib/images";
-import { imageProblem } from "@/lib/marketplace/model";
 import { href } from "@/lib/routes";
 
 interface UpcomingEvent extends Bilingual {
@@ -24,8 +22,6 @@ interface Poster {
   credit: string | null;
   event: (Bilingual & { moderation: string }) | null;
 }
-
-const smallSide = 480;
 
 /** Posters for What's On, each added only once its organiser has agreed. */
 export function EventPosters({ tick }: { tick: number }) {
@@ -59,7 +55,6 @@ export function EventPosters({ tick }: { tick: number }) {
     void load();
   }, [load, tick]);
 
-  const files = (path: string) => [path, smallPoster(path)];
   const bucket = () => supabase.storage.from(EVENT_POSTERS_BUCKET);
   const has = new Set(posters?.map((x) => x.event_id));
 
@@ -68,25 +63,14 @@ export function EventPosters({ tick }: { tick: number }) {
     feedback.clear();
     setBusy(true);
     try {
-      const full = await cleanImage(file, { jpeg: true });
-      const small = await cleanImage(file, { jpeg: true, max: smallSide });
-      if (!full || !small) return feedback.fail(new Error(p.badFile));
-      if (imageProblem(full)) return feedback.fail(new Error(p.tooBig));
-      const path = `${eventId}/${crypto.randomUUID()}.jpg`;
-      const [name, smallName] = files(path);
-      for (const [to, body] of [[name, full], [smallName, small]] as const) {
-        const stored = await bucket().upload(to, body, { contentType: body.type, upsert: false });
-        if (stored.error) {
-          await bucket().remove(files(path));
-          return feedback.fail(stored.error);
-        }
-      }
+      const { path, problem } = await storePoster(supabase, eventId, file);
+      if (problem) return feedback.fail(new Error(t.news.form.picture[problem]));
       const { data: old, error } = await supabase.rpc("admin_event_poster_set", { p_event: eventId, p_path: path, p_permission: permission, p_credit: credit });
       if (error) {
-        await bucket().remove(files(path));
+        await bucket().remove(posterFiles(path));
         return feedback.fail(error);
       }
-      const leftover = old ? (await bucket().remove(files(old as string))).error : null;
+      const leftover = old ? (await bucket().remove(posterFiles(old as string))).error : null;
       if (leftover) feedback.fail(new Error(p.oldLeft));
       else feedback.ok(p.added);
       setEventId("");
@@ -104,7 +88,7 @@ export function EventPosters({ tick }: { tick: number }) {
     feedback.clear();
     setBusy(true);
     // The files go first: the record is only cleared once the picture itself is gone.
-    const gone = await bucket().remove(files(poster.storage_path));
+    const gone = await bucket().remove(posterFiles(poster.storage_path));
     const error = gone.error ?? (await supabase.rpc("admin_event_poster_remove", { p_id: poster.id })).error;
     setBusy(false);
     setConfirming(null);

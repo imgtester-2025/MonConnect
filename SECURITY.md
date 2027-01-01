@@ -70,6 +70,7 @@
 | Open-data businesses are published only by an administrator; likely one-person or home businesses can't be added in bulk; phone and email never leave the administrators' list | `admin_decide_listings`, `admin_list_held`, `app.list_prospect`, DB and unit tests |
 | Anyone can take down an unclaimed listing, but only so many a day, never one being claimed or that an administrator put back; the rest wait | `business_listing_request`, DB test |
 | Event posters are added and removed only by administrators, with the organiser's permission recorded; that note never reaches visitors | `event_posters` policy, `admin_event_poster_set`, storage policies, DB test |
+| A picture an organiser sends stays private until an administrator approves that exact file; organisers can take pictures off their own events but never put one there | `event-pictures` bucket and storage policies, `admin_event_picture_decide`, DB test |
 | Visitors who aren't signed in have no write access to any table, whatever the policies say | Grants, DB test over every table |
 
 New columns on `organisations` need a `grant select` before the site can read them.
