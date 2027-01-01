@@ -313,7 +313,13 @@ waiting events through `moderation_decide`.
 `permission_note` saying who agreed. Only administrators can read the table; `events_list` and `event_page` return
 the picture's path and credit alone, through `app.event_poster`. Files are in the public `event-posters` bucket as
 `<event>/<random>.jpg` plus `<random>-small.jpg` for lists. `admin_event_poster_remove` refuses until both are gone.
-If an event is deleted, its poster row stays with no event so the files can still be removed.
+If an event is deleted while files remain, its poster row stays with no event so the files can still be removed.
+
+Organisers send their own picture through `event_picture_submit`, confirming they have the right to use it.
+`event_picture_requests` holds the one picture waiting or turned down per event, with its file in the private
+`event-pictures` bucket under the member's own folder. `admin_event_picture_decide` approves it (the page copies the
+picture it showed into `event-posters`) or turns it down with a reason. `event_picture_mine`, `event_picture_cancel`
+and `event_picture_remove` serve the organiser's form. Waiting pictures count in `admin_dashboard`.
 
 ### Jobs
 

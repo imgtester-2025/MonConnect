@@ -35,9 +35,10 @@ export interface AdminCounts {
   gems_waiting?: number | null;
   explore_prices_due?: number | null;
   feedback_new?: number | null;
+  event_pictures_waiting?: number | null;
 }
 
-export type WaitingKey = "messages" | "feedback" | "signups" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "gems" | "spotPrices" | "listings";
+export type WaitingKey = "messages" | "feedback" | "signups" | "reports" | "queue" | "appeals" | "claims" | "campaigns" | "radio" | "residents" | "cards" | "partners" | "feeds" | "jobs" | "bookings" | "gems" | "spotPrices" | "listings" | "eventPictures";
 export interface Waiting {
   key: WaitingKey;
   section: AdminSection;
@@ -61,6 +62,7 @@ export function waitingItems(counts: AdminCounts | null, unreadMessages: number)
     { key: "cards", section: "pass", tool: "orders", count: counts?.card_orders_waiting },
     { key: "partners", section: "pass", tool: "partners", count: counts?.card_partners_waiting },
     { key: "radio", section: "radio", tool: "tracks", count: counts?.radio_waiting },
+    { key: "eventPictures", section: "news", tool: "posters", count: counts?.event_pictures_waiting },
     { key: "feeds", section: "news", tool: "feeds", count: counts?.feeds_failing },
     { key: "jobs", section: "jobs", tool: "feed", count: counts?.jobs_failing },
     { key: "bookings", section: "places", tool: "bookings", count: counts?.booking_links_waiting },
@@ -86,7 +88,7 @@ const sectionTables: Partial<Record<AdminSection, readonly string[]>> = {
   commercial: ["organisations", "organisation_members", "advertising_campaigns", "business_claims", "subscriptions", "plan_prices", "placements", "founding_members", "promo_codes", "charity_years", "charity_donations", "donation_accounts", "offline_revenue"],
   prospects: ["business_prospects", "prospect_feed"],
   communities: ["communities", "councillors", "community_services", "help_lines", "history_entries", "history_links", "welsh_resources"],
-  news: ["feed_sources", "feed_schedule", "community_updates", "events", "event_posters"],
+  news: ["feed_sources", "feed_schedule", "community_updates", "events", "event_posters", "event_picture_requests"],
   jobs: ["jobs", "job_feed"],
   places: ["places", "place_bookings", "booking_schedule", "explore_spots"],
   travel: ["transport_stops", "rail_stations", "travel_links", "ferry_sailings", "transport_operators"],

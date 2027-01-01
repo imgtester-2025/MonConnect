@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
+import { clearPictures, EventPicture, noPicture, type PictureDraft } from "@/components/news/event-picture";
+import { sendPicture } from "@/components/news/poster";
 import { BlockedPost } from "@/components/marketplace/check-result";
 import { fieldLabel, formatDay, localName, SignInPrompt, useMemberId } from "@/components/marketplace/shared";
 import {
@@ -44,6 +46,8 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [busy, setBusy] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(id);
   const [confirming, setConfirming] = useState(false);
+  const [picture, setPicture] = useState<PictureDraft>(noPicture);
+  const [pictureTick, setPictureTick] = useState(0);
 
   const loadMine = useCallback(async () => {
     if (!supabase || !uid) return;
@@ -96,6 +100,7 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
 
   async function save() {
     const p = draftProblems(d, f);
+    if (picture.file && !picture.rights) p.push(f.picture.needRights);
     setProblems(p);
     setMessage(null);
     if (p.length) return;
@@ -106,27 +111,43 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
       p_id: savedId,
       p: { ...d, starts_at: starts, ends_at: ends, starts: undefined, ends: undefined },
     });
-    setBusy(false);
-    if (error) return setMessage({ tone: "error", text: error.message });
+    if (error) {
+      setBusy(false);
+      return setMessage({ tone: "error", text: error.message });
+    }
     const r = data as { id: string; moderation: EventModeration } | { moderation: "blocked"; category: BotCategory; matched: string | null };
     if (r.moderation === "blocked") {
+      setBusy(false);
       const { category, matched } = r as { category: BotCategory; matched: string | null };
       return setMessage({ tone: "error", text: <BlockedPost t={t} locale={locale} category={category} matched={matched} /> });
     }
     setSavedId(r.id);
-    setMessage({ tone: "info", text: r.moderation === "published" ? f.savedPublished : f.savedPending });
+    const saved = r.moderation === "published" ? f.savedPublished : f.savedPending;
+    const problem = picture.file ? await sendPicture(supabase!, uid!, r.id, picture.file, picture.credit) : null;
+    setBusy(false);
+    if (problem) setMessage({ tone: "error", text: `${saved} ${f.picture.notSent} ${f.picture[problem]}` });
+    else setMessage({ tone: "info", text: picture.file ? `${saved} ${f.picture.sent}` : saved });
+    if (!problem) setPicture(noPicture);
+    setPictureTick((n) => n + 1);
     void loadMine();
   }
 
   async function withdraw() {
     if (!savedId) return;
     setBusy(true);
+    // Files go first: once the event has gone, nothing would say whose they were.
+    if (!await clearPictures(supabase!, savedId)) {
+      setBusy(false);
+      setConfirming(false);
+      return setMessage({ tone: "error", text: f.picture.removeFailed });
+    }
     const { error } = await supabase!.rpc("event_withdraw", { p_id: savedId });
     setBusy(false);
     setConfirming(false);
     if (error) return setMessage({ tone: "error", text: error.message });
     setSavedId(null);
     setD(empty);
+    setPicture(noPicture);
     setMessage({ tone: "info", text: f.withdrawn });
     void loadMine();
   }
@@ -189,6 +210,7 @@ export function EventForm({ locale, t }: { locale: Locale; t: Dictionary }) {
           </div>
         </div>
         {text("accessibility_notes", f.accessibility, { max: 500, hint: f.accessibilityHint })}
+        <EventPicture supabase={supabase} uid={uid} eventId={savedId} t={t} value={picture} onChange={setPicture} tick={pictureTick} />
         {savedId && (
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block" htmlFor="ev-status">
