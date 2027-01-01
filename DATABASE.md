@@ -253,6 +253,8 @@ the category), `page_facts` (which ones each category offers is `categoryOptions
 Other plans have one list, `app.main_list(app.org_layout(org))`, which must match the first list in
 `src/lib/business/layouts.ts`. Only as many items as the plan allows are public (`app.item_within_limit`), and
 `business_items_order` saves their order as the caller.
+`business_price_tables` holds package tables (packages across, what each includes down), also part of `tailored_page`: up to
+6 a page, each `columns` plus `rows` of `{label, strong, cells}`, checked by `app.price_table_ok`. Limits are repeated in `src/lib/business/price-tables.ts`.
 
 ### Directory listings from open data
 

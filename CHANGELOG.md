@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.78.0 — 2027-01-01 — Package tables on business pages
+
+### Added
+- Island Advertiser businesses can set out packages in a table: package names across the top, what each includes down the side, with ticks, dashes, prices or a few words, and a note underneath. Up to six tables on a page, such as one-off prices and monthly plans.
+- Each package in a table has an "Ask" button that starts an enquiry about it.
+
 ## 0.77.0 — 2027-01-01 — Organisers' own pictures on What's On
 
 ### Added

@@ -6,10 +6,12 @@ import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import type { OrgContext } from "@/components/business/dashboard";
 import { ItemListEditor } from "@/components/business/items-editor";
 import { PageSetup } from "@/components/business/page-setup";
+import { PriceTablesEditor } from "@/components/business/price-tables-editor";
 import { BUSINESS_IMAGES_BUCKET, businessImageUrl } from "@/components/business/shared";
 import { fieldLabel, formatDay } from "@/components/marketplace/shared";
 import { errorText } from "@/lib/admin/access";
 import { asLayout, itemColumns, listsFor, type PageItem } from "@/lib/business/layouts";
+import { tableColumns, type SavedTable } from "@/lib/business/price-tables";
 import { has, UNLIMITED, type Feature } from "@/lib/business/model";
 import { format } from "@/lib/i18n";
 import { imageExtension, imageProblem } from "@/lib/marketplace/model";
@@ -18,6 +20,7 @@ import { getSupabase } from "@/lib/supabase/client";
 
 interface Rows {
   services: PageItem[];
+  tables: SavedTable[];
   offers: { id: string; title: string; details: string | null; valid_from: string | null; valid_until: string | null }[];
   images: { id: string; storage_path: string; alt_text: string | null; position: number }[];
 }
@@ -34,13 +37,15 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
   const labels = ctx.t.business.layouts[layout];
 
   const load = useCallback(async () => {
-    const [services, offers, images] = await Promise.all([
+    const [services, tables, offers, images] = await Promise.all([
       supabase.from("business_services").select(itemColumns).eq("organisation_id", orgId).order("position").order("created_at"),
+      supabase.from("business_price_tables").select(tableColumns).eq("organisation_id", orgId).order("position").order("created_at"),
       supabase.from("business_offers").select("id, title, details, valid_from, valid_until").eq("organisation_id", orgId).order("created_at"),
       supabase.from("business_images").select("id, storage_path, alt_text, position").eq("organisation_id", orgId).order("position"),
     ]);
     setRows({
       services: (services.data ?? []) as unknown as Rows["services"],
+      tables: (tables.data ?? []) as unknown as SavedTable[],
       offers: (offers.data ?? []) as Rows["offers"],
       images: (images.data ?? []) as Rows["images"],
     });
@@ -78,6 +83,8 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
           <ItemListEditor ctx={ctx} layout={layout} items={rows.services} list={null} run={run} onError={setError} />
         </Section>
       )}
+
+      {tailored && <PriceTablesEditor ctx={ctx} tables={rows.tables} run={run} />}
 
       <Section ctx={ctx} feature="offers" title={c.offers} used={rows.offers.length}>
         <ul className="space-y-2">

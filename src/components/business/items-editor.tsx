@@ -30,7 +30,7 @@ interface ListProps {
   onError: (m: string | null) => void;
 }
 
-const smallButton = "rounded border border-slate-300 bg-white px-2 py-1 text-sm hover:bg-slate-50 disabled:opacity-40";
+export const smallButton = "rounded border border-slate-300 bg-white px-2 py-1 text-sm hover:bg-slate-50 disabled:opacity-40";
 
 /** The owner's view of one list: add, edit, delete, reorder, and rename its categories. */
 export function ItemListEditor({ ctx, layout, items, list, run, onError }: ListProps) {

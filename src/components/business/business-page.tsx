@@ -8,6 +8,7 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { buttonPrimary, buttonSecondary } from "@/components/admin/ui";
 import { FoundingBadge } from "@/components/business/founding";
 import { ExampleBadge, PageItems } from "@/components/business/page-items";
+import { PriceTableView } from "@/components/business/price-table";
 import { businessImageUrl, joinHref, manageHref } from "@/components/business/shared";
 import { ListingSources, RemoveListing } from "@/components/business/unclaimed";
 import { signUpsOpen } from "@/lib/site-state";
@@ -16,6 +17,7 @@ import { IllustrativePhoto, PhotoCreditLine } from "@/components/content-photo";
 import { usePageMeta } from "@/components/use-page-meta";
 import { errorText } from "@/lib/admin/access";
 import { asLayout, factsFor, itemColumns, layoutConfig, listConfigs, listsFor, type PageItem } from "@/lib/business/layouts";
+import { tableColumns, type SavedTable } from "@/lib/business/price-tables";
 import { businessTheme, illustration, illustrations } from "@/lib/illustrations";
 import { countedLink } from "@/components/visits/link-click";
 import { claimSchema, enquirySchema, type DirectoryStatus } from "@/lib/business/model";
@@ -61,6 +63,7 @@ interface PageData {
 interface Section {
   images: { id: string; storage_path: string; alt_text: string | null }[];
   services: PageItem[];
+  tables: SavedTable[];
   offers: { id: string; title: string; details: string | null; valid_until: string | null }[];
   passOffers: { id: string; title: string; details: string | null }[];
 }
@@ -76,7 +79,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
   const uid = useMemberId(supabase);
   const [page, setPage] = useState<PageData | null | undefined>(undefined);
   const { puffinCard, stage } = useSiteState();
-  const [sections, setSections] = useState<Section>({ images: [], services: [], offers: [], passOffers: [] });
+  const [sections, setSections] = useState<Section>({ images: [], services: [], tables: [], offers: [], passOffers: [] });
   const [role, setRole] = useState<string | null>(null);
   const [founding, setFounding] = useState(false);
   const [asking, setAsking] = useState("");
@@ -92,9 +95,10 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       setPage(found);
       if (!found) return;
       // Sections are only returned while the business's plan includes them (row-level security).
-      const [images, services, offers, member, passOffers, badge] = await Promise.all([
+      const [images, services, tables, offers, member, passOffers, badge] = await Promise.all([
         supabase.from("business_images").select("id, storage_path, alt_text").eq("organisation_id", found.id).order("position"),
         supabase.from("business_services").select(itemColumns).eq("organisation_id", found.id).order("position").order("created_at"),
+        supabase.from("business_price_tables").select(tableColumns).eq("organisation_id", found.id).order("position").order("created_at"),
         supabase.from("business_offers").select("id, title, details, valid_until").eq("organisation_id", found.id).order("created_at"),
         uid ? supabase.from("organisation_members").select("member_role").eq("organisation_id", found.id).eq("user_id", uid).maybeSingle()
           : Promise.resolve({ data: null }),
@@ -105,6 +109,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       setSections({
         images: (images.data ?? []) as Section["images"],
         services: (services.data ?? []) as unknown as Section["services"],
+        tables: (tables.data ?? []) as unknown as SavedTable[],
         offers: (offers.data ?? []) as Section["offers"],
         passOffers: (passOffers.data ?? []) as Section["passOffers"],
       });
@@ -170,6 +175,7 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       }))}
     />
   ) : null;
+  const tables = page.tailored && sections.tables.map((x) => <PriceTableView key={x.id} table={x} t={t} onAsk={onAsk} />);
   const about = page.description ? (
     <section className="rounded-xl bg-white p-5 shadow-sm">
       <h2 className="text-xl font-bold text-sea-900">{p.about}</h2>
@@ -238,8 +244,8 @@ export function BusinessPage({ locale, t }: { locale: Locale; t: Dictionary }) {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-6">
-          {config.itemsFirst ? <>{items}{about}</> : <>{about}{items}</>}
+        <div className="min-w-0 space-y-6">
+          {config.itemsFirst ? <>{items}{tables}{about}</> : <>{about}{items}{tables}</>}
           {sections.offers.length > 0 && (
             <section className="rounded-xl bg-white p-5 shadow-sm">
               <h2 className="text-xl font-bold text-sea-900">{p.offers}</h2>
