@@ -1651,10 +1651,10 @@ try {
     for (const bad of ["text", [], { entries: [] }, { entries: {} }, { entries: [5] }, { entries: [{}] }, { entries: [page], more: 1 }, { entries: [page, page] },
       { entries: [{ page: "https://example.org" }] }, { entries: [{ page: 5 }] }, { entries: [{ ...page, en: "x".repeat(41) }] }, { entries: [{ ...page, en: " " }] }, { entries: [{ ...page, hidden: "yes" }] },
       { entries: [{ ...page, url: "x" }] }, { entries: [{ group: "explore" }] }, { entries: [{ group: "explore", items: [5] }] }, { entries: [{ group: "explore", items: [{ group: "more", items: [] }] }] },
-      { entries: [page, { group: "explore", items: [page] }] }, { entries: [{ ...page, items: [] }] }]) {
+      { entries: [page, { group: "explore", items: [page] }] }, { entries: [{ ...page, items: [] }] }, { entries: [{ ...page, photo: "none" }] }, { entries: [{ group: "explore", photo: "https://example.org/a.jpg", items: [] }] }]) {
       await expectError("update site_settings set value = $1 where key = 'menu.main'", [JSON.stringify(bad)], /menu/i);
     }
-    for (const good of [{}, { entries: [{ ...page, en: "Getting about", cy: "Mynd o gwmpas" }, { group: "group-1", en: "More", cy: "Mwy", own: true, hidden: true, items: [{ page: "account/listings/edit", hidden: true }] }, { group: "empty", items: [] }] }]) {
+    for (const good of [{}, { entries: [{ ...page, en: "Getting about", cy: "Mynd o gwmpas" }, { group: "group-1", en: "More", cy: "Mwy", own: true, hidden: true, items: [{ page: "account/listings/edit", hidden: true }] }, { group: "empty", photo: "none", items: [] }] }]) {
       if ((await set(good)).rowCount !== 1) throw new Error("an administrator could not change the menu");
     }
   });

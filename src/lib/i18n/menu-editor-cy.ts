@@ -23,6 +23,8 @@ export const menuEditorCy: typeof menuEditorEn = {
   where: "Lle mae'n mynd",
   topRow: "Ar hyd y brig",
   show: "Dangos yn y ddewislen",
+  photo: "Llun ar gyfrifiaduron",
+  noPhoto: "Dim llun",
   hiddenNote: "Mae cuddio dolen yn gadael ei thudalen ar agor. I gau adran, defnyddiwch Gosodiadau.",
   ownOrder: "Mae'r dolenni hyn yn eich trefn chi.",
   sort: "Trefnu A i Y",

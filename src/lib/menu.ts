@@ -1,12 +1,14 @@
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { mainNav, type NavItem } from "@/lib/routes";
+import { photos, type PhotoKey } from "@/lib/photos";
 import { byLabel } from "@/lib/sort";
 
 /** What an administrator has changed about a link or a group. No name means its usual one. */
 interface Changes { en?: string; cy?: string; hidden?: boolean }
 export type MenuLink = NavItem & Changes;
-/** `own`: the links keep the order they are in. Otherwise they run from A to Z in each language. */
-export type MenuGroup = Changes & { group: string; own?: boolean; items: MenuLink[] };
+/** `own`: the links keep the order they are in. Otherwise they run from A to Z in each language. `photo`: chosen in place of the usual one. */
+export type MenuGroup = Changes & { group: string; own?: boolean; photo?: MenuPhoto; items: MenuLink[] };
+export type MenuPhoto = PhotoKey | "none";
 export type MenuEntry = MenuLink | MenuGroup;
 export type Menu = MenuEntry[];
 
@@ -17,6 +19,12 @@ export const longestName = 40;
 export const mostEntries = 20;
 /** More than this along the top can need a second row on a small computer. */
 export const comfortableTop = 7;
+
+const usualPhotos: Record<string, PhotoKey> = { explore: "beaumaris-castle", buySell: "beaumaris-moorings", localInfo: "menai-bridge", businesses: "beaumaris-seafront" };
+/** The photo beside a group's links on a computer, unless another or none was chosen. */
+export const groupPhoto = (group: MenuGroup): MenuPhoto => group.photo ?? usualPhotos[group.group] ?? "south-stack";
+/** Photos to choose from; the second one of South Stack has the same name as the first. */
+export const menuPhotos = (Object.keys(photos) as PhotoKey[]).filter((key) => key !== "south-stack-thrift");
 
 export const isGroup = (entry: MenuEntry): entry is MenuGroup => "group" in entry;
 export const groupId = (group: string) => `group:${group}`;
@@ -59,6 +67,8 @@ function changes(raw: Record<string, unknown>): Changes {
   return { ...(en && { en }), ...(cy && { cy }), ...(raw.hidden === true && { hidden: true }) };
 }
 
+const photo = (v: unknown) => (v === "none" || (typeof v === "string" && Object.hasOwn(photos, v)) ? { photo: v as MenuPhoto } : {});
+
 /**
  * The menu from the saved setting. Pages the site no longer has are dropped, and pages added to the
  * site since it was saved join their usual group, so a saved menu never hides a new section.
@@ -80,7 +90,7 @@ export function readMenu(value: unknown): Menu {
     if (typeof raw.group !== "string") return link(raw);
     if (groups.has(raw.group)) return [];
     groups.add(raw.group);
-    return [{ group: raw.group, ...changes(raw), ...(raw.own === true && { own: true }), items: Array.isArray(raw.items) ? raw.items.filter(isObject).flatMap(link) : [] }];
+    return [{ group: raw.group, ...changes(raw), ...(raw.own === true && { own: true }), ...photo(raw.photo), items: Array.isArray(raw.items) ? raw.items.filter(isObject).flatMap(link) : [] }];
   });
 
   for (const e of original) {
@@ -97,7 +107,7 @@ export function readMenu(value: unknown): Menu {
 /** What is saved: only the order and what was changed. Empty for the original menu. */
 export function saveMenu(menu: Menu): Record<string, unknown> {
   const link = (l: MenuLink) => ({ page: l.slug, ...changes({ ...l }) });
-  const write = (m: Menu) => m.map((e) => (isGroup(e) ? { group: e.group, ...changes({ ...e }), ...(e.own && { own: true }), items: e.items.map(link) } : link(e)));
+  const write = (m: Menu) => m.map((e) => (isGroup(e) ? { group: e.group, ...changes({ ...e }), ...(e.own && { own: true }), ...photo(e.photo), items: e.items.map(link) } : link(e)));
   const entries = write(menu);
   return JSON.stringify(entries) === JSON.stringify(write(originalMenu())) ? {} : { entries };
 }

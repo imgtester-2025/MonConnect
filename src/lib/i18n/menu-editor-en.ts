@@ -21,6 +21,8 @@ export const menuEditorEn = {
   where: "Where it goes",
   topRow: "Along the top",
   show: "Show in the menu",
+  photo: "Photo on computers",
+  noPhoto: "No photo",
   hiddenNote: "Hiding a link leaves its page open. To close a section, use Settings.",
   ownOrder: "These links are in your own order.",
   sort: "Sort A to Z",

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { cy } from "@/lib/i18n/cy";
 import { en } from "@/lib/i18n/en";
-import { changed, entryId, entryName, inOrder, isGroup, movedTo, originalMenu, readMenu, saveMenu, swapped, usualName, type Menu, type MenuGroup } from "@/lib/menu";
+import { menuIcons } from "@/lib/menu-icons";
+import { changed, entryId, entryName, groupPhoto, inOrder, isGroup, movedTo, originalMenu, readMenu, saveMenu, swapped, usualName, type Menu, type MenuGroup } from "@/lib/menu";
 
 const group = (menu: Menu, id: string) => menu.find((e): e is MenuGroup => isGroup(e) && e.group === id)!;
 const pages = (menu: Menu) => menu.flatMap((e) => (isGroup(e) ? e.items : [e])).map((l) => l.slug).sort();
@@ -46,6 +47,14 @@ describe("main menu editor", () => {
     expect(group(menu, "businesses").hidden).toBeUndefined();
     expect(group(menu, "businesses").items.find((l) => l.slug === "businesses")?.hidden).toBe(true);
     expect(group(changed(originalMenu(), "group:businesses", { en: "Trade" }), "businesses")).toMatchObject({ en: "Trade" });
+  });
+  it("has an icon for every link", () => {
+    for (const e of originalMenu()) for (const l of isGroup(e) ? e.items : [e]) expect(menuIcons[l.nav], l.nav).toBeTruthy();
+  });
+  it("keeps the photo chosen for a group, and ignores one the site doesn't have", () => {
+    const back = readMenu(saveMenu(changed(changed(originalMenu(), "group:explore", { photo: "none" }), "group:buySell", { photo: "benllech" })));
+    expect(["explore", "buySell", "localInfo"].map((g) => groupPhoto(group(back, g)))).toEqual(["none", "benllech", "menai-bridge"]);
+    expect(groupPhoto(group(readMenu({ entries: [{ group: "explore", photo: "gone", items: [] }] }), "explore"))).toBe("beaumaris-castle");
   });
   it("keeps links without changes as they were at the ends of a list", () => {
     expect(swapped(["a", "b"], 0, -1)).toEqual(["a", "b"]);

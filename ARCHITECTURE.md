@@ -87,7 +87,8 @@ before each deploy (every merge, every morning, or by hand).
 
 **Main menu.** `mainNav` in `src/lib/routes.ts` is the original menu; Admin → Menu editor saves changes to it in
 `menu.main`. `scripts/site-state.mjs` puts the saved menu into each build, the browser re-reads it on every visit and
-keeps a copy on the device, so a change shows at once. New pages still go in `mainNav`.
+keeps a copy on the device, so a change shows at once. New pages still go in `mainNav`,
+with an icon in `src/lib/menu-icons.ts`.
 
 **Search engines.** The `site.search_engines` flag (Admin → Settings) lets search engines list the public pages,
 whatever the launch stage. Private pages say `noindex` themselves. `robots.txt` blocks nothing, because a blocked

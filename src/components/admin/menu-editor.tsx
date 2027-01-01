@@ -5,11 +5,14 @@ import { useAdmin } from "@/components/admin/admin-shell";
 import { buttonPrimary, buttonSecondary, card, useFeedback } from "@/components/admin/ui";
 import { inputClass } from "@/components/auth/field";
 import { refreshSiteState, useSiteState } from "@/components/site-state";
+import { MenuIcon } from "@/components/menu-icon";
 import { format, type Locale } from "@/lib/i18n";
+import { photos, photoSrc } from "@/lib/photos";
+import { byLabel } from "@/lib/sort";
 import { pageOpen } from "@/lib/marketplace/open";
 import {
-  changed, comfortableTop, entryId, entryName, groupId, inOrder, isGroup, longestName, menuSetting, mostEntries, movedTo, originalMenu, readMenu, saveMenu, swapped,
-  type Menu, type MenuEntry, type MenuGroup, type MenuLink,
+  changed, comfortableTop, entryId, entryName, groupId, groupPhoto, inOrder, isGroup, longestName, menuPhotos, menuSetting, mostEntries, movedTo, originalMenu, readMenu, saveMenu, swapped,
+  type Menu, type MenuEntry, type MenuGroup, type MenuLink, type MenuPhoto,
 } from "@/lib/menu";
 
 type Usual = Record<Locale, Record<string, string>>;
@@ -180,6 +183,19 @@ export function AdminMenuEditor({ usual }: { usual: Usual }) {
             </select>
           </label>
         )}
+        {isGroup(entry) && (
+          <div>
+            <label className="block text-sm font-medium">
+              {s.photo}
+              <select value={groupPhoto(entry)} onChange={(e) => edit(id, { photo: e.target.value as MenuPhoto })} className={inputClass} data-menu-photo-choice>
+                <option value="none">{s.noPhoto}</option>
+                {byLabel(menuPhotos, (p) => photos[p].place[locale], locale).map((p) => <option key={p} value={p}>{photos[p].place[locale]}</option>)}
+              </select>
+            </label>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files */}
+            {groupPhoto(entry) !== "none" && <img src={photoSrc(groupPhoto(entry) as Exclude<MenuPhoto, "none">, 960)} alt="" className="mt-2 h-24 w-full max-w-60 rounded-md object-cover" />}
+          </div>
+        )}
         <label className="flex min-h-11 items-center gap-3 self-end text-sm font-medium">
           <input type="checkbox" role="switch" checked={!entry.hidden} onChange={() => edit(id, { hidden: !entry.hidden })}
             className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-400 transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-teal-600 checked:before:translate-x-5" />
@@ -272,7 +288,7 @@ function Preview({ menu, name, visible, order }: { menu: Menu; name: (e: MenuEnt
             </li>
           ))}
         </ul>
-        {shown && <ul className="mt-2 rounded-xl bg-white p-2 text-sea-900">{order(shown).filter(visible).map((l) => <li key={l.slug} className="wrap-anywhere px-3 py-1.5 text-sm font-semibold">{name(l)}</li>)}</ul>}
+        {shown && <ul className="mt-2 rounded-xl bg-white p-2 text-sea-900">{order(shown).filter(visible).map((l) => <li key={l.slug} className="flex items-center gap-3 px-2 py-1 text-sm font-semibold"><MenuIcon nav={l.nav} small /><span className="min-w-0 wrap-anywhere">{name(l)}</span></li>)}</ul>}
       </div>
       {count > comfortableTop
         ? <p role="status" className="mt-2 rounded-md bg-alert-100 p-2 text-sm text-alert-700">{format(s.tooMany, { count, most: comfortableTop })}</p>

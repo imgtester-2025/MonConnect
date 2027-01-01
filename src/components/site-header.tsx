@@ -6,14 +6,17 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AccountLink } from "@/components/account-link";
 import { GuideLink } from "@/components/places/save-button";
 import { LanguageLink } from "@/components/language-link";
+import { MenuIcon } from "@/components/menu-icon";
 import { LogoMark } from "@/components/logo";
 import { useSiteState } from "@/components/site-state";
 import type { Dictionary, Locale } from "@/lib/i18n";
-import { entryName, inOrder, isGroup, usualName, type MenuEntry, type MenuGroup, type MenuLink } from "@/lib/menu";
+import { entryName, groupPhoto, inOrder, isGroup, usualName, type MenuEntry, type MenuGroup, type MenuLink } from "@/lib/menu";
 import { pageOpen } from "@/lib/marketplace/open";
+import { photos, photoSrc } from "@/lib/photos";
 import { href, inSection, withBase } from "@/lib/routes";
 
 const topItem = "block wrap-anywhere rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
+const panelItem = "flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 font-semibold leading-tight wrap-anywhere hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900 lg:py-2 lg:hover:bg-sea-100 lg:aria-[current=page]:bg-sun-300";
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const pathname = usePathname() ?? `/${locale}/`;
@@ -22,8 +25,6 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const { radio, donations, markets, menu } = useSiteState();
 
   const [group, setGroup] = useState<string | null>(null);
-  // A list near the right-hand edge opens towards the left.
-  const [leftwards, setLeftwards] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -126,7 +127,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
 
       </div>
 
-      {!admin && <nav ref={menuRef} aria-label={t.nav.primary} className={`border-t border-sea-800/70 ${open ? "" : "max-lg:border-t-0"}`}>
+      {!admin && <nav ref={menuRef} aria-label={t.nav.primary} className={`relative border-t border-sea-800/70 ${open ? "" : "max-lg:border-t-0"}`}>
         {open && search("menu-search", "px-4 pt-3 lg:hidden")}
         <ul
           id={menuId}
@@ -152,17 +153,16 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             if (!items.length) return null;
             const expanded = group === entry.group;
             const current = items.some((item) => isActive(item.slug));
+            const photoKey = groupPhoto(entry);
+            const photo = photoKey === "none" ? null : photos[photoKey];
             const panelId = `${menuId}-${entry.group}`;
             return (
-              <li key={entry.group} className={`relative ${items.every((i) => i.only === "phone") ? "lg:hidden" : ""}`}>
+              <li key={entry.group} className={items.every((i) => i.only === "phone") ? "lg:hidden" : undefined}>
                 <button
                   type="button"
                   aria-expanded={expanded}
                   aria-controls={panelId}
-                  onClick={(e) => {
-                    setLeftwards(e.currentTarget.getBoundingClientRect().left + 320 > window.innerWidth);
-                    setGroup(expanded ? null : entry.group);
-                  }}
+                  onClick={() => setGroup(expanded ? null : entry.group)}
                   className={`${topItem} flex w-full items-center justify-between gap-1.5 lg:w-auto ${current ? "lg:bg-sun-400 lg:text-sea-900 lg:hover:bg-sun-300" : ""} ${expanded && !current ? "lg:bg-sea-800" : ""}`}
                 >
                   <span className="min-w-0">{name(entry)}</span>
@@ -170,26 +170,35 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
                     <path d="M6 9l6 6 6-6" />
                   </svg>
                 </button>
-                <ul
-                  id={panelId}
-                  className={`${expanded ? "block" : "hidden"} mb-1 ml-4 border-l-2 border-sea-700 pl-2 lg:absolute ${leftwards ? "lg:right-0" : "lg:left-0"} lg:top-full lg:z-40 lg:mb-0 lg:ml-0 lg:mt-2 lg:min-w-56 lg:rounded-2xl lg:border-0 lg:bg-white lg:p-2 lg:text-sea-900 lg:shadow-xl`}
-                >
-                  {items.map((item) => (
-                    <li key={item.slug} className={item.only === "phone" ? "lg:hidden" : undefined}>
-                      {item.nav === "myGuide" ? (
-                        <GuideLink locale={locale} t={t} menuName={name(item)} />
-                      ) : (
-                        <Link
-                          href={href(locale, item.slug)}
-                          aria-current={isActive(item.slug) ? "page" : undefined}
-                          className="block rounded-full px-4 py-2 font-semibold wrap-anywhere hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900 lg:whitespace-nowrap lg:rounded-xl lg:hover:bg-sea-100"
-                        >
-                          {name(item)}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                {/* On wide screens a panel across the page; on phones a list under the group's name. */}
+                <div id={panelId} data-menu-panel className={`${expanded ? "block" : "hidden"} lg:absolute lg:inset-x-0 lg:top-full lg:z-40 lg:border-b-4 lg:border-sun-400 lg:bg-white lg:text-sea-900 lg:shadow-xl`}>
+                  <div className="mx-auto flex max-w-6xl gap-8 lg:px-4 lg:py-6">
+                    <ul className={`mb-2 ml-3 min-w-0 grow lg:m-0 lg:grid lg:content-start lg:gap-x-4 lg:gap-y-1 ${photo ? "lg:grid-cols-2 xl:grid-cols-3" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
+                      {items.map((item) => (
+                        <li key={item.slug} className={item.only === "phone" ? "lg:hidden" : undefined}>
+                          {item.nav === "myGuide" ? (
+                            <GuideLink locale={locale} t={t} menuName={name(item)} className={panelItem}><MenuIcon nav={item.nav} /></GuideLink>
+                          ) : (
+                            <Link href={href(locale, item.slug)} aria-current={isActive(item.slug) ? "page" : undefined} className={panelItem}>
+                              <MenuIcon nav={item.nav} /><span className="min-w-0">{name(item)}</span>
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    {photo && photoKey !== "none" && (
+                      <figure className="hidden w-72 shrink-0 lg:block" data-menu-photo={photoKey}>
+                        {/* eslint-disable-next-line @next/next/no-img-element -- static export: images are pre-sized files. Lazy, so phones and closed groups never fetch it. */}
+                        <img src={photoSrc(photoKey, 960)} alt="" loading="lazy" decoding="async" className="h-40 w-full rounded-xl object-cover" style={{ objectPosition: photo.position }} />
+                        <figcaption className="mt-1.5 text-xs text-slate-600">
+                          <span className="font-semibold text-sea-900">{photo.place[locale]}</span> · {t.photos.photo}:{" "}
+                          <a className="underline" href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">{photo.author}</a> ·{" "}
+                          <a className="underline" href={photo.licenseUrl} target="_blank" rel="license noopener noreferrer">{photo.license}</a>
+                        </figcaption>
+                      </figure>
+                    )}
+                  </div>
+                </div>
               </li>
             );
           })}
