@@ -33,6 +33,15 @@ describe("site state", () => {
     expect(build(false)).toBe("off");
     expect(buildSettings([{ key: "module.puffin_card", enabled: true }]).NEXT_PUBLIC_CHARITY).toBe("off");
   });
+  it("keeps Freebay and For Sale open unless each was switched off", () => {
+    const build = (key: string, enabled: boolean) => {
+      const b = buildSettings([{ key, enabled }]);
+      return [b.NEXT_PUBLIC_FREEBAY, b.NEXT_PUBLIC_FOR_SALE];
+    };
+    expect(build("module.charity", false)).toEqual(["on", "on"]);
+    expect(build("module.freebay", false)).toEqual(["off", "on"]);
+    expect(build("module.for_sale", false)).toEqual(["on", "off"]);
+  });
   it("shows the Puffin Card as coming soon only while the section is on", () => {
     const build = (shown: boolean, soon: boolean) => buildSettings([
       { key: "module.puffin_coming_soon", enabled: soon }, { key: "module.puffin_card", enabled: shown },

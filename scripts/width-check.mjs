@@ -123,6 +123,7 @@ const event = {
 const posterRow = { id: "1", event_id: event.id, storage_path: poster.path, permission_note: longName, credit: longName, event: { ...event, moderation: "published" } };
 
 function stub(url, wantsOneRow) {
+  if (url.pathname === "/rest/v1/rpc/shop_products") return [{ id: "1", name: longName, price_text: longName, image_path: null, origin: "genuine", shop: { slug: "prawf", name: longName }, locality: null }];
   if (url.pathname === "/rest/v1/rpc/events_list") return [event];
   if (url.pathname === "/rest/v1/event_posters") return [posterRow];
   if (url.pathname === "/rest/v1/events" && !wantsOneRow) return [event];

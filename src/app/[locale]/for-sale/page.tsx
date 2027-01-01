@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketplacePage } from "@/components/marketplace/marketplace-page";
+import { marketsInBuild } from "@/lib/env";
 import { getDictionary, isLocale, locales } from "@/lib/i18n";
 import { pageAlternates } from "@/lib/page-meta";
 import { sharing } from "@/lib/share";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t.market.intro.for_sale,
     alternates: pageAlternates(locale, "for-sale"),
     ...sharing(locale, "for-sale"),
+    ...(marketsInBuild.for_sale ? {} : { robots: { index: false } }),
   };
 }
 

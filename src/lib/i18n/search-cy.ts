@@ -6,7 +6,6 @@ export const searchCy: typeof searchEn = {
   placeholder: "Busnes, lle, digwyddiad neu eitem",
   submit: "Chwilio",
   resultsFor: "Canlyniadau ar gyfer “{query}”",
-  intro: "Chwiliwch drwy drefi, llefydd i fwyta ac ymweld â nhw, chwaraeon, digwyddiadau, busnesau, Am Ddim, Ar Werth a swyddi, yn Gymraeg neu Saesneg.",
   tooShort: "Teipiwch o leiaf ddwy lythyren.",
   searching: "Wrthi'n chwilio…",
   towns: "Trefi a phentrefi",

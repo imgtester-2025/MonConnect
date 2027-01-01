@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DonationsOnly } from "@/components/donations/shared";
+import { PageOpenOnly } from "@/components/marketplace/market-open";
 import { SocialLinks } from "@/components/social-links";
 import { CharityOnly, PuffinCardOnly, RadioOnly } from "@/components/site-state";
 import { ShopLink } from "@/components/site-theme";
@@ -23,11 +24,13 @@ export function SiteFooter({ locale, t }: { locale: Locale; t: Dictionary }) {
         <nav aria-label={t.meta.siteName}>
           <ul className="grid grid-cols-2 gap-2 text-sm">
             {moduleRoutes.map((item) => (
-              <li key={item.slug}>
-                <Link className="hover:underline" href={href(locale, item.slug)}>
-                  {t.nav[item.nav]}
-                </Link>
-              </li>
+              <PageOpenOnly key={item.slug} slug={item.slug}>
+                <li>
+                  <Link className="hover:underline" href={href(locale, item.slug)}>
+                    {t.nav[item.nav]}
+                  </Link>
+                </li>
+              </PageOpenOnly>
             ))}
           </ul>
         </nav>

@@ -68,11 +68,13 @@ export function ContentPanel({ ctx }: { ctx: OrgContext }) {
       {tailored ? listsFor(layout, rows.services).map((l, i) => (
         <Section key={l} ctx={ctx} feature="services" title={ctx.t.business.tailored.lists[l].items} used={rows.services.length} empty={!rows.services.some((s) => s.list === l)}
           folded={i > 0 && !rows.services.some((s) => s.list === l) ? format(ctx.t.business.tailored.alsoList, { list: ctx.t.business.tailored.lists[l].items.toLocaleLowerCase(ctx.locale) }) : undefined}>
+          {layout === "retail" && l === "products" && <p className="text-sm text-slate-600">{ctx.t.business.tailored.frontPage}</p>}
           <ItemListEditor ctx={ctx} layout={layout} items={rows.services} list={l} run={run} onError={setError} />
         </Section>
       )) : (
         <Section ctx={ctx} feature="services" title={labels.items} used={rows.services.length}>
           {"note" in labels && <p className="text-sm text-slate-600">{labels.note}</p>}
+          {layout === "retail" && <p className="text-sm text-slate-600">{ctx.t.business.tailored.frontPage}</p>}
           <ItemListEditor ctx={ctx} layout={layout} items={rows.services} list={null} run={run} onError={setError} />
         </Section>
       )}

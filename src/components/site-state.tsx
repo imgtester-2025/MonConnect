@@ -3,7 +3,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { LaunchStage } from "@/lib/admin/access";
 import type { DonationPage } from "@/lib/donations";
-import { charityInBuild, puffinCardInBuild } from "@/lib/env";
+import { charityInBuild, marketsInBuild, puffinCardInBuild } from "@/lib/env";
+import type { OpenMarkets } from "@/lib/marketplace/open";
 import { parseSocialLinks, type SocialLinks } from "@/lib/social";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -16,6 +17,8 @@ interface SiteState {
   puffinSoon: boolean;
   /** The charity pages and promise are shown. */
   charity: boolean;
+  /** Whether Freebay and For Sale are open. */
+  markets: OpenMarkets;
   /** New accounts wait for a member of staff to approve them. */
   signupApproval: boolean;
   /** New accounts approve themselves with the code emailed at sign-up. */
@@ -29,7 +32,7 @@ interface SiteState {
 }
 
 // Starts from what the build knew, so the first render matches the static page.
-const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", charity: charityInBuild, signupApproval: true, signupByEmail: false, localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
+const initial: SiteState = { status: "loading", stage: null, puffinCard: puffinCardInBuild === "on", puffinSoon: puffinCardInBuild === "soon", charity: charityInBuild, markets: marketsInBuild, signupApproval: true, signupByEmail: false, localRadio: false, radio: false, donations: null, socialLinks: parseSocialLinks(null) };
 let state = initial;
 let started = false;
 const listeners = new Set<() => void>();
@@ -42,7 +45,7 @@ export async function refreshSiteState(): Promise<void> {
   } else {
     const [launch, flags, donations, social] = await Promise.all([
       supabase.from("launch_state").select("stage").maybeSingle(),
-      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.charity", "signups.approval", "signups.email_approval", "module.local_radio", "module.radio"]),
+      supabase.from("feature_flags").select("key, enabled").in("key", ["module.puffin_card", "module.puffin_coming_soon", "module.charity", "module.freebay", "module.for_sale", "signups.approval", "signups.email_approval", "module.local_radio", "module.radio"]),
       supabase.rpc("donation_page"),
       supabase.from("site_settings").select("value").eq("key", "social.links").maybeSingle(),
     ]);
@@ -55,6 +58,7 @@ export async function refreshSiteState(): Promise<void> {
       puffinCard: shown && !soon,
       puffinSoon: shown && soon,
       charity: flag("module.charity", state.charity),
+      markets: { freebay: flag("module.freebay", state.markets.freebay), for_sale: flag("module.for_sale", state.markets.for_sale) },
       signupApproval: flag("signups.approval", state.signupApproval),
       signupByEmail: flag("signups.email_approval", state.signupByEmail),
       localRadio: flag("module.local_radio", state.localRadio),

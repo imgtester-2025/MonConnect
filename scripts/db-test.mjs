@@ -2442,6 +2442,100 @@ try {
     if (await count() !== 35) throw new Error("the owner lost sight of the rest");
   });
 
+  await test("Freebay and For Sale can each be switched off: listings hide, nothing new starts, nothing is lost", async () => {
+    const seller = await createUser();
+    const buyer = await createUser();
+    const late = await createUser();
+    const sale = await published(seller, { kind: "for_sale" });
+    const free = await published(seller, { kind: "freebay" });
+    const waiting = await draft(seller, { kind: "for_sale" });
+    await as("authenticated", buyer);
+    await asOwner();
+    await db.query("update marketplace_listings set expires_at = now() + interval '1 day' where id = $1", [sale]);
+    await as("authenticated", buyer);
+    const talk = (id) => db.query("select marketplace_contact_seller($1, 'Is this still available please?') c", [id]);
+    await talk(sale);
+    const flip = (on) => db.query("update feature_flags set enabled = $1 where key = 'module.for_sale'", [on]);
+    await as("authenticated", seller);
+    if ((await flip(false)).rowCount) throw new Error("a member changed the switch");
+    await as("authenticated", await makeStaff("admin"), "aal2");
+    if ((await flip(false)).rowCount !== 1) throw new Error("admin couldn't change the switch");
+
+    const sees = async (role, uid) => {
+      await as(role, uid);
+      return (await db.query("select id from marketplace_listings where id = any($1)", [[sale, free]])).rows.map((r) => r.id).sort().join();
+    };
+    const both = [sale, free].sort().join();
+    if (await sees("anon") !== free) throw new Error("guests see the wrong listings");
+    if (await sees("authenticated", late) !== free) throw new Error("members see the wrong listings");
+    if (await sees("authenticated", buyer) !== both) throw new Error("a buyer lost the listing they're talking about");
+    if (await sees("authenticated", seller) !== both) throw new Error("the seller lost their listing");
+
+    await expectError("select marketplace_submit_listing($1)", [waiting], /For Sale is closed/);
+    await expectError("select marketplace_renew_listing($1)", [sale], /For Sale is closed/);
+    await expectError(`insert into marketplace_listings (kind, category_id, title, description, condition, price_pence, price_type, locality_id)
+      select kind, category_id, 'Another one', description, condition, price_pence, price_type, locality_id from marketplace_listings where id = $1`, [sale], /For Sale is closed/);
+    await db.query("update marketplace_listings set price_pence = 900 where id = $1", [sale]);
+    await published(seller, { kind: "freebay" });
+    await as("authenticated", late);
+    await expectError("select marketplace_contact_seller($1, 'Is this still available please?')", [sale], /For Sale is closed/);
+    await talk(free);
+    await as("authenticated", buyer);
+    await db.query("select marketplace_contact_seller($1, 'Shall I come on Friday?')", [sale]);
+
+    await asOwner();
+    await flip(true);
+    if (await sees("anon") !== both) throw new Error("listings didn't come back");
+    await as("authenticated", seller);
+    await db.query("select marketplace_submit_listing($1)", [waiting]);
+  });
+
+  await test("the front page gets products from shop pages only, taking turns, and only what each page shows", async () => {
+    const owner = await createUser();
+    const shop = async (plan, category) => {
+      const org = await publishedBusiness(owner);
+      await grantPlan(org, plan);
+      await asOwner();
+      await db.query("update organisations set category_id = (select id from categories where module = 'businesses' and slug = $2) where id = $1", [org, category]);
+      return org;
+    };
+    const add = async (org, name, list = "products", extra = {}) => {
+      await asOwner();
+      await db.query("insert into business_services (organisation_id, name, list, availability, position, created_at) values ($1, $2, $3, $4, $5, now() - make_interval(mins => $6))",
+        [org, name, list, extra.stock ?? null, extra.position ?? 0, extra.age ?? 0]);
+    };
+    const names = async (limit = 20) => (await db.query("select shop_products($1) p", [limit])).rows[0].p.map((x) => x.name).join();
+    const big = await shop("island_advertiser", "retail");
+    for (const [i, n] of ["Mug", "Bowl", "Plate"].entries()) await add(big, n, "products", { age: i });
+    await add(big, "Sold out vase", "products", { stock: "out_of_stock" });
+    await add(big, "Gift wrapping", "services");
+    const small = await shop("premium", "retail");
+    await add(small, "Honey", "products", { age: 60 });
+    const plumber = await shop("island_advertiser", "plumbers");
+    await add(plumber, "Tap", "products");
+
+    await as("anon");
+    if (await names() !== "Mug,Honey,Bowl,Plate") throw new Error(await names());
+    if (await names(2) !== "Mug,Honey") throw new Error(await names(2));
+    const first = (await db.query("select shop_products(1) p")).rows[0].p[0];
+    const slug = (await db.query("select slug from organisations where id = $1", [big])).rows[0].slug;
+    if (first.shop.slug !== slug || "organisation_id" in first) throw new Error(JSON.stringify(first));
+    // The owner and staff see no more than a guest.
+    await as("authenticated", owner);
+    if (await names() !== "Mug,Honey,Bowl,Plate") throw new Error("the owner sees something different");
+
+    // A page type the owner chooses counts, with the plan that allows it.
+    await db.query("update organisations set page_layout = 'retail' where id = $1", [plumber]);
+    if (!(await names()).includes("Tap")) throw new Error("a page set as a shop is missing");
+    // The switches don't touch it; an unpublished page, or a plan without products, does.
+    await asOwner();
+    await db.query("update feature_flags set enabled = false where key in ('module.for_sale', 'module.freebay')");
+    await db.query("update organisations set directory_status = 'suspended' where id = $1", [big]);
+    await db.query("delete from subscriptions where organisation_id = $1", [small]);
+    await as("anon");
+    if (await names() !== "Tap") throw new Error(await names());
+  });
+
   await test("a cafe filed under Eat and drink gets a menu, and web designers get packages", async () => {
     await as("anon");
     const rows = (await db.query("select slug, page_layout from categories where (module = 'eat_drink' and slug = 'cafes') or slug in ('web-design', 'it-web')")).rows;

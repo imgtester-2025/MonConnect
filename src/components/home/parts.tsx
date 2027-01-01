@@ -5,7 +5,7 @@ import type { Dictionary } from "@/lib/i18n";
 /** Photos drift closer when their tile is hovered. */
 export const zoom = "transition duration-500 group-hover:scale-105";
 
-export function Heading({ id, title, body, link }: { id: string; title: string; body: string; link?: { href: string; label: string } }) {
+export function Heading({ id, title, body, link }: { id: string; title: string; body: React.ReactNode; link?: { href: string; label: string } }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
       <div>

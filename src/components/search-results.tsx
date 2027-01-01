@@ -8,8 +8,10 @@ import { inputClass, Notice } from "@/components/auth/field";
 import { businessHref } from "@/components/business/shared";
 import { JobRow } from "@/components/jobs/board";
 import { DemoBadge, listingHref, localName, Price } from "@/components/marketplace/shared";
+import { useSiteState } from "@/components/site-state";
 import { eventHref, formatEventWhen, pick, pickLang } from "@/lib/events";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
+import { marketState, pageOpen } from "@/lib/marketplace/open";
 import { placeName } from "@/lib/places";
 import { href } from "@/lib/routes";
 import {
@@ -123,11 +125,12 @@ function SearchForm({ query, locale, t }: { query: string } & Text) {
 }
 
 export function SearchResults({ locale, t }: Text) {
+  const { markets } = useSiteState();
   const query = (useSearchParams()?.get("q") ?? "").trim().slice(0, 100);
   return (
     <>
       <SearchForm key={`form-${query}`} query={query} locale={locale} t={t} />
-      {query ? <Results key={query} query={query} locale={locale} t={t} /> : <p className="mt-4 text-slate-700">{t.search.intro}</p>}
+      {query ? <Results key={query} query={query} locale={locale} t={t} /> : <p className="mt-4 text-slate-700">{t.market.site[marketState(markets)].search}</p>}
     </>
   );
 }
@@ -136,6 +139,7 @@ export function SearchResults({ locale, t }: Text) {
 function Results({ query, locale, t }: { query: string } & Text) {
   const supabase = getSupabase();
   const s = t.search;
+  const { markets } = useSiteState();
   const tooShort = query.length < minSearch;
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busy, setBusy] = useState<SearchSection | null>(null);
@@ -169,8 +173,8 @@ function Results({ query, locale, t }: { query: string } & Text) {
   const name = (section: SearchSection) => (section === "towns" ? s.towns : t.nav[sectionNav[section]]);
   const count = (group: SearchGroup<unknown>) => (group.total === null ? "" : ` (${group.total})`);
   const answer = state.kind === "done" ? state.answer : null;
-  const groups = answer ? searchSections.flatMap((section) => (answer[section]?.rows.length ? [{ section, group: answer[section] as SearchGroup<unknown> }] : [])) : [];
-  const pages = matchingPages(query, t);
+  const groups = answer ? searchSections.flatMap((section) => (answer[section]?.rows.length && (section === "freebay" || section === "for_sale" ? markets[section] : true) ? [{ section, group: answer[section] as SearchGroup<unknown> }] : [])) : [];
+  const pages = matchingPages(query, t).filter((p) => pageOpen(p.slug, markets));
 
   return (
     <div className="mt-6 space-y-6">

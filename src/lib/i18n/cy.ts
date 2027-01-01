@@ -38,8 +38,6 @@ export const cy: Dictionary = {
   meta: {
     siteName: siteNames.cy,
     tagline: "Teithio, bywyd lleol a hysbysebion cymunedol i Ynys Môn",
-    description:
-      "Teithio byw, llefydd i fwyta ac ymweld â nhw, beth sydd ymlaen, Am Ddim, Ar Werth a busnesau lleol Ynys Môn, yn Gymraeg ac yn Saesneg.",
   },
   nav: {
     home: "Hafan",
@@ -91,13 +89,13 @@ export const cy: Dictionary = {
   },
   home: {
     heroTitle: "Popeth am Ynys Môn, mewn un lle",
-    heroBody:
-      "Newyddion teithio, llefydd i fwyta ac ymweld â nhw, digwyddiadau, eitemau am ddim ac ar werth, a busnesau lleol dibynadwy, yn Gymraeg ac yn Saesneg.",
     quick: {
       label: "Adrannau poblogaidd",
       travel: { title: "Teithio Byw", body: "Bysiau, trenau a fferïau" },
       whatsOn: { title: "Beth Sydd Ymlaen", body: "Digwyddiadau'r ynys" },
       freebay: { title: "Am Ddim", body: "Eitemau i'w casglu" },
+      forSale: { title: "Ar Werth", body: "Prynu a gwerthu'n lleol" },
+      jobs: { title: "Swyddi", body: "Gwaith ar draws yr ynys" },
       business: { title: "Canfod Busnes", body: "Siopau a gwasanaethau" },
     },
     alertsTitle: "Rhybuddion a hysbysiadau",
@@ -112,12 +110,10 @@ export const cy: Dictionary = {
     outBody: "Llefydd i ymweld â nhw, ble i fwyta, beth sydd ymlaen a sut i gyrraedd.",
     ideasTitle: "Syniadau am ddiwrnod allan",
     lifeTitle: "Cymuned a gwasanaethau lleol",
-    lifeBody: "Prynwch, gwerthwch a rhowch eitemau, dewch o hyd i fusnesau lleol a darllenwch newyddion diweddaraf yr ynys.",
     communitiesTitle: "Dod o hyd i'ch cymuned",
     communitiesBody: "Gwasanaethau lleol, llwybrau bws a chynghorwyr ar gyfer pob cymuned ar yr ynys.",
     communitiesAll: "Pob cymuned",
     photoCredits: "Lluniau",
-    latestListings: "Am Ddim ac Ar Werth diweddaraf",
     latestListingsEmpty: "Dim hysbysebion ar hyn o bryd.",
     featuredEvents: "Beth sydd ymlaen cyn bo hir",
     featuredEventsEmpty: "Dim digwyddiadau i ddod ar hyn o bryd.",
@@ -127,7 +123,6 @@ export const cy: Dictionary = {
     followTitle: `Dilynwch ${siteNames.cy}`,
     followBody: "Ffeithiau am yr ynys, cwisiau ac enwau lleoedd, yn Gymraeg a Saesneg.",
     joinTitle: `Ymunwch â ${siteNames.cy}`,
-    joinBody: "Crëwch gyfrif am ddim i hysbysebu ar Am Ddim ac Ar Werth, anfon neges at aelodau eraill a rhestru eich busnes.",
     joinCta: "Creu cyfrif",
   },
   modules: {

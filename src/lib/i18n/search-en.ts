@@ -4,7 +4,6 @@ export const searchEn = {
   placeholder: "Business, place, event or item",
   submit: "Search",
   resultsFor: "Results for “{query}”",
-  intro: "Search towns, places to eat and visit, sport, events, businesses, Freebay, For Sale and jobs, in Welsh or English.",
   tooShort: "Type at least two letters.",
   searching: "Searching…",
   towns: "Towns and villages",

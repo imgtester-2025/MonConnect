@@ -38,8 +38,6 @@ export const en = {
   meta: {
     siteName: siteNames.en,
     tagline: "Travel, local life and community classifieds for Anglesey",
-    description:
-      "Live travel, places to eat and visit, what's on, Freebay, For Sale and local businesses for the Isle of Anglesey, in English and Welsh.",
   },
   nav: {
     home: "Home",
@@ -91,13 +89,13 @@ export const en = {
   },
   home: {
     heroTitle: "Everything Anglesey, in one place",
-    heroBody:
-      "Travel updates, places to eat and visit, events, free and for-sale items, and trusted local businesses, in English and Welsh.",
     quick: {
       label: "Popular sections",
       travel: { title: "Live Travel", body: "Buses, trains and ferries" },
       whatsOn: { title: "What's On", body: "Events across the island" },
       freebay: { title: "Freebay", body: "Free items to collect" },
+      forSale: { title: "For Sale", body: "Buy and sell locally" },
+      jobs: { title: "Jobs", body: "Work across the island" },
       business: { title: "Find a Business", body: "Trades, shops and services" },
     },
     alertsTitle: "Alerts and notices",
@@ -112,12 +110,10 @@ export const en = {
     outBody: "Places to visit, where to eat, what's on and how to get there.",
     ideasTitle: "Ideas for a day out",
     lifeTitle: "Community and local services",
-    lifeBody: "Buy, sell and give away items, find local businesses and read the latest island news.",
     communitiesTitle: "Find your community",
     communitiesBody: "Local services, bus routes and councillors for every community on the island.",
     communitiesAll: "All communities",
     photoCredits: "Photos",
-    latestListings: "Latest Freebay and For Sale",
     latestListingsEmpty: "No listings at present.",
     featuredEvents: "What's on soon",
     featuredEventsEmpty: "No upcoming events at present.",
@@ -127,7 +123,6 @@ export const en = {
     followTitle: `Follow ${siteNames.en}`,
     followBody: "Island facts, quizzes and place names, in Welsh and English.",
     joinTitle: `Join ${siteNames.en}`,
-    joinBody: "Create a free account to post on Freebay and For Sale, message other members and list your business.",
     joinCta: "Create an account",
   },
   modules: {

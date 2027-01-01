@@ -36,6 +36,8 @@ export function AdminSettings() {
 const PUFFIN_FLAG = "module.puffin_card";
 const PUFFIN_SOON_FLAG = "module.puffin_coming_soon";
 const CHARITY_FLAG = "module.charity";
+const FREEBAY_FLAG = "module.freebay";
+const FOR_SALE_FLAG = "module.for_sale";
 const SEARCH_FLAG = "site.search_engines";
 const LOCAL_RADIO_FLAG = "module.local_radio";
 
@@ -56,6 +58,14 @@ function MainSwitches() {
       <SectionSwitch flag={EMAIL_APPROVAL_FLAG} name="email-approval" title={s.emailApprovalTitle} label={s.emailApprovalSwitch}
         onText={signupApproval ? s.emailApprovalOn : s.emailApprovalUnused} offText={s.emailApprovalOff}>
         <p className="mt-2 text-sm text-slate-600">{s.emailApprovalNote}</p>
+      </SectionSwitch>
+      <SectionSwitch flag={FOR_SALE_FLAG} name="for-sale" title={s.forSaleTitle} label={s.forSaleSwitch} onText={s.forSaleOn} offText={s.forSaleOff}>
+        <p className="mt-2 text-sm text-slate-600">{s.marketNote}</p>
+        <p className="mt-2 text-sm text-slate-600">{s.marketShops}</p>
+      </SectionSwitch>
+      <SectionSwitch flag={FREEBAY_FLAG} name="freebay" title={s.freebayTitle} label={s.freebaySwitch} onText={s.freebayOn} offText={s.freebayOff}>
+        <p className="mt-2 text-sm text-slate-600">{s.marketNote}</p>
+        <p className="mt-2 text-sm text-slate-600">{s.marketShops}</p>
       </SectionSwitch>
       <SectionSwitch flag={PUFFIN_FLAG} name="puffin" title={s.puffinTitle} label={s.puffinSwitch} onText={s.puffinOn} offText={s.puffinOff}>
         <p className="mt-2 text-sm text-slate-600">{s.puffinCards}</p>
@@ -84,7 +94,7 @@ function Flags() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const feedback = useFeedback(t);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${SIGNUP_FLAG},${EMAIL_APPROVAL_FLAG},${WELCOME_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${CHARITY_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
+    const { data, error } = await supabase.from("feature_flags").select("key, enabled, description").not("key", "in", `(${SEARCH_FLAG},${SIGNUP_FLAG},${EMAIL_APPROVAL_FLAG},${WELCOME_FLAG},${PUFFIN_FLAG},${PUFFIN_SOON_FLAG},${CHARITY_FLAG},${FREEBAY_FLAG},${FOR_SALE_FLAG},${LOCAL_RADIO_FLAG},${RADIO_FLAG},pass.resident_card,pass.visitor_card,founding.open,${DONATIONS_FLAG})`).order("key");
     if (error) feedback.fail(error);
     else setFlags(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps

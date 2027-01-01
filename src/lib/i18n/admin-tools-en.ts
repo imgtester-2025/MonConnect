@@ -45,7 +45,7 @@ export const adminToolsEn = {
         designs: "pictures", discount: "adverts", visits: "used scans",
       },
       settings: {
-        switches: "Google search engines approve sign-ups members Puffin charity radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
+        switches: "Google search engines approve sign-ups members For Sale Freebay shop products Puffin charity radio on off", operator: "company legal address ICO email", social: "Facebook Instagram TikTok footer",
         features: "modules on off", categories: "prohibited approval", site: "limits advanced", wording: "text translations Welsh",
         alerts: "notify reported illegal urgent email",
       },

@@ -424,6 +424,7 @@ export const businessEn = {
     },
   },
   tailored: {
+    frontPage: "Your products also appear on our front page, with a link to your page. Anything marked out of stock is left out.",
     setupTitle: "Your page type",
     setupIntro: "Your page is laid out for your kind of business. Choose another type if it suits you better.",
     lockedIntro: "With {plan}, your page is built around your kind of business: products by category for a shop, services for a trade, packages side by side for a web designer, and more.",

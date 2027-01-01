@@ -9,6 +9,7 @@ import { LanguageLink } from "@/components/language-link";
 import { LogoMark } from "@/components/logo";
 import { useSiteState } from "@/components/site-state";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { pageOpen } from "@/lib/marketplace/open";
 import { href, inSection, mainNav, withBase, type NavItem } from "@/lib/routes";
 import { byLabel } from "@/lib/sort";
 
@@ -18,7 +19,7 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const pathname = usePathname() ?? `/${locale}/`;
   const [open, setOpen] = useState(false);
   const menuId = useId();
-  const { radio, donations } = useSiteState();
+  const { radio, donations, markets } = useSiteState();
 
   const [group, setGroup] = useState<string | null>(null);
   const menuRef = useRef<HTMLElement>(null);
@@ -92,12 +93,12 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
           ) : (
             <>
               <GuideLink locale={locale} t={t} />
-              <Link
+              {pageOpen("account/listings/edit", markets) && <Link
                 href={href(locale, "account/listings/edit")}
                 className="hidden rounded-full bg-sun-400 px-4 py-1.5 font-bold text-sea-900 hover:bg-sun-300 md:inline-block"
               >
                 {t.nav.postListing}
-              </Link>
+              </Link>}
             </>
           )}
           <AccountLink locale={locale} t={t} />
@@ -143,7 +144,8 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
                 </li>
               );
             }
-            const shown = entry.items.filter((item) => (item.only !== "radio" || radio) && (item.only !== "donate" || donations?.charity));
+            const shown = entry.items.filter((item) => (item.only !== "radio" || radio) && (item.only !== "donate" || donations?.charity) && pageOpen(item.slug, markets));
+            if (!shown.length) return null;
             const items = byLabel(shown, (item) => label(item.nav), locale);
             const expanded = group === entry.group;
             const current = items.some((item) => isActive(item.slug));
