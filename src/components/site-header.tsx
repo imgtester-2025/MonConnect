@@ -9,19 +9,21 @@ import { LanguageLink } from "@/components/language-link";
 import { LogoMark } from "@/components/logo";
 import { useSiteState } from "@/components/site-state";
 import type { Dictionary, Locale } from "@/lib/i18n";
+import { entryName, inOrder, isGroup, usualName, type MenuEntry, type MenuGroup, type MenuLink } from "@/lib/menu";
 import { pageOpen } from "@/lib/marketplace/open";
-import { href, inSection, mainNav, withBase, type NavItem } from "@/lib/routes";
-import { byLabel } from "@/lib/sort";
+import { href, inSection, withBase } from "@/lib/routes";
 
-const topItem = "block rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
+const topItem = "block wrap-anywhere rounded-full px-4 py-2 text-left font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900";
 
 export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   const pathname = usePathname() ?? `/${locale}/`;
   const [open, setOpen] = useState(false);
   const menuId = useId();
-  const { radio, donations, markets } = useSiteState();
+  const { radio, donations, markets, menu } = useSiteState();
 
   const [group, setGroup] = useState<string | null>(null);
+  // A list near the right-hand edge opens towards the left.
+  const [leftwards, setLeftwards] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -54,8 +56,9 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
   // The admin centre has its own menu and search, so the public ones step aside there.
   const admin = inSection(pathname, locale, "admin");
   const isActive = (slug: string) => inSection(pathname, locale, slug);
-  const label = (nav: NavItem["nav"]) =>
-    nav === "myGuide" ? t.explore.guide.nav : nav === "localHelp" ? t.helpNear.title : nav === "radio" ? t.radio.title : nav === "donate" ? t.donations.nav : t.nav[nav];
+  const usual = (nav: string) => usualName(t, nav);
+  const name = (entry: MenuEntry) => entryName(entry, locale, usual);
+  const shown = (item: MenuLink) => !item.hidden && (item.only !== "radio" || radio) && (item.only !== "donate" || Boolean(donations?.charity)) && pageOpen(item.slug, markets);
 
   const search = (id: string, className: string) => (
     <form action={withBase(href(locale, "search"))} method="get" role="search" className={className}>
@@ -109,8 +112,8 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
             aria-controls={menuId}
             onClick={() => {
               // Opens on the group the visitor is already in.
-              const here = mainNav.find((e) => "group" in e && e.items.some((i) => isActive(i.slug)));
-              setGroup(!open && here && "group" in here ? here.group : null);
+              const here = menu.find((e): e is MenuGroup => isGroup(e) && e.items.some((i) => isActive(i.slug)));
+              setGroup(!open && here ? here.group : null);
               setOpen(!open);
             }}
           >
@@ -127,58 +130,61 @@ export function SiteHeader({ locale, t }: { locale: Locale; t: Dictionary }) {
         {open && search("menu-search", "px-4 pt-3 lg:hidden")}
         <ul
           id={menuId}
-          className={`${open ? "flex" : "hidden"} mx-auto max-w-6xl flex-col px-2 py-2 lg:flex lg:flex-row lg:gap-x-1 lg:py-1.5`}
+          className={`${open ? "flex" : "hidden"} mx-auto max-w-6xl flex-col px-2 py-2 lg:flex lg:flex-row lg:flex-wrap lg:gap-x-1 lg:py-1.5`}
         >
           <li className="lg:hidden">
             <Link href={href(locale)} aria-current={pathname === `/${locale}/` || pathname === `/${locale}` ? "page" : undefined} className={topItem}>
               {t.nav.home}
             </Link>
           </li>
-          {mainNav.map((entry) => {
-            if (!("group" in entry)) {
+          {menu.map((entry) => {
+            if (!isGroup(entry)) {
+              if (!shown(entry)) return null;
               return (
-                <li key={entry.slug}>
+                <li key={entry.slug} className={entry.only === "phone" ? "lg:hidden" : undefined}>
                   <Link href={href(locale, entry.slug)} aria-current={isActive(entry.slug) ? "page" : undefined} className={topItem}>
-                    {t.nav[entry.nav]}
+                    {name(entry)}
                   </Link>
                 </li>
               );
             }
-            const shown = entry.items.filter((item) => (item.only !== "radio" || radio) && (item.only !== "donate" || donations?.charity) && pageOpen(item.slug, markets));
-            if (!shown.length) return null;
-            const items = byLabel(shown, (item) => label(item.nav), locale);
+            const items = entry.hidden ? [] : inOrder(entry, locale, usual).filter(shown);
+            if (!items.length) return null;
             const expanded = group === entry.group;
             const current = items.some((item) => isActive(item.slug));
             const panelId = `${menuId}-${entry.group}`;
             return (
-              <li key={entry.group} className="relative">
+              <li key={entry.group} className={`relative ${items.every((i) => i.only === "phone") ? "lg:hidden" : ""}`}>
                 <button
                   type="button"
                   aria-expanded={expanded}
                   aria-controls={panelId}
-                  onClick={() => setGroup(expanded ? null : entry.group)}
+                  onClick={(e) => {
+                    setLeftwards(e.currentTarget.getBoundingClientRect().left + 320 > window.innerWidth);
+                    setGroup(expanded ? null : entry.group);
+                  }}
                   className={`${topItem} flex w-full items-center justify-between gap-1.5 lg:w-auto ${current ? "lg:bg-sun-400 lg:text-sea-900 lg:hover:bg-sun-300" : ""} ${expanded && !current ? "lg:bg-sea-800" : ""}`}
                 >
-                  {t.nav[entry.group]}
-                  <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <span className="min-w-0">{name(entry)}</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M6 9l6 6 6-6" />
                   </svg>
                 </button>
                 <ul
                   id={panelId}
-                  className={`${expanded ? "block" : "hidden"} mb-1 ml-4 border-l-2 border-sea-700 pl-2 lg:absolute lg:left-0 lg:top-full lg:z-40 lg:mb-0 lg:ml-0 lg:mt-2 lg:min-w-56 lg:rounded-2xl lg:border-0 lg:bg-white lg:p-2 lg:text-sea-900 lg:shadow-xl`}
+                  className={`${expanded ? "block" : "hidden"} mb-1 ml-4 border-l-2 border-sea-700 pl-2 lg:absolute ${leftwards ? "lg:right-0" : "lg:left-0"} lg:top-full lg:z-40 lg:mb-0 lg:ml-0 lg:mt-2 lg:min-w-56 lg:rounded-2xl lg:border-0 lg:bg-white lg:p-2 lg:text-sea-900 lg:shadow-xl`}
                 >
                   {items.map((item) => (
                     <li key={item.slug} className={item.only === "phone" ? "lg:hidden" : undefined}>
                       {item.nav === "myGuide" ? (
-                        <GuideLink locale={locale} t={t} onMenu />
+                        <GuideLink locale={locale} t={t} menuName={name(item)} />
                       ) : (
                         <Link
                           href={href(locale, item.slug)}
                           aria-current={isActive(item.slug) ? "page" : undefined}
-                          className="block rounded-full px-4 py-2 font-semibold hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900 lg:whitespace-nowrap lg:rounded-xl lg:hover:bg-sea-100"
+                          className="block rounded-full px-4 py-2 font-semibold wrap-anywhere hover:bg-sea-800 aria-[current=page]:bg-sun-400 aria-[current=page]:text-sea-900 lg:whitespace-nowrap lg:rounded-xl lg:hover:bg-sea-100"
                         >
-                          {label(item.nav)}
+                          {name(item)}
                         </Link>
                       )}
                     </li>

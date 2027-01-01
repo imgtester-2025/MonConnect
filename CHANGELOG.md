@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.79.0 — 2027-01-01 — Menu editor
+
+### Added
+- Admin → Menu editor: put the main menu's links and groups in order, rename them in English and Welsh, move links between groups, add groups, and hide or show links. A preview shows the result, nothing changes until it is saved, and the original menu can be put back.
+
+### Changed
+- Groups near the right-hand edge of a computer screen open towards the left, and a long menu goes onto a second row.
+
 ## 0.78.0 — 2027-01-01 — Package tables on business pages
 
 ### Added

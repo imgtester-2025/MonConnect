@@ -1636,6 +1636,29 @@ try {
     if ((await set(good)).rowCount !== 1) throw new Error("an administrator could not change the social links");
   });
 
+  await test("the main menu is public, checked and changed only by an administrator", async () => {
+    const set = (value) => db.query("update site_settings set value = $1 where key = 'menu.main'", [JSON.stringify(value)]);
+    await as("anon");
+    if ((await db.query("select value from site_settings where key = 'menu.main'")).rowCount !== 1) throw new Error("the menu is not public");
+    const admin = await makeStaff("admin");
+    const moderator = await makeStaff("moderator");
+    for (const [uid, aal] of [[await createUser(), "aal2"], [moderator, "aal2"], [admin, "aal1"]]) {
+      await as("authenticated", uid, aal);
+      if ((await set({})).rowCount) throw new Error("someone other than a signed-in administrator changed the menu");
+    }
+    await as("authenticated", admin, "aal2");
+    const page = { page: "travel" };
+    for (const bad of ["text", [], { entries: [] }, { entries: {} }, { entries: [5] }, { entries: [{}] }, { entries: [page], more: 1 }, { entries: [page, page] },
+      { entries: [{ page: "https://example.org" }] }, { entries: [{ page: 5 }] }, { entries: [{ ...page, en: "x".repeat(41) }] }, { entries: [{ ...page, en: " " }] }, { entries: [{ ...page, hidden: "yes" }] },
+      { entries: [{ ...page, url: "x" }] }, { entries: [{ group: "explore" }] }, { entries: [{ group: "explore", items: [5] }] }, { entries: [{ group: "explore", items: [{ group: "more", items: [] }] }] },
+      { entries: [page, { group: "explore", items: [page] }] }, { entries: [{ ...page, items: [] }] }]) {
+      await expectError("update site_settings set value = $1 where key = 'menu.main'", [JSON.stringify(bad)], /menu/i);
+    }
+    for (const good of [{}, { entries: [{ ...page, en: "Getting about", cy: "Mynd o gwmpas" }, { group: "group-1", en: "More", cy: "Mwy", own: true, hidden: true, items: [{ page: "account/listings/edit", hidden: true }] }, { group: "empty", items: [] }] }]) {
+      if ((await set(good)).rowCount !== 1) throw new Error("an administrator could not change the menu");
+    }
+  });
+
   await test("a failed payment keeps the plan for a 7-day grace period only", async () => {
     const org = await publishedBusiness(await createUser());
     await asOwner();

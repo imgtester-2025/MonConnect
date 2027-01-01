@@ -42,6 +42,13 @@ describe("site state", () => {
     expect(build("module.freebay", false)).toEqual(["off", "on"]);
     expect(build("module.for_sale", false)).toEqual(["on", "off"]);
   });
+  it("passes the saved menu on as one line", () => {
+    const flags = [{ key: "module.charity", enabled: false }];
+    expect(buildSettings(flags).NEXT_PUBLIC_MENU).toBe("{}");
+    const menu = { entries: [{ page: "travel", en: "A\nB" }] };
+    expect(buildSettings(flags, menu).NEXT_PUBLIC_MENU).not.toContain("\n");
+    expect(JSON.parse(buildSettings(flags, menu).NEXT_PUBLIC_MENU)).toEqual(menu);
+  });
   it("shows the Puffin Card as coming soon only while the section is on", () => {
     const build = (shown: boolean, soon: boolean) => buildSettings([
       { key: "module.puffin_coming_soon", enabled: soon }, { key: "module.puffin_card", enabled: shown },

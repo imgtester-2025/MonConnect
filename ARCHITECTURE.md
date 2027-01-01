@@ -85,6 +85,10 @@ follows `launch_state.stage` in the browser (`useSiteState`), so it opens at onc
 the sitemap and the app manifest are static, so `scripts/site-state.mjs` reads the switches
 before each deploy (every merge, every morning, or by hand).
 
+**Main menu.** `mainNav` in `src/lib/routes.ts` is the original menu; Admin → Menu editor saves changes to it in
+`menu.main`. `scripts/site-state.mjs` puts the saved menu into each build, the browser re-reads it on every visit and
+keeps a copy on the device, so a change shows at once. New pages still go in `mainNav`.
+
 **Search engines.** The `site.search_engines` flag (Admin → Settings) lets search engines list the public pages,
 whatever the launch stage. Private pages say `noindex` themselves. `robots.txt` blocks nothing, because a blocked
 page's `noindex` is never read. Pages that load a record from `?id=` or `?slug=` set their title and canonical
