@@ -142,6 +142,8 @@ export const travelEn = {
     to: "to {destination}",
     operatorCode: "Operator code {code}",
     ago: { now: "just now", s: "{n} seconds ago", min: "{n} min ago" },
+    atStop: "At {stop}",
+    nearStop: "Near {stop}",
     reported: "Reported {age}",
     lastSeen: "Last seen {age}",
     coverage: "Not all buses report their position.",

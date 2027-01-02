@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { inputClass, Notice } from "@/components/auth/field";
 import { formatDay } from "@/components/marketplace/shared";
 import { endsLabel } from "@/components/travel/bus-routes";
-import { escapeHtml, useLiveBuses } from "@/components/travel/live-buses";
+import { escapeHtml, useBusStops, useLiveBuses } from "@/components/travel/live-buses";
 import { usePageMeta } from "@/components/use-page-meta";
 import { clock, islandNow, journeysFrom, loadRoute, onRoute, placeName, stopsOf, type BusRoute, type Direction, type Journey } from "@/lib/bus-routes";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
@@ -79,6 +79,7 @@ function RouteMap({ route, direction, locale, t }: { route: BusRoute; direction:
   const tr = t.travel.routes;
   const l = t.travel.live;
   const { feed, tiles, shown } = useLiveBuses();
+  const { where, stopsReady } = useBusStops(locale, t);
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<{ map: LeafletMap; line: LayerGroup; buses: LayerGroup; L: typeof import("leaflet") } | null>(null);
   const [ready, setReady] = useState(false);
@@ -124,14 +125,15 @@ function RouteMap({ route, direction, locale, t }: { route: BusRoute; direction:
     for (const v of buses) {
       const a = ageParts(v.age);
       const status = format(v.live ? l.reported : l.lastSeen, { age: format(l.ago[a.unit], { n: a.n }) });
+      const stop = where(v);
       const to = v.bus.destination ? ` ${format(l.to, { destination: v.bus.destination })}` : "";
       m.L.marker([v.bus.lat, v.bus.lon], {
         title: `${format(l.line, { line: v.bus.line })}${to}`, zIndexOffset: 1000,
         icon: m.L.divIcon({ className: "", iconSize: [36, 22], iconAnchor: [18, 11], html: `<span class="bus-marker ${v.live ? "bus-now" : "bus-seen"}" data-bus-marker="${escapeHtml(v.bus.line)}">${escapeHtml(v.bus.line)}</span>` }),
-      }).bindPopup(`<strong>${escapeHtml(`${format(l.line, { line: v.bus.line })}${to}`)}</strong><br>${escapeHtml(status)}`).addTo(m.buses);
+      }).bindPopup(`<strong>${escapeHtml(`${format(l.line, { line: v.bus.line })}${to}`)}</strong><br>${stop ? `${escapeHtml(stop)}<br>` : ""}${escapeHtml(status)}`).addTo(m.buses);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busKey, ready, locale]);
+  }, [busKey, ready, locale, stopsReady]);
 
   const live = feed?.status === "live";
   return (

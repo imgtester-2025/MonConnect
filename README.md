@@ -182,6 +182,8 @@ so it can never be mistaken for, or mixed with, the live service.
   fallback. Dates past an operator's published times say so rather than showing no buses. GitHub pauses
   scheduled runs in a public repository after 60 days without activity: re-enable them in the Actions tab.
 - **Live positions** come from the `bus-positions` Edge Function, which needs the `BODS_API_KEY` secret in Supabase.
+  The stop shown for each bus is the closest one on its route to the position it reported ("At" within 40 m, otherwise
+  "Near"), from `live-stops.json`, which `npm run bus-routes` also builds.
 
 ## Data licences
 

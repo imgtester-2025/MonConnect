@@ -146,6 +146,8 @@ export const travelCy: Widen<typeof travelEn> = {
     to: "i {destination}",
     operatorCode: "Cod cwmni {code}",
     ago: { now: "newydd", s: "{n} eiliad yn ôl", min: "{n} munud yn ôl" },
+    atStop: "Wrth {stop}",
+    nearStop: "Ger {stop}",
     reported: "Anfonwyd {age}",
     lastSeen: "Gwelwyd ddiwethaf {age}",
     coverage: "Nid yw pob bws yn anfon ei leoliad.",

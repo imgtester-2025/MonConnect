@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { busStopNow, loadLiveStops, loadRoutes, type LiveStop, type RouteSummary } from "@/lib/bus-routes";
+import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase/client";
-import { busesToShow, type BusFeed } from "@/lib/travel";
+import { busesToShow, type BusFeed, type LiveBus } from "@/lib/travel";
 
 /** Live bus positions, refreshed every 30 seconds while the page is visible, with their age limits. */
 export function useLiveBuses() {
@@ -40,6 +42,21 @@ export function useLiveBuses() {
   }, [load]);
 
   return { feed, fetchedAt, now, limits, tiles, load, shown: busesToShow(feed ?? null, now, limits.live, limits.max) };
+}
+
+/** The routes we have timetables for, and words for the stop each bus is at or near ("" when not known). */
+export function useBusStops(locale: Locale, t: Dictionary) {
+  const [routes, setRoutes] = useState<RouteSummary[]>([]);
+  const [stops, setStops] = useState<LiveStop[]>([]);
+  useEffect(() => {
+    void Promise.all([loadRoutes().catch(() => null), loadLiveStops().catch(() => null)])
+      .then(([r, s]) => { setRoutes(r?.routes ?? []); setStops(s ?? []); });
+  }, []);
+  const where = ({ bus, live }: { bus: LiveBus; live: boolean }) => {
+    const s = busStopNow(bus, live, stops, routes, locale);
+    return s ? format(s.at ? t.travel.live.atStop : t.travel.live.nearStop, { stop: s.stop }) : "";
+  };
+  return { routes, where, stopsReady: stops.length > 0 };
 }
 
 export const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

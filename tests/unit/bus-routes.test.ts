@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { clock, findRoutes, islandNow, journeysFrom, onRoute, runsOn, stopsOf, type BusRoute, type RouteIndex, type Service } from "../../src/lib/bus-routes";
-import { csvLine, lastRun, minutes, placeAt, simplify } from "../../scripts/bus-routes.mjs";
+import { busStopNow, clock, findRoutes, islandNow, journeysFrom, onRoute, runsOn, stopsOf, type BusRoute, type LiveStop, type RouteIndex, type RouteSummary, type Service } from "../../src/lib/bus-routes";
+import { csvLine, lastRun, minutes, placeAt, simplify, stopPlace } from "../../scripts/bus-routes.mjs";
 
 const weekdays: Service = { days: "1111100", from: "2026-12-21", to: "2027-01-03", add: ["2026-12-27"], remove: ["2026-12-25"] };
 const route: BusRoute = {
@@ -47,7 +47,36 @@ describe("bus timetables", () => {
   });
 });
 
+describe("the stop a live bus is at", () => {
+  const routes = [{ id: "x-1", line: "1", noc: "X" }] as RouteSummary[];
+  const stops: LiveStop[] = [
+    ["Square", "Holyhead", "Caergybi", 53.3, -4.6, ["x-1"]],
+    ["Side Street", null, null, 53.3005, -4.6, []],
+  ];
+  const bus = { operator: "X", line: "1", lat: 53.3, lon: -4.6 };
+  it("says at when close and near when further, in either language", () => {
+    expect(busStopNow(bus, true, stops, routes, "en")).toEqual({ at: true, stop: "Square, Holyhead" });
+    expect(busStopNow({ ...bus, lat: 53.302 }, true, stops, routes, "cy")).toEqual({ at: false, stop: "Square, Caergybi" });
+  });
+  it("only says near when the report is old", () => {
+    expect(busStopNow(bus, false, stops, routes, "en")?.at).toBe(false);
+  });
+  it("keeps to the bus's own route, or any stop when the route isn't known", () => {
+    const there = { ...bus, lat: 53.3005 };
+    expect(busStopNow(there, true, stops, routes, "en")?.stop).toBe("Square, Holyhead");
+    expect(busStopNow({ ...there, line: "9" }, true, stops, routes, "en")).toEqual({ at: true, stop: "Side Street" });
+  });
+  it("names nothing when no stop is near or the stops didn't load", () => {
+    expect(busStopNow({ ...bus, lat: 53.4 }, true, stops, routes, "en")).toBeNull();
+    expect(busStopNow(bus, true, [], routes, "en")).toBeNull();
+  });
+});
+
 describe("timetable import", () => {
+  it("names a stop without its stand, and its place only once", () => {
+    expect(stopPlace("Bangor Bus Station Stand D", 53.22815, -4.12624)).toEqual({ name: "Bangor Bus Station", place: null });
+    expect(stopPlace("Post Office", 53.28249, -4.21656)).toEqual({ name: "Post Office", place: { en: "Pentraeth", cy: "Pentraeth" } });
+  });
   it("reads quoted CSV and times past midnight", () => {
     expect(csvLine('OP1,"Jones, ""Llew""",EN')).toEqual(["OP1", 'Jones, "Llew"', "EN"]);
     expect(minutes("24:10:00")).toBe(1450);
@@ -79,6 +108,12 @@ describe("the committed timetables", () => {
         for (const [service, , timing] of p.trips) expect(full.services[service] && p.timings[timing]).toBeDefined();
       }
     }
+  });
+  it("has a name and position for every stop a listed route uses in the live bus area", () => {
+    const live = read("live-stops") as LiveStop[];
+    const ids = new Set(live.flatMap((s) => s[5]));
+    for (const r of index.routes) expect(ids.has(r.id), r.id).toBe(true);
+    for (const [name, , , lat, lon] of live) expect(name.length > 0 && lat > 53 && lat < 54 && lon > -5 && lon < -4).toBe(true);
   });
   it("can be searched by number and by place in either language", () => {
     expect(findRoutes(index.routes, "4a").every((r) => r.line.startsWith("4A"))).toBe(true);

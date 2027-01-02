@@ -1,3 +1,4 @@
+import { metresBetween } from "@/lib/local-help";
 import { withBase } from "@/lib/routes";
 
 /**
@@ -62,6 +63,11 @@ export const loadRoutes = () => read<RouteIndex>("routes");
 export const loadRoute = (id: string) => (/^[a-z0-9-]{1,40}$/.test(id) ? read<BusRoute>(id) : Promise.resolve(null));
 /** Which routes call at each stop, by NaPTAN code. */
 export const loadStopRoutes = () => read<Record<string, string[]>>("stops");
+
+/** [name, town or village, the same in Welsh, latitude, longitude, ids of the routes calling there]. */
+export type LiveStop = [string, string | null, string | null, number, number, string[]];
+/** Every stop in the area live buses are shown in. */
+export const loadLiveStops = () => read<LiveStop[]>("live-stops");
 
 export const placeName = (p: PlaceName, locale: string) => (locale === "cy" ? p.cy : p.en);
 
@@ -128,6 +134,31 @@ const key = (v: string) => v.toUpperCase().replace(/\s+/g, "");
 /** Whether a live bus is on a route: same operator code and same line number. */
 export const onRoute = (bus: { operator: string; line: string }, r: { noc: string; line: string }) =>
   key(bus.operator) === key(r.noc) && key(bus.line) === key(r.line);
+
+/** Close enough to a stop to say a bus is at it, and the furthest a stop is still worth naming. */
+const atStopM = 40;
+const nearStopM = 1000;
+
+/**
+ * The stop closest to where a bus last reported itself: one its own route calls at when we have
+ * the route, or else any stop. Null when none is near. A position that isn't recent is only ever
+ * "near", because the bus has probably moved on.
+ */
+export function busStopNow(
+  bus: { operator: string; line: string; lat: number; lon: number }, live: boolean, stops: LiveStop[], routes: RouteSummary[], locale: string,
+): { at: boolean; stop: string } | null {
+  const route = routes.find((r) => onRoute(bus, r));
+  let best: LiveStop | null = null;
+  let metres = nearStopM;
+  for (const s of stops) {
+    if (route && !s[5].includes(route.id)) continue;
+    const d = metresBetween(bus, { lat: s[3], lon: s[4] });
+    if (d <= metres) { best = s; metres = d; }
+  }
+  if (!best) return null;
+  const place = locale === "cy" ? best[2] : best[1];
+  return { at: live && metres <= atStopM, stop: place ? `${best[0]}, ${place}` : best[0] };
+}
 
 /** Routes matching typed text by number, place or operator, in either language. */
 export function findRoutes(routes: RouteSummary[], query: string): RouteSummary[] {
