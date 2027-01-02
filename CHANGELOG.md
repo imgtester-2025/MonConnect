@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.81.0 — 2027-01-02 — Bus stop names on live buses
+
+### Added
+- The list under the live bus map says which stop each bus is at or near, with its town or village. The same appears when a bus on a map is pressed. It is the closest stop on the bus's own route to the position the bus reported, and is left out when no stop is within a kilometre.
+
 ## 0.80.0 — 2027-01-01 — A page for The Islander magazine
 
 ### Added

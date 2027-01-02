@@ -4,8 +4,8 @@ import "leaflet/dist/leaflet.css";
 import type { LayerGroup, Map as LeafletMap } from "leaflet";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { escapeHtml, useLiveBuses } from "@/components/travel/live-buses";
-import { loadRoutes, onRoute, type RouteSummary } from "@/lib/bus-routes";
+import { escapeHtml, useBusStops, useLiveBuses } from "@/components/travel/live-buses";
+import { onRoute } from "@/lib/bus-routes";
 import { format, type Dictionary, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/routes";
 import { getSupabase } from "@/lib/supabase/client";
@@ -32,8 +32,7 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
   }, [supabase]);
 
   // Lines we have a timetable for link to their route page.
-  const [routes, setRoutes] = useState<RouteSummary[]>([]);
-  useEffect(() => { loadRoutes().then((r) => setRoutes(r?.routes ?? []), () => {}); }, []);
+  const { routes, where, stopsReady } = useBusStops(locale, t);
 
   const live = feed?.status === "live";
   const stale = live && feed.generated_at !== null && now - Date.parse(feed.generated_at) > 90_000;
@@ -62,7 +61,7 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
   useEffect(() => () => { map.current?.map.remove(); map.current = null; }, []);
 
   // Markers follow the list exactly: same buses, same ages.
-  const markerKey = shown.map((v) => `${v.bus.operator}:${v.bus.vehicle}:${v.bus.lat}:${v.bus.lon}:${v.live}:${Math.floor(v.age / 60)}`).join("|") + locale;
+  const markerKey = shown.map((v) => `${v.bus.operator}:${v.bus.vehicle}:${v.bus.lat}:${v.bus.lon}:${v.live}:${Math.floor(v.age / 60)}`).join("|") + locale + stopsReady;
   useEffect(() => {
     const m = map.current;
     if (!m) return;
@@ -74,9 +73,10 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
         iconSize: [36, 22],
         iconAnchor: [18, 11],
       });
+      const stop = where(v);
       const status = format(v.live ? l.reported : l.lastSeen, { age: ageText(v.age) });
       m.L.marker([v.bus.lat, v.bus.lon], { icon, title: title(v.bus), keyboard: true })
-        .bindPopup(`<strong>${escapeHtml(title(v.bus))}</strong><br>${escapeHtml(opName(v.bus.operator))}<br>${escapeHtml(status)}`)
+        .bindPopup(`<strong>${escapeHtml(title(v.bus))}</strong><br>${stop ? `${escapeHtml(stop)}<br>` : ""}${escapeHtml(opName(v.bus.operator))}<br>${escapeHtml(status)}`)
         .addTo(m.layer);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,6 +119,7 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
               {shown.map((v) => {
                 const o = op(v.bus.operator);
                 const route = routes.find((r) => onRoute(v.bus, r));
+                const stop = where(v);
                 const name = v.bus.destination ? format(l.to, { destination: v.bus.destination }) : format(l.line, { line: v.bus.line });
                 return (
                   <li key={`${v.bus.operator}:${v.bus.vehicle}`} className="grid grid-cols-[3rem_1fr] items-center gap-x-3 gap-y-1 py-2 sm:flex" data-bus={v.bus.line}>
@@ -127,6 +128,7 @@ export function LiveBusMap({ locale, t }: { locale: Locale; t: Dictionary }) {
                       <span className="block font-semibold text-sea-900">
                         {route ? <Link href={`${href(locale, "bus-route")}?id=${route.id}`} className="underline" data-bus-route={route.id}>{name}</Link> : name}
                       </span>
+                      {stop && <span className="block text-sm font-medium text-slate-800" data-bus-stop>{stop}</span>}
                       <span className="block text-sm text-slate-600">
                         {o ? <Link href={`${href(locale, "operator")}?id=${o.id}`} className="underline">{opName(v.bus.operator)}</Link> : opName(v.bus.operator)}
                       </span>

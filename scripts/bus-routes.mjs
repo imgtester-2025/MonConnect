@@ -21,6 +21,8 @@ const feedUrl = "https://data.bus-data.dft.gov.uk/timetable/download/gtfs-file/w
 const outDir = "public/data/bus";
 /** NaPTAN area code: every stop on Anglesey starts with it. */
 const islandPrefix = "541";
+/** The area live buses are shown in, as in supabase/functions/_shared/buses.ts (busArea). */
+const liveArea = { minLat: 53.12, maxLat: 53.44, minLon: -4.75, maxLon: -4.03 };
 /** Fewer routes than this means the file is incomplete, so the old timetables are kept. */
 const minRoutes = 10;
 
@@ -103,6 +105,14 @@ export function simplify(points, tolerance = 8) {
   }
   if (far <= tolerance) return [points[0], points[points.length - 1]];
   return [...simplify(points.slice(0, at + 1), tolerance).slice(0, -1), ...simplify(points.slice(at), tolerance)];
+}
+
+/** A stop's name without its stand, and the town or village it is in unless the name already says. */
+export function stopPlace(name, lat, lon) {
+  const plain = name.replace(/`/g, "'").replace(/\s+(?:(?:Stand|Stop) \w{1,2}|[A-Z])$/, "").trim();
+  const place = placeAt(lat, lon);
+  const said = place && [place.en, place.cy].some((p) => plain.toLowerCase().includes(p.toLowerCase()));
+  return { name: plain, place: said ? null : place };
 }
 
 const isoDate = (d) => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
@@ -202,12 +212,14 @@ async function build(zip) {
   const wantedServices = new Set(trips.map((t) => t.service_id));
   const wantedShapes = new Set(trips.map((t) => t.shape_id).filter(Boolean));
   const wantedStops = new Set([...calls.values()].flat().map((c) => c.stop));
+  const inLiveArea = (r) => Number(r.stop_lat) >= liveArea.minLat && Number(r.stop_lat) <= liveArea.maxLat
+    && Number(r.stop_lon) >= liveArea.minLon && Number(r.stop_lon) <= liveArea.maxLon;
   const [agencies, routes, calendar, dates, stopRows] = await Promise.all([
     table(zip, "agency.txt"),
     table(zip, "routes.txt"),
     table(zip, "calendar.txt", (r) => wantedServices.has(r.service_id)),
     table(zip, "calendar_dates.txt", (r) => wantedServices.has(r.service_id)),
-    table(zip, "stops.txt", (r) => wantedStops.has(r.stop_id)),
+    table(zip, "stops.txt", (r) => wantedStops.has(r.stop_id) || inLiveArea(r)),
   ]);
   const agency = new Map(agencies.map((a) => [a.agency_id, a]));
   const route = new Map(routes.map((r) => [r.route_id, r]));
@@ -312,6 +324,12 @@ async function build(zip) {
   for (const [name, data] of files) writeFileSync(join(outDir, name), JSON.stringify(data));
   writeFileSync(join(outDir, "routes.json"), JSON.stringify({ published, routes: index }));
   writeFileSync(join(outDir, "stops.json"), JSON.stringify(served));
+  // Every stop a live bus could be at, for naming where it is: [name, place, place in Welsh, lat, lon, routes].
+  writeFileSync(join(outDir, "live-stops.json"), JSON.stringify(stopRows.filter(inLiveArea).map((r) => {
+    const s = stops.get(r.stop_id);
+    const { name, place } = stopPlace(s.name, s.lat, s.lon);
+    return [name, place?.en ?? null, place?.cy ?? null, s.lat, s.lon, served[r.stop_id] ?? []];
+  })));
   console.log(`bus-routes: ${index.length} routes, ${Object.keys(served).length} stops, published ${published}`);
 }
 
